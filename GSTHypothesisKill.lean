@@ -267,7 +267,8 @@ theorem cMod_eq (k : Nat) (hk : 1 ≤ k) :
       rw [cMod_succ, GSTCanonicalTailLTE.lteCoeff]
       have ih := cMod_eq k hk s
       have hcm : cMod k s % 3^k = GSTCanonicalTailLTE.lteCoeff s % 3^k := by
-        rw [ih, Nat.mod_mod_eq]
+        rw [ih, Nat.mod_mod_of_dvd (GSTCanonicalTailLTE.lteCoeff s)
+          (Nat.dvd_refl (3^k))]
       have hsq : (cMod k s)^2 % 3^k
           = (GSTCanonicalTailLTE.lteCoeff s)^2 % 3^k := by
         rw [show (cMod k s)^2 = cMod k s * cMod k s from by ring,
