@@ -11,6 +11,7 @@ import GSTCanonicalTailLTE
 
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 20000000
+set_option exponentiation.threshold 1000
 
 /-!
 # THE HYPOTHESIS KILL ASSEMBLY — the complete chain, landed on main
@@ -164,24 +165,27 @@ theorem ghost_head_spectrum (u : Nat) (hfree : ¬ 3 ∣ u) :
   have hunit := GSTGhostRay.ghost_head_unit u hfree
   rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 3 with h | h
   · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 1 with h' | h'
-    · exact absurd (Nat.eq_zero_of_dvd_of_lt (by
-        intro hd
-        exact absurd (Nat.dvd_iff_mod_eq_zero.mp hd) (by omega)) h')
-        (by intro hc; rw [hc] at hunit; exact absurd (dvd_refl 3) hunit)
+    · exact absurd (by
+        have hx0 : (GSTTowerFire.c 1 * u) % 9 = 0 := by omega
+        rw [hx0]
+        exact ⟨0, by omega⟩) hunit
     · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 2 with h'' | h''
       · exact Or.inl (by omega)
       · exact Or.inr (Or.inl (by omega))
   · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 6 with h2 | h2
     · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 4 with h3 | h3
-      · exact Or.inr (Or.inr (Or.inl (by omega)))
+      · exact absurd (by
+          have hx3 : (GSTTowerFire.c 1 * u) % 9 = 3 := by omega
+          rw [hx3]
+          exact ⟨1, by omega⟩) hunit
       · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 5 with h4 | h4
+        · exact Or.inr (Or.inr (Or.inl (by omega)))
         · exact Or.inr (Or.inr (Or.inr (Or.inl (by omega))))
-        · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by omega)))))
     · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 7 with h5 | h5
       · exact absurd (by
-          intro hd
-          exact hd ⟨2, by omega⟩) hunit
-        (fun _ => by omega)
+          have hx6 : (GSTTowerFire.c 1 * u) % 9 = 6 := by omega
+          rw [hx6]
+          exact ⟨2, by omega⟩) hunit
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by omega)))))
 
 /-- **THE THIN-NUMERATOR LAW.**  A natural ghost ray locks the
@@ -195,26 +199,62 @@ theorem ghost_lock_thin (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GhostRay u) :
       ∀ q : Nat, ∃ S : Nat, ∀ s : Nat, S ≤ s →
         (3 : ℤ)^(s+q) ∣
           (2 * (u : ℤ) * ((4 : ℤ)^(3^s) - 1) - (3 * m) * (3 : ℤ)^s) := by
-  have hs := ghost_head_spectrum u hfree
-  rcases hs with h | h | h | h | h | h
-  · exact ⟨-7, Or.inr (Or.inl rfl), by
-      convert ghost_relative_precision u hg using 2 <;>
-        simp [h, show (6:ℤ) * 7 - 27 = 3 * (-7) from by ring]⟩
-  · exact ⟨-5, Or.inr (Or.inr (Or.inl rfl)), by
-      convert ghost_relative_precision u hg using 2 <;>
-        simp [h, show (6:ℤ) * 2 - 27 = 3 * (-5) from by ring]⟩
-  · exact ⟨-1, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))), by
-      convert ghost_relative_precision u hg using 2 <;>
-        simp [h, show (6:ℤ) * 4 - 27 = 3 * (-1) from by ring]⟩
-  · exact ⟨1, Or.inl rfl, by
-      convert ghost_relative_precision u hg using 2 <;>
-        simp [h, show (6:ℤ) * 5 - 27 = 3 * 1 from by ring]⟩
-  · exact ⟨5, Or.inr (Or.inr (Or.inr (Or.inl rfl))), by
-      convert ghost_relative_precision u hg using 2 <;>
-        simp [h, show (6:ℤ) * 7 - 27 = 3 * 5 from by ring]⟩
-  · exact ⟨7, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))), by
-      convert ghost_relative_precision u hg using 2 <;>
-        simp [h, show (6:ℤ) * 8 - 27 = 3 * 7 from by ring]⟩
+  have hspec := ghost_head_spectrum u hfree
+  rcases hspec with h | h | h | h | h | h
+  · refine ⟨-7, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))), ?_⟩
+    intro q
+    obtain ⟨S, hS⟩ := ghost_relative_precision u hg q
+    refine ⟨S, ?_⟩
+    intro s hs
+    have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
+        = (3 * (-7 : ℤ)) := by rw [h]; push_cast; ring
+    rw [<- hnum]
+    exact hS s hs
+  · refine ⟨-5, Or.inr (Or.inr (Or.inr (Or.inl rfl))), ?_⟩
+    intro q
+    obtain ⟨S, hS⟩ := ghost_relative_precision u hg q
+    refine ⟨S, ?_⟩
+    intro s hs
+    have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
+        = (3 * (-5 : ℤ)) := by rw [h]; push_cast; ring
+    rw [<- hnum]
+    exact hS s hs
+  · refine ⟨-1, Or.inr (Or.inl rfl), ?_⟩
+    intro q
+    obtain ⟨S, hS⟩ := ghost_relative_precision u hg q
+    refine ⟨S, ?_⟩
+    intro s hs
+    have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
+        = (3 * (-1 : ℤ)) := by rw [h]; push_cast; ring
+    rw [<- hnum]
+    exact hS s hs
+  · refine ⟨1, Or.inl rfl, ?_⟩
+    intro q
+    obtain ⟨S, hS⟩ := ghost_relative_precision u hg q
+    refine ⟨S, ?_⟩
+    intro s hs
+    have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
+        = (3 * (1 : ℤ)) := by rw [h]; push_cast; ring
+    rw [<- hnum]
+    exact hS s hs
+  · refine ⟨5, Or.inr (Or.inr (Or.inl rfl)), ?_⟩
+    intro q
+    obtain ⟨S, hS⟩ := ghost_relative_precision u hg q
+    refine ⟨S, ?_⟩
+    intro s hs
+    have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
+        = (3 * (5 : ℤ)) := by rw [h]; push_cast; ring
+    rw [<- hnum]
+    exact hS s hs
+  · refine ⟨7, Or.inr (Or.inr (Or.inr (Or.inr rfl))), ?_⟩
+    intro q
+    obtain ⟨S, hS⟩ := ghost_relative_precision u hg q
+    refine ⟨S, ?_⟩
+    intro s hs
+    have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
+        = (3 * (7 : ℤ)) := by rw [h]; push_cast; ring
+    rw [<- hnum]
+    exact hS s hs
 
 /-! ## §4 The depth-1000 pins — the size wall -/
 
@@ -231,19 +271,14 @@ theorem cMod_succ (k s : Nat) : cMod k (s+1) =
     (cMod k s + 3^(s+1) * (cMod k s)^2
       + 3^(2*s+1) * (cMod k s)^3) % 3^k := rfl
 
-theorem cMod_zero (k : Nat) (hk : 1 ≤ k) : cMod k 0 = 1 := by
-  have h1 : (1:Nat) < 3^k := by
-    have h3 : (3:Nat)^1 ≤ 3^k := Nat.pow_le_pow_of_le (by decide) hk
-    have h3' : (3:Nat)^1 = 3 := rfl
-    omega
-  exact Nat.mod_eq_of_lt h1
+theorem cMod_zero (k : Nat) (hk : 1 ≤ k) : cMod k 0 = 1 := rfl
 
 /-- The recursion is the LTE coefficient's own, reduced at every step. -/
 theorem cMod_eq (k : Nat) (hk : 1 ≤ k) :
     ∀ s : Nat, cMod k s = GSTCanonicalTailLTE.lteCoeff s % 3^k
   | 0 => by
-      rw [cMod_zero k hk]
-      simp [GSTCanonicalTailLTE.lteCoeff]
+      have h0 : GSTCanonicalTailLTE.lteCoeff 0 = 1 := rfl
+      rw [cMod_zero k hk, h0]
       exact (Nat.mod_eq_of_lt (by
         have h3 : (3:Nat)^1 ≤ 3^k := Nat.pow_le_pow_of_le (by decide) hk
         have h3' : (3:Nat)^1 = 3 := rfl
@@ -263,7 +298,6 @@ theorem cMod_eq (k : Nat) (hk : 1 ≤ k) :
       rw [Nat.add_mod, Nat.add_mod, hm, e1, e2]
 
 /-! ### The depth-1000 receipts — every one kernel-decided -/
-
 /-- **W1000** — the unit word at depth 1000 (the frozen diagonal
 `lteCoeff 999 % 3^1000`), certified by the cMod recursion receipt. -/
 def W1000 : Nat := 352400499455348293360821515217683393873704509414623219162195245597245281283509035360115774814242291196351849539196009553937738105917673424441226100917892634887047728817355323771583787046020218083096955606051520246582054422860433844015324244873757224680038096146300265785568110714375419790482057618372802767845477756855704517725649024995319069793142105505739544315234804050992321486201228188039072034354883559883759178553900800210513115032597782986126704031403757351372076840126
@@ -303,22 +337,16 @@ vanishes modulo `3^1000`. -/
 def negK1000 : Nat := 774575285232109887238907398683247621529653009528435438245397228009342543668304466705982179901996169798524015079708798724931197209453072055046086194264561606230637742498739660493714974276699262388548773338805741974407406848453748591366011120457127931952019971325924579058093111497083064724114046478065996161551428188830877097926481789946047734433321042143885547003309758630032910621106178916085888227951835663670592987277040239591327848364034875439664957506426720284185924904268
 
 theorem negK1000_add : (K1000 + negK1000) % 3^1000 = 0 := by decide
-
 /-- **π at head 1** — the depth-1000 3-adic ghost solution point. -/
 def pi1000Head1 : Nat := 455550686349329174864655170114509887193572114882988877783651136426507689814602929711232993940373902958417591984565445413174158431563431719273028959399330841065204885810317424397554449523103332827272334806005730642191433347061460633500056852238423205463737069017332412111233858453615839694592550787949537434447747639781950821695217347923827360457187876769144432379310563137598223823227526183064697445283754357733831052452797651420989921089008699563004481823645993246710957678875
-
 /-- **π at head 2** — the depth-1000 3-adic ghost solution point. -/
 def pi1000Head2 : Nat := 136526087466548462490402941545772152857491220237542317321905044843672835960901392716483807978751636118311168889422092101417119653673791383499971724534100075899772029121895188301393924769507403265995896273205719309975459845669172675634102584019718478975454166708740245164374605410148614665071055097833078707344067090733024545463952905901606986481054711394403317755311367645163537025348873450043506662615673051797069117628555063250651993813982523686344006140865266209235990453482
-
 /-- **π at head 4** — the depth-1000 3-adic ghost solution point. -/
 def pi1000Head4 : Nat := 820547709181793674632353744160441050150751463698797364063333229904831725600203218267763749906115164402008100396007967833853996679995129623819199980061592219596526540943371519987087649491280385417833419325194314686672460658507691197963760220636395700489394540217036255676203153720253060423493431972516297473966974556413754283229840420165054135447344784729820026116686218832140523368287084749020065685388570866013216686844172701260361788011096003943637420907476914903188911222697
-
 /-- **π at head 5** — the depth-1000 3-adic ghost solution point. -/
 def pi1000Head5 : Nat := 501523110299012962258101515591703315814670569053350803601587138321996871746501681273014563944492897561901677300864614522096957902105489288046142745196361454431093684254949283890927124737684455856556980792394303354456487157115403240097805952417690974001111637908444088729343900676785835393971936282399838746863294007364828006998575978142833761471211619355078911492687023339705836570408432015998874902720489560076454752019930113090023860736069828066976945224696187865713943997304
-
 /-- **π at head 7** — the depth-1000 3-adic ghost solution point. -/
 def pi1000Head7 : Nat := 1185544732014258174400052318206372213107930812514605850343015323383155761385803506824294505871856425845598608807450490254533834928426827528365371000723853598127848196076425615576620849459457438008394503844382898731153487969953921762427463589034368195515052011416740099241172448986890281152394313157083057513486201473045557744764463492406280910437501692690495619854061874526682822913346643314975433925493387374292602321235547751099733654933183308324270359991307836559666864766519
-
 /-- **π at head 8** — the depth-1000 3-adic ghost solution point. -/
 def pi1000Head8 : Nat := 866520133131477462025800089637634478771849917869159289881269231800320907532101969829545319910234159005492185712307136942776796150537187192592313765858622832962415339388003379480460324705861508447118065311582887398937514468561633804561509320815663469026769109108147932294313195943423056122872817466966598786382520923996631468533199050384060536461368527315754505230062679034248136115467990581954243142825306068355840386411305162929395727658157132447609884308527109522191897541126
 
@@ -378,22 +406,28 @@ theorem ghost_congruence_pow1000 (u : Nat) (hg : GhostRay u) :
   -- 2 * ((c 999 * u) % 3^1000) + 9 = 2 * ((c 1 * u) % 9) + 3^1000
   have hstep1 : (GSTTowerFire.c 999 * u) % 3^1000
       = (W1000 * u) % 3^1000 := by
-    rw [Nat.mul_mod, Nat.mul_mod, c999_mod, Nat.mod_eq_of_lt W1000_lt]
+    rw [Nat.mul_mod (GSTTowerFire.c 999) u (3^1000),
+      Nat.mul_mod W1000 u (3^1000), c999_mod,
+      Nat.mod_eq_of_lt W1000_lt]
   have h2 : (2 * W1000 * u) % 3^1000
       = (2 * ((GSTTowerFire.c 999 * u) % 3^1000)) % 3^1000 := by
     rw [Nat.mul_assoc,
-      <- (GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb 3^1000 2
+      <- (GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb (3^1000) 2
         (W1000 * u)),
       <- hstep1]
   have hB : (2 * W1000 * u + 9) % 3^1000
       = (2 * ((GSTTowerFire.c 999 * u) % 3^1000) + 9) % 3^1000 := by
-    rw [Nat.add_mod, Nat.add_mod, h2]
+    rw [Nat.add_mod (2 * W1000 * u) 9 (3^1000),
+      Nat.add_mod (2 * ((GSTTowerFire.c 999 * u) % 3^1000)) 9 (3^1000),
+      h2]
   have hhead : head9 u = (GSTTowerFire.c 1 * u) % 9 := rfl
   have hshape' : 2 * ((GSTTowerFire.c 999 * u) % 3^1000) + 9
       = 2 * head9 u + 3^1000 := by
     rw [hhead]
     exact hshape
-  rw [hB, hshape', Nat.add_mod, Nat.mod_self, Nat.add_zero,
+  rw [hB, hshape',
+    Nat.add_mod (2 * head9 u) (3^1000) (3^1000),
+    Nat.mod_self (3^1000), Nat.add_zero,
     Nat.mod_eq_of_lt (Nat.mod_lt (2 * head9 u) pow1000_pos),
     Nat.mod_eq_of_lt (by have := two_head_lt_pow u; omega)]
 
@@ -412,26 +446,29 @@ theorem pin_cancel_core (x π : Nat)
   -- multiply the shared congruence by the inverse
   have hMul : ((2 * W1000 * x + 9) * inv2W1000) % 3^1000
       = ((2 * W1000 * π + 9) * inv2W1000) % 3^1000 := by
-    rw [Nat.mul_mod, Nat.mul_mod, hEq]
+    rw [Nat.mul_mod (2 * W1000 * x + 9) inv2W1000 (3^1000), hEq,
+      <- Nat.mul_mod (2 * W1000 * π + 9) inv2W1000 (3^1000)]
   -- expand both sides through the receipts
   have hL : ((2 * W1000 * x + 9) * inv2W1000) % 3^1000
       = (x % 3^1000 + K1000) % 3^1000 := by
     have hring : (2 * W1000 * x + 9) * inv2W1000
         = x * (2 * W1000 * inv2W1000) + 9 * inv2W1000 := by ring
-    rw [hring, Nat.add_mod]
+    rw [hring,
+      Nat.add_mod (x * (2 * W1000 * inv2W1000)) (9 * inv2W1000) (3^1000)]
     have habs : (x * (2 * W1000 * inv2W1000)) % 3^1000
         = (x * ((2 * W1000 * inv2W1000) % 3^1000)) % 3^1000 :=
-      (GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb 3^1000 x
+      (GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb (3^1000) x
         (2 * W1000 * inv2W1000)).symm
     rw [habs, inv2W1000_receipt, Nat.mul_one, K1000_receipt]
   have hR : ((2 * W1000 * π + 9) * inv2W1000) % 3^1000
       = (π + K1000) % 3^1000 := by
     have hring : (2 * W1000 * π + 9) * inv2W1000
         = π * (2 * W1000 * inv2W1000) + 9 * inv2W1000 := by ring
-    rw [hring, Nat.add_mod]
+    rw [hring,
+      Nat.add_mod (π * (2 * W1000 * inv2W1000)) (9 * inv2W1000) (3^1000)]
     have habs : (π * (2 * W1000 * inv2W1000)) % 3^1000
         = (π * ((2 * W1000 * inv2W1000) % 3^1000)) % 3^1000 :=
-      (GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb 3^1000 π
+      (GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb (3^1000) π
         (2 * W1000 * inv2W1000)).symm
     rw [habs, inv2W1000_receipt, Nat.mul_one, K1000_receipt,
       Nat.mod_eq_of_lt hπlt]
@@ -440,15 +477,19 @@ theorem pin_cancel_core (x π : Nat)
   have hmodlt : ∀ n : Nat, (n % 3^1000) % 3^1000 = n % 3^1000 := fun n =>
     Nat.mod_eq_of_lt (Nat.mod_lt n pow1000_pos)
   calc x % 3^1000 = (x % 3^1000 + (K1000 + negK1000)) % 3^1000 := by
-        rw [Nat.add_mod, negK1000_add, Nat.add_zero]
+        rw [Nat.add_mod (x % 3^1000) (K1000 + negK1000) (3^1000),
+          negK1000_add, Nat.add_zero]
         exact ((hmodlt (x % 3^1000)).trans (hmodlt x)).symm
     _ = ((x % 3^1000 + K1000) % 3^1000 + negK1000 % 3^1000) % 3^1000 := by
-        rw [<- Nat.add_assoc, Nat.add_mod]
+        rw [<- Nat.add_assoc (x % 3^1000) K1000 negK1000,
+          Nat.add_mod (x % 3^1000 + K1000) negK1000 (3^1000)]
     _ = ((π + K1000) % 3^1000 + negK1000 % 3^1000) % 3^1000 := by rw [hMul]
     _ = (π + (K1000 + negK1000)) % 3^1000 := by
-        rw [<- Nat.add_mod, Nat.add_assoc]
+        rw [<- Nat.add_mod (π + K1000) negK1000 (3^1000),
+          Nat.add_assoc π K1000 negK1000]
     _ = π % 3^1000 := by
-        rw [Nat.add_mod, negK1000_add, Nat.add_zero, hmodlt π]
+        rw [Nat.add_mod π (K1000 + negK1000) (3^1000), negK1000_add,
+          Nat.add_zero, hmodlt π]
     _ = π := Nat.mod_eq_of_lt hπlt
 
 /-- **THE PIN THEOREM.**  Every three-free ghost ray's core is its
@@ -517,7 +558,7 @@ theorem head9_mod3 (u : Nat) : head9 u % 3 = u % 3 := by
       = (GSTTowerFire.c 1 * u) % 3 :=
     Nat.mod_mod_of_dvd (GSTTowerFire.c 1 * u) (by decide : (3:Nat) ∣ 9)
   have hmul : (GSTTowerFire.c 1 * u) % 3 = u % 3 := by
-    rw [Nat.mul_mod, GSTTowerFire.c_mod3]
+    rw [Nat.mul_mod (GSTTowerFire.c 1) u 3, GSTTowerFire.c_mod3]
     omega
   unfold head9
   omega
@@ -538,6 +579,7 @@ theorem ghost_ray_rider_wall (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GhostRay u)
   · rw [h5] at hhead; omega
   · have := pi1000_size_receipts.2.2.2.2.1; omega
   · rw [h8] at hhead; omega
+
 
 /-! ## §5 The mirror — three streams up to sign -/
 
@@ -581,14 +623,13 @@ theorem one_lt_cut (s : Nat) : 1 < 3^(s+1) := by
 /-- **THE TOWER SHEET LAW.**  Every sheet of the geometric mean is one
 modulo the cut modulus: `(4^(3^s))^j ≡ 1 [MOD 3^(s+1)]`. -/
 theorem tower_sheet_mod_one (s : Nat) : ∀ j : Nat,
-    ((4:ℕ)^(3^s))^j % 3^(s+1) = 1 := by
+    ((4:ℕ)^(3^s))^j % 3^(s+1) = 1 % 3^(s+1) := by
   intro j
   rw [Nat.pow_mod]
-  have h1 : (4:ℕ)^(3^s) % 3^(s+1) = 1 := by
+  have h1 : (4:ℕ)^(3^s) % 3^(s+1) = 1 % 3^(s+1) := by
     have hlte := GSTCanonicalTailLTE.pow4_three_power_lte_exact s
-    rw [hlte, Nat.add_mul_mod_self]
-    exact Nat.mod_eq_of_lt (one_lt_cut s)
-  rw [h1, Nat.one_pow]
+    rw [hlte, Nat.add_mul_mod_self_left]
+  rw [h1, Nat.mod_eq_of_lt (one_lt_cut s), Nat.one_pow]
   exact Nat.mod_eq_of_lt (one_lt_cut s)
 
 /-- **THE GEOMETRIC MEAN CONGRUENCE.**  The geometric mean of the
@@ -610,7 +651,10 @@ theorem omega_geo_sum_mod (s : Nat) : ∀ u : Nat,
         have hterm : (4^(3^s))^u = 4^(3^s * u) := by rw [Nat.pow_mul]
         rw [hterm]
       have hterm := tower_sheet_mod_one s u
-      rw [hstep, Nat.add_mod, ih, hterm, Nat.add_mod]
+      rw [hstep,
+        Nat.add_mod (GSTGraphV2OmegaWaveLaw.omegaGeoSum s u)
+          ((4^(3^s))^u) (3^(s+1)),
+        ih, hterm, <- Nat.add_mod u 1 (3^(s+1))]
 
 /-- **THE DIAGONAL CONGRUENCE.**  The cut word of `4^(3^s * u)` reads
 the sheet-local word: `omegaCutWord s u ≡ lteCoeff s * u [MOD 3^(s+1)]`
@@ -618,9 +662,19 @@ the sheet-local word: `omegaCutWord s u ≡ lteCoeff s * u [MOD 3^(s+1)]`
 modulus. -/
 theorem omega_cut_diagonal (s u : Nat) :
     GSTGraphV2OmegaWaveLaw.omegaCutWord s u % 3^(s+1)
-      = (GSTCanonicalTailLTE.lteCoeff s * u) % 3^(s+1) := by
+      = (GSTFourPowerDirectResidue.lteCoeff s * u) % 3^(s+1) := by
   unfold GSTGraphV2OmegaWaveLaw.omegaCutWord
-  rw [Nat.mul_mod, Nat.mul_mod, omega_geo_sum_mod s u]
+  have habs1 :
+      (GSTFourPowerDirectResidue.lteCoeff s
+        * GSTGraphV2OmegaWaveLaw.omegaGeoSum s u) % 3^(s+1)
+      = (GSTFourPowerDirectResidue.lteCoeff s
+        * (GSTGraphV2OmegaWaveLaw.omegaGeoSum s u % 3^(s+1))) % 3^(s+1) :=
+    (GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb (3^(s+1))
+      (GSTFourPowerDirectResidue.lteCoeff s)
+      (GSTGraphV2OmegaWaveLaw.omegaGeoSum s u)).symm
+  rw [habs1, omega_geo_sum_mod s u,
+    GSTGraphV2OmegaWaveLaw.omega_mul_mod_absorb (3^(s+1))
+      (GSTFourPowerDirectResidue.lteCoeff s) u]
 
 /-- **THE GHOST/TOWER-ONES EQUIVALENCE.**  A ghost ray is exactly the
 all-ones shape at every depth: the middle-third condition and the
@@ -673,7 +727,8 @@ theorem tower_candidate_wall
   have hg : GhostRay u := H K sigma u hK hKu hu hCant
   have hw := ghost_ray_wall u hu hg
   have h3pos : 0 < 3^sigma := Nat.pow_pos (by decide)
-  have hdom : u ≤ 3^sigma * u := Nat.mul_le_mul_right u h3pos
+  have h1le : 1 ≤ 3^sigma := by omega
+  have hdom : 1 * u ≤ 3^sigma * u := Nat.mul_le_mul_right u h1le
   omega
 
 /-- **THE RIDER-SHEET TOWER WALL.**  The same wall, sharpened on the
@@ -688,7 +743,8 @@ theorem tower_candidate_rider_wall
   have hg : GhostRay u := H K sigma u hK hKu hu hCant
   have hw := ghost_ray_rider_wall u hu hg hrider
   have h3pos : 0 < 3^sigma := Nat.pow_pos (by decide)
-  have hdom : u ≤ 3^sigma * u := Nat.mul_le_mul_right u h3pos
+  have h1le : 1 ≤ 3^sigma := by omega
+  have hdom : 1 * u ≤ 3^sigma * u := Nat.mul_le_mul_right u h1le
   omega
 
 /-! ## §7 Receipts — the classical three only, zero sorryAx -/
