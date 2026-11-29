@@ -163,30 +163,10 @@ theorem ghost_head_spectrum (u : Nat) (hfree : ¬ 3 ∣ u) :
       ∨ (GSTTowerFire.c 1 * u) % 9 = 8 := by
   have hlt : (GSTTowerFire.c 1 * u) % 9 < 9 := Nat.mod_lt _ (by decide)
   have hunit := GSTGhostRay.ghost_head_unit u hfree
-  rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 3 with h | h
-  · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 1 with h' | h'
-    · exact absurd (by
-        have hx0 : (GSTTowerFire.c 1 * u) % 9 = 0 := by omega
-        rw [hx0]
-        exact ⟨0, by omega⟩) hunit
-    · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 2 with h'' | h''
-      · exact Or.inl (by omega)
-      · exact Or.inr (Or.inl (by omega))
-  · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 6 with h2 | h2
-    · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 4 with h3 | h3
-      · exact absurd (by
-          have hx3 : (GSTTowerFire.c 1 * u) % 9 = 3 := by omega
-          rw [hx3]
-          exact ⟨1, by omega⟩) hunit
-      · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 5 with h4 | h4
-        · exact Or.inr (Or.inr (Or.inl (by omega)))
-        · exact Or.inr (Or.inr (Or.inr (Or.inl (by omega))))
-    · rcases Nat.lt_or_ge ((GSTTowerFire.c 1 * u) % 9) 7 with h5 | h5
-      · exact absurd (by
-          have hx6 : (GSTTowerFire.c 1 * u) % 9 = 6 := by omega
-          rw [hx6]
-          exact ⟨2, by omega⟩) hunit
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by omega)))))
+  have hmod3 : (GSTTowerFire.c 1 * u) % 9 % 3 ≠ 0 := by
+    intro h0
+    exact hunit (Nat.dvd_iff_mod_eq_zero.mpr h0)
+  omega
 
 /-- **THE THIN-NUMERATOR LAW.**  A natural ghost ray locks the
 LTE tower with a coefficient `3·m` where `m ∈ {±1, ±5, ±7}`: the
@@ -207,7 +187,7 @@ theorem ghost_lock_thin (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GhostRay u) :
     refine ⟨S, ?_⟩
     intro s hs
     have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
-        = (3 * (-7 : ℤ)) := by rw [h]; push_cast; ring
+        = (3 * (-7 : ℤ)) := by rw [h]; push_cast; try ring
     rw [<- hnum]
     exact hS s hs
   · refine ⟨-5, Or.inr (Or.inr (Or.inr (Or.inl rfl))), ?_⟩
@@ -216,7 +196,7 @@ theorem ghost_lock_thin (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GhostRay u) :
     refine ⟨S, ?_⟩
     intro s hs
     have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
-        = (3 * (-5 : ℤ)) := by rw [h]; push_cast; ring
+        = (3 * (-5 : ℤ)) := by rw [h]; push_cast; try ring
     rw [<- hnum]
     exact hS s hs
   · refine ⟨-1, Or.inr (Or.inl rfl), ?_⟩
@@ -225,7 +205,7 @@ theorem ghost_lock_thin (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GhostRay u) :
     refine ⟨S, ?_⟩
     intro s hs
     have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
-        = (3 * (-1 : ℤ)) := by rw [h]; push_cast; ring
+        = (3 * (-1 : ℤ)) := by rw [h]; push_cast; try ring
     rw [<- hnum]
     exact hS s hs
   · refine ⟨1, Or.inl rfl, ?_⟩
@@ -234,7 +214,7 @@ theorem ghost_lock_thin (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GhostRay u) :
     refine ⟨S, ?_⟩
     intro s hs
     have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
-        = (3 * (1 : ℤ)) := by rw [h]; push_cast; ring
+        = (3 * (1 : ℤ)) := by rw [h]; push_cast; try ring
     rw [<- hnum]
     exact hS s hs
   · refine ⟨5, Or.inr (Or.inr (Or.inl rfl)), ?_⟩
@@ -243,16 +223,16 @@ theorem ghost_lock_thin (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GhostRay u) :
     refine ⟨S, ?_⟩
     intro s hs
     have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
-        = (3 * (5 : ℤ)) := by rw [h]; push_cast; ring
+        = (3 * (5 : ℤ)) := by rw [h]; push_cast; try ring
     rw [<- hnum]
     exact hS s hs
-  · refine ⟨7, Or.inr (Or.inr (Or.inr (Or.inr rfl))), ?_⟩
+  · refine ⟨7, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))), ?_⟩
     intro q
     obtain ⟨S, hS⟩ := ghost_relative_precision u hg q
     refine ⟨S, ?_⟩
     intro s hs
     have hnum : ((6 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27))
-        = (3 * (7 : ℤ)) := by rw [h]; push_cast; ring
+        = (3 * (7 : ℤ)) := by rw [h]; push_cast; try ring
     rw [<- hnum]
     exact hS s hs
 
@@ -285,7 +265,6 @@ theorem cMod_eq (k : Nat) (hk : 1 ≤ k) :
         omega)).symm
   | s+1 => by
       rw [cMod_succ, GSTCanonicalTailLTE.lteCoeff]
-      simp only [GSTCanonicalTailLTE.lteCoeff]
       have ih := cMod_eq k hk s
       have hm : GSTCanonicalTailLTE.lteCoeff s % 3^k = cMod k s % 3^k :=
         by rw [ih]
@@ -648,8 +627,6 @@ theorem omega_geo_sum_mod (s : Nat) : ∀ u : Nat,
           = GSTGraphV2OmegaWaveLaw.omegaGeoSum s u + (4^(3^s))^u := by
         unfold GSTGraphV2OmegaWaveLaw.omegaGeoSum
         simp only [Finset.sum_range_succ]
-        have hterm : (4^(3^s))^u = 4^(3^s * u) := by rw [Nat.pow_mul]
-        rw [hterm]
       have hterm := tower_sheet_mod_one s u
       rw [hstep,
         Nat.add_mod (GSTGraphV2OmegaWaveLaw.omegaGeoSum s u)
