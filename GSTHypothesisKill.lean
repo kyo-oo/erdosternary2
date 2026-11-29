@@ -266,15 +266,26 @@ theorem cMod_eq (k : Nat) (hk : 1 ≤ k) :
   | s+1 => by
       rw [cMod_succ, GSTCanonicalTailLTE.lteCoeff]
       have ih := cMod_eq k hk s
-      have hm : GSTCanonicalTailLTE.lteCoeff s % 3^k = cMod k s % 3^k :=
-        by rw [ih]
-      have e1 : (3^(s+1) * (cMod k s)^2) % 3^k
-          = (3^(s+1) * (GSTCanonicalTailLTE.lteCoeff s)^2) % 3^k := by
-        rw [Nat.mul_mod, Nat.mul_mod, hm]
-      have e2 : (3^(2*s+1) * (cMod k s)^3) % 3^k
-          = (3^(2*s+1) * (GSTCanonicalTailLTE.lteCoeff s)^3) % 3^k := by
-        rw [Nat.mul_mod, Nat.mul_mod, hm]
-      rw [Nat.add_mod, Nat.add_mod, hm, e1, e2]
+      have hcm : cMod k s % 3^k = GSTCanonicalTailLTE.lteCoeff s % 3^k := by
+        rw [ih, Nat.mod_mod_eq]
+      have hsq : (cMod k s)^2 % 3^k
+          = (GSTCanonicalTailLTE.lteCoeff s)^2 % 3^k := by
+        rw [show (cMod k s)^2 = cMod k s * cMod k s from by ring,
+          show (GSTCanonicalTailLTE.lteCoeff s)^2
+            = GSTCanonicalTailLTE.lteCoeff s * GSTCanonicalTailLTE.lteCoeff s
+            from by ring]
+        exact Nat.ModEq.mul hcm hcm
+      have hcb : (cMod k s)^3 % 3^k
+          = (GSTCanonicalTailLTE.lteCoeff s)^3 % 3^k := by
+        rw [show (cMod k s)^3 = cMod k s * (cMod k s * cMod k s) from by ring,
+          show (GSTCanonicalTailLTE.lteCoeff s)^3
+            = GSTCanonicalTailLTE.lteCoeff s
+              * (GSTCanonicalTailLTE.lteCoeff s
+                * GSTCanonicalTailLTE.lteCoeff s) from by ring]
+        exact Nat.ModEq.mul hcm (Nat.ModEq.mul hcm hcm)
+      exact Nat.ModEq.add
+        (Nat.ModEq.add hcm (Nat.ModEq.mul rfl hsq))
+        (Nat.ModEq.mul rfl hcb)
 
 /-! ### The depth-1000 receipts — every one kernel-decided -/
 /-- **W1000** — the unit word at depth 1000 (the frozen diagonal
