@@ -1,0 +1,148 @@
+u* ladder verified (60 digits + 664 mod 2187), t=0.0s
+P1 max_k A(n,k)=depth(n): 300/300 EXACT; div3 chain depth(n)-v3(n)=depth(core): True
+P1 brute-force over E_k (n<=12, k<=10, 2^k e each): True
+P1 depth hist n<=300: {0: 100, 1: 67, 2: 45, 3: 30, 4: 20, 5: 12, 6: 11, 7: 5, 8: 3, 13: 1, 14: 1, 15: 1, 16: 2, 17: 2}
+P1 champions n<=300 (depth,n): [(17, 291), (17, 189), (16, 97), (16, 63), (15, 21), (14, 7), (13, 265), (8, 198)]
+P1 n=  1 depth= 1 A(k=0..20)=[0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+P1 n=  2 depth= 0 A(k=0..20)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+P1 n=  3 depth= 2 A(k=0..20)=[1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+P1 n=  4 depth= 3 A(k=0..20)=[0, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+P1 n=  5 depth= 0 A(k=0..20)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+P1 n=  6 depth= 1 A(k=0..20)=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+P1 n=  7 depth=14 A(k=0..20)=[0, 1, 3, 3, 5, 5, 12, 12, 12, 12, 12, 12, 12, 13, 14, 14, 14, 14, 14, 14, 14]
+P1 n=  8 depth= 0 A(k=0..20)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+P1 n=  9 depth= 3 A(k=0..20)=[2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+P1 n= 10 depth= 1 A(k=0..20)=[0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+P1 n= 13 depth= 2 A(k=0..20)=[0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+P1 n= 21 depth=15 A(k=0..20)=[1, 1, 2, 4, 4, 6, 6, 13, 13, 13, 13, 13, 13, 13, 14, 15, 15, 15, 15, 15, 15]
+P1 n= 63 depth=16 A(k=0..20)=[2, 2, 2, 3, 5, 5, 7, 7, 14, 14, 14, 14, 14, 14, 14, 15, 16, 16, 16, 16, 16]
+P1 n= 97 depth=16 A(k=0..20)=[0, 1, 2, 5, 5, 5, 6, 9, 9, 9, 10, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16]
+P1 n=189 depth=17 A(k=0..20)=[3, 3, 3, 3, 4, 6, 6, 8, 8, 15, 15, 15, 15, 15, 15, 15, 16, 17, 17, 17, 17]
+P1 n=265 depth=13 A(k=0..20)=[0, 3, 3, 3, 5, 5, 6, 8, 8, 9, 10, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13]
+P1 n=291 depth=17 A(k=0..20)=[1, 1, 2, 3, 6, 6, 6, 7, 10, 10, 10, 11, 16, 16, 16, 16, 16, 17, 17, 17, 17]
+P1 M-view n=7: max_k M(n,k)=14 (A-v3(n))
+P1 M-view n=21: max_k M(n,k)=14 (A-v3(n))
+P1 M-view n=63: max_k M(n,k)=14 (A-v3(n))
+P1 M-view n=189: max_k M(n,k)=14 (A-v3(n))
+=== depth pass n<=1e7 ===
+  n=1000000 t=0.9 dmax=31
+  n=2000000 t=1.7 dmax=32
+  n=3000000 t=2.5 dmax=33
+  n=4000000 t=3.3 dmax=45
+  n=5000000 t=4.1 dmax=45
+  n=6000000 t=4.9 dmax=45
+  n=7000000 t=5.7 dmax=45
+  n=8000000 t=6.5 dmax=45
+  n=9000000 t=7.3 dmax=45
+  n=10000000 t=8.0 dmax=45
+pass done t=8.0 Dmax(1e7)=45 champ=3495775 #records=19
+records: [(1, 1), (2, 3), (3, 4), (14, 7), (15, 21), (16, 63), (17, 189), (18, 567), (19, 679), (20, 2037), (22, 4111), (27, 5215), (28, 15645), (29, 46935), (30, 140805), (31, 422415), (32, 1267245), (33, 2729236), (45, 3495775)]
+=== PART 2: distribution vs Yaglom-geometric (1/3)(2/3)^w ===
+w= 0 count= 3333333 expect=3333333.3 ratio=1.000
+w= 1 count= 2222223 expect=2222222.2 ratio=1.000
+w= 2 count= 1481481 expect=1481481.5 ratio=1.000
+w= 3 count=  987654 expect= 987654.3 ratio=1.000
+w= 4 count=  658437 expect= 658436.2 ratio=1.000
+w= 5 count=  438957 expect= 438957.5 ratio=1.000
+w= 6 count=  292638 expect= 292638.3 ratio=1.000
+w= 7 count=  195094 expect= 195092.2 ratio=1.000
+w= 8 count=  130062 expect= 130061.5 ratio=1.000
+w= 9 count=   86707 expect=  86707.6 ratio=1.000
+w=10 count=   57801 expect=  57805.1 ratio=1.000
+w=11 count=   38533 expect=  38536.7 ratio=1.000
+w=12 count=   25686 expect=  25691.2 ratio=1.000
+w=13 count=   17120 expect=  17127.4 ratio=1.000
+w=14 count=   11422 expect=  11418.3 ratio=1.000
+w=15 count=    7627 expect=   7612.2 ratio=1.002
+w=16 count=    5100 expect=   5074.8 ratio=1.005
+w=17 count=    3394 expect=   3383.2 ratio=1.003
+w=18 count=    2227 expect=   2255.5 ratio=0.987
+w=19 count=    1481 expect=   1503.6 ratio=0.985
+w=20 count=     976 expect=   1002.4 ratio=0.974
+w=21 count=     676 expect=    668.3 ratio=1.012
+S(N)/N ledger (sum rule, c=3/5 target):
+  N=      100 S/N=0.60108 dev=+0.00108 Dmax=16 C(N)=13.137
+  N=     1000 S/N=0.60002 dev=+0.00002 Dmax=19 C(N)=4.926
+  N=    10000 S/N=0.60001 dev=+0.00001 Dmax=27 C(N)=5.682
+  N=   100000 S/N=0.60000 dev=+0.00000 Dmax=29 C(N)=2.273
+  N=  1000000 S/N=0.60000 dev=+0.00000 Dmax=31 C(N)=1.089
+  N= 10000000 S/N=0.60000 dev=-0.00000 Dmax=45 C(N)=8.397
+  N=3^1 =       3 S/N=0.7037037 block-exact-pred=0.7777778 ok=False
+  N=3^2 =       9 S/N=0.5970884 block-exact-pred=0.6790123 ok=False
+  N=3^3 =      27 S/N=0.5946838 block-exact-pred=0.6351166 ok=False
+  N=3^4 =      81 S/N=0.6003422 block-exact-pred=0.6156074 ok=False
+  N=3^5 =     243 S/N=0.6002931 block-exact-pred=0.6069366 ok=False
+  N=3^6 =     729 S/N=0.6002341 block-exact-pred=0.6030829 ok=False
+  N=3^7 =    2187 S/N=0.6000117 block-exact-pred=0.6013702 ok=False
+  N=3^8 =    6561 S/N=0.5999853 block-exact-pred=0.6006090 ok=False
+  N=3^9 =   19683 S/N=0.5999952 block-exact-pred=0.6002707 ok=False
+  N=3^10=   59049 S/N=0.5999985 block-exact-pred=0.6001203 ok=False
+  N=3^11=  177147 S/N=0.5999995 block-exact-pred=0.6000535 ok=False
+  N=3^12=  531441 S/N=0.5999998 block-exact-pred=0.6000238 ok=False
+  N=3^13= 1594323 S/N=0.5999999 block-exact-pred=0.6000106 ok=False
+dyadic shells: 2^12:0.6000 2^14:0.6000 2^16:0.6000 2^18:0.6000 2^20:0.6000 2^22:0.6000
+=== PART 3: conditional tails P_N(depth>=w) / (2/3)^w ===
+N=1000:w3:0.999 w6:0.991 w9:0.884 w12:2.076 w15:3.941 w18:4.434
+N=100000:w3:1.000 w6:1.000 w9:0.999 w12:1.004 w15:1.082 w18:1.123 w21:1.347 w24:1.178
+N=10000000:w3:1.000 w6:1.000 w9:1.000 w12:1.000 w15:1.001 w18:0.995 w21:1.021 w24:1.057
+=== PART 3: extremes / Gumbel ===
+N=      100 Dmax=16 log1.5N= 11.36 GumbelG=+1.88 C(N)=13.14
+N=     1000 Dmax=19 log1.5N= 17.04 GumbelG=+0.80 C(N)=4.93
+N=    10000 Dmax=27 log1.5N= 22.72 GumbelG=+1.74 C(N)=5.68
+N=   100000 Dmax=29 log1.5N= 28.39 GumbelG=+0.25 C(N)=2.27
+N=  1000000 Dmax=31 log1.5N= 34.07 GumbelG=-1.25 C(N)=1.09
+N= 10000000 Dmax=45 log1.5N= 39.75 GumbelG=+2.13 C(N)=8.40
+banked N=100000000 Dmax=48 GumbelG=+1.04
+banked N=10000000000 Dmax=58 GumbelG=+0.49
+banked N=100000000000 Dmax=61 GumbelG=-0.60
+record spikes (3/2)^w / m_w  [C(N) lower bounds at champion N]:
+  w=14 m=          7 spike=41.70
+  w=15 m=         21 spike=20.85
+  w=16 m=         63 spike=10.43
+  w=17 m=        189 spike=5.21
+  w=19 m=        679 spike=3.26
+  w=20 m=       2037 spike=1.63
+  w=22 m=       4111 spike=1.82
+  w=25 m=      10363 spike=2.44
+  w=27 m=       5215 spike=10.89
+  w=30 m=     140805 spike=1.36
+  w=31 m=     422415 spike=0.68
+  w=32 m=    1267245 spike=0.34
+  w=33 m=    2729236 spike=0.24
+  w=45 m=    3495775 spike=24.02
+  w=48 m=   94385925 spike=3.00
+  w=57 m= 1515312610 spike=7.19
+  w=58 m= 4545937830 spike=3.59
+  w=61 m=68728276381 spike=0.80
+sup spike (banked+session)=41.70 at w=14 m=7
+champion price band m_w/(3/2)^w: min=0.024 max=4.217 (no-arbitrage band)
+=== PART 4: identities ===
+ID1 #{n<=3^k: depth>=k}=2^k for k=1..12: True
+  mandate-form k=1: #{n<=3^(k+1): depth>=k}=6 vs 2^k=2 (3*2^k=6)
+  mandate-form k=2: #{n<=3^(k+1): depth>=k}=12 vs 2^k=4 (3*2^k=12)
+  mandate-form k=3: #{n<=3^(k+1): depth>=k}=24 vs 2^k=8 (3*2^k=24)
+  mandate-form k=4: #{n<=3^(k+1): depth>=k}=48 vs 2^k=16 (3*2^k=48)
+  mandate-form k=5: #{n<=3^(k+1): depth>=k}=96 vs 2^k=32 (3*2^k=96)
+  mandate-form k=6: #{n<=3^(k+1): depth>=k}=192 vs 2^k=64 (3*2^k=192)
+  mandate-form k=7: #{n<=3^(k+1): depth>=k}=384 vs 2^k=128 (3*2^k=384)
+  mandate-form k=8: #{n<=3^(k+1): depth>=k}=768 vs 2^k=256 (3*2^k=768)
+  mandate-form k=9: #{n<=3^(k+1): depth>=k}=1536 vs 2^k=512 (3*2^k=1536)
+  mandate-form k=10: #{n<=3^(k+1): depth>=k}=3072 vs 2^k=1024 (3*2^k=3072)
+Yaglom-exact #{n<=3^L: depth>=w}=2^w*3^(L-w), L=12,13 all w<=L: True
+empirical Markov P(depth>=k+s | depth>=k) vs (2/3)^s, N=1e7:
+  k= 2 s1:0.667(vs 0.667) s2:0.444(vs 0.444) s3:0.296(vs 0.296) s4:0.198(vs 0.198) s5:0.132(vs 0.132)
+  k= 5 s1:0.667(vs 0.667) s2:0.444(vs 0.444) s3:0.296(vs 0.296) s4:0.198(vs 0.198) s5:0.132(vs 0.132)
+  k= 8 s1:0.667(vs 0.667) s2:0.444(vs 0.444) s3:0.296(vs 0.296) s4:0.198(vs 0.198) s5:0.132(vs 0.132)
+  k=12 s1:0.667(vs 0.667) s2:0.445(vs 0.444) s3:0.296(vs 0.296) s4:0.198(vs 0.198) s5:0.131(vs 0.132)
+  k=16 s1:0.665(vs 0.667) s2:0.442(vs 0.444) s3:0.296(vs 0.296) s4:0.199(vs 0.198) s5:0.134(vs 0.132)
+cousin lemma (exactly 2 of {r, r+3^k, r+2*3^k} survive to k+1): 18915/18915 blocks, n<3^8, k<=7
+node-Markov r=0 k=6 s=4: survivors=16 vs 2^s=16
+node-Markov r=7 k=10 s=3: survivors=8 vs 2^s=8
+node-Markov r=7 k=5 s=4: survivors=16 vs 2^s=16
+node-Markov r=97 k=8 s=3: survivors=8 vs 2^s=8
+node-Markov r=189 k=7 s=3: survivors=8 vs 2^s=8
+node-Markov r=5215 k=12 s=3: survivors=8 vs 2^s=8
+node-Markov r=2037 k=14 s=3: survivors=8 vs 2^s=8
+=== C(N) exact scan N<=30000 ===
+sup_{N<=3e4, w} P_N(depth>=w)*(3/2)^w = 41.70 at N=7 w=14
+TOTAL t=8.5s

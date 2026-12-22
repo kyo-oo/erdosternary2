@@ -1,0 +1,62 @@
+[0] RECEIPTS: u*%9=7, u*%2187=664, 3u*=2*log(-2) mod 3^60: True
+[0] all 11 DOSSIER champions verified: D(j)=w (ladder to 3^130).
+
+[G] gamma-coupling det: rows=levels i=1..W, cols = random survivor basis of M_W (seed 12345)
+  W=2: v3=0 log3|D|=0.00 (tries=1)
+  W=3: v3=1 log3|D|=1.00 (tries=2)
+  W=4: v3=0 log3|D|=0.63 (tries=1)
+  W=5: v3=0 log3|D|=0.00 (tries=5)
+  W=6: v3=0 log3|D|=0.63 (tries=4)
+  W=7: v3=1 log3|D|=1.63 (tries=3)
+  W=8: v3=0 log3|D|=1.26 (tries=1)
+  -> entries are digits {0,1,2}: NO divisibility mechanism (v3 in {0,1,2}), size ~ W log W.
+
+[P] linear-form cluster P[i][k] = centered(U*a_k - C_i), C_i = u*j mod 3^i
+  j=2037 W=2: det=-585 v3=2 log3|D|=5.80
+  j=2037 W=3: det=0 v3=None log3|D|=0.00
+  j=2037 W=4: path degenerate (zero ternary digit repeat) -> det=0
+  LAW (exact): entry = 3^i*r_i - U*3^k*q_k = (row vector)_i - (col vector)_k
+  => rank <= 2 => det = 0 for W >= 3. THE LINEARITY COLLAPSE (measured: W=3,4 give 0).
+
+[L] full-grid lattice det: rows/cols = Cantor_w, entry = centered(U_p*a(c) - c')
+  w=2 n=4: det=0  (rows differ by subtracting the scalar c': rank<=2)
+  w=3 n=8: det=0  (rows differ by subtracting the scalar c': rank<=2)
+  w=4 n=16: det=0  (rows differ by subtracting the scalar c': rank<=2)
+  LAW: row_{c'} = row_0 - c'*(all-ones) => rank <= 2 => det = 0 for n >= 3 (all w).
+  And even mod-saved: min-assignment floor = 0 (complement pairing c'=repunit-c).
+  VERDICT P+L: linear forms CANNOT fill a Mahler determinant on any grid — the
+  port needs ORDERED nonlinear forms (Hermite powers / exp-window truncations).
+
+[H] Hermite cluster: det of [(j-a_k)^i], i=k=1..W (a_k = j mod 3^k, champion path)
+  j=2037: D(j)=20, log_3 j=6.94, distinct path nodes=3
+  j=2037 W=2: v3=4 minassign-floor=4 log3|D|=14.9 fact3free-corrected=14.2
+  j=2037 W=3: v3=11 minassign-floor=11 log3|D|=26.1 fact3free-corrected=24.8
+  j=140805: D(j)=30, log_3 j=10.79, distinct path nodes=1
+  j=5215: D(j)=27, log_3 j=7.79, distinct path nodes=2
+  j=5215 W=2: v3=5 minassign-floor=5 log3|D|=16.6 fact3free-corrected=16.0
+
+[T] subtree-Hermite (THE grid upgrade): grid = {c in Cantor_w : c = C_j mod 3^k}
+    minus the center, n = 2^(w-k)-1 points; det of [(c-C_j)^i], i=1..n (Vandermonde form)
+    Delta = (prod x_k) * prod_{k<l}(x_l - x_k); v3 vs log3|Delta| (exact)
+  w=4 k=1 n=7: v3(Delta)=44 minassign-floor=35 log3|Delta|=67.3 fact3free-corrected=51.0 deficit/pair=1.110
+  w=5 k=1 n=15: v3(Delta)=208 minassign-floor=155 log3|Delta|=388.6 fact3free-corrected=269.4 deficit/pair=1.720
+  w=5 k=2 n=7: v3(Delta)=72 minassign-floor=63 log3|Delta|=95.3 fact3free-corrected=79.0 deficit/pair=1.110
+  w=6 k=1 n=31: v3(Delta)=912 minassign-floor=651 log3|Delta|=2049.4 fact3free-corrected=1309.0 deficit/pair=2.446
+  w=6 k=2 n=15: v3(Delta)=328 minassign-floor=275 log3|Delta|=508.6 fact3free-corrected=389.4 deficit/pair=1.720
+  w=7 k=2 n=31: v3(Delta)=1408 minassign-floor=1147 log3|Delta|=2545.4 fact3free-corrected=1805.0 deficit/pair=2.446
+  w=8 k=2 n=63: v3(Delta)=5856 minassign-floor=4683 log3|Delta|=12227.5 fact3free-corrected=8111.8 deficit/pair=3.262
+  w=8 k=3 n=31: v3(Delta)=1904 minassign-floor=1643 log3|Delta|=3041.4 fact3free-corrected=2301.0 deficit/pair=2.446
+  w=10 k=4 n=63: v3(Delta)=9888 minassign-floor=8715 log3|Delta|=16259.5 fact3free-corrected=12143.8 deficit/pair=3.262
+  w=12 k=6 n=63: v3(Delta)=13920 minassign-floor=12747 log3|Delta|=20291.5 fact3free-corrected=16175.8 deficit/pair=3.262
+  bareiss vs Vandermonde-product cross-check (w=6,k=2): MATCH
+
+[V] self-duality: v3(VdM) exact vs log3|VdM| on full Cantor_w grid
+  w=2 n=4 pairs=6: v3(VdM)=2 (=2^3-(w+1)*2^1 EXACT) log3|VdM|=3.9 excess/pair=0.315
+  w=3 n=8 pairs=28: v3(VdM)=16 (=2^5-(w+1)*2^2 EXACT) log3|VdM|=39.3 excess/pair=0.832
+  w=4 n=16 pairs=120: v3(VdM)=88 (=2^7-(w+1)*2^3 EXACT) log3|VdM|=268.6 excess/pair=1.505
+  w=5 n=32 pairs=496: v3(VdM)=416 (=2^9-(w+1)*2^4 EXACT) log3|VdM|=1553.4 excess/pair=2.293
+  w=6 n=64 pairs=2016: v3(VdM)=1824 (=2^11-(w+1)*2^5 EXACT) log3|VdM|=8195.5 excess/pair=3.160
+  w=7 n=128 pairs=8128: v3(VdM)=7680 (=2^13-(w+1)*2^6 EXACT) log3|VdM|=40841.5 excess/pair=4.080
+  w=8 n=256 pairs=32640: v3(VdM)=31616 (=2^15-(w+1)*2^7 EXACT) log3|VdM|=195868.8 excess/pair=5.032
+
+DONE — constants extracted into M01.md

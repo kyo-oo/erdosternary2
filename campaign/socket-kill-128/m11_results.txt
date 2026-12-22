@@ -1,0 +1,53 @@
+[0] u* receipts OK: 60 digits, =7[9], =664[2187], =235352482[3^20] (DOSSIER typo fixed, dual-engine), u*^-1=22[27]
+[0b] banked death levels reproduce: D(7)=14 D(679)=19 D(2037)=20 D(4111)=22 D(5215)=27 D(3495775)=45
+[0c] forced Dirichlet tier: depth(3^k * u*) = k+1 exactly (k<=13); depth(u*)=1
+[1] depth pass n<=1e7 done 14.0s (max depth seen: 45)
+
+[2] APPROXIMATION PROFILE n<=500 (v_3(n*u* - E) = clean depth)
+   n=   7 depth=14  best e (base3, MSB..LSB) = 11000000101011
+   n=  21 depth=15  best e (base3, MSB..LSB) = 110000001010110
+   n=  63 depth=16  best e (base3, MSB..LSB) = 1100000010101100
+   n=  97 depth=16  best e (base3, MSB..LSB) = 1000011001100111
+   n= 189 depth=17  best e (base3, MSB..LSB) = 11000000101011000
+   n= 265 depth=13  best e (base3, MSB..LSB) = 0011101101001
+   n= 291 depth=17  best e (base3, MSB..LSB) = 10000110011001110
+   n= 466 depth=15  best e (base3, MSB..LSB) = 101110111110011
+   max depth over n<=500: 17 ; counts n<=500 with depth>=k:
+   k1:333 k2:222 k3:148 k4:98 k5:65 k6:44 k7:29 k8:17 k9:11 k10:9 k11:8 k12:8 k13:8 k14:7 k15:6 k16:4 k17:2
+[2b] DOSSIER exact-champion table w=20..30 reproduced EXACTLY: True
+    exact champions w=31..45 (NEW data): {31: 422415, 32: 1267245, 33: 2729236, 34: 6691891, 37: 7184974, 45: 3495775}
+[2c] socket-file >=-champion chain (7,21,63,189,567,679,2037,4111,5215,3495775) reproduced: True
+    >=-champions w=28..45: {28: 15645, 29: 46935, 30: 140805, 31: 422415, 32: 1267245, 33: 2729236, 34: 3495775, 35: 3495775, 36: 3495775, 37: 3495775, 38: 3495775, 39: 3495775, 40: 3495775, 41: 3495775, 42: 3495775, 43: 3495775, 44: 3495775, 45: 3495775}
+[2d] div3_chain D(3j)=D(j)+1 spot-verified on champion engine
+
+[3] DIRICHLET FACE: W(N)=max_{n<=N} depth, dist = 3^-W
+   N=3^k: k=1:W=2 k=2:W=14 k=3:W=15 k=4:W=16 k=5:W=17 k=6:W=19 k=7:W=20 k=8:W=27 k=9:W=28 k=10:W=29 k=11:W=30 k=12:W=31
+   decades: 1e2:W=16 1e3:W=19 1e4:W=27 1e5:W=29 1e6:W=31 1e7:W=45
+   fit W(N) = 2.2707*lnN + 4.30 over N=1e2..1e7 ; with banked anchors 1e8/1e10/1e11: W = 2.2979*lnN + 4.19  [1/ln(3/2) = 2.4663]
+   per-point restricted exponent a(N) = W*ln3/lnN: 3.82 3.02 3.22 2.77 2.47 3.07 | banked: 2.86 2.77 2.65
+   power-law exponent a: decades-only 2.4947 ; decades+anchors 2.5245  [log_{3/2}3 = 2.7095; mandate's 1.71 is an arithmetic slip]
+   banked anchors: W(1e8)=48 (pred 45.4), W(1e10)=58 (pred 56.8), W(1e11)=61 (pred 62.5)
+   champion trend (record envelope, incl. banked w=46..61): slope ln m_w = 0.4228*w over w=20..61 (base 1.526); c_w = m_w/(3/2)^w meanders:
+   w15:c=0.05 w18:c=0.38 w21:c=0.82 w29:c=0.37 w32:c=2.94 w46:c=0.08 w58:c=0.28
+   depth gaps: no n<=1e7 with depth in {35,36,38..44} (exact champions jump 34->37->45); forced floor: W(N)>=floor(log_3 N)+1 via n=3^k (exponent a=1, witness e=0)
+
+[3b] EXACT CENSUS on full periods: #{n<3^L : n*u* clean at L} = 2^L? (n=0 counts: 0 in E)
+   verified L=1..12: exact 2^L every time -> digit-level density (2/3)^L is a THEOREM on full periods
+   dist(3^k) = 3^-W: k1:3^-2 k2:3^-14 k3:3^-15 k4:3^-16 k5:3^-17 k6:3^-19 k7:3^-20 k8:3^-27 k9:3^-28 k10:3^-29 k11:3^-30 k12:3^-31
+
+[4] CORRELATION STRUCTURE, n<=1e4, levels 0..19
+   marginal P(digit_w clean): 0.667 0.667 0.667 0.666 0.667 0.667 0.667 0.667 0.667 0.667 0.668 0.668 ... (Haar: 0.667)
+   max |corr(C_w, C_v)| over 190 pairs = 0.0523 at (w,v)=(9,17); z = 5.23 (SE=0.0100)
+   full period n<3^9: all 36 pairs (w,v<=8) corr = 0 to 1e-12 (violations: 0); marginals = 2/3 exactly: True
+   survival |S_L|, n<=1e4: L6:877(exp 877.9) L7:583(exp 585.3) L8:386(exp 390.2) L9:259(exp 260.1) L10:174(exp 173.4) L11:118(exp 115.6) L12:78(exp 77.1)
+   conditional p_L = P(survive L+1 | survived L): 0.667 0.667 0.667 0.667 0.666 0.666 0.665 0.662 0.671 0.672 0.678 0.661
+   p_L over n<=1e7: 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.667 0.666 0.665
+   p_L over n<=1e7 (17..33): 0.665 0.669 0.671 0.677 0.670 0.677 0.677 0.666 0.648 0.638 0.659 0.649 0.595 0.545 0.500 0.667 0.625
+   |S_L| n<=1e7: L28:114(exp 117.3) L29:74(exp 78.2) L30:44(exp 52.2) L31:24(exp 34.8) L32:12(exp 23.2) L33:8(exp 15.5) L34:5(exp 10.3) L35:2(exp 6.9) L36:2(exp 4.6) L37:2(exp 3.1) L38:1(exp 2.0) L39:1(exp 1.4)
+   raw S-corr vs NESTED-independent prediction (bias beyond nesting = ridable):
+   (1,2):obs 0.632 vs nest-pred 0.632; (2,3):obs 0.726 vs nest-pred 0.726; (3,4):obs 0.765 vs nest-pred 0.765; (4,5):obs 0.784 vs nest-pred 0.784; (5,6):obs 0.796 vs nest-pred 0.796; (2,4):obs 0.555 vs nest-pred 0.555; (3,6):obs 0.478 vs nest-pred 0.478; (4,8):obs 0.404 vs nest-pred 0.404
+
+[5] DIRICHLET-FOR-E SHARPNESS: alpha = -1
+   champion law verified w=1..14: m_w(-1) = (3^w+1)/2 EXACTLY
+   W_-(3^k) = k exactly for k<=12  =>  min dist = 3^-floor(log_3(2N-1)) ~ 1/(2N): exponent EXACTLY 1
+   no n<=1e5 with depth_-(n) > 11 (cap 62): -n never in E (negatives have eventually-all-2 digits)

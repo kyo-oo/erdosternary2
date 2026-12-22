@@ -1,0 +1,847 @@
+
+=== A1 nested Vandermonde, chD8 j=129 (D=8) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3          4       5.2619      1.315
+    4         10      14.8584      1.486
+    5         20      31.8128      1.591
+    6         35      58.1324      1.661
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+  fit v3 = 8.4000*W + -19.600 (r2=0.9260) | fit log3 = 14.0816*W + -34.113 (r2=0.9122)
+  local slope at top: dv=15.000 ds=26.320 | VERDICT: size wins (c'<c)
+
+=== A1 nested Vandermonde, chD9 j=387 (D=9) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD10 j=346 (D=10) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD11 j=1038 (D=11) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD12 j=817 (D=12) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD13 j=265 (D=13) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD14 j=7 (D=14) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD15 j=21 (D=15) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3          4       5.2619      1.315
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD16 j=63 (D=16) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD17 j=189 (D=17) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, chD18 j=567 (D=18) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier20 j=2037 (D=20) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier21 j=6111 (D=21) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier22 j=4111 (D=22) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier23 j=12333 (D=23) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3          4       5.2619      1.315
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier24 j=36999 (D=24) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier25 j=10363 (D=25) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier26 j=31089 (D=26) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier27 j=5215 (D=27) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier28 j=15645 (D=28) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier29 j=46935 (D=29) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, dossier30 j=140805 (D=30) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, deep3495775 j=3495775 (D=45) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, deep94385925 j=94385925 (D=48) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, deep1515312610 j=1515312610 (D=57) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A1 nested Vandermonde, deep68728276381 j=68728276381 (D=61) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== A2 cross-champion Vandermonde at level w (DOSSIER champs) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3          1       3.0959      3.096
+    4          4      12.7256      3.181
+    5          9      31.0385      3.449
+    6         10      65.9703      6.597
+    7         17     107.4262      6.319
+    8         20     165.9362      8.297
+    9         32     250.6070      7.831
+   10         45     369.6115      8.214
+  fit v3 = 5.1500*W + -15.456 (r2=0.8889) | fit log3 = 43.3298*W + -148.044 (r2=0.8585)
+  local slope at top: dv=13.000 ds=119.005 | VERDICT: size wins (c'<c)
+
+=== A3 Hankel digit determinant, deep45 j=3495775 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.0000        inf
+    3          0       0.6309        inf
+    4          0       0.6309        inf
+    5          0       0.0000        inf
+    6          0       1.4650        inf
+    7          1       1.6309      1.631
+    8          0       1.8928        inf
+    9          0       0.6309        inf
+   10          0       0.0000        inf
+   11          0       0.6309        inf
+   12          0       2.0959        inf
+   13          0       2.5789        inf
+   14          0       2.4022        inf
+   15          0       2.1827        inf
+   16          0       3.5046        inf
+  fit v3 = -0.0071*W + 0.131 (r2=0.0153) | fit log3 = 0.1822*W + -0.288 (r2=0.5656)
+  local slope at top: dv=0.000 ds=1.322 | VERDICT: size wins (c'<c)
+
+=== A3 Toeplitz digit determinant, deep45 j=3495775 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.0000        inf
+    3          0       0.6309        inf
+    4          0       0.6309        inf
+    5          0       0.0000        inf
+    6          0       1.4650        inf
+    7          1       1.6309      1.631
+    8          0       1.8928        inf
+    9          0       0.6309        inf
+   10          0       0.0000        inf
+   11          0       0.6309        inf
+   12          0       2.0959        inf
+   13          0       2.5789        inf
+   14          0       2.4022        inf
+   15          0       2.1827        inf
+   16          0       3.5046        inf
+  fit v3 = -0.0071*W + 0.131 (r2=0.0153) | fit log3 = 0.1822*W + -0.288 (r2=0.5656)
+  local slope at top: dv=0.000 ds=1.322 | VERDICT: size wins (c'<c)
+
+=== A3 Hankel digit determinant, dossier20 j=2037 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.0000        inf
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5          0       0.0000        inf
+    6          0       1.4650        inf
+    7          0       0.0000        inf
+    8          0       0.0000        inf
+    9          1       1.0000      1.000
+   10          0       1.7712        inf
+  fit v3 = 0.0526*W + -0.211 (r2=0.1404) | fit log3 = 0.1625*W + -0.486 (r2=0.3085)
+  local slope at top: dv=-1.000 ds=0.771 | VERDICT: size wins (c'<c)
+
+=== A3 Toeplitz digit determinant, dossier20 j=2037 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.0000        inf
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5          0       0.0000        inf
+    6          0       1.4650        inf
+    7          0       0.0000        inf
+    8          0       0.0000        inf
+    9          1       1.0000      1.000
+   10          0       1.7712        inf
+  fit v3 = 0.0526*W + -0.211 (r2=0.1404) | fit log3 = 0.1625*W + -0.486 (r2=0.3085)
+  local slope at top: dv=-1.000 ds=0.771 | VERDICT: size wins (c'<c)
+
+=== A3 Hankel digit determinant, dossier30 j=140805 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4          0       0.0000        inf
+    5   VANISHES (Delta = 0)
+    6          0       1.2619        inf
+    7          0       1.2619        inf
+    8          0       1.2619        inf
+    9          0       1.4650        inf
+   10          0       0.0000        inf
+   11          1       1.6309      1.631
+   12          4       4.6309      1.158
+   13          1       4.5046      4.505
+   14          0       2.5237        inf
+   15          2       6.4165      3.208
+  fit v3 = 0.1880*W + -1.135 (r2=0.2640) | fit log3 = 0.4634*W + -2.323 (r2=0.6148)
+  local slope at top: dv=2.000 ds=3.893 | VERDICT: size wins (c'<c)
+
+=== A3 Toeplitz digit determinant, dossier30 j=140805 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4          0       0.0000        inf
+    5   VANISHES (Delta = 0)
+    6          0       1.2619        inf
+    7          0       1.2619        inf
+    8          0       1.2619        inf
+    9          0       1.4650        inf
+   10          0       0.0000        inf
+   11          1       1.6309      1.631
+   12          4       4.6309      1.158
+   13          1       4.5046      4.505
+   14          0       2.5237        inf
+   15          2       6.4165      3.208
+  fit v3 = 0.1880*W + -1.135 (r2=0.2640) | fit log3 = 0.4634*W + -2.323 (r2=0.6148)
+  local slope at top: dv=2.000 ds=3.893 | VERDICT: size wins (c'<c)
+
+=== A3 Hankel digit determinant, deep61 j=68728276381 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3          0       0.0000        inf
+    4   VANISHES (Delta = 0)
+    5          0       0.0000        inf
+    6          0       0.6309        inf
+    7          0       1.4650        inf
+    8          0       1.8928        inf
+    9          0       2.6801        inf
+   10          0       3.8273        inf
+   11          0       4.2187        inf
+   12          1       5.4376      5.438
+   13          1       6.0295      6.029
+   14          0       5.1979        inf
+   15          0       3.6476        inf
+   16          0       3.8273        inf
+  fit v3 = 0.0264*W + -0.109 (r2=0.0805) | fit log3 = 0.4349*W + -1.327 (r2=0.7299)
+  local slope at top: dv=0.000 ds=0.180 | VERDICT: size wins (c'<c)
+
+=== A3 Toeplitz digit determinant, deep61 j=68728276381 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3          0       0.0000        inf
+    4   VANISHES (Delta = 0)
+    5          0       0.0000        inf
+    6          0       0.6309        inf
+    7          0       1.4650        inf
+    8          0       1.8928        inf
+    9          0       2.6801        inf
+   10          0       3.8273        inf
+   11          0       4.2187        inf
+   12          1       5.4376      5.438
+   13          1       6.0295      6.029
+   14          0       5.1979        inf
+   15          0       3.6476        inf
+   16          0       3.8273        inf
+  fit v3 = 0.0264*W + -0.109 (r2=0.0805) | fit log3 = 0.4349*W + -1.327 (r2=0.7299)
+  local slope at top: dv=0.000 ds=0.180 | VERDICT: size wins (c'<c)
+
+=== CARRIER (b): Vandermonde of champion sequence chD[1..W] ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.6309        inf
+    3          1       1.6309      1.631
+    4          3       7.7064      2.569
+    5          5      20.1727      4.035
+    6          8      32.7531      4.094
+    7         11      50.5160      4.592
+    8         16      80.4980      5.031
+    9         22     123.2207      5.601
+   10         30     168.4157      5.614
+   11         39     230.6100      5.913
+   12         45     295.1815      6.560
+   13         59     354.9356      6.016
+   14         70     401.6340      5.738
+   15         81     451.5375      5.575
+   16         93     513.8261      5.525
+   17        104     589.4771      5.668
+   18        118     683.2418      5.790
+   19        131     783.7584      5.983
+   20        149     913.0165      6.128
+   21        170    1070.6253      6.298
+   22        184    1227.2952      6.670
+   23        205    1414.4269      6.900
+   24        231    1633.8330      7.073
+   25        249    1833.2771      7.363
+   26        274    2065.8116      7.539
+   27        294    2267.4224      7.712
+   28        324    2501.1500      7.720
+   29        357    2771.5745      7.764
+   30        385    3083.2348      8.008
+   31        417    3436.2039      8.240
+   32        452    3832.1213      8.478
+   33        479    4262.9512      8.900
+  fit v3 = 15.1404*W + -108.519 (r2=0.9197) | fit log3 = 123.2892*W + -998.101 (r2=0.8568)
+  local slope at top: dv=27.000 ds=430.830 | VERDICT: size wins (c'<c)
+
+=== CARRIER (b'): Vandermonde of residue-champion sequence chR[1..W] ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.6309        inf
+    3          1       1.6309      1.631
+    4          3       5.5237      1.841
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+   17   VANISHES (Delta = 0)
+   18   VANISHES (Delta = 0)
+   19   VANISHES (Delta = 0)
+   20   VANISHES (Delta = 0)
+   21   VANISHES (Delta = 0)
+   22   VANISHES (Delta = 0)
+   23   VANISHES (Delta = 0)
+   24   VANISHES (Delta = 0)
+   25   VANISHES (Delta = 0)
+   26   VANISHES (Delta = 0)
+   27   VANISHES (Delta = 0)
+   28   VANISHES (Delta = 0)
+   29   VANISHES (Delta = 0)
+   30   VANISHES (Delta = 0)
+   31   VANISHES (Delta = 0)
+   32   VANISHES (Delta = 0)
+   33   VANISHES (Delta = 0)
+   34   VANISHES (Delta = 0)
+   35   VANISHES (Delta = 0)
+   36   VANISHES (Delta = 0)
+   37   VANISHES (Delta = 0)
+   38   VANISHES (Delta = 0)
+   39   VANISHES (Delta = 0)
+   40   VANISHES (Delta = 0)
+   41   VANISHES (Delta = 0)
+   42   VANISHES (Delta = 0)
+   43   VANISHES (Delta = 0)
+   44   VANISHES (Delta = 0)
+   45   VANISHES (Delta = 0)
+  fit v3 = 1.5000*W + -3.167 (r2=0.9643) | fit log3 = 2.4464*W + -4.744 (r2=0.8956)
+  local slope at top: dv=2.000 ds=3.893 | VERDICT: size wins (c'<c)
+
+=== CARRIER (c): gamma-matrix det, champion j=3495775 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.6309        inf
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== CARRIER (c): gamma-matrix det, champion j=2037 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2   VANISHES (Delta = 0)
+    3   VANISHES (Delta = 0)
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== CARRIER (c): gamma-matrix det, champion j=68728276381 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       0.6309        inf
+    3          0       0.6309        inf
+    4   VANISHES (Delta = 0)
+    5   VANISHES (Delta = 0)
+    6   VANISHES (Delta = 0)
+    7   VANISHES (Delta = 0)
+    8   VANISHES (Delta = 0)
+    9   VANISHES (Delta = 0)
+   10   VANISHES (Delta = 0)
+   11   VANISHES (Delta = 0)
+   12   VANISHES (Delta = 0)
+   13   VANISHES (Delta = 0)
+   14   VANISHES (Delta = 0)
+   15   VANISHES (Delta = 0)
+   16   VANISHES (Delta = 0)
+  (insufficient nonzero rows)
+
+=== CARRIER (c'): gamma-family matrix (rows=champions, cols=levels) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       1.2619        inf
+    3          0       1.8928        inf
+    4          0       2.5237        inf
+    5          1       3.5237      3.524
+    6          3       4.2619      1.421
+    7          3       4.2619      1.421
+    8          3       3.6309      1.210
+    9          0       3.9177        inf
+   10          2       4.9656      2.483
+   11          1       5.4582      5.458
+   12          0       8.6391        inf
+   13          0       9.0576        inf
+   14          0      10.1092        inf
+   15          1      11.6173     11.617
+   16          3      12.9572      4.319
+   17          0      14.1865        inf
+   18          0      14.8778        inf
+   19          1      16.1080     16.108
+  fit v3 = -0.0165*W + 1.173 (r2=0.0051) | fit log3 = 0.8787*W + -1.824 (r2=0.9338)
+  local slope at top: dv=1.000 ds=1.230 | VERDICT: size wins (c'<c)
+
+=== CARRIER (c''): gamma-stream Hankel, j=3495775 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          1       1.0000      1.000
+    3          1       1.0000      1.000
+    4          0       1.2619        inf
+    5          0       1.7712        inf
+    6          0       2.5237        inf
+    7          0       2.9299        inf
+    8          0       5.0474        inf
+    9          0       6.0283        inf
+   10          4       7.2868      1.822
+   11          0       8.0630        inf
+   12          0       8.3421        inf
+   13          0       8.0657        inf
+   14          0       8.1654        inf
+  fit v3 = -0.0165*W + 0.593 (r2=0.0032) | fit log3 = 0.7590*W + -1.342 (r2=0.9351)
+  local slope at top: dv=0.000 ds=0.100 | VERDICT: size wins (c'<c)
+
+=== CARRIER (c''): gamma-stream Hankel, j=2037 ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          0       1.2619        inf
+    3          0       0.0000        inf
+    4          0       1.2619        inf
+    5          0       3.4445        inf
+    6          0       3.8801        inf
+    7          0       3.3578        inf
+    8          0       0.0000        inf
+    9          0       3.9772        inf
+   10          1       3.8136      3.814
+  fit v3 = 0.0667*W + -0.289 (r2=0.3000) | fit log3 = 0.3255*W + 0.380 (r2=0.2793)
+  local slope at top: dv=1.000 ds=-0.164 | VERDICT: size wins (c'<c)
+
+=== CARRIER 3: Vandermonde of all M_w = u*^-1 E_w points (w<=10) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          2       6.2950      3.147
+    3         16      52.0175      3.251
+    4         88     330.8347      3.759
+    5        416    1850.8858      4.449
+    6       1824    9471.3710      5.193
+    7       7680   46049.0657      5.996
+    8      31616  217047.2414      6.865
+    9     128512  999738.8130      7.779
+   10     518656 4524138.7394      8.723
+  fit v3 = 42173.7333*W + -176507.956 (r2=0.4563) | fit log3 = 359553.6860*W + -1513023.753 (r2=0.4362)
+  local slope at top: dv=390144.000 ds=3524399.926 | VERDICT: size wins (c'<c)
+
+=== CARRIER 3: Vandermonde of all E_w points (w<=10) ===
+    w  v3(Delta)  log3|Delta|    log3/v3
+    2          2       3.8928      1.946
+    3         16      39.3021      2.456
+    4         88     268.6457      3.053
+    5        416    1553.4462      3.734
+    6       1824    8195.5066      4.493
+    7       7680   40841.4679      5.318
+    8      31616  195868.7533      6.195
+    9     128512  914016.7760      7.112
+   10     518656 4179294.6296      8.058
+  fit v3 = 42173.7333*W + -176507.956 (r2=0.4563) | fit log3 = 331493.0601*W + -1395615.869 (r2=0.4345)
+  local slope at top: dv=390144.000 ds=3265277.854 | VERDICT: size wins (c'<c)
+
+all determinant dual-checks passed unless '!!!' lines above

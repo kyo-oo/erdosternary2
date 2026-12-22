@@ -1,0 +1,83 @@
+[R] u* mod 3^20 = 235352482 OK
+[R] census |E_w|=|M_w|=2^w, w=1..8: True
+[R] M_8 head: [0, 7, 21, 63, 97, 129, 178, 189, 198, 265]
+
+=== (1) FAMILY SCAN: deficit D = log3|det| - v3(det); Theorem-B needs 3^v3 > |det| ===
+grid  n    v3(dV)   log3|dV|    D_raw    D_bin(a=1)  int?    D_a=2   int?   D_half  int?
+E_2     4        2        3.9        1.9        0.6   True      -0.6  False       0.6 True
+M_2     4        2        6.3        4.3        3.0   True       1.8   True       3.0 True
+E_3     8       16       39.3       23.3        7.0   True      -9.2  False       8.3 True
+M_3     8       16       52.0       36.0       19.8   True       3.5  False      21.0 True
+E_4    16       88      268.6      180.6       61.4   True     -57.9  False      77.6 True
+M_4    16       88      330.8      242.8      123.5   True       4.2  False     139.8 True
+E_5    32      416     1553.4     1137.4      397.0   True    -343.5  False     516.3 True
+M_5    32      416     1850.9     1434.9      694.4   True     -46.1  False     813.7 True
+E_6    64     1824     8195.5     6371.5     2255.8   True   -1859.8  False    2996.3 True
+M_6    64     1824     9471.4     7647.4     3531.7   True    -584.0  False    4272.2 True
+E_7   128     7680    40841.5    33161.5    11862.9   True   -9435.7  False   15978.6 True
+M_7   128     7680    46049.1    38369.1    17070.5   True   -4228.1  False   21186.2 True
+E_8   256    31616   195868.8   164252.8    59077.8   True  -46097.1  False   80376.4 True
+M_8   256    31616   217047.2   185431.2    80256.3   True  -24918.6  False  101554.9 True
+
+=== (1b) M01 T-CONTINUITY: rooted cols j=1..n on E_w\{0}, maximal factorial ===
+  w=3 n=7: D_root_bin =      7.0   vs M01 T: 7.0
+  w=4 n=15: D_root_bin =     61.4   vs M01 T: 61.4
+  w=5 n=31: D_root_bin =    397.0   vs M01 T: 397.0
+  w=6 n=63: D_root_bin =   2255.8   vs M01 T: 2255.8
+
+=== (2) CHAMPION LITERAL GRID (DOSSIER champions w=20..27) ===
+  n=8 v3=20 log3|det|=231.8 D_raw=211.8 D_bin=195.5
+  pairwise v3: [1, 0, 2, 1, 0, 3, 0, 0, 1, 3, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0, 2, 0]
+
+=== (3) RIDER GRID (SLOT-1 m=+-1,+-5,+-7): nodes x_m = m*u* - cleanprefix ===
+  m=+1: first-2-digit depth d= 1  v3(x)=1
+  m=-1: first-2-digit depth d= 0  v3(x)=0
+  m=+5: first-2-digit depth d= 0  v3(x)=0
+  m=-5: first-2-digit depth d= 7  v3(x)=7
+  m=+7: first-2-digit depth d=14  v3(x)=14
+  m=-7: first-2-digit depth d= 0  v3(x)=0
+  6x6 plain:  v3=12 D_raw=353.4 D_bin=346.8
+  6x6 rooted: v3=34 D_raw=474.5 D_bin=464.0
+  pairwise v3(x_m-x_m'): [0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 7, 0, 0]
+  24-pt rider cluster grid (each x_m + 3^d*E_2): n=24 v3=476 D_raw=5525.1 D_bin=5170.5
+
+=== (4) CARRY-COUNTING TABLE (Kummer: v3(C(z+j,j)) = #carries in z+j; clean z) ===
+[R] Kummer receipt (v3(C(z+j,j)) = carries(z+j)): True
+  cols j: [1, 2, 4, 8, 13, 26, 80, 242, 13, 364, 8, 26, 80, 728]
+  z= 2187 (wt1-top): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  z= 2440 (wt4): [0, 1, 0, 2, 0, 3, 4, 5, 0, 0, 2, 3, 4, 6]
+  z= 1093 (wt7=1111111): [0, 1, 0, 2, 0, 3, 4, 5, 0, 0, 2, 3, 4, 6]
+  z= 3280 (wt8=11111111): [0, 1, 0, 2, 0, 3, 4, 5, 0, 0, 2, 3, 4, 6]
+  carry profile z=11111111_3, mean v3(C(z+j,j)) by #2-digits of j: {0: 0.0, 1: 1.61, 2: 2.77, 3: 3.67, 4: 4.4, 5: 5.0}
+
+=== (5) LEADING-COEFF BLINDNESS: per-entry dividends do not move det ===
+  w=4: det[C(z,j)]==det[C(z+j,j)]: True; ==VdM/prod(j!): True; prod(j!)|VdM: True
+  det[C(z+j,j)]-det[C(z,j)] = 0  (EXACT 0: all carry dividends cancel in det)
+
+=== (6) PER-ENTRY LEDGER: total v3 vs total log3 size (E_8 nonzero rows, j=0..254) ===
+  powers  [z^j]:      Sum v3 =   7999095  Sum log3|entry| =  51391542  density = 0.156
+  binom   [C(z+j,j)]: Sum v3 =     71040  Sum log3|entry| =  22410424  density = 0.0032
+  per-entry win = entry is pure 3-power: only z=3^t rows: 2033 of 65025 entries (3.1%)
+
+=== (7) NON-POLYNOMIAL FAMILIES (the only escapes from blindness) ===
+[R] v3([n k]_3) = 0 for all 0<=k<=n<=40: True
+  q-binomial [z ch j]_3 (E_3): det=68379676415833540204679625847699087187193808842510324478563600 v3(det)=40 zeros=20/64 Sum log3|entry|=702 (every entry a 3-adic UNIT)
+  Lucas digit-trinomial prod_d C(z_d,j_d) (E_3): det=0 v3(det)=RANK-0 zeros=46/64 entries in {0,1,2}=units SumLog3=0.0
+  clean products [e_i*e_j] (E_6, n=63): Sum v3 = 7182 (ADDITIVE per entry) Sum log3 = 33982 density=0.211 but det(e_i*e_j) 3x3 = 0 (rank 1: D=0 for n>=2)
+
+=== (8) VERDICT LEDGER ===
+  best legit family = binomial a_j=1 (Pólya integer-valued ceiling; a=2/half FAIL integrality)
+  E_2: n=  4  D_raw=       1.9  D_bin=       0.6  per-pair= 0.105
+  E_3: n=  8  D_raw=      23.3  D_bin=       7.0  per-pair= 0.251  dD/dw=+6
+  E_4: n= 16  D_raw=     180.6  D_bin=      61.4  per-pair= 0.511  dD/dw=+54
+  E_5: n= 32  D_raw=    1137.4  D_bin=     397.0  per-pair= 0.800  dD/dw=+336
+  E_6: n= 64  D_raw=    6371.5  D_bin=    2255.8  per-pair= 1.119  dD/dw=+1859
+  E_7: n=128  D_raw=   33161.5  D_bin=   11862.9  per-pair= 1.460  dD/dw=+9607
+  E_8: n=256  D_raw=  164252.8  D_bin=   59077.8  per-pair= 1.810  dD/dw=+47215
+  M_2: n=  4  D_raw=       4.3  D_bin=       3.0  per-pair= 0.506
+  M_3: n=  8  D_raw=      36.0  D_bin=      19.8  per-pair= 0.706  dD/dw=+17
+  M_4: n= 16  D_raw=     242.8  D_bin=     123.5  per-pair= 1.030  dD/dw=+104
+  M_5: n= 32  D_raw=    1434.9  D_bin=     694.4  per-pair= 1.400  dD/dw=+571
+  M_6: n= 64  D_raw=    7647.4  D_bin=    3531.7  per-pair= 1.752  dD/dw=+2837
+  M_7: n=128  D_raw=   38369.1  D_bin=   17070.5  per-pair= 2.100  dD/dw=+13539
+  M_8: n=256  D_raw=  185431.2  D_bin=   80256.3  per-pair= 2.459  dD/dw=+63186

@@ -1,0 +1,178 @@
+=== A: foundation ===
+PASS u* digits[0..59] match DOSSIER
+PASS u* = 7 mod 9, 664 mod 2187
+PASS alpha = u*^-1 mod 3^55
+alpha digits[0..20]: 112210102011200010201
+
+=== A1: three constructions of M_d agree, census 2^d ===
+PASS M_d = alpha*E_d = IFS-children = direct sieve, |M_d| = 2^d, d = 1..14
+PASS M_12 head: [0, 7, 21, 63, 97, 189, 265, 291] (DOSSIER: [0,7,21,63,97,189,265,291])
+
+=== A2: perfect binary tree (children 3j, 3j+alpha_d) ===
+PASS every parent spawns exactly 2 distinct children; M_d = 3M_{d-1} u (3M_{d-1}+alpha_d), d=8,10,12
+
+=== A3: circular gap structure of M_d, d = 1..14 ===
+d | 2^d pts | min/max gap | mean=(3/2)^d | top gap values | v3 histogram
+ 1 |     2 |       1/        2 |       1.5 | [(1, 1), (2, 1)] | {0: 2}
+ 2 |     4 |       1/        3 |       2.2 | [(3, 2), (1, 1), (2, 1)] | {0: 2, 1: 2}
+ 3 |     8 |       1/        5 |       3.4 | [(4, 2), (3, 2), (5, 2), (2, 1), (1, 1)] | {0: 6, 1: 2}
+ 4 |    16 |       1/       10 |       5.1 | [(5, 6), (7, 2), (4, 2), (10, 2), (3, 2)] | {0: 14, 1: 2}
+ 5 |    32 |       1/       17 |       7.6 | [(5, 8), (7, 4), (4, 4), (14, 2), (10, 2)] | {0: 26, 1: 6}
+ 6 |    64 |       1/       32 |      11.4 | [(5, 8), (10, 6), (7, 4), (21, 4), (9, 4)] | {0: 44, 1: 14, 2: 6}
+ 7 |   128 |       1/       66 |      17.1 | [(10, 14), (7, 8), (13, 8), (5, 8), (20, 6)] | {0: 88, 1: 28, 2: 8, 3: 4}
+ 8 |   256 |       1/       86 |      25.6 | [(23, 20), (7, 16), (10, 16), (15, 14), (30, 10)] | {0: 158, 1: 70, 2: 20, 3: 8}
+ 9 |   512 |       1/      160 |      38.4 | [(7, 32), (23, 24), (21, 22), (13, 16), (10, 16)] | {0: 298, 1: 140, 2: 50, 3: 22, 4: 2}
+10 |  1024 |       1/      292 |      57.7 | [(7, 64), (21, 44), (56, 40), (10, 32), (32, 30)] | {0: 610, 1: 276, 2: 88, 3: 38, 4: 12}
+11 |  2048 |       1/      514 |      86.5 | [(7, 128), (21, 92), (56, 88), (49, 76), (23, 60)] | {0: 1202, 1: 560, 2: 216, 3: 52, 4: 18}
+12 |  4096 |       1/     1026 |     129.7 | [(7, 256), (56, 200), (21, 188), (49, 188), (168, 98)] | {0: 2372, 1: 1118, 2: 440, 3: 140, 4: 26}
+13 |  8192 |       1/     1492 |     194.6 | [(21, 444), (63, 268), (168, 258), (7, 256), (56, 204)] | {0: 4058, 1: 2608, 2: 1086, 3: 340, 4: 92, 5: 8}
+14 | 16384 |       1/     2395 |     291.9 | [(63, 768), (21, 448), (49, 424), (189, 374), (112, 330)] | {0: 8074, 1: 4282, 2: 2696, 3: 1038, 4: 248, 5: 42, 6: 4}
+
+-- E_d (alpha = 1) for contrast, d = 10:
+   E_10 gap values: [(1, 512), (2, 256), (5, 128), (14, 64), (41, 32), (122, 16), (365, 8), (1094, 4), (3281, 2), (9842, 1), (29525, 1)]
+   all v3(E-gaps) == [0]  i.e. every E-gap is a 3-adic unit; values are (3^k+1)/2 family
+
+=== A4: sibling adjacency + dead-offset (porosity) structure ===
+d=10: sibling circ-dist = min(alpha_d,3^d-alpha_d) = 14008 (3^d=59049); adjacent sibling pairs: 0/512
+d=12: sibling circ-dist = min(alpha_d,3^d-alpha_d) = 250204 (3^d=531441); adjacent sibling pairs: 0/2048
+d=14: sibling circ-dist = min(alpha_d,3^d-alpha_d) = 1313086 (3^d=4782969); adjacent sibling pairs: 0/8192
+E (d= 8): every occupied 3^k-ball has an empty sub-ball: True; dead-offset histogram {2: 255} / 255
+E (d=12): every occupied 3^k-ball has an empty sub-ball: True; dead-offset histogram {2: 4095} / 4095
+M (d= 8): every occupied 3^k-ball has an empty sub-ball: True; dead-offset histogram {2: 90, 0: 92, 1: 73} / 255
+M (d=12): every occupied 3^k-ball has an empty sub-ball: True; dead-offset histogram {2: 1382, 0: 1372, 1: 1341} / 4095
+
+=== A5: box-counting / covering ===
+d : cover#(3^-d) : log(cover)/log(3^d)   (log2/log3 = 0.630930)
+ 8 :   256 : 0.630930
+10 :  1024 : 0.630930
+12 :  4096 : 0.630930
+14 : 16384 : 0.630930
+
+=== A6: discrepancy of M_L in [0,3^L) vs uniform density (2/3)^L ===
+L : max_N |A(N) - N(2/3)^L| : Kolmogorov-normalized (÷2^{L/2}) : N*
+ 4 :      1.96 :   0.491 : 66
+ 5 :      2.25 :   0.398 : 112
+ 6 :      2.83 :   0.354 : 355
+ 7 :      2.61 :   0.231 : 728
+ 8 :      5.40 :   0.337 : 2163
+ 9 :      4.06 :   0.179 : 13107
+10 :      7.25 :   0.227 : 47271
+11 :      9.06 :   0.200 : 143148
+12 :     12.13 :   0.190 : 460582
+13 :     16.22 :   0.179 : 991933
+14 :     29.28 :   0.229 : 460582
+
+L=14 order stats: k-th point ~ 292.0*k + -3698, R^2 = 1.00000 (slope vs (3/2)^14 = 291.9)
+=== B: champion scan (independent recompute) ===
+sieve 1e6 in 0.5s
+Dmax(1e6) = 31   [counting prediction log_{3/2}(1e6) = 34.1]
+
+-- survivor decay: #{j<=1e6 : D(j)>=w} vs 1e6*(2/3)^w --
+w= 1 :   666667 : predicted 666666.7 : ratio 1.000
+w= 2 :   444444 : predicted 444444.4 : ratio 1.000
+w= 3 :   296296 : predicted 296296.3 : ratio 1.000
+w= 4 :   197530 : predicted 197530.9 : ratio 1.000
+w= 5 :   131686 : predicted 131687.2 : ratio 1.000
+w= 6 :    87790 : predicted  87791.5 : ratio 1.000
+w= 7 :    58527 : predicted  58527.7 : ratio 1.000
+w= 8 :    39018 : predicted  39018.4 : ratio 1.000
+w= 9 :    26014 : predicted  26012.3 : ratio 1.000
+w=10 :    17343 : predicted  17341.5 : ratio 1.000
+w=11 :    11562 : predicted  11561.0 : ratio 1.000
+w=12 :     7711 : predicted   7707.3 : ratio 1.000
+w=13 :     5147 : predicted   5138.2 : ratio 1.002
+w=14 :     3442 : predicted   3425.5 : ratio 1.005
+w=15 :     2302 : predicted   2283.7 : ratio 1.008
+w=16 :     1524 : predicted   1522.4 : ratio 1.001
+w=17 :     1004 : predicted   1015.0 : ratio 0.989
+w=18 :      668 : predicted    676.6 : ratio 0.987
+w=19 :      451 : predicted    451.1 : ratio 1.000
+w=20 :      305 : predicted    300.7 : ratio 1.014
+w=21 :      212 : predicted    200.5 : ratio 1.057
+w=22 :      143 : predicted    133.7 : ratio 1.070
+w=23 :       97 : predicted     89.1 : ratio 1.089
+w=24 :       62 : predicted     59.4 : ratio 1.044
+w=25 :       40 : predicted     39.6 : ratio 1.010
+
+-- extinction: Dmax over prefixes --
+N=   1000 : Dmax = 19 : log_{3/2}N =  17.0
+N=  10000 : Dmax = 27 : log_{3/2}N =  22.7
+N= 100000 : Dmax = 29 : log_{3/2}N =  28.4
+N=1000000 : Dmax = 31 : log_{3/2}N =  34.1
+banked: Dmax(1e11) = 61 (extinction level 62) : log_{3/2}(1e11) = 62.5
+
+-- big scan for exactly-level champions chD[w] = min{j : D(j)=w} --
+scanned j <= 30000000 in 11s
+chD table (w : min{j: D(j)=w} : c_w = j/(3/2)^w : tower?):
+  w=15 :         21 : c=  0.0480 : 3^1-tower
+  w=16 :         63 : c=  0.0959 : 3^2-tower
+  w=17 :        189 : c=  0.1918 : 3^3-tower
+  w=18 :        567 : c=  0.3837 : 3^4-tower
+  w=19 :        679 : c=  0.3063 : primitive
+  w=20 :       2037 : c=  0.6126 : 3^1-tower
+  w=21 :       6111 : c=  1.2252 : 3^2-tower
+  w=22 :       4111 : c=  0.5495 : primitive
+  w=23 :      12333 : c=  1.0989 : 3^1-tower
+  w=24 :      36999 : c=  2.1979 : 3^2-tower
+  w=25 :      10363 : c=  0.4104 : primitive
+  w=26 :      31089 : c=  0.8208 : 3^1-tower
+  w=27 :       5215 : c=  0.0918 : primitive
+  w=28 :      15645 : c=  0.1836 : 3^1-tower
+  w=29 :      46935 : c=  0.3672 : 3^2-tower
+  w=30 :     140805 : c=  0.7343 : 3^3-tower
+  w=31 :     422415 : c=  1.4686 : 3^4-tower
+  w=32 :    1267245 : c=  2.9372 : 3^5-tower
+  w=33 :    2729236 : c=  4.2173 : primitive
+  w=34 :    6691891 : c=  6.8936 : primitive
+  w=35 :   20075673 : c= 13.7872 : 3^1-tower
+  w=36 :   19888069 : c=  9.1056 : primitive
+  w=37 :    7184974 : c=  2.1931 : primitive
+  w=38 :   21554922 : c=  4.3861 : 3^1-tower
+  w=45 :    3495775 : c=  0.0416 : primitive
+  w=46 :   10487325 : c=  0.0833 : 3^1-tower
+primitive champions (w, j, j/(3/2)^w): [(19, 679, 0.30629214002841926), (22, 4111, 0.5494646757898136), (25, 10363, 0.4103968529030398), (27, 5215, 0.0917889323293063), (33, 2729236, 4.217251898131043), (34, 6691891, 6.893599532820673), (36, 19888069, 9.10557324227555), (37, 7184974, 2.1930504163357285), (45, 3495775, 0.041632914507021)]
+
+record m_L = min{j : clean at L} (min positive point of M_L), L=1..45:
+[1, 3, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 21, 63, 189, 567, 679, 2037, 4111, 4111, 5215, 5215, 5215, 5215, 5215, 15645, 46935, 140805, 422415, 1267245, 2729236, 3495775, 3495775, 3495775, 3495775, 3495775, 3495775, 3495775, 3495775, 3495775, 3495775, 3495775, 3495775]
+c_L = m_L/(3/2)^L, L=20..45:
+['0.613', '0.824', '0.549', '0.465', '0.310', '0.207', '0.138', '0.092', '0.184', '0.367', '0.734', '1.469', '2.937', '4.217', '3.601', '2.401', '1.601', '1.067', '0.711', '0.474', '0.316', '0.211', '0.141', '0.094', '0.062', '0.042']
+record fit: slope = 0.3669 ± 0.0328  (ln(3/2) = 0.4055), R^2 = 0.8389
+primitive log-c drift: slope = 0.02596 ± 0.08688 (0 <=> exponent ln(3/2) exact)
+PASS DOSSIER champion table 20..30 reproduced
+  banked champion j=3495775 claimed D=45 : measured D=45
+  banked champion j=94385925 claimed D=48 : measured D=48
+  banked champion j=1515312610 claimed D=57 : measured D=57
+  banked champion j=68728276381 claimed D=61 : measured D=61
+=== C: random-unit BRW null (beta = 1 mod 3, iid digits) ===
+null window 1: 240 trials, J=45000, w in [15,24]  (4s)
+null window 2: 24 trials, J=500000, w in [25,31]  (7s)
+null chD slope (window 15..24): mean = 0.3575, sd = 0.2248  (ln(3/2) = 0.4055)
+u* chD slope over w=15..24: 0.7748  -> null percentile 96%
+u* chD c_w vs null percentiles (window 1):
+  w=15 : u* c=0.0480 : null 10%=0.235 50%=2.119 90%=5.305 : pct~2%
+  w=16 : u* c=0.0959 : null 10%=0.244 50%=2.093 90%=6.711 : pct~4%
+  w=17 : u* c=0.1918 : null 10%=0.275 50%=1.995 90%=8.265 : pct~6%
+  w=18 : u* c=0.3837 : null 10%=0.336 50%=2.357 90%=7.239 : pct~13%
+  w=19 : u* c=0.3063 : null 10%=0.543 50%=2.365 90%=6.696 : pct~6%
+  w=20 : u* c=0.6126 : null 10%=0.285 50%=1.892 90%=7.271 : pct~19%
+  w=21 : u* c=1.2252 : null 10%=0.398 50%=2.075 90%=5.815 : pct~32%
+  w=22 : u* c=0.5495 : null 10%=0.283 50%=1.817 90%=4.110 : pct~17%
+  w=23 : u* c=1.0989 : null 10%=0.152 50%=1.260 90%=3.422 : pct~44%
+  w=24 : u* c=2.1979 : null 10%=0.188 50%=0.927 90%=2.142 : pct~90%
+pooled null primitive c: n=1148, 10%=0.283 25%=0.852 50%=1.995 75%=3.968 90%=7.949
+  u* primitive w=19 c=0.3063 -> pooled null pct 11%
+  u* primitive w=22 c=0.5495 -> pooled null pct 18%
+  u* primitive w=25 c=0.4104 -> pooled null pct 15%
+  u* primitive w=27 c=0.0918 -> pooled null pct 3%
+  u* primitive w=33 c=4.2173 -> pooled null pct 81%
+  u* primitive w=34 c=6.8936 -> pooled null pct 93%
+  u* primitive w=36 c=9.1056 -> pooled null pct 96%
+  u* primitive w=37 c=2.1931 -> pooled null pct 56%
+  u* primitive w=45 c=0.0416 -> pooled null pct 2%
+gap v3 histogram d=12: u* vs random-unit null (mean):
+  v3=0 : u*=0.5791 : null=0.5235±0.0497
+  v3=1 : u*=0.2729 : null=0.2530±0.0218
+  v3=2 : u*=0.1074 : null=0.1251±0.0321
+  v3=3 : u*=0.0342 : null=0.0615±0.0234
+  v3=4 : u*=0.0063 : null=0.0276±0.0223
+  v3=5 : u*=0.0000 : null=0.0090±0.0112

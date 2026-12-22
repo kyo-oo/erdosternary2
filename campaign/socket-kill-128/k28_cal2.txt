@@ -1,0 +1,51 @@
+[   0.0s] unit checks OK (ln/g Pade + u* mod 3^20 = 235352482)
+[   0.0s] Z2 calibration: K11 artanh family (target v2 = 17,29,39,53,63,75,85,101)
+ -- gcdnorm=True
+
+=== LEDGER Z2-artanh(4/5) gcdnorm=True ===   (Lambda_m = A_m*W - B_m, gcd-normalized integer forms; r in log_p)
+ m= 1 v_p=  17 r=log_p|L_R|=     5.64  SURPLUS=   11.36  height=    11.28 v_p-h=   5.72  v_p(D)=0 v_p(gcd)=0
+ m= 2 v_p=  29 r=log_p|L_R|=    11.66  SURPLUS=   17.34  height=    21.26 v_p-h=   7.74  v_p(D)=0 v_p(gcd)=0
+ m= 3 v_p=  39 r=log_p|L_R|=    15.67  SURPLUS=   23.33  height=    29.24 v_p-h=   9.76  v_p(D)=0 v_p(gcd)=0
+ m= 4 v_p=  53 r=log_p|L_R|=    23.68  SURPLUS=   29.32  height=    41.23 v_p-h=  11.77  v_p(D)=0 v_p(gcd)=0
+ m= 5 v_p=  63 r=log_p|L_R|=    27.68  SURPLUS=   35.32  height=    49.22 v_p-h=  13.78  v_p(D)=0 v_p(gcd)=0
+ m= 6 v_p=  75 r=log_p|L_R|=    35.27  SURPLUS=   39.73  height=    60.80 v_p-h=  14.20  v_p(D)=0 v_p(gcd)=0
+ m= 7 v_p=  85 r=log_p|L_R|=    40.50  SURPLUS=   44.50  height=    70.02 v_p-h=  14.98  v_p(D)=0 v_p(gcd)=0
+ m= 8 v_p= 101 r=log_p|L_R|=    47.69  SURPLUS=   53.31  height=    81.21 v_p-h=  19.79  v_p(D)=0 v_p(gcd)=0
+ Z2-artanh(4/5) gcdnorm=True: surplus rate +5.99/order (m=1..8); s(1)=+11.4 s(max)=+53.3
+ -- gcdnorm=False
+
+=== LEDGER Z2-artanh(4/5) gcdnorm=False ===   (Lambda_m = A_m*W - B_m, gcd-normalized integer forms; r in log_p)
+ m= 1 v_p=  17 r=log_p|L_R|=     5.64  SURPLUS=   11.36  height=    11.28 v_p-h=   5.72  v_p(D)=0 v_p(gcd)=0
+ m= 2 v_p=  29 r=log_p|L_R|=    11.66  SURPLUS=   17.34  height=    21.26 v_p-h=   7.74  v_p(D)=0 v_p(gcd)=0
+ m= 3 v_p=  39 r=log_p|L_R|=    15.67  SURPLUS=   23.33  height=    29.24 v_p-h=   9.76  v_p(D)=0 v_p(gcd)=0
+ m= 4 v_p=  53 r=log_p|L_R|=    23.68  SURPLUS=   29.32  height=    41.23 v_p-h=  11.77  v_p(D)=0 v_p(gcd)=0
+ m= 5 v_p=  63 r=log_p|L_R|=    27.68  SURPLUS=   35.32  height=    49.22 v_p-h=  13.78  v_p(D)=0 v_p(gcd)=0
+ m= 6 v_p=  75 r=log_p|L_R|=    35.27  SURPLUS=   39.73  height=    60.80 v_p-h=  14.20  v_p(D)=0 v_p(gcd)=0
+ m= 7 v_p=  85 r=log_p|L_R|=    40.50  SURPLUS=   44.50  height=    70.02 v_p-h=  14.98  v_p(D)=0 v_p(gcd)=0
+ m= 8 v_p= 101 r=log_p|L_R|=    47.69  SURPLUS=   53.31  height=    81.21 v_p-h=  19.79  v_p(D)=0 v_p(gcd)=0
+ Z2-artanh(4/5) gcdnorm=False: surplus rate +5.99/order (m=1..8); s(1)=+11.4 s(max)=+53.3
+[   0.0s] Z2 calibration: K11 ln-Pade at x=8 (target v2 = 8,14,19,28,33,39,44,54)
+ -- gcdnorm=True
+
+=== LEDGER Z2-ln(8) gcdnorm=True ===   (Lambda_m = A_m*W - B_m, gcd-normalized integer forms; r in log_p)
+ m= 1 v_p=   7 r=log_p|L_R|=     1.58  SURPLUS=    5.42  height=     3.00 v_p-h=   4.00  v_p(D)=0 v_p(gcd)=0
+ m= 2 v_p=  13 r=log_p|L_R|=     3.27  SURPLUS=    9.73  height=     6.91 v_p-h=   6.09  v_p(D)=0 v_p(gcd)=0
+ m= 3 v_p=  17 r=log_p|L_R|=     5.64  SURPLUS=   11.36  height=    11.28 v_p-h=   5.72  v_p(D)=0 v_p(gcd)=0
+ m= 4 v_p=  25 r=log_p|L_R|=     8.47  SURPLUS=   16.53  height=    16.09 v_p-h=   8.91  v_p(D)=0 v_p(gcd)=0
+ m= 5 v_p=  29 r=log_p|L_R|=    11.66  SURPLUS=   17.34  height=    21.26 v_p-h=   7.74  v_p(D)=0 v_p(gcd)=0
+ m= 6 v_p=  35 r=log_p|L_R|=     9.64  SURPLUS=   25.36  height=    21.22 v_p-h=  13.78  v_p(D)=0 v_p(gcd)=0
+ m= 7 v_p=  39 r=log_p|L_R|=    15.67  SURPLUS=   23.33  height=    29.24 v_p-h=   9.76  v_p(D)=0 v_p(gcd)=0
+ m= 8 v_p=  49 r=log_p|L_R|=    17.26  SURPLUS=   31.74  height=    32.82 v_p-h=  16.18  v_p(D)=0 v_p(gcd)=0
+ Z2-ln(8) gcdnorm=True: surplus rate +3.76/order (m=1..8); s(1)=+5.4 s(max)=+31.7
+ -- gcdnorm=False
+
+=== LEDGER Z2-ln(8) gcdnorm=False ===   (Lambda_m = A_m*W - B_m, gcd-normalized integer forms; r in log_p)
+ m= 1 v_p=   7 r=log_p|L_R|=     1.58  SURPLUS=    5.42  height=     3.00 v_p-h=   4.00  v_p(D)=0 v_p(gcd)=0
+ m= 2 v_p=  13 r=log_p|L_R|=     3.27  SURPLUS=    9.73  height=     6.91 v_p-h=   6.09  v_p(D)=0 v_p(gcd)=0
+ m= 3 v_p=  17 r=log_p|L_R|=     5.64  SURPLUS=   11.36  height=    11.28 v_p-h=   5.72  v_p(D)=0 v_p(gcd)=0
+ m= 4 v_p=  25 r=log_p|L_R|=     8.47  SURPLUS=   16.53  height=    16.09 v_p-h=   8.91  v_p(D)=0 v_p(gcd)=0
+ m= 5 v_p=  29 r=log_p|L_R|=    11.66  SURPLUS=   17.34  height=    21.26 v_p-h=   7.74  v_p(D)=0 v_p(gcd)=0
+ m= 6 v_p=  35 r=log_p|L_R|=     9.64  SURPLUS=   25.36  height=    21.22 v_p-h=  13.78  v_p(D)=0 v_p(gcd)=0
+ m= 7 v_p=  39 r=log_p|L_R|=    15.67  SURPLUS=   23.33  height=    29.24 v_p-h=   9.76  v_p(D)=0 v_p(gcd)=0
+ m= 8 v_p=  49 r=log_p|L_R|=    17.26  SURPLUS=   31.74  height=    32.82 v_p-h=  16.18  v_p(D)=0 v_p(gcd)=0
+ Z2-ln(8) gcdnorm=False: surplus rate +3.76/order (m=1..8); s(1)=+5.4 s(max)=+31.7

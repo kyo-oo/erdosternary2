@@ -1,0 +1,151 @@
+====================================================================================================
+S21 LOG-CLASS EXPERIMENT — family a_q = log(q)/3, q=3t+1 (q=4 -> u*)
+generic targets: slope s = 1/ln(3/2) = 2.4663 ; exponent a = ln3/ln(3/2) = 2.7095
+====================================================================================================
+q=4   v3(q-1)=1  alpha%9=7  exp(3*alpha)=q mod 3^121: True
+q=7   v3(q-1)=1  alpha%9=2  exp(3*alpha)=q mod 3^121: True
+q=10  v3(q-1)=2  alpha%9=3  exp(3*alpha)=q mod 3^121: True
+q=13  v3(q-1)=1  alpha%9=1  exp(3*alpha)=q mod 3^121: True
+q=16  v3(q-1)=1  alpha%9=5  exp(3*alpha)=q mod 3^121: True
+q=22  v3(q-1)=1  alpha%9=4  exp(3*alpha)=q mod 3^121: True
+q=25  v3(q-1)=1  alpha%9=8  exp(3*alpha)=q mod 3^121: True
+q=28  v3(q-1)=3  alpha%9=0  exp(3*alpha)=q mod 3^121: True
+q=31  v3(q-1)=1  alpha%9=7  exp(3*alpha)=q mod 3^121: True
+q=34  v3(q-1)=1  alpha%9=2  exp(3*alpha)=q mod 3^121: True
+q=40  v3(q-1)=1  alpha%9=1  exp(3*alpha)=q mod 3^121: True
+q=49  v3(q-1)=1  alpha%9=4  exp(3*alpha)=q mod 3^121: True
+u* receipt: alpha_4 mod 3^20 = 235352482 (DOSSIER: 235352482) MATCH
+u* digits[0..59]: 121022010212101121000120012010002120112102000111102110102201
+  DOSSIER match: True
+
+----------------------------------------------------------------------------------------------------
+FAMILY RUNS (N=1e6; q=4 also 1e7). depth(j)=#leading ternary digits of j*alpha in {0,1}
+q=4   v=0 census:EXACT lamCens=0.4055 aExt=2.679±0.021 aRec=2.35 aCh=2.76 aDec=2.49 W(1e5)=29 W(1e6)=31 maxCorr=0.002 [5s]
+q=7   v=0 census:EXACT lamCens=0.4055 aExt=2.576±0.018 aRec=2.69 aCh=3.17 aDec=2.39 W(1e5)=23 W(1e6)=34 maxCorr=0.003 [1s]
+q=10  v=1 census:EXACT lamCens=0.4054 aExt=2.641±0.006 aRec=4.12 aCh=5.21 aDec=3.10 W(1e5)=24 W(1e6)=44 maxCorr=0.001 [1s]
+q=13  v=0 census:EXACT lamCens=0.4055 aExt=2.606±0.024 aRec=2.41 aCh=2.71 aDec=2.19 W(1e5)=26 W(1e6)=32 maxCorr=0.001 [1s]
+q=16  v=0 census:EXACT lamCens=0.4055 aExt=2.706±0.017 aRec=2.49 aCh=2.62 aDec=2.82 W(1e5)=27 W(1e6)=32 maxCorr=0.002 [1s]
+q=22  v=0 census:EXACT lamCens=0.4054 aExt=2.630±0.015 aRec=2.54 aCh=2.66 aDec=2.43 W(1e5)=28 W(1e6)=32 maxCorr=0.008 [1s]
+q=25  v=0 census:EXACT lamCens=0.4055 aExt=2.880±0.017 aRec=2.56 aCh=2.66 aDec=2.39 W(1e5)=29 W(1e6)=31 maxCorr=0.002 [1s]
+q=28  v=2 census:EXACT lamCens=0.4055 aExt=2.730±0.014 aRec=1.84 aCh=2.06 aDec=2.29 W(1e5)=29 W(1e6)=38 maxCorr=0.002 [1s]
+q=31  v=0 census:EXACT lamCens=0.4056 aExt=2.790±0.029 aRec=3.04 aCh=3.36 aDec=3.39 W(1e5)=31 W(1e6)=33 maxCorr=0.008 [1s]
+q=34  v=0 census:EXACT lamCens=0.4055 aExt=2.567±0.022 aRec=2.48 aCh=2.74 aDec=2.58 W(1e5)=27 W(1e6)=33 maxCorr=0.001 [1s]
+q=40  v=0 census:EXACT lamCens=0.4055 aExt=2.793±0.017 aRec=3.95 aCh=4.24 aDec=3.63 W(1e5)=35 W(1e6)=38 maxCorr=0.002 [1s]
+q=49  v=0 census:EXACT lamCens=0.4055 aExt=2.426±0.037 aRec=2.45 aCh=2.52 aDec=2.34 W(1e5)=26 W(1e6)=29 maxCorr=0.001 [1s]
+
+u* survivor table L:|S_L| vs 1e7*(2/3)^L (independence face, L=13..30):
+   L=13  S=  51394  pred=  51382.3  ratio=1.000
+   L=14  S=  34274  pred=  34254.9  ratio=1.001
+   L=15  S=  22852  pred=  22836.6  ratio=1.001
+   L=16  S=  15225  pred=  15224.4  ratio=1.000
+   L=17  S=  10125  pred=  10149.6  ratio=0.998
+   L=18  S=   6731  pred=   6766.4  ratio=0.995
+   L=19  S=   4504  pred=   4510.9  ratio=0.998
+   L=20  S=   3023  pred=   3007.3  ratio=1.005
+   L=21  S=   2047  pred=   2004.9  ratio=1.021
+   L=22  S=   1371  pred=   1336.6  ratio=1.026
+   L=23  S=    928  pred=    891.0  ratio=1.041
+   L=24  S=    628  pred=    594.0  ratio=1.057
+   L=25  S=    418  pred=    396.0  ratio=1.055
+   L=26  S=    271  pred=    264.0  ratio=1.026
+   L=27  S=    173  pred=    176.0  ratio=0.983
+   L=28  S=    114  pred=    117.3  ratio=0.972
+   L=29  S=     74  pred=     78.2  ratio=0.946
+   L=30  S=     44  pred=     52.2  ratio=0.844
+
+u* receipts: W(3^k), k=1..12 = [2, 14, 15, 16, 17, 19, 20, 27, 28, 29, 30, 31] (banked: 2,14,15,16,17,19,20,27,28,29,30,31)
+u* decades W(1e2..1e7) = [16, 19, 27, 29, 31, 45] (banked M11: 16,19,27,29,31,45)
+u* records vs banked champions: [(2037, 20), (4111, 22), (5215, 27), (15645, 28), (46935, 29), (140805, 30), (422415, 31), (1267245, 32), (2729236, 33), (3495775, 45)]
+  (banked w=20..30: 2037,6111,4111,12333,36999,10363,31089,5215,15645,46935,140805)
+
+----------------------------------------------------------------------------------------------------
+NORMALIZATION SHIFT (alpha = 3^v * beta, beta unit): depth_alpha = v + depth_beta
+q=10 (v=1): W_alpha - W_beta at 1e2..1e6 = [1, 1, 1, 1, 1]  (expect all 1)  THEOREM OK
+q=28 (v=2): W_alpha - W_beta at 1e2..1e6 = [2, 2, 2, 2, 2]  (expect all 2)  THEOREM OK
+
+----------------------------------------------------------------------------------------------------
+RANDOM-UNIT NULL BAND (10 units, N=1e6, same estimators)
+  null0: a_ext=2.764±0.017 a_cens=2.710 a_ch=3.07 W(1e5)=30 W(1e6)=32
+  null1: a_ext=2.582±0.013 a_cens=2.709 a_ch=3.32 W(1e5)=32 W(1e6)=34
+  null2: a_ext=2.547±0.035 a_cens=2.709 a_ch=2.73 W(1e5)=28 W(1e6)=31
+  null3: a_ext=2.729±0.016 a_cens=2.710 a_ch=4.47 W(1e5)=25 W(1e6)=43
+  null4: a_ext=2.641±0.012 a_cens=2.709 a_ch=1.84 W(1e5)=25 W(1e6)=32
+  null5: a_ext=2.860±0.023 a_cens=2.710 a_ch=2.82 W(1e5)=30 W(1e6)=33
+  null6: a_ext=2.621±0.016 a_cens=2.710 a_ch=2.37 W(1e5)=26 W(1e6)=29
+  null7: a_ext=2.726±0.010 a_cens=2.710 a_ch=2.67 W(1e5)=26 W(1e6)=36
+  null8: a_ext=2.602±0.030 a_cens=2.709 a_ch=2.91 W(1e5)=25 W(1e6)=35
+  null9: a_ext=2.358±0.015 a_cens=2.710 a_ch=2.95 W(1e5)=26 W(1e6)=29
+  NULL BAND: a_ext mean=2.643 sd=0.138 ; a_ch mean=2.915 sd=0.679 ; W(1e6) mean=33.4 sd=4.1
+
+----------------------------------------------------------------------------------------------------
+EXCEPTION HUNT: all q=3t+1, t=1..33 (N=1e5) — a_bulk + W (v = shift inflates W only)
+  q=4   v=0  a_ext=2.870±0.024  a_cens=2.709  W(1e5)=29
+  q=7   v=0  a_ext=2.779±0.051  a_cens=2.709  W(1e5)=23
+  q=10  v=1  a_ext=2.533±0.029  a_cens=2.710  W(1e5)=24
+  q=13  v=0  a_ext=2.877±0.020  a_cens=2.710  W(1e5)=26
+  q=16  v=0  a_ext=2.604±0.057  a_cens=2.710  W(1e5)=27
+  q=19  v=1  a_ext=2.556±0.025  a_cens=2.709  W(1e5)=26
+  q=22  v=0  a_ext=2.547±0.026  a_cens=2.711  W(1e5)=28
+  q=25  v=0  a_ext=2.953±0.069  a_cens=2.709  W(1e5)=29
+  q=28  v=2  a_ext=2.919±0.046  a_cens=2.710  W(1e5)=29
+  q=31  v=0  a_ext=2.661±0.029  a_cens=2.707  W(1e5)=31
+  q=34  v=0  a_ext=2.619±0.096  a_cens=2.709  W(1e5)=27
+  q=37  v=1  a_ext=2.963±0.028  a_cens=2.709  W(1e5)=28
+  q=40  v=0  a_ext=2.625±0.043  a_cens=2.709  W(1e5)=35
+  q=43  v=0  a_ext=2.450±0.026  a_cens=2.708  W(1e5)=25
+  q=46  v=1  a_ext=2.848±0.056  a_cens=2.709  W(1e5)=33
+  q=49  v=0  a_ext=2.502±0.052  a_cens=2.709  W(1e5)=26
+  q=52  v=0  a_ext=2.887±0.040  a_cens=2.708  W(1e5)=28
+  q=55  v=2  a_ext=2.618±0.023  a_cens=2.709  W(1e5)=32
+  q=58  v=0  a_ext=2.637±0.044  a_cens=2.708  W(1e5)=23
+  q=61  v=0  a_ext=2.719±0.067  a_cens=2.708  W(1e5)=31
+  q=64  v=1  a_ext=2.857±0.019  a_cens=2.709  W(1e5)=30
+  q=67  v=0  a_ext=2.766±0.029  a_cens=2.710  W(1e5)=32
+  q=70  v=0  a_ext=2.761±0.014  a_cens=2.709  W(1e5)=33
+  q=73  v=1  a_ext=2.620±0.032  a_cens=2.709  W(1e5)=34
+  q=76  v=0  a_ext=2.658±0.034  a_cens=2.710  W(1e5)=27
+  q=79  v=0  a_ext=3.060±0.053  a_cens=2.710  W(1e5)=29 <== OUTLIER
+  q=82  v=3  a_ext=2.941±0.039  a_cens=3.162  W(1e5)=30
+  q=85  v=0  a_ext=2.805±0.047  a_cens=2.709  W(1e5)=31
+  q=88  v=0  a_ext=2.809±0.044  a_cens=2.711  W(1e5)=29
+  q=91  v=1  a_ext=2.744±0.016  a_cens=2.710  W(1e5)=27
+  q=94  v=0  a_ext=2.584±0.041  a_cens=2.710  W(1e5)=26
+  q=97  v=0  a_ext=2.610±0.062  a_cens=2.711  W(1e5)=28
+  q=100 v=1  a_ext=2.461±0.036  a_cens=2.710  W(1e5)=42
+
+----------------------------------------------------------------------------------------------------
+FULL-PERIOD PAIR CENSUS #{n<3^(v+1): digit_w,digit_v both != 2} == 4*3^(v-1)?
+  q=4: FAIL [(0, 1, 8748, 4), (0, 2, 8748, 12), (0, 3, 8748, 36)]
+  q=7: FAIL [(0, 1, 8748, 4), (0, 2, 8748, 12), (0, 3, 8748, 36)]
+  q=25: FAIL [(0, 1, 8748, 4), (0, 2, 8748, 12), (0, 3, 8748, 36)]
+
+----------------------------------------------------------------------------------------------------
+CLASS VERDICT NUMBERS
+family a_ext (N=1e6, 12 members): weighted mean = 2.6681 ± 0.0040  [generic 2.7095]
+family spread: min=2.426 (q=49)  max=2.880 (q=25)
+z-scores vs null band (a_ext): q4:+0.3 q7:-0.5 q10:-0.0 q13:-0.3 q16:+0.5 q22:-0.1 q25:+1.7 q28:+0.6 q31:+1.1 q34:-0.5 q40:+1.1 q49:-1.6
+max |z| = 1.72  (family inside null band if < ~2.5)
+lamCens family mean = 0.40547  [ln(3/2) = 0.40547]
+champion-face (Gumbel-noisy) family: a_dec mean=2.67 sd=0.46 ; a_ch mean=3.06 sd=0.87
+u* a_ext (N=1e7 run) = 2.6791 ± 0.0207
+Traceback (most recent call last):
+  File "/home/z/my-project/socketwar/m21_logclass.py", line 312, in <module>
+    ds.append(max(d for j, d in recs if j == jj*3**k))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: max() iterable argument is empty
+
+=== POST-RUN PROBES (appended; all machine-checked) ===
+PAIR CENSUS (fixed expected 4*3^7, period 3^9): q=4,7,25: ALL 36 PAIRS EXACT (8748);
+  q=10 (v=1): only forced-digit pairs (w=0) deviate — non-unit effect, as theory predicts.
+DIV3-CHAIN (any alpha): depth(3^k j) = k + depth(j) for q=4,7,25 x j=1,5,7, k<=4.
+  u* j=7: 14,15,16,17,18 (banked chain reproduced).
+IRRATIONALITY FACE: none of the 12 members eventually periodic (pi<=60, 240 trits).
+q=100 ANOMALY: records (17079,24),(51237,25),(51782,42); champion j=51782 d=42:
+  Lambda = j*(alpha mod 3^d) - (j*alpha mod 3^d): v3=42, log3|Lambda|=51.34, overshoot 9.34
+  — NOT a tie (u* j=7 d=14 calibration: overshoot 0.00 EXACT banked tie reproduced;
+   u* 3495775 d=45: overshoot 10.43 = M11 table EXACT).
+q=79: S[12..20]=772,509,336,238,172,119,85,61,44 vs pred 771,514,343,228,152,101,68,45,30
+  (fat tail ~+10..45% at L>=16; records max 29 — no deep champion; BC fluctuation).
+LOG-ADDITIVITY: alpha_{q1 q2} = alpha_{q1} + alpha_{q2}; alpha_16 = 2u*, alpha_64 = 3u*,
+  alpha_49 = 2*alpha_7, alpha_100 = 2*alpha_10 = 6*(log10/9) — q=10,100 share the
+  log(10)/9 direction (the flagged champion-wealthy direction).

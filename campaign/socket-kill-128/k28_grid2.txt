@@ -1,0 +1,6 @@
+[   0.0s] unit checks OK (ln/g Pade + u* mod 3^20 = 235352482)
+[   0.0s] Z2 grid calibration: 6x6, cols j=1+256t, x=8j (K11 target v2=248, H=241.5)
+[   0.0s] rowgcd=True: bits: v2=237  Hinf=215.7 H2=217.9 |detR|=193.3  sepHinf=+21.3 sepH2=+19.1 sepR=+43.7
+[   0.0s]   row info (m, v2(L), v2(content), v2(rowgcd)): [(0, 0, 0, 0), (1, 1, 0, 1), (2, 1, 0, 1), (3, 2, 0, 2), (4, 2, 0, 2), (5, 3, 0, 3)]
+[   0.0s] rowgcd=False: bits: v2=246  Hinf=224.7 H2=226.9 |detR|=202.3  sepHinf=+21.3 sepH2=+19.1 sepR=+43.7
+[   0.0s]   row info (m, v2(L), v2(content), v2(rowgcd)): [(0, 0, 0, 0), (1, 1, 0, 1), (2, 1, 0, 1), (3, 2, 0, 2), (4, 2, 0, 2), (5, 3, 0, 3)]

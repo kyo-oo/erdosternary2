@@ -1,0 +1,93 @@
+S0 u* mod 9 = 7 mod 2187 = 664 | DOSSIER 7 / 664 | match: True
+S0 u* digits[0:60] match DOSSIER: True
+S0 dual-engine exp(3u*) mod 3^40 = 4 | want 4 | match: True
+S0 u* mod 3^20 = 235352482 (DOSSIER constant 221734132 is STALE: its own mod 2187 = 763 != 664; ours mod 2187 = 664, digits+exp agree)
+S0 u*^-1 mod 3^20 = 819200785
+S1 dual-engine: |closed - brute(2^k digit sums)| max, k<=16: 2.26e-16
+S1 dual-engine: |closed - factorproduct| max, k<=16: 4.72e-16
+S1 EXACT k=1 (Q[x]/Phi_{3^1}): muhat = e^(i*pi(3^k-1)/2.3^k)*prod cos(pi/3^m): True; |muhat|^2 = prod cos^2: True
+S1 EXACT k=2 (Q[x]/Phi_{3^2}): muhat = e^(i*pi(3^k-1)/2.3^k)*prod cos(pi/3^m): True; |muhat|^2 = prod cos^2: True
+S1 EXACT k=3 (Q[x]/Phi_{3^3}): muhat = e^(i*pi(3^k-1)/2.3^k)*prod cos(pi/3^m): True; |muhat|^2 = prod cos^2: True
+S1 EXACT k=4 (Q[x]/Phi_{3^4}): muhat = e^(i*pi(3^k-1)/2.3^k)*prod cos(pi/3^m): True; |muhat|^2 = prod cos^2: True
+S1 P_inf = prod_{m>=1} cos(pi/3^m) = 0.4662745789550491705573
+S1 P_inf^2 = 0.2174119829797083828539
+S1 spectrum per level k: max_a |muhat| (a=+-1) | min_a (a=+-(3^k+-1)/2) | log10 min
+   k= 1  max=0.500000000000  min=0.5
+   k= 2  max=0.469846310393  min=0.08682
+   k= 3  max=0.466669377726  min=0.005048
+   k= 4  max=0.466318420189  min=9.789e-5
+   k= 5  max=0.466279449891  min=6.328e-7
+   k= 6  max=0.466275120166  min=1.364e-9
+   k= 8  max=0.466274585637  min=2.345e-16
+   k=10  max=0.466274579038  min=4.978e-25
+   k=12  max=0.466274578956  min=1.305e-35
+   k=15  max=0.466274578955  min=4.621e-55
+   k=20  max=0.466274578955  min=5.063e-97
+S1 ray |muhat(chi_k)| (non-Rajchman witness), k=1..20: 0.500000 0.469846 0.466669 0.466318 0.466279 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275 0.466275
+S1 k= 1: argmax(units)=1 (want 1 or 2); argmin=2 (want 1 or 2); max=0.5000000000 min=5.000e-01; ZERO-FREE: True
+S1 k= 2: argmax(units)=1 (want 1 or 8); argmin=5 (want 4 or 5); max=0.4698463104 min=8.682e-02; ZERO-FREE: True
+S1 k= 3: argmax(units)=1 (want 1 or 26); argmin=14 (want 13 or 14); max=0.4666693777 min=5.048e-03; ZERO-FREE: True
+S1 k= 4: argmax(units)=1 (want 1 or 80); argmin=41 (want 40 or 41); max=0.4663184202 min=9.789e-05; ZERO-FREE: True
+S1 k= 5: argmax(units)=1 (want 1 or 242); argmin=121 (want 121 or 122); max=0.4662794499 min=6.328e-07; ZERO-FREE: True
+S1 k= 6: argmax(units)=1 (want 1 or 728); argmin=365 (want 364 or 365); max=0.4662751202 min=1.364e-09; ZERO-FREE: True
+S1 k= 8: argmax(units)=1 (want 1 or 6560); argmin=3281 (want 3280 or 3281); max=0.4662745856 min=2.345e-16; ZERO-FREE: True
+S1 k=10: argmax(units)=1 (want 1 or 59048); argmin=29525 (want 29524 or 29525); max=0.4662745790 min=4.978e-25; ZERO-FREE: True
+S1 zero-free proof: (1+zeta_{3^m}^a)/2 = 0 needs zeta^a = -1, i.e. 3^m | 2a+... : -1 is never an odd-order root of unity.
+S2 L=1: sum|c_a|^2=0.666666666667 (want (2/3)^L=0.666666666667) | sum|muhat|^2=1.500000 (want (3/2)^L=1.500000) | units-only=0.500000 (want (1/2)(3/2)^(L-1)=0.500000) | f_L fourier-vs-digits maxerr=3.3e-16
+S2 L=2: sum|c_a|^2=0.444444444444 (want (2/3)^L=0.444444444444) | sum|muhat|^2=2.250000 (want (3/2)^L=2.250000) | units-only=0.750000 (want (1/2)(3/2)^(L-1)=0.750000) | f_L fourier-vs-digits maxerr=5.3e-16
+S2 L=3: sum|c_a|^2=0.296296296296 (want (2/3)^L=0.296296296296) | sum|muhat|^2=3.375000 (want (3/2)^L=3.375000) | units-only=1.125000 (want (1/2)(3/2)^(L-1)=1.125000) | f_L fourier-vs-digits maxerr=7.1e-16
+S2 L=4: sum|c_a|^2=0.197530864198 (want (2/3)^L=0.197530864198) | sum|muhat|^2=5.062500 (want (3/2)^L=5.062500) | units-only=1.687500 (want (1/2)(3/2)^(L-1)=1.687500) | f_L fourier-vs-digits maxerr=9.9e-16
+S2 L=5: sum|c_a|^2=0.131687242798 (want (2/3)^L=0.131687242798) | sum|muhat|^2=7.593750 (want (3/2)^L=7.593750) | units-only=2.531250 (want (1/2)(3/2)^(L-1)=2.531250) | f_L fourier-vs-digits maxerr=1.3e-15
+S2 L=6: sum|c_a|^2=0.087791495199 (want (2/3)^L=0.087791495199) | sum|muhat|^2=11.390625 (want (3/2)^L=11.390625) | units-only=3.796875 (want (1/2)(3/2)^(L-1)=3.796875) | f_L fourier-vs-digits maxerr=1.3e-15
+S2 L=7: sum|c_a|^2=0.058527663466 (want (2/3)^L=0.058527663466) | sum|muhat|^2=17.085937 (want (3/2)^L=17.085938) | units-only=5.695312 (want (1/2)(3/2)^(L-1)=5.695312) | f_L fourier-vs-digits maxerr=1.7e-15
+S2 L=8: sum|c_a|^2=0.039018442311 (want (2/3)^L=0.039018442311) | sum|muhat|^2=25.628906 (want (3/2)^L=25.628906) | units-only=8.542969 (want (1/2)(3/2)^(L-1)=8.542969) | f_L fourier-vs-digits maxerr=1.7e-15
+S3 depth(n) for n<=3*10^5 (digits of n*u* until first 2): max = 30 at n = 140805 — every orbit point finite so far (socket = always finite).
+S3 first n with depth>=w (w=10,15,20,25,30,31): {10: 7, 15: 21, 20: 2037, 25: 5215, 30: 140805}
+S3 first n with depth==w (w=18..31): {18: 567, 19: 679, 20: 2037, 21: 6111, 22: 4111, 23: 12333, 24: 36999, 25: 10363, 26: 31089, 27: 5215, 28: 15645, 29: 46935, 30: 140805}
+S3 DOSSIER champions w=20..30: {20: 2037, 21: 6111, 22: 4111, 23: 12333, 24: 36999, 25: 10363, 26: 31089, 27: 5215, 28: 15645, 29: 46935, 30: 140805}
+S3 DOSSIER matches 'first n with depth==w' reading: True
+S3 census L=1: #{n<=3^L: depth>=L} = 2 (want 2^L = 2) match: True
+S3 census L=2: #{n<=3^L: depth>=L} = 4 (want 2^L = 4) match: True
+S3 census L=3: #{n<=3^L: depth>=L} = 8 (want 2^L = 8) match: True
+S3 census L=4: #{n<=3^L: depth>=L} = 16 (want 2^L = 16) match: True
+S3 census L=5: #{n<=3^L: depth>=L} = 32 (want 2^L = 32) match: True
+S3 census L=6: #{n<=3^L: depth>=L} = 64 (want 2^L = 64) match: True
+S3 census L=7: #{n<=3^L: depth>=L} = 128 (want 2^L = 128) match: True
+S3 census L=8: #{n<=3^L: depth>=L} = 256 (want 2^L = 256) match: True
+S3 census L=9: #{n<=3^L: depth>=L} = 512 (want 2^L = 512) match: True
+S3 census L=10: #{n<=3^L: depth>=L} = 1024 (want 2^L = 1024) match: True
+S3 <f_L> along orbit n=1..10^4, L=4: 0.197600 vs Haar prediction (2/3)^L=0.197531
+S3 <f_L> along orbit n=1..10^4, L=6: 0.087700 vs Haar prediction (2/3)^L=0.087791
+S3 <f_L> along orbit n=1..10^4, L=8: 0.038600 vs Haar prediction (2/3)^L=0.039018
+S4 L=1: E_L+E_L = Z/3^L? True | min mult=1 max=2 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S4 L=2: E_L+E_L = Z/3^L? True | min mult=1 max=4 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S4 L=3: E_L+E_L = Z/3^L? True | min mult=1 max=8 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S4 L=4: E_L+E_L = Z/3^L? True | min mult=1 max=16 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S4 L=5: E_L+E_L = Z/3^L? True | min mult=1 max=32 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S4 L=6: E_L+E_L = Z/3^L? True | min mult=1 max=64 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S4 L=7: E_L+E_L = Z/3^L? True | min mult=1 max=128 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S4 L=8: E_L+E_L = Z/3^L? True | min mult=1 max=256 | unique-sum set == (0,2)-Cantor? True | multiplicity law 2^(#1-digits)? True
+S5 L=1: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=2: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=3: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=4: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=5: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=6: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=7: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=8: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=9: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S5 L=10: nondegenerate 3-APs in E_L: 0 (want 0; 4-APs contain 3-APs, so also 0)
+S6 L=1: |M_L|=2 (want 2) | identity nuhat(a)=muhat(a*u*^-1) maxerr=0.0e+00 | multiset-eq over units maxerr=0.0e+00 | peak a=1 in (u*=1, -u*=2)? True
+S6 L=2: |M_L|=4 (want 4) | identity nuhat(a)=muhat(a*u*^-1) maxerr=5.6e-17 | multiset-eq over units maxerr=5.6e-17 | peak a=2 in (u*=7, -u*=2)? True
+S6 L=3: |M_L|=8 (want 8) | identity nuhat(a)=muhat(a*u*^-1) maxerr=6.4e-17 | multiset-eq over units maxerr=5.6e-17 | peak a=11 in (u*=16, -u*=11)? True
+S6 L=4: |M_L|=16 (want 16) | identity nuhat(a)=muhat(a*u*^-1) maxerr=1.1e-16 | multiset-eq over units maxerr=5.6e-17 | peak a=16 in (u*=16, -u*=65)? True
+S6 L=5: |M_L|=32 (want 32) | identity nuhat(a)=muhat(a*u*^-1) maxerr=1.1e-16 | multiset-eq over units maxerr=1.1e-16 | peak a=65 in (u*=178, -u*=65)? True
+S6 L=6: |M_L|=64 (want 64) | identity nuhat(a)=muhat(a*u*^-1) maxerr=1.5e-16 | multiset-eq over units maxerr=1.1e-16 | peak a=65 in (u*=664, -u*=65)? True
+S6 L=7: |M_L|=128 (want 128) | identity nuhat(a)=muhat(a*u*^-1) maxerr=1.7e-16 | multiset-eq over units maxerr=1.1e-16 | peak a=1523 in (u*=664, -u*=1523)? True
+S6 L=8: |M_L|=256 (want 256) | identity nuhat(a)=muhat(a*u*^-1) maxerr=1.3e-16 | multiset-eq over units maxerr=1.1e-16 | peak a=2851 in (u*=2851, -u*=3710)? True
+S6 M_12 starts: [0, 7, 21, 63, 97, 189, 265, 291] | DOSSIER [0,7,21,63,97,189,265,291] | match: True | |M_12| = 4096
+S7 |(mu*mu)^(chi_k)| = |muhat(chi_k)|^2, k=1..20: 0.25000000 0.22075556 0.21778031 0.21745287 0.21741653 0.21741249 0.21741204 0.21741199 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198 0.21741198
+S7 limit = P_inf^2 = 0.21741198298 != 0 => mu*mu is non-Rajchman => mu*mu _|_ Haar (3-adic Riemann-Lebesgue), despite supp = E+E = Z_3.
+S8 eventual periods (p<=30, preperiod<=40) of u* digits: [] (banked: u* ∉ Q => none)
+S8 u*^-1 digits[0:40]: 1122101020112000102012122202112012021100 | eventual periods: []
+WROTE m05_output.txt

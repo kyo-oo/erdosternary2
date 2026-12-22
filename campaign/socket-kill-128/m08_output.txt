@@ -1,0 +1,52 @@
+[A] u* sanity: DOSSIER constants + BRIEF 60-digit stream ALL MATCH
+[A] IFS M_w: census 2^w (w<=12), M_12 head = DOSSIER, M_w prefix-clean (w<=10)
+[M1] carry transducer (u*, K=16): w | |R_w| | K* (min separating res) | thirds dig_w(ju*)
+  w= 1 |R_w|=     3 K*=1 thirds=[1, 1, 1]
+  w= 2 |R_w|=     9 K*=3 thirds=[3, 3, 3]
+  w= 3 |R_w|=    27 K*=4 thirds=[7, 10, 10]
+  w= 4 |R_w|=    81 K*=5 thirds=[27, 27, 27]
+  w= 5 |R_w|=   243 K*=6 thirds=[81, 81, 81]
+  w= 6 |R_w|=   729 K*=7 thirds=[245, 242, 242]
+  w= 7 |R_w|=  2187 K*=9 thirds=[729, 729, 729]
+  w= 8 |R_w|=  6561 K*=9 thirds=[2189, 2186, 2186]
+  w= 9 |R_w|= 19683 K*=11 thirds=[6567, 6558, 6558]
+  w=10 |R_w|= 59049 K*=11 thirds=[19705, 19672, 19672]
+[M1] resolution curves |R_w mod 3^K| (no merging => hits 3^w):
+  w= 4 K=2,4,6,8,10,12,16 -> [9, 48, 81, 81, 81, 81, 81]  (3^w = 81)
+  w= 6 K=2,4,6,8,10,12,16 -> [9, 81, 280, 729, 729, 729, 729]  (3^w = 729)
+  w= 8 K=2,4,6,8,10,12,16 -> [9, 81, 729, 5817, 6561, 6561, 6561]  (3^w = 6561)
+  w=10 K=2,4,6,8,10,12,16 -> [9, 81, 729, 6561, 49843, 59049, 59049]  (3^w = 59049)
+  R_1 (res 8) = [0, 950, 1900]
+  R_2 (res 8) = [0, 30, 950, 1900, 2820, 3770, 4690, 4721, 5641]
+  R_3 (res 8) = [0, 10, 20, 30, 940, 950, 960, 970, 1880, 1890, 1900, 1910, 2820, 2830, 2840, 3750, 3760, 3770, 3781, 4690, 4700, 4711, 4721, 5630, 5641, 5651, 5661]
+[M1] transition law r'=(r+t*u*-d)/3 verified 2000/2000 (mod 3^11)
+[M1] banked kill rule digit_w(j)+digit_w(u**(j mod 3^w)) verified 20000/20000
+[M1] rational controls |carries(a,w)| (w=1,2,3,5,8,12):
+  a=7: [3, 7, 7, 7, 7, 7]
+  a=664: [3, 9, 27, 243, 664, 664]
+[M2] factorization: w | (s, #fibers=2^(w-s), #broken):
+  w= 6 [(1, 32, 32), (2, 16, 16), (3, 8, 8)]
+  w= 7 [(1, 64, 64), (2, 32, 32), (3, 16, 16)]
+  w= 8 [(1, 128, 128), (2, 64, 64), (3, 32, 32)]
+  w= 9 [(1, 256, 256), (2, 128, 128), (3, 64, 64)]
+  w=10 [(1, 512, 512), (2, 256, 256), (3, 128, 128)]
+  w=11 [(1, 1024, 1024), (2, 512, 512), (3, 256, 256)]
+  w=12 [(1, 2048, 2048), (2, 1024, 1024), (3, 512, 512)]
+  w=13 [(1, 4096, 4096), (2, 2048, 2048), (3, 1024, 1024)]
+  w=14 [(1, 8192, 8192), (2, 4096, 4096), (3, 2048, 2048)]
+[M2] thirds of digit_w(u**a) over M_10: [343, 338, 343] of 1024
+[M2] thirds of digit_w(u**a) over M_14: [5468, 5469, 5447] of 16384
+[M3] rational ladder a_n = u* mod 3^n: [1, 7, 16, 16, 178, 664, 664, 2851, 2851, 42217]
+[M3] n | a_n | toy verdict | witness j | states | d(j) | witness certificate
+  n= 1 a=     1 witness j=      1 states=     2 d(j)=1 gap d-n=0
+  n= 2 a=     7 witness j=      4 states=     4 d(j)=3 gap d-n=1
+  n= 3 a=    16 witness j=      7 states=     6 d(j)=14 gap d-n=11
+  n= 4 a=    16 witness j=      7 states=     6 d(j)=14 gap d-n=10
+  n= 5 a=   178 witness j=     43 states=    30 d(j)=7 gap d-n=2
+  n= 6 a=   664 witness j=     43 states=    30 d(j)=7 gap d-n=1
+  n= 7 a=   664 witness j=     43 states=    30 d(j)=7 gap d-n=0
+  n= 8 a=  2851 witness j=      7 states=     6 d(j)=14 gap d-n=6
+  n= 9 a=  2851 witness j=      7 states=     6 d(j)=14 gap d-n=5
+  n=10 a= 42217 witness j=    346 states=    84 d(j)=10 gap d-n=0
+[M4] clean 2^n for 1<=n<=200: [2, 8]
+[M4] 2^2=4=11_3, 2^8=256=100111_3 — the only clean 2-powers to n=200 (receipt range)
