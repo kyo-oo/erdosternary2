@@ -1,0 +1,96 @@
+==============================================================================
+A. CORE CONSTANTS: gamma_j = lteCoeff j mod 3^(j+1), and stability
+  gamma_1..8 = [7, 16, 16, 178, 664, 664, 2851, 2851]  (I04 claims 7,16,16,178,664,664,2851,...)
+  lteCoeff v mod 3^z constant for v>=z-1, z=2..9: HOLDS
+  lteCoeff 4 % 243 = 178 (banked: 178); 2*178 % 243 = 113
+==============================================================================
+B. TASK 1 — stabilized_tower_read STR: row(S+k) of 4^(3^S e) = trit(k-1) of lteCoeff(k-1)*e
+  [    0.2s] in-hypothesis (k<=S+1, S<=12, k<=8, e<=200): 15075 checks, FAILURES = 0
+  sharpness outside hypothesis (k=S+2), fails/201: S=1,k=3:134/201, S=2,k=4:134/201, S=3,k=5:134/201, S=4,k=6:134/201, S=5,k=7:134/201, S=6,k=8:134/201
+==============================================================================
+C. TASK 2 — THE NINE IDENTITIES (independently re-verified, ranges extended)
+  1 selector_transition K<400, L<15: 6000 checks, FAILURES = 0 (I04: K<60,L<7)
+  2 zero_run_freeze K<400 (hyp instances 35976): 183440 row checks, FAILURES = 0
+    bonus: p=L also holds in 35976/35976; p=L+l+1 already differs in 2036/35976 (range is sharp)
+  4 tower_window_diagonal S<=8, core<=500 (core%3=1): 1336 cores, FAILURES = 0 (I04: S<=4,<=60)
+  5 diagonal_pump j<=12, core<=500 (core%3=1): 2004 checks, FAILURES = 0
+    sharpness core%3!=1: FAILURES 234/234 -> hypothesis needed: True
+  6 ascending_ladder_law S<=10, k<=6 (S+k<=12), core<=300: 5000 checks, FAILURES = 0
+    sheet constants S=1: P_1=2, B_1%3=1 (claimed B_S=1 mod 3)
+  7 sheet_window_universal S<=8, core<=300, k<=S+1: 5200 checks, FAILURES = 0
+    sharpness k=S+2: FAILURES 0/0 -> k<=S+1 needed: False
+  8 cube_word_ladder M<=60: FAILURES = 0 (I04: M<=12)
+  9 quiet_iff_rowword_cantor m<400 (ALL m, not just m=1 mod 3): FAILURES = 0
+    quiet (shadow) set below 400 = [0, 1, 4]  (paid: 0,1,4)
+    phi-orbit dead-ends: digit1(phi(1)=7) = 2 ; digit8(phi(85)) = 2 ; ladder-of-4 dies: digit9((4^12-1)/3) = 2
+==============================================================================
+D. TASK 3 — STAIRCASE TABLES + SIX-POINT PIN INDEPENDENT ROUTE
+  six-point pin classes mod 243 (2*lteCoeff4*core+9 = 2t0+6t1): [28, 43, 58, 185, 200, 215]
+   contains banked pins 58, 43: True True | 43/58 kills: 4^174%729 = 496 (banked 496), 4^129%2187 = 1495 (banked 1495)
+   all cores=58 mod 243: digit5(4^(3c)) = {2}  all cores=43 mod 243: digit6(4^(3c)) = {2}
+   pin derivation (level5 pin): cores r=1 mod 3, all-ones diag j=2,3,4 -> [2, 8, 14] = {2t0+6t1} t0=1 set
+  [   28.8s] Z1: |T(L)| L=1..22: [1, 2, 4, 8, 16, 32, 64, 128] ... [524288, 1048576, 2097152]  exact-doubling 2^(L-1): True
+  [   60.7s] Z2: |T(L)| L=1..22: [1, 2, 4, 8, 16, 32, 64, 128] ... [524288, 1048576, 2097152]  exact-doubling 2^(L-1): True
+  [   99.8s] Z3: |T(L)| L=1..22: [1, 2, 4, 8, 16, 32, 64, 128] ... [524288, 1048576, 2097152]  exact-doubling 2^(L-1): True
+  [  146.8s] Z4: |T(L)| L=1..22: [1, 2, 4, 8, 16, 32, 64, 128] ... [524288, 1048576, 2097152]  exact-doubling 2^(L-1): True
+
+  STAIRCASE TABLES (projections of T_S(L) to mod 3^k; I04 stages matched):
+   S=1 L=3 (rows<=L+S clean) proj mod 3^3: n=4 [4, 13, 16, 25]
+   S=1 L=4 (rows<=L+S clean) proj mod 3^3: n=4 [4, 13, 16, 25]
+   S=1 L=5 (rows<=L+S clean) proj mod 3^3: n=4 [4, 13, 16, 25]
+   S=1 L=6 (rows<=L+S clean) proj mod 3^3: n=4 [4, 13, 16, 25]
+   S=1 L=7 (rows<=L+S clean) proj mod 3^3: n=4 [4, 13, 16, 25]
+   S=1 L=8 (rows<=L+S clean) proj mod 3^3: n=4 [4, 13, 16, 25]
+   S=2 L=4 (rows<=L+S clean) proj mod 3^4: n=8 [4, 7, 22, 34, 43, 49, 58, 70]
+   S=2 L=5 (rows<=L+S clean) proj mod 3^4: n=8 [4, 7, 22, 34, 43, 49, 58, 70]
+   S=2 L=6 (rows<=L+S clean) proj mod 3^4: n=8 [4, 7, 22, 34, 43, 49, 58, 70]
+   S=2 L=7 (rows<=L+S clean) proj mod 3^4: n=8 [4, 7, 22, 34, 43, 49, 58, 70]
+   S=2 L=8 (rows<=L+S clean) proj mod 3^4: n=8 [4, 7, 22, 34, 43, 49, 58, 70]
+   S=3 L=5 (rows<=L+S clean) proj mod 3^5: n=16 ...
+   S=3 L=6 (rows<=L+S clean) proj mod 3^5: n=16 ...
+   S=3 L=7 (rows<=L+S clean) proj mod 3^5: n=16 ...
+   S=3 L=8 (rows<=L+S clean) proj mod 3^5: n=16 ...
+   S=4 L=6 (rows<=L+S clean) proj mod 3^6: n=32 ...
+   S=4 L=7 (rows<=L+S clean) proj mod 3^6: n=32 ...
+   S=4 L=8 (rows<=L+S clean) proj mod 3^6: n=32 ...
+  I04 claims: S=1: 6->2->1 (mod 27, ending core=4); S=2: 12->6->5->3 (mod 81, 5-set {4,7,43,58,70});
+             S=3: 24->12 (mod 243); S=4: 48->21 (mod 729)
+   Z1 proj mod 3^4: stabilizes to n=8 [4, 25, 31, 40, 43, 67, 70, 79] stable=True
+   Z2 proj mod 3^5: stabilizes to n=16 ... stable=True
+   Z3 proj mod 3^6: stabilizes to n=32 ... stable=True
+   Z4 proj mod 3^7: stabilizes to n=64 ... stable=True
+
+  PIN CONVERGENCE (banked 43/58 mod 243 vs wave staircase):
+   Z3 proj mod 243 at L=5: n=16 contains 43:True 58:True
+   core=43: zone-2 own-sheet death row of 4^(9*43) =  12
+   core=58: zone-2 own-sheet death row of 4^(9*58) =  12
+==============================================================================
+E. TASK 4 — ZONE AUTOMATON Z1-Z4, ZERO-TAIL EMPTINESS TO DEPTH 30
+  automaton: state = survivor residue r mod 3^L (rows<=L+S clean); input = core trits;
+  transition on new trit t: survive iff (d+t)%3 != 2 (d = pending digit); exactly 2-of-3.
+  Z1 zero-tail death tests (all sampled naturals die): L8:OKmaxov18 L9:OKmaxov22 L10:OKmaxov21 L11:OKmaxov21 L12:OKmaxov20 L13:OKmaxov22 L14:OKmaxov25 L15:OKmaxov26
+       deepest full-sample L=21: tested 20000, all die = True, death rows in [24,45] (horizon 22)
+  Z2 zero-tail death tests (all sampled naturals die): L8:OKmaxov16 L9:OKmaxov18 L10:OKmaxov17 L11:OKmaxov19 L12:OKmaxov27 L13:OKmaxov26 L14:OKmaxov25 L15:OKmaxov26
+       deepest full-sample L=21: tested 20000, all die = True, death rows in [25,47] (horizon 23)
+  Z3 zero-tail death tests (all sampled naturals die): L8:OKmaxov14 L9:OKmaxov20 L10:OKmaxov29 L11:OKmaxov28 L12:OKmaxov27 L13:OKmaxov26 L14:OKmaxov25 L15:OKmaxov27
+       deepest full-sample L=21: tested 20000, all die = True, death rows in [26,51] (horizon 24)
+  Z4 zero-tail death tests (all sampled naturals die): L8:OKmaxov14 L9:OKmaxov15 L10:OKmaxov17 L11:OKmaxov19 L12:OKmaxov27 L13:OKmaxov26 L14:OKmaxov25 L15:OKmaxov25
+       deepest full-sample L=21: tested 20000, all die = True, death rows in [27,50] (horizon 25)
+  selector shortcut vs direct digit computation (240 parents x 3 children): FAILURES = 0
+  depth-30 subtrees: 200 branches from depth 22, exact doubling to depth 30: True
+  depth-30 zero-tail leaves tested: 6400, all die = True, max death row seen = 54
+  => |T_S(30)| = 2^29 = 536870912 per zone (doubling law) — zero-tail language at depth 30 NONEMPTY
+==============================================================================
+F. TASK 5 — THREADING / PIN-CLOSURE PER ZONE (the decisive self-check)
+  Z1: mod3^3: stabilizes at L>=3 to n=4; mod3^4: stabilizes at L>=4 to n=8; mod3^5: stabilizes at L>=5 to n=16; mod3^6: stabilizes at L>=6 to n=32
+     deep survivors with sheet-1 (4^(3c)) fire <= row 60: 3000/3000; fire-row histogram {24: 1003, 25: 673, 26: 428, 27: 330, 28: 212, 29: 132}
+  Z2: mod3^4: stabilizes at L>=4 to n=8; mod3^5: stabilizes at L>=5 to n=16; mod3^6: stabilizes at L>=6 to n=32; mod3^7: stabilizes at L>=7 to n=64
+     deep survivors with sheet-1 (4^(3c)) fire <= row 60: 3000/3000; fire-row histogram {4: 1525, 5: 357, 6: 375, 7: 185, 8: 197, 9: 84}
+  Z3: mod3^5: stabilizes at L>=5 to n=16; mod3^6: stabilizes at L>=6 to n=32; mod3^7: stabilizes at L>=7 to n=64; mod3^8: stabilizes at L>=8 to n=128
+     deep survivors with sheet-1 (4^(3c)) fire <= row 60: 3000/3000; fire-row histogram {4: 1487, 5: 774, 6: 355, 7: 112, 9: 83, 10: 65}
+  Z4: mod3^6: stabilizes at L>=6 to n=32; mod3^7: stabilizes at L>=7 to n=64; mod3^8: stabilizes at L>=8 to n=128; mod3^9: stabilizes at L>=9 to n=256
+     deep survivors with sheet-1 (4^(3c)) fire <= row 60: 3000/3000; fire-row histogram {4: 1487, 5: 725, 6: 376, 8: 111, 9: 106, 10: 54}
+
+  STRUCTURAL: |T_S(L)| = 2^(L-1) at EVERY level (exact doubling verified L<=22,
+  subtrees to 30): no zone tree ever empties; every zone admits 2^(L-1) infinite
+  threading threads to depth L, all inside the pinned (stabilized) classes.

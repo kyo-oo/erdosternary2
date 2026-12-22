@@ -1,0 +1,43 @@
+====================================================================================================
+PART A — THE COUNTEREXAMPLE CENSUS (F16's claim, re-verified)
+====================================================================================================
+deg: 0->0, 1->1, 4->5  (3^deg(c) <= 4^c < 3^(deg(c)+1) — minimality verified)
+[A1] m ≤ 100000 with m ≡ 4 (mod 9), v₃(m−4) ∈ {1..4}:  10699
+     v₃(m−4)=1 arm VACUOUS (0 m): m ≡ 4 (mod 9) forces v₃(m−4) ≥ 2;
+     effective zone = v₃(m−4) ∈ {2,3,4} ⟺ 9 | m−4 ∧ 243 ∤ m−4
+     first 12: [13, 22, 31, 40, 49, 58, 67, 76, 85, 94, 103, 112]   first m = 13 (claim 13)
+     v₃ histogram: {2: 7407, 3: 2469, 4: 823}
+[A2] on every seam m ≤ 100000: raw argmax = c=4 AND v₃(m−4) < deg 4 = 5: violations 0/10699
+     ORIGINAL ∃! (covered ∧ raw-maximal) has a witness: 0/10699 — expect 0: NO c ∈ {0,1,4} satisfies the conjunction
+[A3] covered fallback on the seam: c = 1 succeeds 10699/10699 (k = v₃(m−1) = 1 = deg 1 IDENTICALLY, j = (m−1)/3 3-free);
+     c = 0 succeeds 10699/10699 (k = v₃(m−0) = 0 = deg 0, j = m 3-free)
+     v₃(m−0) = 0 and v₃(m−1) = 1 hold IDENTICALLY on the seam: True
+====================================================================================================
+PART B — THE REPAIR, EXHAUSTIVE ON m ∈ [5, 200000)
+====================================================================================================
+[B1] every m has a covered write (some c, k = v₃(m−c) ≥ deg c, 3 ∤ j): uncovered = 0  (c = 0 stratum alone covers ALL: deg 0 = 0)
+     three-way priority anchorOf lands a covered (c, k, j) everywhere: FAILURES = 0/199995   (anchorOf_spec form)
+[B2] REPAIRED uniqueness — deepest COVERED anchor attained EXACTLY ONCE and
+     == anchorOf m, for every m: FAILURES = 0/199995
+[B3] ORIGINAL ∃! fails exactly on the seam (m ≡ 4 (mod 9), v₃(m−4) < 5):
+     failures = 21398 (F16 claim 21,398); first 12: [13, 22, 31, 40, 49, 58, 67, 76, 85, 94, 103, 112]
+     failure set == seam set (bicondition, [5,200000)): True
+     F16 seam_pred cross-check (v₃(m−4) strictly maximal, < 3000): True
+[B4] anchorOf distribution on [5,200000): c=4: 823 (⟺ m ≡ 4 mod 243), c=1: 65842, c=0: 133330
+     covered FALLBACK invoked (seam m: raw anchor 4 dead, routed to c=1): 21398/199995 = 10.6993% of all m
+     fallback SUCCESS: 21398/21398 = 100%  (c=1 on every seam m; c=0 universal backup)
+====================================================================================================
+PART C — T8/TRANSPORT IDENTITY ON THE FALLBACK STRATA (18/18-style)
+====================================================================================================
+[C1] F16's 18 covered representations (seam m's 13..58 via c=0/c=1; m=247 via
+     c=4/c=1/c=0; 189, 21, 822643·3⁴ via c=0) mod 3^40: 18/18 — REPRODUCED
+[C2] EVERY seam m < 3000 (320 m) via BOTH covered fallback anchors
+     c = 0 and c = 1 (640 representations) mod 3^40: 640/640
+[C3] every m ∈ [5,1000] via EVERY covered c (1332 representations)
+     mod 3^40: 1332/1332
+[C4] deep, mod 3^60: first 6 seam m's via c=0/c=1 + m=247 via c=4: 13/13
+[C5] T8 is REPRESENTATION-FREE: the UNPAID c=4 writes of the first 6 seam m's
+     (k = v₃(m−4) ∈ {2,3,4} < deg 4 — routing-dead, paid head dead, identity
+     ALIVE) mod 3^40: 6/6
+
+V02 T5 SEAM REPAIR VERIFICATION COMPLETE.

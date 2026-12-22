@@ -1,0 +1,13 @@
+  m=1M ok  1s
+  m=2M ok  2s
+  m=3M ok  4s
+  m=4M ok  5s
+  m=5M ok  6s
+  m=6M ok  7s
+  m=7M ok  9s
+  m=8M ok  10s
+  m=9M ok  11s
+  m=10M ok  12s
+pos-lane gate failures: 0 []
+neg-lane gate failures: 0 []
+VERDICT: min(rho_pos,rho_neg) = v3(m)+1 for ALL m <= 10^7: True

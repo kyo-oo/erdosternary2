@@ -1,0 +1,167 @@
+=== 0. AUDIT: implementation vs banked Lean theorems ===
+omega_cut_factor + Q_mod (exact, s<=3, u<=100, N=12): True
+rowQ == trits of (4^(3^s u)-1)/3^(s+1): True
+prefix-slice shift digit3(4^(3^s u))(s+1+j) = rowQ(s,u,j): True
+paid shadows m=1,4 all-quiet; m=2,3,5,6,7 fire: True True
+--- guard normalization: guard_tailF(s,u) <=> (u%9 in {4,7} & Q_s(u) rows 0..s+2 quiet) ---
+  s=1: 54/54 match, 0 mismatches
+  s=2: 162/162 match, 0 mismatches
+  s=3: 486/486 match, 0 mismatches
+  s=4: 1458/1458 match, 0 mismatches
+
+=== 1. GUARD-REFINEMENT TREE, ACTUAL ENUMERATION (exhaustive per lane) ===
+    lane (s,h): s=0 -> heads {1,4}; s>=1 -> heads {4,7} (guard head clause).
+    node = u pinned mod 3^(n+1), quiet rows 0..n of Q_s(u); two-cut children = the 9
+    extensions u+t*3^(n+1)+t'*3^(n+2) quiet through row n+2 (I12 statement 4).
+  lane s=0 h=1: level sizes (frontier 1..8) = 2^(n-1) exactly: True; last = 128 (= 2^7)
+  lane s=0 h=4: level sizes (frontier 1..8) = 2^(n-1) exactly: True; last = 128 (= 2^7)
+  lane s=1 h=4: level sizes (frontier 1..8) = 2^(n-1) exactly: True; last = 128 (= 2^7)
+  lane s=1 h=7: level sizes (frontier 1..8) = 2^(n-1) exactly: True; last = 128 (= 2^7)
+  lane s=2 h=4: level sizes (frontier 1..8) = 2^(n-1) exactly: True; last = 128 (= 2^7)
+  lane s=2 h=7: level sizes (frontier 1..8) = 2^(n-1) exactly: True; last = 128 (= 2^7)
+  lane s=3 h=4: level sizes (frontier 1..9) = 2^(n-1) exactly: True; last = 256 (= 2^8)
+  lane s=3 h=7: level sizes (frontier 1..9) = 2^(n-1) exactly: True; last = 256 (= 2^8)
+  lane s=4 h=4: level sizes (frontier 1..10) = 2^(n-1) exactly: True; last = 512 (= 2^9)
+  lane s=4 h=7: level sizes (frontier 1..10) = 2^(n-1) exactly: True; last = 512 (= 2^9)
+  lane s=5 h=4: level sizes (frontier 1..11) = 2^(n-1) exactly: True; last = 1024 (= 2^10)
+  lane s=5 h=7: level sizes (frontier 1..11) = 2^(n-1) exactly: True; last = 1024 (= 2^10)
+  lane s=6 h=4: level sizes (frontier 1..12) = 2^(n-1) exactly: True; last = 2048 (= 2^11)
+  lane s=6 h=7: level sizes (frontier 1..12) = 2^(n-1) exactly: True; last = 2048 (= 2^11)
+
+  single-cut survivor counts (of 3) over ALL parents, all lanes: {(0, 1): {2: 63}, (0, 4): {2: 63}, (1, 4): {2: 63}, (1, 7): {2: 63}, (2, 4): {2: 63}, (2, 7): {2: 63}, (3, 4): {2: 127}, (3, 7): {2: 127}, (4, 4): {2: 255}, (4, 7): {2: 255}, (5, 4): {2: 511}, (5, 7): {2: 511}, (6, 4): {2: 1023}, (6, 7): {2: 1023}}
+  two-cut survivor counts (of 9) over ALL parents, all lanes:
+    s=0 h=1: {4: 63}
+    s=0 h=4: {4: 63}
+    s=1 h=4: {4: 63}
+    s=1 h=7: {4: 63}
+    s=2 h=4: {4: 63}
+    s=2 h=7: {4: 63}
+    s=3 h=4: {4: 127}
+    s=3 h=7: {4: 127}
+    s=4 h=4: {4: 255}
+    s=4 h=7: {4: 255}
+    s=5 h=4: {4: 511}
+    s=5 h=7: {4: 511}
+    s=6 h=4: {4: 1023}
+    s=6 h=7: {4: 1023}
+  ==> every parent at every frontier in every lane has EXACTLY 2-of-3 single-cut and
+      EXACTLY 4-of-9 two-cut quiet children (five-children law holds with constant 4;
+      I12's 'sheet-phase 5/9' is falsified: it is 4-of-9 at the sheet boundary too).
+
+  guard-strict tree (roots = guarded states, frontier s+2; clause-exact guard):
+    s=1 h=4: guarded roots = 4 = 2^2; guard(s,u) verified for all: True
+    s=1 h=7: guarded roots = 4 = 2^2; guard(s,u) verified for all: True
+    s=2 h=4: guarded roots = 8 = 2^3; guard(s,u) verified for all: True
+    s=2 h=7: guarded roots = 8 = 2^3; guard(s,u) verified for all: True
+    s=3 h=4: guarded roots = 16 = 2^4; guard(s,u) verified for all: True
+    s=3 h=7: guarded roots = 16 = 2^4; guard(s,u) verified for all: True
+    s=4 h=4: guarded roots = 32 = 2^5; guard(s,u) verified for all: True
+    s=4 h=7: guarded roots = 32 = 2^5; guard(s,u) verified for all: True
+    s=5 h=4: guarded roots = 64 = 2^6; guard(s,u) verified for all: True
+    s=5 h=7: guarded roots = 64 = 2^6; guard(s,u) verified for all: True
+    s=6 h=4: guarded roots = 128 = 2^7; guard(s,u) verified for all: True
+    s=6 h=7: guarded roots = 128 = 2^7; guard(s,u) verified for all: True
+
+=== 2. THE 9x9 MEAN MATRIX M (population-weighted, all lanes s=0..6, frontiers 2..D-2) ===
+rows = parent cell (head x band); cols = child cell
+            h1/tower    h1/sheet     h1/deep    h4/tower    h4/sheet     h4/deep    h7/tower    h7/sheet     h7/deep
+h1/sheet         0/1         0/1         4/1         0/1         0/1         0/1         0/1         0/1         0/1   rowsum=4
+ h1/deep         0/1         0/1         4/1         0/1         0/1         0/1         0/1         0/1         0/1   rowsum=4
+h4/tower         0/1         0/1         0/1       44/57      184/57         0/1         0/1         0/1         0/1   rowsum=4
+h4/sheet         0/1         0/1         0/1         0/1         0/1         4/1         0/1         0/1         0/1   rowsum=4
+ h4/deep         0/1         0/1         0/1         0/1         0/1         4/1         0/1         0/1         0/1   rowsum=4
+h7/tower         0/1         0/1         0/1         0/1         0/1         0/1       44/57      184/57         0/1   rowsum=4
+h7/sheet         0/1         0/1         0/1         0/1         0/1         0/1         0/1         0/1         4/1   rowsum=4
+ h7/deep         0/1         0/1         0/1         0/1         0/1         0/1         0/1         0/1         4/1   rowsum=4
+empty cells (no parents in any lane): ['h1/tower']
+population of parents per cell: {'h1/sheet': 2, 'h1/deep': 60, 'h4/tower': 114, 'h4/sheet': 380, 'h4/deep': 1604, 'h7/tower': 114, 'h7/sheet': 378, 'h7/deep': 1544}
+
+  per-head block structure (bands only), e.g. lane s=6 h=4:
+   lane s=6 h=4:
+     tower  -> tower:28/31  sheet:96/31
+     sheet  -> deep:4
+     deep   -> deep:4
+   lane s=6 h=7:
+     tower  -> tower:28/31  sheet:96/31
+     sheet  -> deep:4
+     deep   -> deep:4
+   lane s=4 h=4:
+     tower  -> tower:4/7  sheet:24/7
+     sheet  -> deep:4
+     deep   -> deep:4
+   lane s=2 h=4:
+     tower  -> sheet:4
+     sheet  -> deep:4
+     deep   -> deep:4
+
+=== 3. rho(M) EXACT ===
+M * 1 (populated rows, exact): ['4', '4', '4', '4', '4', '4', '4', '4']
+principal submatrix M[h/deep][h/deep] per head: {'h1/deep': '4', 'h4/deep': '4', 'h7/deep': '4'}
+=> rho(M) >= rho(principal submatrix [h/deep][h/deep]) = 4 and rho(M) <= max populated
+   row sum = 4, so rho(M) = 4 EXACTLY (eigenvalue 4, positive eigenvector 1, each head block).
+factored charpoly det(lam*I - M): lam**4*(lam - 4)**3*(57*lam - 44)**2/3249
+exact eigenvalues: {'0': 4, '4': 3, '44/57': 2}
+
+=== 4. LP CERTIFICATE TEST (v > 0, Mv < v componentwise, exact) ===
+  OBSTRUCTION: M[h1/deep][h1/deep] = 4 >= 1:
+    for ANY v > 0: (Mv)_h1/deep >= 4*v_h1/deep > v_h1/deep.
+  OBSTRUCTION: M[h4/deep][h4/deep] = 4 >= 1:
+    for ANY v > 0: (Mv)_h4/deep >= 4*v_h4/deep > v_h4/deep.
+  OBSTRUCTION: M[h7/deep][h7/deep] = 4 >= 1:
+    for ANY v > 0: (Mv)_h7/deep >= 4*v_h7/deep > v_h7/deep.
+  => NO positive v with Mv < v exists (3 deep self-loops, weight 4 each).
+  => I12 statement 8 'cell_mean_subcritical' (exists v>0, forall i, sum_j cellMean i j *
+     v j < v i) is FALSE for the actual mean matrix; Perron necessity agrees (rho=4>=1).
+
+=== 5. SUPERCritical CELLS (where the mass lives) ===
+  all three populated (head,deep) cells: self-loop weight exactly 4 (integer);
+  all populated rows: row-sum exactly 4 (population x4 per two-cut generation).
+  banked reconciliation: shadow_two_children (GSTShadowPerfectTree.lean:115) = exactly
+  2-of-3 per level at EVERY level; shadow_count_exact (GSTShadowGap.lean:512) = 2^L
+  survivor classes at every level L, forever. The 9-cell process IS the perfect binary
+  tree = grave #1: no counting on it can separate.
+  live infinite spines inside the cells (paid shadows, receipt):
+    m=1: lane (s=0,h=1) all-zero path u=1: Q_0(1) quiet through row 12: True  (paid shadow = permanent live spine in h1/deep)
+    m=4: lane (s=0,h=4) all-zero path u=4: Q_0(4) quiet through row 12: True  (paid shadow = permanent live spine in h4/deep)
+  greedy infinite survivor paths (Koenig receipt, first surviving lift each row):
+    lane s=1 h=4: survivor u* mod 3^13 = 6565 (base-3 trits 2..13: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]) —
+    lane s=1 h=7: survivor u* mod 3^13 = 538369 (base-3 trits 2..13: [1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0]) —
+    lane s=0 h=1: survivor u* mod 3^13 = 1 (base-3 trits 2..13: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) —
+    lane s=3 h=4: survivor u* mod 3^13 = 2185087 (base-3 trits 2..13: [0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1]) —
+    a live quiet 3-adic path at depth 13 in every lane (population 2^(n-1) > 0 forever).
+
+=== 6. R08 RANK-REPAIR (strict ranks as weights) ===
+(a) STATIC 9-cell weights w (any positive vector, incl. ÷3/÷4-derived):
+    FAILS. Same diagonal obstruction: (Mw)_{h/deep} >= 4*w_{h/deep} > w_{h/deep} for every
+    w > 0. The 9-cell compression can NEVER be subcritical, whatever the weights.
+
+(b) LEVEL-RESOLVED repair, ÷3 vertical rank weights v_n = 3^(-n) (R08 §8.1: one refinement
+    row = one ÷3 on the residue quotient; two-cut step = ÷9):
+    measured weighted drift (child mass / parent mass, weights 3^-n) at every frontier
+    of every lane: maximum = 4/9 = 4/9 < 1 (exactly constant).
+    => the LEVEL-RESOLVED rank-weighted process is subcritical with ratio 4/9:
+       total rank-weighted progeny from a root at frontier n0 <= 3^(-n0)*(1+4/9+...) =
+       (9/5)*3^(-n0).  BUT this certifies finite WEIGHTED mass, NOT path extinction:
+       each infinite path carries only sum_n 3^(-n) < 1/2 of weight, so weighted
+       subcriticality cannot see the paths. Receipt: level sizes 2^(n-1) at EVERY
+       frontier (Koenig's lemma => infinite quiet 3-adic paths at every fixed lane;
+       the paid shadows m=1, m=4 are integer paths). The repair is VACUOUS for the cover.
+
+(c) ÷4 horizontal rank (R08 §8.2, genuine predecessor = ÷4 on the carry-word quotient):
+    the guard-refinement tree has ZERO horizontal edges — every edge is a vertical u-trit
+    extension u -> u + t*3^(n+1) + t'*3^(n+2) (verified: edges above are exactly these).
+    The ÷4 rank weights the Bridge-B predecessor chain, a DIFFERENT process; folded into
+    the 9-cell matrix as static weights it meets obstruction (a). INAPPLICABLE here.
+
+=== 7. PER-CELL EXTINCTION DEPTH BOUNDS (honest, from actual trajectories) ===
+  tower cells: vacated when frontier > s (sojourn <= s-1 rows = ceil((s-1)/2) two-cut
+             generations); they MIGRATE to sheet, they do not die.
+  sheet cells: vacated when frontier > s+2 (exactly 2 rows = 1 two-cut generation);
+             children all land in deep. M[h/sheet][h/deep] = 4.
+  deep cells: NEVER extinct. Population at frontier n (per lane) = 2^(n-1):
+             extinction depth = INFINITY (no finite bound). Trajectories (s=1 lanes):
+    lane s=1 h=4 deep population by frontier: [(4, 8), (5, 16), (6, 32), (7, 64), (8, 128)]
+    lane s=1 h=7 deep population by frontier: [(4, 8), (5, 16), (6, 32), (7, 64), (8, 128)]
+    lane s=0 h=1 deep population by frontier: [(3, 4), (4, 8), (5, 16), (6, 32), (7, 64), (8, 128)]
+  weighted (rank) 'extinction': rank-mass decays x4/9 per two-cut generation; total
+             weighted mass bound (9/5)*3^(-n0); unweighted mass grows x4 per generation.

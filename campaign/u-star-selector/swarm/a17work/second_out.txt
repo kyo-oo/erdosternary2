@@ -1,0 +1,22 @@
+== (A) firing rows beyond R_2: is row 3k+2 = digit_{2k+1}(ju*) + q_3 + digit_k(j^2u*^2/2)? ==
+   j=1 k=7: row(3k+2)=0 pred(spine+q3)=0 pred(+tail)=2
+   j=1 k=10: row(3k+2)=1 pred(spine+q3)=0 pred(+tail)=0
+   j=1 k=13: row(3k+2)=2 pred(spine+q3)=2 pred(+tail)=1
+   j=5 k=7: row(3k+2)=2 pred(spine+q3)=0 pred(+tail)=0
+   j=5 k=10: row(3k+2)=0 pred(spine+q3)=1 pred(+tail)=1
+   j=5 k=13: row(3k+2)=0 pred(spine+q3)=2 pred(+tail)=0
+   R_2 law: 21/21;  R_3 with tail term: 15/21
+== (B) rho_2(j) = clean depth of j^2*u*^2/2, top j's of the first-order census ==
+   j=3495775: rho=45, rho_2=0
+   j=7184974: rho=37, rho_2=0
+   j=8627272: rho=34, rho_2=0
+   j=5215: rho=27, rho_2=0
+   j=822643: rho=29, rho_2=0
+   j=97: rho=16, rho_2=0
+   j=7: rho=14, rho_2=0
+== (C) generalized socket: depth of log(N)/3 for integer N≡1 mod 3, N<=1e6 ==
+Traceback (most recent call last):
+  File "/home/z/my-project/swarm/a17_second.py", line 80, in <module>
+    assert log3div(4, 40) == U % 3**40, "log(4)/3 != u*"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: log(4)/3 != u*

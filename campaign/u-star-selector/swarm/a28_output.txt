@@ -1,0 +1,41 @@
+========================================================================================================
+A28 — NEGATIVE BUDGET RIDER (λ_L rider). seed 2028. mirror: negExp rep ∥ pow-inverse, asserted
+      equal on every call. λ_L table L = 0..42 built ONCE (mod 3^(L+1)); all λ_L ≡ 1 (mod 3) ✓
+========================================================================================================
+Q0. ANCHORS
+  m=4, L=4, n=77: λ_4 = 33955 (A11: 33955 ✓); ρ₋(77) = 14 (A11: 14 ✓)
+    4^4 = 256 rows 6..15 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]  (all 0)
+    4^-77     rows 6..15 = [0, 1, 1, 1, 1, 0, 1, 1, 2, 0]   ← NOT 4^m's rows (the precision gap)
+    rows 5..9 == digits((1 − 256·λ_4) mod 3^5)   [A11.md prose]     : True
+    rows 5..9 == digits((A_hi − λ_4·A_lo) block)  [A28 block form]  : True
+    rows 5..9 == digits((−256·λ_4) mod 3^5)      [A11 Q4 CODE]     : False   ← off by the A_hi=1 carry
+  ρ₋(3^13 − 1) = 14   (law L+1 = 14: True)
+  ρ₋(3^25 − 1) = 26   (law L+1 = 26: True)
+  ρ₋(3^42 − 1) = 43   (law L+1 = 43: True)
+  ρ₋(3^13 − 4) = 14   (law L+1 = 14: True)
+  ρ₋(3^42 − 4) = 43   (law L+1 = 43: True)
+========================================================================================================
+Q1/Q2. FRESH SAMPLE — 5000 random m ∈ [5, 10^6] (no replacement), 3 scales each (Lmin + 2 random, L ≤ 42)
+  ρ⁺ window 60: survivors 0 (expected 0 for 5 ≤ m ≤ 10^6); ρ⁺ range 1..22, mean 2.95
+  gate spot-check (t≡2 ⟹ ρ⁺ = v₃(m)+1): 0 fails / 2484 cases
+  pairs 15000:  TWO-SOURCE prefix 15000/15000, block 15000/15000, geom 15000/15000, mult 15000/15000;  offset-1 15000/15000
+  second-order (every 10th pair, window 3L+3): 1500/1500
+  TRICHOTOMY: SHARED 14961/14961   OFFSET 12/12   DEEP 27/27   fails 0
+  SHARED-DEATH (A11: 4520/4520 on m ≤ 60): fresh 14961/14961 — mirror death row == m's own row in EVERY shared case
+    own-row coverage: 19 distinct ρ⁺ values, max own row 22, top-5 [(1, 5034), (2, 3387), (3, 2301), (4, 1359), (5, 951)]
+    deep extra depth r−(L+1): max 8, mean 2.93, n 27, clean-in-window 0
+  digit_(L+1)(4^m) classes 0/1/2 = 4953/4919/5128
+  RIDER NECESSITY: mirror rows in (L, 2L+1] ≠ 4^m's rows in 239607/353097 row-slots (67.9%);  pairs with ≥1 mismatch 15000/15000 (100.0%);  among deep pairs 27/27
+========================================================================================================
+Q3. STRATIFIED DEEP STRATUM — 400 random m ∈ [5, 10^6] with ρ⁺(m) ≥ 12 (branches (ii)/(iii) under load)
+  collected 400 of 400 (55564 rejection draws); ρ⁺ range 12..28
+  pairs 1215: TWO-SOURCE prefix/block/geom/mult = 1215/1215/1215/1215 of 1215;  offset-1 1215/1215;  2nd-order 400/400
+  TRICHOTOMY: SHARED 0/0   OFFSET 409/409   DEEP 806/806   fails 0
+  deep extra depth r−(L+1): max 17, mean 3.08, n 806, clean-in-window(L+55) 0
+  digit_(L+1)(4^m) classes 0/1/2 = 409/412/394;  deep pairs with mirror rows ≠ 4^m rows in (L, 2L+1]: 806/806
+========================================================================================================
+SUMMARY
+  two-source (prefix/block/geom/mult, all 4 equivalent forms): 16215/16215 pairs
+  second-order: 1900/1900
+  SHARED-DEATH: 14961/14961 (A11: 4520/4520)
+  trichotomy fails: 0;  offset-1 fails: 0;  method-disagreements: 0 (asserted)

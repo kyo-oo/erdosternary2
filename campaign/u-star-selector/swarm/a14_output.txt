@@ -1,0 +1,235 @@
+[1a] digit-path cross-check (20k random (t,r), t<=120): mismatches = 0
+[1b] births (t0<=60): packets a>=1 = 124, all packets incl. row-0 = 154, (packet,row) pairs a>=1 = 184; stale-2-runs (no certificate) = 130
+[1c] lifetime law 2^h*delta<3^r on ALL certified packets a>=1 (live-through h<h*; death exactly at h*; h* minimal): FAILS = 0  []
+[1d] peels bottom-first (h* strictly increasing): FAILS = 0
+[1e] <=1 row killed per doubling: FAILS = 0
+[1f] row rebirths within +6 of death (new certificates, informational): 145
+[1g] row-0 faucet: creates at odd t (t<=60): 30 (law degenerates at a=0: delta=1, never <1) -> I13 correctly separates row 0
+[1h] inverse-age oracle: verified 381/381 (digit-2 cells (N,r), N<=60, r>=1); fails = 0 []
+[1i] age window v2(3^r - 2^N mod 3^r) < 2r: FAILS = 0 []
+[1j] FRESH random packet spot-checks (modular path): packets hit = 102, FAILS = 0
+[2a] mod-27 audit table (m%9 -> 4^m mod 27, ternary rows 0..2):
+     m%9=0: 4^m≡ 1 mod 27 = [1, 0, 0] quiet-compatible
+     m%9=1: 4^m≡ 4 mod 27 = [1, 1, 0] quiet-compatible
+     m%9=2: 4^m≡16 mod 27 = [1, 2, 1] DEAD
+     m%9=3: 4^m≡10 mod 27 = [1, 0, 1] quiet-compatible
+     m%9=4: 4^m≡13 mod 27 = [1, 1, 1] quiet-compatible
+     m%9=5: 4^m≡25 mod 27 = [1, 2, 2] DEAD
+     m%9=6: 4^m≡19 mod 27 = [1, 0, 2] DEAD
+     m%9=7: 4^m≡22 mod 27 = [1, 1, 2] DEAD
+     m%9=8: 4^m≡ 7 mod 27 = [1, 2, 0] DEAD
+[2b] TERMINATION m=5..500000: all chains terminate (strict-I13 and extended).
+     strict-I13 terminals: {'guard_nonhead': 110980, 'mod27dead': 277776, 'pure_scale_1': 65, 'pure_scale_2': 65, 's0_head_stopper': 55555, 's0_nonhead_u1': 55555}
+     extended   terminals: {'guard_nonhead': 166515, 'mod27dead': 277776, 'pure_scale_1': 75, 'pure_scale_2': 75, 's0_nonhead_u1': 55555}
+     max chain length: strict 10 (at m=265719), extended 11 (at m=265720)
+     chain-length histogram (extended): {0: 388887, 1: 55556, 2: 37038, 3: 12346, 4: 4115, 5: 1372, 6: 457, 7: 152, 8: 50, 9: 16, 10: 5, 11: 2}
+[2c] UNCOVERED LANES (I13 has no kill): s0_nonhead_u1 (m≡1 mod 9, s=0) = 55555, s0_head_stopper (strict, m≡4 mod 9, s=0) = 55555
+     head parents with NON-head child (descent stoppers; extended run) by unit class mod 27: {('s0', 4): 18518, 16: 23141, 25: 23110, 4: 23173, 7: 23167}
+[2d] descent arithmetic child m' = m - r*3^s = 3^(s+1)*n < m, r=u%3=1: 200k random heads: bad = 0
+[2e] simulation cross-check m=5..3000 (window 70 rows): QUIET m >= 5 found: []
+     I08's receipt was quiet m<200 = {0,1,4}; my window-70 sim: AGREES
+     lanes: {'guard_nonhead': 946, 'mod27dead': 1665, 'pure_scale_1': 27, 'pure_scale_2': 25, 's0_nonhead_u1': 333}
+     TERMINAL kill-depth claims (mod27: p<=2 | pure_scale: p==s+2/s+1 | guard_nonhead: p<=2s+3): bad = 0 []
+[2f] lane guard_nonhead   : first-2 row distribution (m<20000, W=90): max = 27, rows<= 27: counts {3: 2219, 4: 1477, 5: 974, 6: 645, 7: 427, 8: 279, 9: 189, 10: 102} ...
+[2f] lane mod27dead       : first-2 row distribution (m<20000, W=90): max = 2, rows<= 2: counts {1: 6666, 2: 4444}
+[2f] lane pure_scale_1    : first-2 row distribution (m<20000, W=90): max = 14, rows<= 14: counts {4: 1, 5: 7, 6: 5, 7: 6, 8: 4, 9: 5, 10: 6, 11: 4, 12: 2, 13: 1, 14: 2}
+[2f] lane pure_scale_2    : first-2 row distribution (m<20000, W=90): max = 21, rows<= 21: counts {3: 2, 4: 4, 5: 6, 6: 7, 7: 5, 8: 7, 9: 2, 10: 3, 12: 1, 13: 1, 14: 2, 16: 1, 21: 1}
+[2f] lane s0_nonhead_u1   : first-2 row distribution (m<20000, W=90): max = 21, rows<= 21: counts {3: 741, 4: 494, 5: 328, 6: 220, 7: 147, 8: 97, 9: 66, 10: 42} ...
+[3a] CANONICAL CUT PACKET (R07 A.12): st = <parentSeed=1, parentOffset=z_s, childResidue=1+4*z_s, childCarry=0, childTail=T>,  A=4^(3^s),
+     T = canonicalTail (s+1) n = (4^(3^(s+1)*n)-1)/3^(s+2), z_s = (lteCoeff s - 1)/3,
+     plus the canonical decomposition 4^(3^s*(1+3n)) = (1+3^(s+1)) + 3^(s+2)*(z_s + A*T).
+   s=1 n=1: decomposition True, parentWord==original suffix True
+   canonical s=1 n=1: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=9, W(K) max = 62, A = 64
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=1 n=2: decomposition True, parentWord==original suffix True
+   canonical s=1 n=2: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=9, W(K) max = 62, A = 64
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=1 n=5: decomposition True, parentWord==original suffix True
+   canonical s=1 n=5: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=9, W(K) max = 63, A = 64
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=2 n=1: decomposition True, parentWord==original suffix True
+   canonical s=2 n=1: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=12945, W(K) max = 256666, A = 262144
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=2 n=3: decomposition True, parentWord==original suffix True
+   canonical s=2 n=3: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=12945, W(K) max = 256786, A = 262144
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=3 n=1: decomposition True, parentWord==original suffix True
+   canonical s=3 n=1: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=296533308798057, W(K) max = 17646204005000293, A = 18014398509481984
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=3 n=2: decomposition True, parentWord==original suffix True
+   canonical s=3 n=2: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=296533308798057, W(K) max = 17824818678953818, A = 18014398509481984
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=4 n=1: decomposition True, parentWord==original suffix True
+   canonical s=4 n=1: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=32076853494231065420108309085679737056920330161, W(K) max = 5642535364333253845246601242205249235621211746161, A = 5846006549323611672814739330865132078623730171904
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+[3b] PURE DESCENT ZERO-PACKET: st = <0,0,0,0, 4^(m'-1)>, A = 4^(3^s), m = 3^s*u, u = 1+3n,
+     m' = 3^(s+1)*n  =>  parentWord = A*childTail = 4^(m-1); parentPast K = 4^m mod 3^K;
+     childPast K = 4^m' mod 3^K (the two birth banks are the sheet digit banks).
+   s=1 n=1 (m=12, m'=9): A*4^m' = 4^m: True; parentPast K = 4^m mod 3^K: True; childPast K = 4^m' mod 3^K: True
+   zero-packet s=1 n=1: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=0, W(K) max = 61, A = 64
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=1 n=4 (m=39, m'=36): A*4^m' = 4^m: True; parentPast K = 4^m mod 3^K: True; childPast K = 4^m' mod 3^K: True
+   zero-packet s=1 n=4: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=0, W(K) max = 61, A = 64
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=2 n=1 (m=36, m'=27): A*4^m' = 4^m: True; parentPast K = 4^m mod 3^K: True; childPast K = 4^m' mod 3^K: True
+   zero-packet s=2 n=1: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=0, W(K) max = 252865, A = 262144
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=2 n=5 (m=144, m'=135): A*4^m' = 4^m: True; parentPast K = 4^m mod 3^K: True; childPast K = 4^m' mod 3^K: True
+   zero-packet s=2 n=5: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=0, W(K) max = 258947, A = 262144
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+   s=3 n=3 (m=270, m'=243): A*4^m' = 4^m: True; parentPast K = 4^m mod 3^K: True; childPast K = 4^m' mod 3^K: True
+   zero-packet s=3 n=3: LED:112 K=0..40: PASS; affine childPast=Ainv*(parentPast-W0) mod 3^K: PASS; W0=0, W(K) max = 17857650010284830, A = 18014398509481984
+      invariant (seed+4*offset = residue+A*carry, residue<A): True; all W(K) < A: True
+[3c] RANDOM valid coupled states (A = 4^(3^s) and random A = 1 mod 3), 300 states x K<=25:
+   random-state LED:112 + affine consequence + W(K)<A: bad = 0 (0 = all pass)
+[3] LEDGER TRANSPORT VERDICT: ALL PASS
+[4a] independent Q_s implementation vs i25_lib: True; rowQ vs i25: True
+[4b] s=1: quiet-tree level sizes (root n=3): n3:8 n4:16 n5:32 n6:64 n7:128 n8:256 n9:512 n10:1024 n11:2048 n12:4096 n13:8192
+[4b] s=2: quiet-tree level sizes (root n=4): n4:16 n5:32 n6:64 n7:128 n8:256 n9:512 n10:1024 n11:2048 n12:4096 n13:8192
+[4b] s=3: quiet-tree level sizes (root n=5): n5:32 n6:64 n7:128 n8:256 n9:512 n10:1024 n11:2048 n12:4096 n13:8192
+[4b] s=4: quiet-tree level sizes (root n=6): n6:64 n7:128 n8:256 n9:512 n10:1024 n11:2048 n12:4096 n13:8192
+[4b] s=5: quiet-tree level sizes (root n=7): n7:128 n8:256 n9:512 n10:1024 n11:2048 n12:4096
+[4b] s=6: quiet-tree level sizes (root n=8): n8:256 n9:512 n10:1024 n11:2048 n12:4096
+
+[4c] PER-CLASS TABLE (s, class c = u mod 27): quiet-parent language status.
+     killed@n = class has 0 quiet-tree survivors at level n (nested: stays dead);
+     alive@N  = survivors at deepest level (HONEST RISK).
+     s=1 class  4: ALIVE depth 13 (2048 u's)
+     s=1 class  7: killed@3
+     s=1 class 13: ALIVE depth 13 (2048 u's)
+     s=1 class 16: ALIVE depth 13 (2048 u's)
+     s=1 class 22: killed@3
+     s=1 class 25: ALIVE depth 13 (2048 u's)
+     s=2 class  4: ALIVE depth 13 (2048 u's)
+     s=2 class  7: ALIVE depth 13 (2048 u's)
+     s=2 class 13: killed@4
+     s=2 class 16: ALIVE depth 13 (2048 u's)
+     s=2 class 22: ALIVE depth 13 (2048 u's)
+     s=2 class 25: killed@4
+     s=3 class  4: ALIVE depth 13 (2048 u's)
+     s=3 class  7: ALIVE depth 13 (2048 u's)
+     s=3 class 13: killed@5
+     s=3 class 16: ALIVE depth 13 (2048 u's)
+     s=3 class 22: ALIVE depth 13 (2048 u's)
+     s=3 class 25: killed@5
+     s=4 class  4: ALIVE depth 13 (2048 u's)
+     s=4 class  7: ALIVE depth 13 (2048 u's)
+     s=4 class 13: killed@6
+     s=4 class 16: ALIVE depth 13 (2048 u's)
+     s=4 class 22: ALIVE depth 13 (2048 u's)
+     s=4 class 25: killed@6
+     s=5 class  4: ALIVE depth 12 (1024 u's)
+     s=5 class  7: ALIVE depth 12 (1024 u's)
+     s=5 class 13: killed@7
+     s=5 class 16: ALIVE depth 12 (1024 u's)
+     s=5 class 22: ALIVE depth 12 (1024 u's)
+     s=5 class 25: killed@7
+     s=6 class  4: ALIVE depth 12 (1024 u's)
+     s=6 class  7: ALIVE depth 12 (1024 u's)
+     s=6 class 13: killed@8
+     s=6 class 16: ALIVE depth 12 (1024 u's)
+     s=6 class 22: ALIVE depth 12 (1024 u's)
+     s=6 class 25: killed@8
+
+[4d] guard (omegaShadowTailF) pass counts per class over u mod 3^(s+3) (complete):
+     s=1: guard-passing units 8 of 54; by class mod 27: {4: 2, 13: 2, 16: 2, 25: 2}
+     s=2: guard-passing units 16 of 162; by class mod 27: {4: 4, 7: 4, 16: 4, 22: 4}
+     s=3: guard-passing units 32 of 486; by class mod 27: {4: 8, 7: 8, 16: 8, 22: 8}
+     s=4: guard-passing units 64 of 1458; by class mod 27: {4: 16, 7: 16, 16: 16, 22: 16}
+     s=5: guard-passing units 128 of 4374; by class mod 27: {4: 32, 7: 32, 16: 32, 22: 32}
+     s=6: guard-passing units 256 of 13122; by class mod 27: {4: 64, 7: 64, 16: 64, 22: 64}
+
+[4e] FIVE-OF-NINE (two cuts): parents quiet through row n, children u+t*3^(n+1)+t'*3^(n+2)
+     quiet through row n+2; count survivors of the 9 (claim: <= 5; single-cut <= 2).
+     s=1 (n=2, 4 parents): two-cut-of-9 dist {4: 4} (max 4); single-cut-of-3 dist {2: 4} (max 2)
+     s=2 (n=3, 8 parents): two-cut-of-9 dist {4: 8} (max 4); single-cut-of-3 dist {2: 8} (max 2)
+     s=3 (n=4, 16 parents): two-cut-of-9 dist {4: 16} (max 4); single-cut-of-3 dist {2: 16} (max 2)
+     s=4 (n=5, 32 parents): two-cut-of-9 dist {4: 32} (max 4); single-cut-of-3 dist {2: 32} (max 2)
+     s=5 (n=6, 64 parents): two-cut-of-9 dist {4: 64} (max 4); single-cut-of-3 dist {2: 64} (max 2)
+     s=6 (n=7, 128 parents): two-cut-of-9 dist {4: 128} (max 4); single-cut-of-3 dist {2: 128} (max 2)
+
+[4f] A-AFFINE CHILD-BANK TRANSDUCER on surviving classes:
+     child exponent m' = 3^(s+1)*n, n = (u-1)/3; child sheet 4^m' quiet <=> Q_{s+1}(n) quiet.
+     bank check: 4^m' mod 3^K == Ainv*(4^m mod 3^K) mod 3^K (A = 4^(3^s)); child head: n%9.
+     s=1 class  4 (2048 u's at depth 13): child classes mod 27 {1:1024, 10:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 1; bank Ainv check: True
+     s=1 class 13 (2048 u's at depth 13): child classes mod 27 {13:1024, 22:1024}; child quiet through Q-rows<=12: 1/2048; min child first-2 row: 2; bank Ainv check: True
+     s=1 class 16 (2048 u's at depth 13): child classes mod 27 {14:1024, 23:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=1 class 25 (2048 u's at depth 13): child classes mod 27 {8:1024, 26:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=2 class  4 (2048 u's at depth 13): child classes mod 27 {1:1024, 19:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 1; bank Ainv check: True
+     s=2 class  7 (2048 u's at depth 13): child classes mod 27 {2:1024, 11:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=2 class 16 (2048 u's at depth 13): child classes mod 27 {14:1024, 23:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=2 class 22 (2048 u's at depth 13): child classes mod 27 {7:1024, 16:1024}; child quiet through Q-rows<=12: 29/2048; min child first-2 row: 3; bank Ainv check: True
+     s=3 class  4 (2048 u's at depth 13): child classes mod 27 {10:1024, 19:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 1; bank Ainv check: True
+     s=3 class  7 (2048 u's at depth 13): child classes mod 27 {2:1024, 20:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=3 class 16 (2048 u's at depth 13): child classes mod 27 {5:1024, 14:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=3 class 22 (2048 u's at depth 13): child classes mod 27 {7:1024, 25:1024}; child quiet through Q-rows<=12: 12/2048; min child first-2 row: 2; bank Ainv check: True
+     s=4 class  4 (2048 u's at depth 13): child classes mod 27 {10:1024, 19:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 1; bank Ainv check: True
+     s=4 class  7 (2048 u's at depth 13): child classes mod 27 {2:1024, 20:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=4 class 16 (2048 u's at depth 13): child classes mod 27 {5:1024, 14:1024}; child quiet through Q-rows<=12: 0/2048; min child first-2 row: 0; bank Ainv check: True
+     s=4 class 22 (2048 u's at depth 13): child classes mod 27 {7:1024, 25:1024}; child quiet through Q-rows<=12: 5/2048; min child first-2 row: 2; bank Ainv check: True
+     s=5 class  4 (1024 u's at depth 12): child classes mod 27 {10:512, 19:512}; child quiet through Q-rows<=12: 0/1024; min child first-2 row: 1; bank Ainv check: True
+     s=5 class  7 (1024 u's at depth 12): child classes mod 27 {2:512, 20:512}; child quiet through Q-rows<=12: 0/1024; min child first-2 row: 0; bank Ainv check: True
+     s=5 class 16 (1024 u's at depth 12): child classes mod 27 {5:512, 14:512}; child quiet through Q-rows<=12: 0/1024; min child first-2 row: 0; bank Ainv check: True
+     s=5 class 22 (1024 u's at depth 12): child classes mod 27 {7:512, 25:512}; child quiet through Q-rows<=12: 41/1024; min child first-2 row: 2; bank Ainv check: True
+
+[4g] s=0 lane (HFTAIL residual core classes {1,4} mod 9): sampled guard+quiet (u<2^21):
+     class  1: guard passes 0/3000, quiet-through-45-rows 0/3000
+     class  4: guard passes 1/3000, quiet-through-45-rows 1/3000 e.g. u=4
+     class 10: guard passes 0/3000, quiet-through-45-rows 0/3000
+     class 13: guard passes 0/3000, quiet-through-45-rows 0/3000
+     class 19: guard passes 0/3000, quiet-through-45-rows 0/3000
+     class 22: guard passes 0/3000, quiet-through-45-rows 0/3000
+[5a] BASE LEMMA receipts (I13: lteCoeff S % 9 = 7; 4^(3^S) first 2 at row S+2;
+     4^(2*3^S) first 2 at row S+1; pure-scale sheets non-quiet):
+     S=1: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 3 (want 3); first2(4^(2*3^S)) = row 2 (want 2) -> PASS
+     S=2: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 4 (want 4); first2(4^(2*3^S)) = row 3 (want 3) -> PASS
+     S=3: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 5 (want 5); first2(4^(2*3^S)) = row 4 (want 4) -> PASS
+     S=4: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 6 (want 6); first2(4^(2*3^S)) = row 5 (want 5) -> PASS
+     S=5: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 7 (want 7); first2(4^(2*3^S)) = row 6 (want 6) -> PASS
+     S=6: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 8 (want 8); first2(4^(2*3^S)) = row 7 (want 7) -> PASS
+     S=7: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 9 (want 9); first2(4^(2*3^S)) = row 8 (want 8) -> PASS
+     S=8: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 10 (want 10); first2(4^(2*3^S)) = row 9 (want 9) -> PASS
+     S=9: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 11 (want 11); first2(4^(2*3^S)) = row 10 (want 10) -> PASS
+     S=10: lteCoeff%9=7 (want 7); first2(4^(3^S)) = row 12 (want 12); first2(4^(2*3^S)) = row 11 (want 11) -> PASS
+
+[5b] K_J CALIBRATION (K_J = 858 + sum_{j=7..J} 3^j), J=7..12:
+     known: family survives every FIXED window (Wolfram, refutation #1);
+     audit: actual first-2 row of 4^(K_J) (window 150), descent chain + where the
+     transport must fire (first non-quiet chain member and its row).
+     J=7: K=3045, v3=1, unit u=1015 (u%27=16, head=True); 4^K first 2 at row 6; quiet through rows<20: False, <40: False
+          chain (1 steps) terminal guard_nonhead at 3042; member first-2 rows [6, 3]
+     J=8: K=9606, v3=1, unit u=3202 (u%27=16, head=True); 4^K first 2 at row 6; quiet through rows<20: False, <40: False
+          chain (1 steps) terminal guard_nonhead at 9603; member first-2 rows [6, 3]
+     J=9: K=29289, v3=1, unit u=9763 (u%27=16, head=True); 4^K first 2 at row 6; quiet through rows<20: False, <40: False
+          chain (1 steps) terminal guard_nonhead at 29286; member first-2 rows [6, 3]
+     J=10: K=88338, v3=1, unit u=29446 (u%27=16, head=True); 4^K first 2 at row 6; quiet through rows<20: False, <40: False
+          chain (1 steps) terminal guard_nonhead at 88335; member first-2 rows [6, 3]
+     J=11: K=265485, v3=1, unit u=88495 (u%27=16, head=True); 4^K first 2 at row 6; quiet through rows<20: False, <40: False
+          chain (1 steps) terminal guard_nonhead at 265482; member first-2 rows [6, 3]
+     J=12: K=796926, v3=1, unit u=265642 (u%27=16, head=True); 4^K first 2 at row 6; quiet through rows<20: False, <40: False
+          chain (1 steps) terminal guard_nonhead at 796923; member first-2 rows [6, 3]
+
+[5c] 256/64 NON-CERTIFICATION (the trap):
+     4^4 = 256 = [1, 0, 0, 1, 1, 1] (ternary, high..low): quiet = True
+     4^3 =  64 = [2, 1, 0, 1]: has 2 at row 3; 256/4 = 64 (refutation #3 counterexample base)
+     m=4: s=0, u=4 (head 4 mod 9); child candidate m'=3 = 3^1*1, child unit n=1:
+       n%9 = 1 not in {4,7} -> child NOT head-certified; ALSO descent_step_transport
+       requires s>=1 and m=4 has s=0 -> the transport CANNOT fire: 256 survives the genealogy
+       (consistent: 4^3 = 64 non-quiet would otherwise force a 2 into quiet 256).
+     m=4 chain: ('below5', 4, [])
+
+[5d] s=7 EXTENSION of the class table (close the class descent graph):
+     s=7 quiet-tree level sizes: n9:512 n10:1024 n11:2048 n12:4096
+     s=7 class  4: ALIVE (infinite tree); child classes at s=8: {2: 512, 5: 512, 7: 512, 10: 512, 14: 512, 19: 512, 20: 512, 25: 512}
+     s=7 class  7: ALIVE (infinite tree); child classes at s=8: {2: 512, 5: 512, 7: 512, 10: 512, 14: 512, 19: 512, 20: 512, 25: 512}
+     s=7 class 13: KILLED@n=9; child classes at s=8: {2: 512, 5: 512, 7: 512, 10: 512, 14: 512, 19: 512, 20: 512, 25: 512}
+     s=7 class 16: ALIVE (infinite tree); child classes at s=8: {2: 512, 5: 512, 7: 512, 10: 512, 14: 512, 19: 512, 20: 512, 25: 512}
+     s=7 class 22: ALIVE (infinite tree); child classes at s=8: {2: 512, 5: 512, 7: 512, 10: 512, 14: 512, 19: 512, 20: 512, 25: 512}
+     s=7 class 25: KILLED@n=9; child classes at s=8: {2: 512, 5: 512, 7: 512, 10: 512, 14: 512, 19: 512, 20: 512, 25: 512}
+
+[5e] CLASS-LEVEL DESCENT GRAPH (from [4f]/[5d]; child head classes at s+1 only):
+     (1,13)->(2,22);  (2,22)->(3,7),(3,16);  (3,7)/(3,16)->non-heads DEAD END;
+     (3,22)->(4,7);  (4,7)->non-heads DEAD END;  (s,22)->(s+1,7)[alive],(s+1,25)[killed];
+     (s,7)->non-heads;  (s,4)->non-heads;  (s,16)->non-heads;  killed at guard: (1,7),(1,22),(s>=2: 13,25).
+     => every class chain terminates; ALL terminal kills are of the NON-HEAD-CHILD type
+        (the type blocked by the 256/64 child-head reading of the certificate).

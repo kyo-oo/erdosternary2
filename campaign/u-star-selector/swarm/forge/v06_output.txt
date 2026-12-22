@@ -1,0 +1,54 @@
+ANCHORS OK: Lam banked L=2..11; series==lteCoeff (L<=13,30); 2Lam=113 (mod 243); pins 58/43; kernels 496/1495 rows 5/6
+
+I. STAIRCASE f(s) = first digit-2 row of 4^(3^s*core*), L=4s+12 (A07 protocol)
+  s= 1: c4*=5   c7*=6   pred(3s+2+(s mod 2))=6   ratio=5.000  (s<3, outside law)
+  s= 2: c4*=10  c7*=8   pred(3s+2+(s mod 2))=8   ratio=5.000  (s<3, outside law)
+  s= 3: c4*=12  c7*=12  pred(3s+2+(s mod 2))=12  ratio=4.000  LAW-OK
+  s= 4: c4*=14  c7*=14  pred(3s+2+(s mod 2))=14  ratio=3.500  LAW-OK
+  s= 5: c4*=18  c7*=18  pred(3s+2+(s mod 2))=18  ratio=3.600  LAW-OK
+  s= 6: c4*=20  c7*=20  pred(3s+2+(s mod 2))=20  ratio=3.333  LAW-OK
+  s= 7: c4*=24  c7*=24  pred(3s+2+(s mod 2))=24  ratio=3.429  LAW-OK
+  s= 8: c4*=26  c7*=26  pred(3s+2+(s mod 2))=26  ratio=3.250  LAW-OK
+  s= 9: c4*=30  c7*=30  pred(3s+2+(s mod 2))=30  ratio=3.333  LAW-OK
+  s=10: c4*=32  c7*=32  pred(3s+2+(s mod 2))=32  ratio=3.200  LAW-OK
+  s=11: c4*=36  c7*=36  pred(3s+2+(s mod 2))=36  ratio=3.273  LAW-OK
+  s=12: c4*=38  c7*=38  pred(3s+2+(s mod 2))=38  ratio=3.167  LAW-OK
+  s=13: c4*=42  c7*=42  pred(3s+2+(s mod 2))=42  ratio=3.231  LAW-OK
+  s=14: c4*=44  c7*=44  pred(3s+2+(s mod 2))=44  ratio=3.143  LAW-OK
+  s=15: c4*=48  c7*=48  pred(3s+2+(s mod 2))=48  ratio=3.200  LAW-OK
+  s=16: c4*=50  c7*=50  pred(3s+2+(s mod 2))=50  ratio=3.125  LAW-OK
+  s=17: c4*=54  c7*=54  pred(3s+2+(s mod 2))=54  ratio=3.176  LAW-OK
+  s=18: c4*=56  c7*=56  pred(3s+2+(s mod 2))=56  ratio=3.111  LAW-OK
+  s=19: c4*=60  c7*=60  pred(3s+2+(s mod 2))=60  ratio=3.158  LAW-OK
+  s=20: c4*=62  c7*=62  pred(3s+2+(s mod 2))=62  ratio=3.100  LAW-OK
+  s=21: c4*=66  c7*=66  pred(3s+2+(s mod 2))=66  ratio=3.143  LAW-OK
+  s=22: c4*=68  c7*=68  pred(3s+2+(s mod 2))=68  ratio=3.091  LAW-OK
+  s=23: c4*=72  c7*=72  pred(3s+2+(s mod 2))=72  ratio=3.130  LAW-OK
+  s=24: c4*=74  c7*=74  pred(3s+2+(s mod 2))=74  ratio=3.083  LAW-OK
+  s=25: c4*=78  c7*=78  pred(3s+2+(s mod 2))=78  ratio=3.120  LAW-OK
+  s=26: c4*=80  c7*=80  pred(3s+2+(s mod 2))=80  ratio=3.077  LAW-OK
+  s=27: c4*=84  c7*=84  pred(3s+2+(s mod 2))=84  ratio=3.111  LAW-OK
+  s=28: c4*=86  c7*=86  pred(3s+2+(s mod 2))=86  ratio=3.071  LAW-OK
+  regression vs A07 table s=1..17: True
+  law 3s+2+(s mod 2), s=3..28: HOLDS EXACTLY (both classes)
+  robustness (L=4s+12 vs 4s+20 vs 2s+8), s=17,20,25,28:
+    s=17: (54, 54) / (54, 54) / (54, 54)  -> IDENTICAL
+    s=20: (62, 62) / (62, 62) / (62, 62)  -> IDENTICAL
+    s=25: (78, 78) / (78, 78) / (78, 78)  -> IDENTICAL
+    s=28: (86, 86) / (86, 86) / (86, 86)  -> IDENTICAL
+
+II. DOOMED LIFTS: core_d = pin + 3^(s+1)*Lam^-1 (mod 3^(s+2)) [trits 1..s = pin's, trit_(s+1)=2]
+   check per s: (a) survives gens 1..s (rows g+1..2g+2 of 4^(3^g*c) clean, g<=s, direct digits)
+                (b) dies at gen s+1: FIRST digit-2 row of 4^(3^(s+1)*c) is exactly 2s+3
+  anchor vs A07-P5 enumeration s=1..8 (|SURV|=4, doomed sets match closed form): True
+  s= 1: struct=True survives-1..1=True first-fire(gen 2)=row 5=True
+  s= 2: struct=True survives-1..2=True first-fire(gen 3)=row 7=True
+  s= 3: struct=True survives-1..3=True first-fire(gen 4)=row 9=True
+  s=10: struct=True survives-1..10=True first-fire(gen 11)=row 23=True
+  s=17: struct=True survives-1..17=True first-fire(gen 18)=row 37=True
+  s=20: struct=True survives-1..20=True first-fire(gen 21)=row 43=True
+  s=25: struct=True survives-1..25=True first-fire(gen 26)=row 53=True
+  s=28: struct=True survives-1..28=True first-fire(gen 29)=row 59=True
+  DOOMED-LIFT LAW s=1..28: HOLDS (2 lifts/level, all die at gen s+1 row 2s+3)
+
+V06 VERDICT: STAIRCASE + DOOMED LAW BOTH EXTENDED AND EXACT

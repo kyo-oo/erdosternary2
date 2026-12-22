@@ -1,0 +1,33 @@
+R1a ord(4) mod 27 = 9; kill mod-9 = {2,5,6,7,8} -> 4^m%27 = 121,221,201,211,021 (rows 0..2);
+    compat {0,1,3,4} -> 001,011,101,111 all clean; SHARP: full kill set mod 27 = [2, 5, 6, 7, 8, 11, 14, 15, 16, 17, 20, 23, 24, 25, 26] (15 residues)
+R1b exhaustive anchor m = 5..276: exact big-int 4^m digits == modular path, law holds: 272/272
+R1c fresh kill-residue m: 100000 (5 residues x 20000, m ≤ 10^18, m ≥ 5), two paths: ALL FIRE in rows 0..2; first-2 row census {(m%27, row): count} = {(2, 1): 20000, (5, 1): 20000, (6, 2): 20000, (7, 2): 20000, (8, 1): 20000}
+R1d fresh compat m (m%9 ∈ {0,1,3,4}): 100000 samples, rows 0..2 clean: ALL
+    NOTE: row 0 never fires (4^m ≡ 1 mod 3) — the kills live at rows 1,2; the kill set is
+    {2,5,6,7,8} (5 residues), NOT I13's receipt-line {2,5,7,8} — A14's hygiene fix confirmed.
+R2a 100000 fresh m ∈ [10^6, 10^12] (seed 2027009): every chain terminates at a banked kill;
+    total descent edges = 110128, structure m' = m − r·3^s = 3^(s+1)·n < m STRICT, 3|m', 3 ≤ m', ∉ {0,1,2,4,5}, v3(m') ≥ s+1: BAD = 0; I13 heads (s≥1, u%9 ∈ {4,7}) all r=1: BAD = 0
+    edge census (class, r): {('ext', 2): 43632, ('head', 1): 44246, ('s0', 1): 22250}  [s0 = root descent m ≡ 1,4 mod 9]
+R2b terminals: {'mod27': 55597, 'omega_L2': 22147, 'pure_scale_1': 67, 'pure_scale_2': 76, 'tower_axis_L1': 22113}; max chain length 21 (at m = 277199346619); length hist {1: 63031, 2: 12348, 3: 8309, 4: 5419, 5: 3639, 6: 2431, 7: 1641, 8: 1036, 9: 749, 10: 464, 11: 312, 12: 226, 13: 135, 14: 109, 15: 61, 16: 42, 17: 24, 18: 17, 19: 6, 21: 1}
+R2c kill ROW of 4^m verified modularly at ALL 100000 terminals; deep first-2 sub-batch (5000 terminals): {('mod27', '<=2'): 2796, ('omega_L2', 'first2=10'): 49, ('omega_L2', 'first2=11'): 33, ('omega_L2', 'first2=12'): 18, ('omega_L2', 'first2=13'): 22, ('omega_L2', 'first2=14'): 15, ('omega_L2', 'first2=15'): 8, ('omega_L2', 'first2=16'): 8, ('omega_L2', 'first2=17'): 5, ('omega_L2', 'first2=18'): 4, ('omega_L2', 'first2=19'): 6, ('omega_L2', 'first2=20'): 3, ('omega_L2', 'first2=21'): 1, ('omega_L2', 'first2=22'): 2, ('omega_L2', 'first2=3'): 249, ('omega_L2', 'first2=4'): 220, ('omega_L2', 'first2=5'): 135, ('omega_L2', 'first2=6'): 111, ('omega_L2', 'first2=7'): 81, ('omega_L2', 'first2=8'): 65, ('omega_L2', 'first2=9'): 54, ('pure_scale_1', 'first2=27'): 1, ('pure_scale_2', 'first2=25'): 2, ('tower_axis_L1', 'first2=10'): 37, ('tower_axis_L1', 'first2=11'): 24, ('tower_axis_L1', 'first2=12'): 23, ('tower_axis_L1', 'first2=13'): 9, ('tower_axis_L1', 'first2=14'): 11, ('tower_axis_L1', 'first2=15'): 10, ('tower_axis_L1', 'first2=16'): 7, ('tower_axis_L1', 'first2=17'): 4, ('tower_axis_L1', 'first2=18'): 4, ('tower_axis_L1', 'first2=19'): 4, ('tower_axis_L1', 'first2=20'): 3, ('tower_axis_L1', 'first2=21'): 2, ('tower_axis_L1', 'first2=3'): 360, ('tower_axis_L1', 'first2=4'): 256, ('tower_axis_L1', 'first2=5'): 112, ('tower_axis_L1', 'first2=6'): 77, ('tower_axis_L1', 'first2=7'): 76, ('tower_axis_L1', 'first2=8'): 56, ('tower_axis_L1', 'first2=9'): 37}
+R3a firing rows, two independent paths (modular pow vs exact 2^(2·3^S) bit-shift + reduce):
+    S= 0: cube 4^1 = 11_3 CLEAN (m = 1 — the only clean pure scale); square 4^2 = 121_3 first2 = row 1 = S+1 ✓ (fires even at S = 0)
+    S= 1: cube first2 = row S+2 =  3 ✓, square first2 = row S+1 =  2 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^1) = 2^6)
+    S= 2: cube first2 = row S+2 =  4 ✓, square first2 = row S+1 =  3 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^2) = 2^18)
+    S= 3: cube first2 = row S+2 =  5 ✓, square first2 = row S+1 =  4 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^3) = 2^54)
+    S= 4: cube first2 = row S+2 =  6 ✓, square first2 = row S+1 =  5 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^4) = 2^162)
+    S= 5: cube first2 = row S+2 =  7 ✓, square first2 = row S+1 =  6 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^5) = 2^486)
+    S= 6: cube first2 = row S+2 =  8 ✓, square first2 = row S+1 =  7 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^6) = 2^1458)
+    S= 7: cube first2 = row S+2 =  9 ✓, square first2 = row S+1 =  8 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^7) = 2^4374)
+    S= 8: cube first2 = row S+2 = 10 ✓, square first2 = row S+1 =  9 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^8) = 2^13122)
+    S= 9: cube first2 = row S+2 = 11 ✓, square first2 = row S+1 = 10 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^9) = 2^39366)
+    S=10: cube first2 = row S+2 = 12 ✓, square first2 = row S+1 = 11 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^10) = 2^118098)
+    S=11: cube first2 = row S+2 = 13 ✓, square first2 = row S+1 = 12 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^11) = 2^354294)
+    S=12: cube first2 = row S+2 = 14 ✓, square first2 = row S+1 = 13 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^12) = 2^1062882)
+    S=13: cube first2 = row S+2 = 15 ✓, square first2 = row S+1 = 14 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^13) = 2^3188646)
+    S=14: cube first2 = row S+2 = 16 ✓, square first2 = row S+1 = 15 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^14) = 2^9565938)
+    S=15: cube first2 = row S+2 = 17 ✓, square first2 = row S+1 = 16 ✓, lteCoeff S ≡ 7 (mod 9) ✓ (exact big-int; 4^(3^15) = 2^28697814)
+R3b cube-lift recursion u_{S+1} = u_S + 3^(S+1)u_S² + 3^(2S+1)u_S³ verified (mod 3^8, S = 1..14);
+    second pinned 2 at row S+5 for S = 4..15 (u_S ≡ 178 mod 243, exact big-int): OK
+
+P09 ALL CHECKS PASSED

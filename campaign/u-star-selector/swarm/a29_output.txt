@@ -1,0 +1,92 @@
+====================================================================================
+A. FOUNDATIONS: Lambda (lteCoeff-stable == log(4)/3), pins, banked slices
+  banked Lambda values 7,16,16,178,664,664 OK; 3*Lambda == 3-adic log(4) at L=8,10,12 OK
+  pins: c4*=-7/(2L) heads 58 mod 243 (4 mod 27); c7*=-1/(2L) heads 43 mod 243 (16 mod 27)
+  Lam*c4* trits 0..15: [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]   (head trit_1=0, then all 1s)
+  Lam*c7* trits 0..15: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]   (all 1s)
+====================================================================================
+B. UNIFORM HEADS (s=1..20, all 18 unit classes mod 27, direct digits of 4^(3^s*core))
+  heads {2,5,8}: death row = s+1 EXACT (all 9 classes mod 27, all s)   [omega_cut_certificate]
+  head 1        : death row = s+2 EXACT (all 3 classes mod 27, all s) [trit_1(Lam*core)=2]
+  heads {4,7}   : never fire before row s+3 (all 6 classes, all s) -> split, see C
+====================================================================================
+C. DISPATCH HISTOGRAMS rows [s+1, 2s+3]: direct (s<=8, ALL unit classes mod 3^(s+3))
+   vs model (trit read + banked 2nd-sheet gates); then model s=9..20 + random spot checks
+  s= 1: 2*3^4=54      classes | row2:27 row3:9 row4:6 row5:4 rowNone:8 | residual 8=2^3
+  s= 2: 2*3^5=162     classes | row3:81 row4:27 row5:18 row6:12 row7:8 rowNone:16 | residual 16=2^4
+  s= 3: 2*3^6=486     classes | row4:243 row5:81 row6:54 row7:36 row8:24 row9:16 rowNone:32 | residual 32=2^5
+  s= 4: 2*3^7=1458    classes | row5:729 row6:243 row7:162 row8:108 row9:72 row10:48 row11:32 rowNone:64 | residual 64=2^6
+  s= 5: 2*3^8=4374    classes | row6:2187 row7:729 row8:486 row9:324 row10:216 row11:144 row12:96 row13:64 rowNone:128 | residual 128=2^7
+  s= 6: 2*3^9=13122   classes | row7:6561 row8:2187 row9:1458 row10:972 row11:648 row12:432 row13:288 row14:192 row15:128 rowNone:256 | residual 256=2^8
+  s= 7: 2*3^10=39366   classes | row8:19683 row9:6561 row10:4374 row11:2916 row12:1944 row13:1296 row14:864 row15:576 row16:384 row17:256 rowNone:512 | residual 512=2^9
+  s= 8: 2*3^11=118098  classes | row9:59049 row10:19683 row11:13122 row12:8748 row13:5832 row14:3888 row15:2592 row16:1728 row17:1152 row18:768 row19:512 rowNone:1024 | residual 1024=2^10
+  s= 9: model counts (formulas, verified s<=8 direct): row s+1:177147 row s+2:59049 rows s+3..2s+1: [39366, 26244, 17496, 11664, 7776, 5184, 3456, 2304] sheet:1536 2nd-sheet:1024 residual:2048
+  s=10: model counts (formulas, verified s<=8 direct): row s+1:531441 row s+2:177147 rows s+3..2s+1: [118098, 78732, 52488, 34992, 23328, 15552, 10368, 6912, 4608] sheet:3072 2nd-sheet:2048 residual:4096
+  s=11: model counts (formulas, verified s<=8 direct): row s+1:1594323 row s+2:531441 rows s+3..2s+1: [354294, 236196, 157464, 104976, 69984, 46656, 31104, 20736, 13824, 9216] sheet:6144 2nd-sheet:4096 residual:8192
+  s=12: model counts (formulas, verified s<=8 direct): row s+1:4782969 row s+2:1594323 rows s+3..2s+1: [1062882, 708588, 472392, 314928, 209952, 139968, 93312, 62208, 41472, 27648, 18432] sheet:12288 2nd-sheet:8192 residual:16384
+  s=13: model counts (formulas, verified s<=8 direct): row s+1:14348907 row s+2:4782969 rows s+3..2s+1: [3188646, 2125764, 1417176, 944784, 629856, 419904, 279936, 186624, 124416, 82944, 55296, 36864] sheet:24576 2nd-sheet:16384 residual:32768
+  s=14: model counts (formulas, verified s<=8 direct): row s+1:43046721 row s+2:14348907 rows s+3..2s+1: [9565938, 6377292, 4251528, 2834352, 1889568, 1259712, 839808, 559872, 373248, 248832, 165888, 110592, 73728] sheet:49152 2nd-sheet:32768 residual:65536
+  s=15: model counts (formulas, verified s<=8 direct): row s+1:129140163 row s+2:43046721 rows s+3..2s+1: [28697814, 19131876, 12754584, 8503056, 5668704, 3779136, 2519424, 1679616, 1119744, 746496, 497664, 331776, 221184, 147456] sheet:98304 2nd-sheet:65536 residual:131072
+  s=16: model counts (formulas, verified s<=8 direct): row s+1:387420489 row s+2:129140163 rows s+3..2s+1: [86093442, 57395628, 38263752, 25509168, 17006112, 11337408, 7558272, 5038848, 3359232, 2239488, 1492992, 995328, 663552, 442368, 294912] sheet:196608 2nd-sheet:131072 residual:262144
+  s=17: model counts (formulas, verified s<=8 direct): row s+1:1162261467 row s+2:387420489 rows s+3..2s+1: [258280326, 172186884, 114791256, 76527504, 51018336, 34012224, 22674816, 15116544, 10077696, 6718464, 4478976, 2985984, 1990656, 1327104, 884736, 589824] sheet:393216 2nd-sheet:262144 residual:524288
+  s=18: model counts (formulas, verified s<=8 direct): row s+1:3486784401 row s+2:1162261467 rows s+3..2s+1: [774840978, 516560652, 344373768, 229582512, 153055008, 102036672, 68024448, 45349632, 30233088, 20155392, 13436928, 8957952, 5971968, 3981312, 2654208, 1769472, 1179648] sheet:786432 2nd-sheet:524288 residual:1048576
+  s=19: model counts (formulas, verified s<=8 direct): row s+1:10460353203 row s+2:3486784401 rows s+3..2s+1: [2324522934, 1549681956, 1033121304, 688747536, 459165024, 306110016, 204073344, 136048896, 90699264, 60466176, 40310784, 26873856, 17915904, 11943936, 7962624, 5308416, 3538944, 2359296] sheet:1572864 2nd-sheet:1048576 residual:2097152
+  s=20: model counts (formulas, verified s<=8 direct): row s+1:31381059609 row s+2:10460353203 rows s+3..2s+1: [6973568802, 4649045868, 3099363912, 2066242608, 1377495072, 918330048, 612220032, 408146688, 272097792, 181398528, 120932352, 80621568, 53747712, 35831808, 23887872, 15925248, 10616832, 7077888, 4718592] sheet:3145728 2nd-sheet:2097152 residual:4194304
+  model == ground truth on 7000 random classes, s=9..15: OK
+====================================================================================
+D. PINNED STAIRCASE s=1..20 (precision L=4s+12 => rows<=5s+12 class-exact; A07 protocol)
+  s= 1: c4*=5   c7*=6   f(s)=3s+2/3s+3=6   law:None  zone:3
+  s= 2: c4*=10  c7*=8   f(s)=3s+2/3s+3=8   law:None  zone:2
+  s= 3: c4*=12  c7*=12  f(s)=3s+2/3s+3=12  law:True  zone:3
+  s= 4: c4*=14  c7*=14  f(s)=3s+2/3s+3=14  law:True  zone:2
+  s= 5: c4*=18  c7*=18  f(s)=3s+2/3s+3=18  law:True  zone:3
+  s= 6: c4*=20  c7*=20  f(s)=3s+2/3s+3=20  law:True  zone:2
+  s= 7: c4*=24  c7*=24  f(s)=3s+2/3s+3=24  law:True  zone:3
+  s= 8: c4*=26  c7*=26  f(s)=3s+2/3s+3=26  law:True  zone:2
+  s= 9: c4*=30  c7*=30  f(s)=3s+2/3s+3=30  law:True  zone:3
+  s=10: c4*=32  c7*=32  f(s)=3s+2/3s+3=32  law:True  zone:2
+  s=11: c4*=36  c7*=36  f(s)=3s+2/3s+3=36  law:True  zone:3
+  s=12: c4*=38  c7*=38  f(s)=3s+2/3s+3=38  law:True  zone:2
+  s=13: c4*=42  c7*=42  f(s)=3s+2/3s+3=42  law:True  zone:3
+  s=14: c4*=44  c7*=44  f(s)=3s+2/3s+3=44  law:True  zone:2
+  s=15: c4*=48  c7*=48  f(s)=3s+2/3s+3=48  law:True  zone:3
+  s=16: c4*=50  c7*=50  f(s)=3s+2/3s+3=50  law:True  zone:2
+  s=17: c4*=54  c7*=54  f(s)=3s+2/3s+3=54  law:True  zone:3
+  s=18: c4*=56  c7*=56  f(s)=3s+2/3s+3=56  law:True  zone:2
+  s=19: c4*=60  c7*=60  f(s)=3s+2/3s+3=60  law:True  zone:3
+  s=20: c4*=62  c7*=62  f(s)=3s+2/3s+3=62  law:True  zone:2
+  s=1: rows 5/6 (c4* fires INSIDE dispatch [2,5]; c7* at 6=2s+4); s=2: 10/8;
+  s>=3 EXACT PARITY LAW both classes: f(s)=3s+2 (even s) / 3s+3 (odd s) — verified to s=20
+  robustness L=4s+20 at s=10,15,20: identical rows OK
+====================================================================================
+E. RESIDUAL (survivors of rows [s+1,2s+3]) — enumerate + tower fates
+   full-dispatch residual = 2^(s+2) classes mod 3^(s+3); s<=14 enumerated, <=6 listed
+  s= 1: residual 8=2^3 classes mod 3^4: [4, 25, 31, 40, 43, 67, 70, 79]
+        fates: {'pin-slice (contains c4*/c7*)': 4, 'doomed-2: tower dies gen s+1 row 2s+3': 4}  (pin-compatible slices: 4)
+  s= 2: residual 16=2^4 classes mod 3^5: [4, 7, 43, 49, 58, 70, 88, 103, 115, 139, 151, 166, 184, 196, 205, 211]
+        fates: {'doomed-0: tower died gen j-1 row 2j': 4, 'doomed-2: tower dies gen s+1 row 2s+3': 8, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+  s= 3: residual 32=2^5 classes mod 3^6: [16, 43, 58, 61, 88, 103, 139, 178, 184, 193, 223, 238, 274, 286, 319, 331, 367, 382, 412, 421, 427, 466, 502, 517, 544, 547, 562, 589, 610, 655, 679, 724]
+        fates: {'doomed-0: tower died gen j-1 row 2j': 12, 'doomed-2: tower dies gen s+1 row 2s+3': 16, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+  s= 4: residual 64=2^6 classes mod 3^7: [7, 58, 97, 142, 193, 205, 220, 265, 331, 340, 355, 400, 463, 466, 529, 574, 589, 598, 664, 709, 724, 736, 787, 832, 871, 922, 934, 967, 979, 994, 1015, 1069, 1114, 1129, 1150, 1192, 1237, 1273, 1303, 1327, 1372, 1408, 1420, 1438, 1555, 1561, 1678, 1696, 1708, 1744, 1789, 1813, 1843, 1879, 1924, 1966, 1987, 2002, 2047, 2101, 2122, 2137, 2149, 2182]
+        fates: {'doomed-0: tower died gen j-1 row 2j': 28, 'doomed-2: tower dies gen s+1 row 2s+3': 32, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+  s= 5: residual 128=2^7 classes mod 3^8: [22, 88, 97, 220, 286, 301, 400, 436, 466, 493, 589, 691, 706, 724, 772, 841, 871, 907, 994, 1030, 1060, 1129, 1177, 1195, 1210, 1312, 1408, 1435, 1465, 1501, 1600, 1615, 1681, 1804, 1813, 1879, 1906, 1939, 2002, 2047, 2086, 2137, 2209, 2275, 2284, 2344, 2407, 2410, 2452, 2473, 2518, 2542, 2608, 2623, 2680, 2815, 2878, 2911, 2923, 3013, 3028, 3094, 3217, 3262, 3316, 3352, 3382, 3460, 3499, 3622, 3667, 3688, 3733, 3757, 3787, 3823, 3865, 3931, 4093, 4126, 4138, 4228, 4234, 4324, 4336, 4369, 4531, 4597, 4639, 4675, 4705, 4729, 4774, 4795, 4840, 4963, 5002, 5080, 5110, 5146, 5200, 5245, 5368, 5434, 5449, 5539, 5551, 5584, 5647, 5782, 5839, 5854, 5920, 5944, 5989, 6010, 6052, 6055, 6118, 6178, 6187, 6253, 6325, 6376, 6415, 6460, 6523, 6556]
+        fates: {'doomed-0: tower died gen j-1 row 2j': 60, 'doomed-2: tower dies gen s+1 row 2s+3': 64, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+  s= 6: residual 256=2^8 classes mod 3^9: [43, 142, 301, 400, 466, 544, 583, 736, 751, 841, 871, 949, 1150, 1177, 1318, 1357, 1408, 1453, 1555, 1615, 1681, 1723, 1744, 1759, 1789, 1813, 1879, 1951, 2047, 2086, 2149, 2164, 2365, 2533, 2623, 2653, 2668, 2731, 2770, 2938, 2959, 3004, 3028, 3094, 3262, 3271, 3364, 3607, 3865, 3868, 3946, 4045, 4111, 4369, 4381, 4471, 4486, 4516, 4639, 4705, 4774, 4822, 5053, 5080, 5110, 5260, 5326, 5389, 5458, 5524, 5584, 5596, 5647, 5686, 5692, 5731, 5782, 5794, 5854, 5920, 5989, 6052, 6118, 6268, 6298, 6325, 6556, 6604, 6673, 6739, 6862, 6892, 6907, 6997, 7009, 7267, 7333, 7432, 7510, 7513, 7771, 8014, 8107, 8116, 8284, 8350, 8374, 8419, 8440, 8608, 8647, 8710, 8725, 8755, 8845, 9013, 9214, 9229, 9292, 9331, 9427, 9499, 9565, 9589, 9619, 9634, 9655, 9697, 9763, 9823, 9925, 9970, 10021, 10060, 10201, 10228, 10429, 10507, 10537, 10627, 10642, 10795, 10834, 10912, 10978, 11077, 11236, 11335, 11416, 11671, 11752, 11842, 12010, 12019, 12085, 12253, 12292, 12343, 12355, 12490, 12550, 12613, 12658, 12679, 12748, 12859, 12886, 13084, 13117, 13234, 13264, 13300, 13453, 13468, 13522, 13558, 13570, 13588, 13666, 13705, 13828, 13858, 13873, 13894, 13963, 14074, 14272, 14299, 14332, 14440, 14479, 14530, 14668, 14737, 14803, 14866, 14881, 14980, 15073, 15316, 15406, 15487, 15574, 15655, 15745, 15988, 16081, 16180, 16195, 16258, 16324, 16393, 16531, 16582, 16621, 16729, 16762, 16789, 16987, 17098, 17167, 17188, 17203, 17233, 17356, 17395, 17473, 17491, 17503, 17539, 17593, 17608, 17761, 17797, 17827, 17944, 17977, 18175, 18202, 18313, 18382, 18403, 18448, 18511, 18571, 18706, 18718, 18769, 18808, 18976, 19042, 19051, 19219, 19309, 19390, 19645]
+        fates: {'doomed-0: tower died gen j-1 row 2j': 124, 'doomed-2: tower dies gen s+1 row 2s+3': 128, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 252, 'doomed-2: tower dies gen s+1 row 2s+3': 256, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 508, 'doomed-2: tower dies gen s+1 row 2s+3': 512, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 1020, 'doomed-2: tower dies gen s+1 row 2s+3': 1024, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 2044, 'doomed-2: tower dies gen s+1 row 2s+3': 2048, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 4092, 'doomed-2: tower dies gen s+1 row 2s+3': 4096, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 8188, 'doomed-2: tower dies gen s+1 row 2s+3': 8192, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 16380, 'doomed-2: tower dies gen s+1 row 2s+3': 16384, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+        fates: {'doomed-0: tower died gen j-1 row 2j': 32764, 'doomed-2: tower dies gen s+1 row 2s+3': 32768, 'pin-slice (contains c4*/c7*)': 4}  (pin-compatible slices: 4)
+====================================================================================
+F. WHAT KILLS THE RESIDUAL MEMBERS — binomial-zone death rows, all lifts
+   (each residual class mod 3^(s+3) lifted through mod 3^(3s+3); direct digits)
+  s=1: 72 residual members: death rows 6..16; dying <=3s+3 (zones 2-3): 24 (33.33%); pins at 5,6;
+Traceback (most recent call last):
+  File "/home/z/my-project/swarm/a29_omega_dispatch.py", line 193, in <module>
+    hist[f] += 1; mn = min(mn, f); mx = max(mx, f)
+                       ^^^^^^^^^^
+TypeError: '<' not supported between instances of 'NoneType' and 'int'

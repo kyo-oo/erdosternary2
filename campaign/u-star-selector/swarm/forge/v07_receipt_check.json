@@ -1,0 +1,222 @@
+[
+ {
+  "file": "GSTUSTARSpine.lean",
+  "exists": true,
+  "lines": 262,
+  "theorems": 13,
+  "defs": 6,
+  "nested_decl_keywords": 0,
+  "sorries_total_raw": 15,
+  "sorries_in_code": 13,
+  "sorries_in_proofs": 13,
+  "sorries_in_statements": [],
+  "sorries_in_def_bodies": [],
+  "bare_sorry_proofs": 13,
+  "theorems_with_real_content": [],
+  "bracket_counts": {
+   "()": [
+    71,
+    71
+   ],
+   "[]": [
+    0,
+    0
+   ],
+   "{}": [
+    5,
+    5
+   ],
+   "⟨⟩": [
+    0,
+    0
+   ],
+   "⟦⟧": [
+    0,
+    0
+   ]
+  },
+  "string_quotes": 0,
+  "balance_issues": [],
+  "namespace_ok": true,
+  "namespace": [
+   "GSTUSTARSpine"
+  ],
+  "structural_status": "PASS"
+ },
+ {
+  "file": "GSTClassKernelDispatch.lean",
+  "exists": true,
+  "lines": 252,
+  "theorems": 11,
+  "defs": 6,
+  "nested_decl_keywords": 0,
+  "sorries_total_raw": 11,
+  "sorries_in_code": 11,
+  "sorries_in_proofs": 11,
+  "sorries_in_statements": [],
+  "sorries_in_def_bodies": [],
+  "bare_sorry_proofs": 11,
+  "theorems_with_real_content": [],
+  "bracket_counts": {
+   "()": [
+    59,
+    59
+   ],
+   "[]": [
+    0,
+    0
+   ],
+   "{}": [
+    0,
+    0
+   ],
+   "⟨⟩": [
+    0,
+    0
+   ],
+   "⟦⟧": [
+    0,
+    0
+   ]
+  },
+  "string_quotes": 0,
+  "balance_issues": [],
+  "namespace_ok": true,
+  "namespace": [
+   "GSTClassKernelDispatch"
+  ],
+  "structural_status": "PASS"
+ },
+ {
+  "file": "GSTSixExclusions.lean",
+  "exists": true,
+  "lines": 241,
+  "theorems": 17,
+  "defs": 6,
+  "nested_decl_keywords": 0,
+  "sorries_total_raw": 17,
+  "sorries_in_code": 17,
+  "sorries_in_proofs": 17,
+  "sorries_in_statements": [],
+  "sorries_in_def_bodies": [],
+  "bare_sorry_proofs": 17,
+  "theorems_with_real_content": [],
+  "bracket_counts": {
+   "()": [
+    173,
+    173
+   ],
+   "[]": [
+    0,
+    0
+   ],
+   "{}": [
+    0,
+    0
+   ],
+   "⟨⟩": [
+    0,
+    0
+   ],
+   "⟦⟧": [
+    0,
+    0
+   ]
+  },
+  "string_quotes": 0,
+  "balance_issues": [],
+  "namespace_ok": true,
+  "namespace": [
+   "GSTMahlerSix"
+  ],
+  "structural_status": "PASS"
+ },
+ {
+  "file": "GSTParityStaircase.lean",
+  "exists": true,
+  "lines": 325,
+  "theorems": 19,
+  "defs": 9,
+  "nested_decl_keywords": 0,
+  "sorries_total_raw": 19,
+  "sorries_in_code": 19,
+  "sorries_in_proofs": 19,
+  "sorries_in_statements": [],
+  "sorries_in_def_bodies": [],
+  "bare_sorry_proofs": 19,
+  "theorems_with_real_content": [],
+  "bracket_counts": {
+   "()": [
+    197,
+    197
+   ],
+   "[]": [
+    0,
+    0
+   ],
+   "{}": [
+    0,
+    0
+   ],
+   "⟨⟩": [
+    0,
+    0
+   ],
+   "⟦⟧": [
+    0,
+    0
+   ]
+  },
+  "string_quotes": 0,
+  "balance_issues": [],
+  "namespace_ok": true,
+  "namespace": [
+   "GSTParityStaircase"
+  ],
+  "structural_status": "PASS"
+ },
+ {
+  "file": "GSTDropLaw.lean",
+  "exists": true,
+  "lines": 250,
+  "theorems": 10,
+  "defs": 5,
+  "nested_decl_keywords": 0,
+  "sorries_total_raw": 10,
+  "sorries_in_code": 10,
+  "sorries_in_proofs": 10,
+  "sorries_in_statements": [],
+  "sorries_in_def_bodies": [],
+  "bare_sorry_proofs": 10,
+  "theorems_with_real_content": [],
+  "bracket_counts": {
+   "()": [
+    86,
+    86
+   ],
+   "[]": [
+    0,
+    0
+   ],
+   "{}": [
+    2,
+    2
+   ],
+   "⟨⟩": [
+    0,
+    0
+   ],
+   "⟦⟧": [
+    0,
+    0
+   ]
+  },
+  "string_quotes": 0,
+  "balance_issues": [],
+  "namespace_ok": true,
+  "namespace": [
+   "GSTDropLaw"
+  ],
+  "structural_status": "PASS"
+ }
+]

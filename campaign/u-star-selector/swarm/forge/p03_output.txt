@@ -1,0 +1,24 @@
+[   0.0s] [1] u* fast modular ladder: rungs banked (A13 gamma_j; V05 L=2..11); tightness
+[   0.0s]     v_3(u_L − u_{L−1}) = L exact (L = 1..59); u* = 1,7,16,664 (mod 3,9,27,3^7);
+[   0.0s]     first 12 digits 121022010212₃ (banked); LTE ladder == log(4)/3 series at 101 rows
+[   0.0s]     (dual engine, V05 banked L <= 30); u_70 mod 3^75 = 419938065916720361946417004576594918
+[   0.0s]     (rows 0..70 = u*; row 71 diverges 1 vs 2 — 'rows < L+1' is TIGHT);
+[   0.0s]     u_100 mod 3^101 = 79542728300108260269642213640611567864276448732 -> 100 digit rows certified
+[   0.2s] [2] decimation sieve: 14 vector levels (w=0..13) + big-int tail (w=14..32);
+[   0.2s]     residue census |R_w| = 2^w exact (w = 0..13); survivors N_w: w0:2,000,000, w7:117,056, w13:10,271, w14:6,855, w20:608, w26:53, w30:7, w31:4, w32:2
+[   0.2s]     EXTINCTION: every 1 <= j <= 2e6 hits digit 2 in u*·j by row 32 (M_∞ ∩ [1, 2·10^6] = ∅); D=0 census 666,667; deep tail D>=30: 140805(30), 422415(31), 1171318(30), 1205986(30), 1258933(31), 1267245(32), 1356052(32)
+[   0.2s] [3] CHAMPIONS (new-record D): 17 — 1(1), 3(2), 4(3), 7(14), 21(15), 63(16), 189(17), 567(18), 679(19), 2037(20), 4111(22), 5215(27), 15645(28), 46935(29), 140805(30), 422415(31), 1267245(32)
+[   0.2s]     m_w staircase w=1..32 == A19/V05 banked table (32/32); == v05_results.json;
+[   0.2s]     D_max(10,100,1e3,1e4,1e5,1e6,2e6) = 14,16,19,27,29,31,32 (V05 decades match); next record j = 2,729,236 (D=33) sits past the 2e6 wall
+[   0.2s] [4] chain law D(3j)=D(j)+1: 666,666 in-range pairs, 0 violations; champions 17/17
+[   0.2s]     (16 in-sieve + 1 big-int: 1267245 -> 3801735, D=33); D_direct == D_decim == sieve on 4017 spot j (0 mismatches)
+[   0.2s] [5] growth fit (17 champions): D = 0.8958·log_(3/2)(j) +4.31; R² = 0.911; max|resid| = 5.39
+[   0.2s]     (j >= 7 only: D = 0.6944·x +9.13, R² = 0.935, max|resid| = 3.21); slope 0.896 vs 1 and vs V05 decade fit 0.918;
+[   0.2s]     implied survivor-decay base 1.5^(1/0.896) = 1.5724 vs 3/2;
+[   0.2s]     m_w/(3/2)^w band w=1..32: [0.0240, 2.9372] (sawtooth: x1-runs, x3-chain steps); ratios: x1:15, x3:11, x1.33333:1, x1.75:1, x1.19753:1, x2.01816:1, x1.26855:1
+[   0.2s] [6] wrote P03-CHAMPIONS.md
+
+P03 THREE-LINE SUMMARY:
+1. TOP CHAMPION: j = 1,267,245, D = 32 (last of 17 records; next record j = 2,729,236 (D=33) is past the 2e6 wall)
+2. CHAIN LAW D(3j)=D(j)+1: verified on all 17 champions (16 in-sieve + 1267245 -> 3801735 by big-int walk) and exhaustively on 666,666 in-range pairs - 0 violations
+3. GROWTH FIT: D = 0.896*log_(3/2)(j) +4.31, R^2 = 0.911, max|resid| = 5.39; implied survivor-decay base 1.572 vs exact 3/2

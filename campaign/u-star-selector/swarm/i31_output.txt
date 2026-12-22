@@ -1,0 +1,136 @@
+==============================================================================
+A  LIFT TABLES s in 1..7, n in 1..500: parent Q_s(1+3n) first witness row
+  failures (no witness in 260 rows): 0
+  s=1: max parent row =  37 (at n=379), mean = 6.70, n<=160 max = 33
+  s=2: max parent row =  29 (at n=443), mean = 6.56, n<=160 max = 23
+  s=3: max parent row =  42 (at n=379), mean = 6.38, n<=160 max = 29
+  s=4: max parent row =  39 (at n=133), mean = 6.46, n<=160 max = 39
+  s=5: max parent row =  46 (at n=262), mean = 6.63, n<=160 max = 29
+  s=6: max parent row =  33 (at n=323), mean = 6.61, n<=160 max = 30
+  s=7: max parent row =  39 (at n=132), mean = 6.68, n<=160 max = 39
+  GLOBAL max parent row = 46 at [(5, 262)]
+B  s-STABILIZATION (Law 6): p(4,n) == p(5,n) == p(6,n) == p(7,n)?
+  mismatches over n in 1..500: 268 -> [2, 7, 9, 14, 17, 18, 19, 23, 24, 26, 27, 28, 29, 32, 33, 34, 36, 37, 41, 42]
+  s in 4..12 probe (n<=100): mismatches = 51 -> [2, 7, 9, 14, 17, 18, 19, 23, 24, 26]
+==============================================================================
+C  TRACE CENSUS + D PER-ENTRY DELAYS (all levels of all traces, s in 1..7, n in 1..500)
+  green-base census: {'unit': 441, 'origin': 3059}
+  chain length (number of lift steps) histogram: {0: 1785, 1: 945, 2: 497, 3: 210, 4: 56, 5: 7}
+  levels with no firing parent: 0
+  residual entry classes OUTSIDE the 30-entry table: NONE
+  per-entry table (sigma, k, r): count | closed/resid | max delay p-c | max p | max c
+    (1, 1, 1)   : n=  166  closed=    0 resid=  166  maxDelay= 30  maxP= 37  maxC= 23
+    (1, 2, 1)   : n=   55  closed=    0 resid=   55  maxDelay= 22  maxP= 25  maxC= 17
+    (1, 3, 1)   : n=   18  closed=    0 resid=   18  maxDelay= 29  maxP= 33  maxC= 18
+    (1, 4, 1)   : n=    5  closed=    0 resid=    5  maxDelay= 16  maxP= 21  maxC= 10
+    (1, 5, 1)   : n=    1  closed=    0 resid=    1  maxDelay= -1  maxP=  7  maxC=  8
+    (2, 1, 1)   : n=  221  closed=    0 resid=  221  maxDelay= 19  maxP= 26  maxC= 29
+    (2, 2, 1)   : n=   73  closed=   73 resid=    0  maxDelay= -1  maxP=  2  maxC= 23
+    (2, 3, 1)   : n=   23  closed=    0 resid=   23  maxDelay= 11  maxP= 16  maxC= 12
+    (2, 4, 1)   : n=    6  closed=    0 resid=    6  maxDelay= 10  maxP= 15  maxC= 10
+    (2, 5, 1)   : n=    1  closed=    1 resid=    0  maxDelay= -4  maxP=  4  maxC=  8
+    (3, 1, 1)   : n=  257  closed=    0 resid=  257  maxDelay= 23  maxP= 42  maxC= 39
+    (3, 2, 1)   : n=   83  closed=   83 resid=    0  maxDelay= -1  maxP=  2  maxC= 30
+    (3, 3, 1)   : n=   25  closed=    0 resid=   25  maxDelay= 20  maxP= 24  maxC= 18
+    (3, 4, 1)   : n=    6  closed=    6 resid=    0  maxDelay= -1  maxP=  4  maxC= 11
+    (3, 5, 1)   : n=    1  closed=    0 resid=    1  maxDelay=  0  maxP=  8  maxC=  8
+    ('S', 1, 1) : n= 1351  closed=    0 resid= 1351  maxDelay= 42  maxP= 46  maxC= 39
+    ('S', 2, 1) : n=  398  closed=  398 resid=    0  maxDelay= -1  maxP=  2  maxC= 31
+    ('S', 3, 1) : n=  109  closed=    0 resid=  109  maxDelay= 18  maxP= 26  maxC= 17
+    ('S', 4, 1) : n=   25  closed=    0 resid=   25  maxDelay= 15  maxP= 22  maxC= 18
+    ('S', 5, 1) : n=    4  closed=    4 resid=    0  maxDelay= -4  maxP=  4  maxC=  8
+==============================================================================
+D2 TERMINAL LIFT DELAYS (last step onto the green base), s in 1..7, n in 1..500
+  by entry class (sigma, k=v3(n)+1, r=core%3):
+    (1, 1, 1)   : n=    1  maxDelay=  4  maxP=  8
+    (1, 1, 2)   : n=  167  maxDelay= 28  maxP= 28
+    (1, 2, 1)   : n=    1  maxDelay= -4  maxP=  4
+    (1, 2, 2)   : n=   55  maxDelay=  1  maxP=  2
+    (1, 3, 1)   : n=    1  maxDelay= -1  maxP=  5
+    (1, 3, 2)   : n=   18  maxDelay= 24  maxP= 26
+    (1, 4, 1)   : n=    1  maxDelay= -1  maxP=  6
+    (1, 4, 2)   : n=    6  maxDelay=  1  maxP=  4
+    (1, 5, 1)   : n=    1  maxDelay= -1  maxP=  7
+    (1, 5, 2)   : n=    2  maxDelay=  1  maxP=  5
+    (1, 6, 1)   : n=    1  maxDelay= -1  maxP=  8
+    (1, 6, 2)   : n=    1  maxDelay=  1  maxP=  6
+    (2, 1, 1)   : n=    2  maxDelay=  2  maxP=  9
+    (2, 1, 2)   : n=  222  maxDelay= 29  maxP= 29
+    (2, 2, 1)   : n=    2  maxDelay= -3  maxP=  2
+    (2, 2, 2)   : n=   73  maxDelay= 22  maxP= 23
+    (2, 3, 1)   : n=    2  maxDelay= -2  maxP=  4
+    (2, 3, 2)   : n=   24  maxDelay= 22  maxP= 24
+    (2, 4, 1)   : n=    2  maxDelay=  1  maxP=  8
+    (2, 4, 2)   : n=    8  maxDelay= 14  maxP= 17
+    (2, 5, 1)   : n=    2  maxDelay= -4  maxP=  4
+    (2, 5, 2)   : n=    3  maxDelay=  0  maxP=  4
+    (2, 6, 1)   : n=    1  maxDelay= -5  maxP=  4
+    (2, 6, 2)   : n=    1  maxDelay= -1  maxP=  4
+    (3, 1, 1)   : n=    4  maxDelay=  3  maxP=  7
+    (3, 1, 2)   : n=  258  maxDelay= 31  maxP= 31
+    (3, 2, 1)   : n=    4  maxDelay= -3  maxP=  2
+    (3, 2, 2)   : n=   85  maxDelay= 24  maxP= 25
+    (3, 3, 1)   : n=    4  maxDelay= -1  maxP=  5
+    (3, 3, 2)   : n=   28  maxDelay= 16  maxP= 18
+    (3, 4, 1)   : n=    4  maxDelay= -3  maxP=  4
+    (3, 4, 2)   : n=   10  maxDelay= 10  maxP= 13
+    (3, 5, 1)   : n=    2  maxDelay=  3  maxP= 11
+    (3, 5, 2)   : n=    3  maxDelay=  9  maxP= 13
+    (3, 6, 1)   : n=    1  maxDelay=  1  maxP= 10
+    (3, 6, 2)   : n=    1  maxDelay=  1  maxP=  6
+    ('S', 1, 1) : n=  217  maxDelay=  0  maxP=  4
+    ('S', 1, 2) : n= 1439  maxDelay= 33  maxP= 33
+    ('S', 2, 1) : n=  105  maxDelay= -3  maxP=  2
+    ('S', 2, 2) : n=  438  maxDelay= 38  maxP= 39
+    ('S', 3, 1) : n=   49  maxDelay=  5  maxP= 11
+    ('S', 3, 2) : n=  154  maxDelay= 27  maxP= 29
+    ('S', 4, 1) : n=   21  maxDelay= 10  maxP= 17
+    ('S', 4, 2) : n=   46  maxDelay= 21  maxP= 24
+    ('S', 5, 1) : n=    9  maxDelay= -4  maxP=  4
+    ('S', 5, 2) : n=   13  maxDelay=  0  maxP=  4
+    ('S', 6, 1) : n=    4  maxDelay= -5  maxP=  4
+    ('S', 6, 2) : n=    4  maxDelay= -1  maxP=  4
+  by base type:
+    origin: n=3059  maxDelay=38  maxP=39
+    unit: n=441  maxDelay=10  maxP=17
+==============================================================================
+E  REFUTATION-#4 COUNTERFAMILY at s=1: n = 858, 1101, 3288, 7662, 33906
+  n=   858: parent row p=24, child row c=14, delay=10, entries=[(1, 2, 1)], base=origin@4, prows=[24, 13]
+  n=  1101: parent row p=11, child row c=9, delay=2, entries=[(1, 2, 1)], base=origin@4, prows=[11, 8]
+  n=  3288: parent row p=9, child row c=13, delay=-4, entries=[(1, 2, 1)], base=origin@4, prows=[9, 12]
+  n=  7662: parent row p=13, child row c=11, delay=2, entries=[(1, 2, 1)], base=origin@4, prows=[13, 10]
+  n= 33906: parent row p=10, child row c=8, delay=2, entries=[(1, 2, 1)], base=origin@4, prows=[10, 7]
+  growth scan s=1, n<=5000: max parent row per entry class of the TOP lift
+  s=1 GLOBAL max parent row over n<=5000: 58 at n=3582
+    (1, 1, 1)   : maxP= 37 at n=  379  maxDelay(p-c)= 30
+    (1, 1, 2)   : maxP= 52 at n= 3575  maxDelay(p-c)= 52
+    (1, 2, 1)   : maxP= 33 at n=  507  maxDelay(p-c)= 23
+    (1, 2, 2)   : maxP=  2 at n=    6  maxDelay(p-c)=  1
+    (1, 3, 1)   : maxP= 33 at n=  117  maxDelay(p-c)= 29
+    (1, 3, 2)   : maxP= 58 at n= 3582  maxDelay(p-c)= 56
+    (1, 4, 1)   : maxP= 24 at n= 3996  maxDelay(p-c)= 19
+    (1, 4, 2)   : maxP=  4 at n=   54  maxDelay(p-c)=  1
+    (1, 5, 1)   : maxP= 30 at n= 3483  maxDelay(p-c)= 18
+    (1, 5, 2)   : maxP=  5 at n=  162  maxDelay(p-c)=  1
+    (1, 6, 1)   : maxP= 24 at n= 3159  maxDelay(p-c)= 17
+    (1, 6, 2)   : maxP=  6 at n=  486  maxDelay(p-c)=  1
+    (1, 7, 1)   : maxP=  9 at n=  729  maxDelay(p-c)= -1
+    (1, 7, 2)   : maxP=  7 at n= 1458  maxDelay(p-c)=  1
+    (1, 8, 1)   : maxP= 10 at n= 2187  maxDelay(p-c)= -1
+    (1, 8, 2)   : maxP=  8 at n= 4374  maxDelay(p-c)=  1
+==============================================================================
+F  MARGIN/OFF CHECK for the 30-entry compression (off = floor(4(c_s%3^k)/3^k))
+  sigma=1 : k=1:off1  k=2:off3  k=3:off1  k=4:off0M  k=5:off0M  k=6:off0M  k=7:off0M  k=8:off0M
+  sigma=2 : k=1:off1  k=2:off3  k=3:off2  k=4:off3  k=5:off3  k=6:off1  k=7:off1  k=8:off1
+  sigma=3 : k=1:off1  k=2:off3  k=3:off2  k=4:off0M  k=5:off1  k=6:off0M  k=7:off0M  k=8:off2
+  sigma=S : k=1:off1  k=2:off3  k=3:off2  k=4:off0M  k=5:off2  k=6:off3  k=7:off1  k=8:off0M
+  (M = margin 4*(c_s%3^k) < 3^k holds -> prefix-slice iso transports ALL rows)
+  residual k-classes unbounded only at sigma=1,r=1 (compressed k>=4, margin):
+    sigma=1 k=4: c%3^k=7, margin=True (OriginClosed for r=2: True)
+    sigma=1 k=5: c%3^k=7, margin=True (OriginClosed for r=2: True)
+    sigma=1 k=6: c%3^k=7, margin=True (OriginClosed for r=2: True)
+    sigma=1 k=7: c%3^k=7, margin=True (OriginClosed for r=2: True)
+    sigma=1 k=8: c%3^k=7, margin=True (OriginClosed for r=2: True)
+    sigma=1 k=9: c%3^k=7, margin=True (OriginClosed for r=2: True)
+==============================================================================
+I31 LIFT ENGINE COMPLETE

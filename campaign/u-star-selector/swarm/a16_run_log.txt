@@ -1,0 +1,68 @@
+[A] u* receipts: mod 9/27/729/2187 = 7 16 664 664 | digit1 = 2
+[A] the 8 terminal families N = 4^c*j:
+     c=0 j=1: N=    1 rho(N)=1  claimed=1  OK
+     c=0 j=2: N=    2 rho(N)=0  claimed=0  OK
+     c=0 j=4: N=    4 rho(N)=3  claimed=3  OK
+     c=1 j=1: N=    4 rho(N)=3  claimed=3  OK
+     c=1 j=2: N=    8 rho(N)=0  claimed=0  OK
+     c=1 j=4: N=   16 rho(N)=4  claimed=4  OK
+     c=4 j=1: N=  256 rho(N)=2  claimed=2  OK
+     c=4 j=2: N=  512 rho(N)=0  claimed=0  OK
+     c=4 j=4: N= 1024 rho(N)=2  claimed=2  OK
+[A] fire-at-row k+1+rho AND drop==k+1+rho for all 9 pairs, k=k0..60: 522/522 OK
+[A] sharpness (k < max(deg,rho)) — formula correctly NOT valid:
+     m=12 c=0 j=4 k=1 pred=5 actual_drop=10 equal=False
+     m=36 c=0 j=4 k=2 pred=6 actual_drop=11 equal=False
+     m=10 c=1 j=1 k=2 pred=6 actual_drop=7 equal=False
+     m=13 c=1 j=4 k=1 pred=6 actual_drop=10 equal=False
+     m=37 c=1 j=4 k=2 pred=7 actual_drop=6 equal=False
+     m=109 c=1 j=4 k=3 pred=8 actual_drop=9 equal=False
+[B] row-1 fire m=2 mod 3: 333332/333332 verified 4^m=7 mod 9 (digit row1=2)
+[B] k1=1 => co-anchor k4>=2 (m=4 mod 9): 111110/111110
+[B] cascade violations (dispatch/j<m/3∤j): 0  (never stalls)
+[B] terminal types over m=5..10^6: {'fire1': 991808, 'paid': 8188}   max stack depth: 11
+[B] first-level selector kill: 813410/999996 (81.34%)  residual (need deep/2nd-order/alignment): 186586 (18.66%)
+[B] residual sample (m, actual drop): [(10, 7), (12, 10), (13, 10), (21, 4), (31, 6), (36, 11), (37, 6), (39, 5), (40, 9), (48, 5), (58, 4), (63, 10)]
+[B] residual split: 186172 have a deeper-level in-window fire (needs the UNPROVEN spine transport up); 414 have none anywhere down the cascade (base-table/wall/2nd-order load)
+[B] LAW2 spot-check drop(m)==k+1+rho on 9668 in-window cases: 9668 OK, 0 BAD
+[B] hAlign-depth loophole: rho(m) > 2*v3(m)+1 for 285714/999996 m  (j=m satisfies hAlign at depth 2v+1 yet lane dirt is deeper => engine short)
+[B] 128-class census: mod3 = 64/64/0; co-anchor-4 classes (r=4 mod 243): 4 [4, 247, 733, 976]; 0-branch cores mod 9: [4, 7]
+[B] elapsed 6.0s
+[C] spine instances: 100000
+[C] A exact-integer 3-shift composition n_d == 3^(k-d)*N on d in [deg(c),k]: 100000/100000 OK
+[C] B digit spine: zero strip rows deg+1..k + NESTED re-reads rows k+1..2d+1 = digits 0..2d-k of N*u* (ONE lane integer): 100000/100000 OK
+[C] C frozen window 4^(m mod 3^d) = 4^c mod 729 on [1,k]: 100000/100000 OK
+[C] D additive walk == direct N: exact-for-c<=1 expected; c=4 seam -252j exact: 33482, other mismatches: 0, total 100000
+[C] E deep-scale affine forms (d>k): rows d+1..2d+1 of 4^m == digits of F_d+n_d*u*: 16418/16418 OK (identity holds; but forms are AFFINE, F_d != 0)
+[C] E would-be global lane index J_d vs direct N: v3(J_d - N) histogram (capped 8): {0: 11024, 1: 3602, 2: 1213, 3: 397, 4: 128, 5: 36, 6: 12, 7: 6}  => no coherent single J beyond the anchor range
+[C] elapsed 9.3s
+[D] survivor tree to level 7: 128 classes; LAW1 violations: 0
+[D] D1 recomputed from u*: 64 entries, mismatches vs I14 JSON: 0
+[D] 10^4 random walks (q<=8 trits, L in 5..40): window-freeze 41207/41207; per-step table read failures: 0 (counted in comp_ok if>0); accumulated T*w*u* composition failures: 0/41207
+[D] freeze holds L=4: 0/60 (expect fail); L=5: 60/60 (expect 60)
+[D] 6-digit delta law w*u* mod 729: L=4 fails 60/60 (u_4=178!=664); L=5 fails 0/60 (u_5=664=u* mod 729) => exact threshold L>=j-1 at depth j
+[D] 7-digit delta law mod 2187: L=5 fails 60/60 (u_5 != u* mod 2187)
+[D] 7-digit delta law mod 2187: L=6 fails 0/60 (expect 0)
+[D] elapsed 11.0s
+[E] I23 drop receipts (valid anchors, drop = k+1+rho):
+     m=30: drop=3 predicted=3 OK
+     m=108: drop=7 predicted=7 OK
+     m=162: drop=5 predicted=5 OK
+     m=247: drop=8 predicted=8 OK
+     m=730: drop=10 predicted=10 OK
+[E] correctly-NOT-applied (rho>k at every valid anchor): 12, 13, 36, 63
+     m=12: drop=10, any valid anchor with rho<=k: False (expect False)
+     m=13: drop=10, any valid anchor with rho<=k: False (expect False)
+     m=36: drop=11, any valid anchor with rho<=k: False (expect False)
+     m=63: drop=10, any valid anchor with rho<=k: False (expect False)
+[E] rho receipts: rho(7)=14 rho(10)=1 rho(13)=2 (expect 14, 1, 2)
+[E] global identity rows 1..2v+1 of 4^m = digits 0..2v of m*u*: 8/8 OK
+[E] m=13 anatomy: anchor c=1,k=1,j=4 => N=16, rho(16)=4 > k=1 (GAP: fire row k+1+rho=6 is OUTSIDE window 2k+1=3); c=4 invalid (v3(9)=2<deg 5); actual drop=10
+[E] m=13: deepest informative scale d*=2 (t>=1) => max lane-window row 2d*+1=5 < drop 10: the fire at row 10 is read by NO first-order u*-lane window (only higher-order/frozen content)
+[E] m=13 informative deep form at d=2: F=9 (nonzero!), n_d=4^4*1=13, rows 3..5 of 4^13 = digits 0..2 of F+n*u*: True
+[E] multi-anchor incoherence (shadow forces ALL anchors clean => a STACK, not one j):
+     382 m = 4+3^5*j with both anchors valid: N1 != N4 mod 9 in 318/382 (one lane index cannot carry both windows)
+[E] hAlign(m=13): depth bound 2*v3+1 = 1, but rho(m) = 2 => j=m satisfies hAlign yet stays lane-dirty deeper (bound insufficient)
+[E] hAlign(m=40): depth bound 2*v3+1 = 1, but rho(m) = 2 => j=m satisfies hAlign yet stays lane-dirty deeper (bound insufficient)
+[E] hAlign(m=121): depth bound 2*v3+1 = 1, but rho(m) = 2 => j=m satisfies hAlign yet stays lane-dirty deeper (bound insufficient)
+[TOTAL] elapsed 11.1s

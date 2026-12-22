@@ -1,0 +1,39 @@
+P10 TWO-ADIC CHECK  L=20  words=2^20=1048576  S=sum(3^i, i<20)=1743392200  (S < 2^31: True)
+
+== (1) EXTINCTION CURVE  #{w : 2^k | w}  (k = 1..30, exact scan; includes the zero word) ==
+  k : count     k : count     k : count
+   1 :  524288   2 :  262656   3 :  131312
+   4 :   65656   5 :   32827   6 :   16413
+   7 :    8204   8 :    4083   9 :    2037
+  10 :    1028  11 :     498  12 :     235
+  13 :     116  14 :      52  15 :      25
+  16 :      12  17 :       3  18 :       1
+  19 :       1  20 :       1  21 :       1
+  22 :       1  23 :       1  24 :       1
+  25 :       1  26 :       1  27 :       1
+  28 :       1  29 :       1  30 :       1
+
+  halving regime count ~ 2^(20-k) while 2^k << S (k=10: 1028 vs 1024);
+  count == 1 (only the zero word) first at k = 18;  max v2 of a NONZERO word: v_max = 17
+  deepest survivors (v2 >= 17), as d_19..d_0 / value / ternary (= digit string itself):
+    v2=17  w=11000100100011000011  w=1554644992 = 11000100100011000011_3 = 2^17 * 11861
+    v2=17  w=11110010111110010001  w=1723727872 = 11110010111110010001_3 = 2^17 * 13151
+  controls: k=1 == 2^19 (analytic); k=2 == 262656 == binomial sum a_r^2, a=[256, 272, 256, 240];
+            k>=26 == direct clean-multiple enumeration {26: (1, 1), 27: (1, 1), 28: (1, 1), 29: (1, 1), 30: (1, 1)} -> ALL MATCH
+
+== (2) CLEAN POWERS OF 4 <= 3^20 (direct check of 4^j, j = 0..15; 4^16 > 3^20) ==
+  clean ones: 4^0 = 1 = 1_3, 4^1 = 4 = 11_3, 4^4 = 256 = 100111_3
+  => {1, 4, 256} confirmed: YES
+
+== (3) F2-RANK of rows bin(3^i mod 2^k), i = 0..19  (k = 1..30) ==
+  k :  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30
+  r :  1  2  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 19 20 20 20 20 20 20 20 20 20
+  law: r(1)=1, r(2)=2, r(k)=k-1 for 3<=k<=20, r(21)=19 (stall), r(k)=L=20 for k>=22:
+  dev: ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+  - codim-1 for k>=3: 3^i == 1 or 3 (mod 8) => the 2^2-bit column is identically 0.
+  - XOR-ghost scan: #{S nonempty : v2(XOR_{i in S} 3^i) >= k}, k=15..22:
+       15:63  16:31  17:15  18:7  19:3  20:1  21:1  22:0
+       (geometric 2^(21-k)-1 for k<=20; a lone ghost at 21; none at >=22; no subset XORs to 0)
+  - the k=21 stall is the unique ghost relation S* = [0, 1, 2, 3, 4, 6, 7, 8, 12, 13, 14, 15, 16, 17]
+    (14 rows), XOR_{i in S*} 3^i = 94371840 = 2^21 * 45:
+    an F2 relation mod 2^21 that dies mod 2^22 => rank(21)=19, rank(22..30)=20.

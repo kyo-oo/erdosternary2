@@ -1,0 +1,27 @@
+[P13] pins source: GSTHypothesisKill.lean @ origin/main faec38b (blob 752aaa0), working-copy sha256:79f724027da46ed1…
+[§1.0] cube-law tower == direct (4^(3^s)−1)/3^(s+1), s=0..8: OK  (= lteCoeff = GSTTowerFire.c)
+[§1.1] W1000 literal == c_999 (tower): True;  inv2W1000 == (2W)^-1: True;  2·W·inv2W≡1: True;  K1000==9·inv2W: True;  negK1000==−9·inv2W: True
+[§1.2] u* = log(4)/3, 1000 digits, TWO ways: 3-adic log series == lteCoeff-stabilized word (c_999=c_1000=c_1001=c_1002=c_1003=W1000): True (stabilized: True);  u* mod 9/27/729/2187 = 7/16/664/664 (A16/A13 receipts 7/16/664/664)
+
+[§1.3] THE SIX PINS = THE LOG-SOLUTIONS  (π_a ?= ρ_1000(m) [tower] ?= j_m [u*-stream: j·u*≡m/2])
+  a=1 m=-7: π==ρ_1000: True; π==j_m: True; 2W·π+9≡2a: True; j·u*≡m/2: True; ThinSolution lock k=1..1000: True; Hensel (k≤12,+500): True; π mod 3 = 1, mod 9 = 4
+  a=2 m=-5: π==ρ_1000: True; π==j_m: True; 2W·π+9≡2a: True; j·u*≡m/2: True; ThinSolution lock k=1..1000: True; Hensel (k≤12,+500): True; π mod 3 = 2, mod 9 = 8
+  a=4 m=-1: π==ρ_1000: True; π==j_m: True; 2W·π+9≡2a: True; j·u*≡m/2: True; ThinSolution lock k=1..1000: True; Hensel (k≤12,+500): True; π mod 3 = 1, mod 9 = 7
+  a=5 m=+1: π==ρ_1000: True; π==j_m: True; 2W·π+9≡2a: True; j·u*≡m/2: True; ThinSolution lock k=1..1000: True; Hensel (k≤12,+500): True; π mod 3 = 2, mod 9 = 2
+  a=7 m=+5: π==ρ_1000: True; π==j_m: True; 2W·π+9≡2a: True; j·u*≡m/2: True; ThinSolution lock k=1..1000: True; Hensel (k≤12,+500): True; π mod 3 = 1, mod 9 = 1
+  a=8 m=+7: π==ρ_1000: True; π==j_m: True; 2W·π+9≡2a: True; j·u*≡m/2: True; ThinSolution lock k=1..1000: True; Hensel (k≤12,+500): True; π mod 3 = 2, mod 9 = 5
+  MIRROR π(9−a)+π(a) = 3^1000 (ρ(−m) = −ρ(m)): True
+  ALL SIX PINS ARE THE LOG-SOLUTIONS: True
+
+[§2] FIRING ROWS at σ = 100/150/200 — first ternary-2 row of 4^(3^σ·u), u = ρ(m); laws: m∈{+1,+7,−5}→σ+1, m=+5→σ+2, m∈{−1,−7}→3σ+2+σ%2 (all three σ even)
+  m=+1: observed/law rows  σ=100: 101/LAW   σ=150: 151/LAW   σ=200: 201/LAW;  engines agree: True;  receipts 3/3
+  m=+7: observed/law rows  σ=100: 101/LAW   σ=150: 151/LAW   σ=200: 201/LAW;  engines agree: True;  receipts 3/3
+  m=-5: observed/law rows  σ=100: 101/LAW   σ=150: 151/LAW   σ=200: 201/LAW;  engines agree: True;  receipts 3/3
+  m=+5: observed/law rows  σ=100: 102/LAW   σ=150: 152/LAW   σ=200: 202/LAW;  engines agree: True;  receipts 3/3
+  m=-1: observed/law rows  σ=100: 302/LAW   σ=150: 452/LAW   σ=200: 602/LAW;  engines agree: True;  receipts 3/3
+  m=-7: observed/law rows  σ=100: 302/LAW   σ=150: 452/LAW   σ=200: 602/LAW;  engines agree: True;  receipts 3/3
+
+================= P13 VERDICT =================
+pins 6/6 == log-solutions (tower + u*-stream + repo receipts + full depth-1000 lock): True
+rows 18/18 law-exact at σ=100/150/200, engines agree 18/18, receipts 18/18: True
+runtime: 0.1s
