@@ -138,6 +138,18 @@ roots = [
   "GSTUnconditionalCoverage",
   "GSTCrownCombination",
   "GSTShadowExhibited",
+  "GSTUSTARSpine",
+  "GSTClassKernelDispatch",
+  "GSTSixExclusions",
+  "GSTParityStaircase",
+  "GSTQuietLaws",
+  "GSTNegativeLane",
+  "GSTAnchorDescent",
+  "GSTDropLaw",
+  "GSTUSTARSocket",
+  "GSTQuietAutomaton",
+  "GSTSeamLift",
+  "GSTShadowSelector"
 ]
 
 [[lean_exe]]
