@@ -169,3 +169,24 @@ theorem gst_information_bridge_nullS
     (hS : S < 4*A) :
     S / 3^(2*N) = 0 := by
   exact Nat.div_eq_of_lt (gst_information_bridge_boundS S A N hN hA hS)
+
+/-! ## Further results -/
+
+/-- A tighter uniform bridge. Compare nineteenth powers to avoid
+rounding the width once per digit. -/
+theorem gst_information_bridge_24_19 (S N K : Nat)
+    (hs : S < 4^(N+1)) (hk : 24*(N+1) ≤ 19*K) : S / 3^K = 0 := by
+  have hb : (4^(N+1))^19 ≤ ((3:Nat)^K)^19 := by
+    calc
+      _ = ((4:Nat)^19)^(N+1) := by rw [← Nat.pow_mul, Nat.mul_comm, Nat.pow_mul]
+      _ ≤ (3^24)^(N+1) := Nat.pow_le_pow_left (by decide) _
+      _ ≤ _ := by
+        rw [← Nat.pow_mul, ← Nat.pow_mul]
+        exact Nat.pow_le_pow_right (by decide) (by omega)
+  apply Nat.div_eq_of_lt
+  apply Nat.lt_of_not_ge
+  intro h
+  have ht := Nat.pow_lt_pow_left (Nat.lt_of_le_of_lt h hs) (by decide : 19 ≠ 0)
+  omega
+
+#print axioms gst_information_bridge_24_19

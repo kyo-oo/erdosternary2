@@ -126,3 +126,30 @@ theorem gst_wide_carry_is_carry_wordS
     gstWideCarryS (4^(N+1)) R p =
       (4^(N+1) * (R % 3^p)) / 3^p := by
   rfl
+
+/-! ## Further results -/
+
+/-- Multipliers compose at any cut. The outer carry must be evaluated
+on the transformed input. -/
+theorem gst_wide_carry_compose (A B R p : Nat) :
+    gstWideCarryS (A*B) R p =
+      gstWideCarryS A (B*R) p + A * gstWideCarryS B R p := by
+  have h := gst_wide_quotient_decompositionS (A*B) R p
+  rw [Nat.mul_assoc A B R, gst_wide_quotient_decompositionS A,
+    gst_wide_quotient_decompositionS B, Nat.mul_add, ← Nat.add_assoc,
+    ← Nat.mul_assoc A B] at h
+  exact (Nat.add_right_cancel h).symm
+
+/-- Arbitrary rectangular strip, including both height and width zero. -/
+theorem gst_strip_rectangle (B R p k : Nat) :
+    B * (R / 3^p % 3^k) + gstWideCarryS B R p =
+      (B*R / 3^p % 3^k) + 3^k * gstWideCarryS B R (p+k) := by
+  have split (x : Nat) : x/3^p = x/3^p%3^k + 3^k*(x/3^(p+k)) := by
+    rw [Nat.pow_add, ← Nat.div_div_eq_div_mul, Nat.mod_add_div]
+  have h := gst_wide_quotient_decompositionS B R p
+  rw [split (B*R), split R, gst_wide_quotient_decompositionS B R (p+k),
+    Nat.mul_add (3^k), Nat.mul_add B, Nat.mul_left_comm B (3^k)] at h
+  omega
+
+#print axioms gst_wide_carry_compose
+#print axioms gst_strip_rectangle

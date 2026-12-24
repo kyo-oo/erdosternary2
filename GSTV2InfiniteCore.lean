@@ -87,3 +87,31 @@ theorem omega_past_step (t N K : Nat) :
   rw [Finset.sum_range_succ]
 
 end GSTV2
+
+/-! ## Further results -/
+
+namespace GSTV2
+
+/-- A fixed initial carry makes a finite output word reversible.
+All intermediate carries are recovered as well. -/
+theorem recover_input (c e d f : Nat → Nat) (k : Nat) (h0 : c 0 = e 0)
+    (h : ∀ i, i < k → d i < 3 ∧ f i < 3 ∧
+      c (i+1) = cellNextCarry (c i) (d i) ∧ e (i+1) = cellNextCarry (e i) (f i) ∧
+      cellOutput (c i) (d i) = cellOutput (e i) (f i)) :
+    (∀ i, i < k → d i = f i) ∧ (∀ i, i ≤ k → c i = e i) := by
+  have step (i : Nat) (hi : i < k) (hc : c i = e i) :
+      d i = f i ∧ c (i+1) = e (i+1) := by
+    obtain ⟨hd,hf,hc',he',ho⟩ := h i hi
+    rw [hc] at ho hc'
+    unfold cellOutput cellMass at ho
+    have heq : d i = f i := by omega
+    rw [hc',he',heq]
+    exact ⟨rfl,rfl⟩
+  have eq (i : Nat) (hi : i ≤ k) : c i = e i := by
+    induction i with
+    | zero => exact h0
+    | succ i ih => exact (step i hi (ih (by omega))).2
+  exact ⟨fun i hi => (step i hi (eq i (by omega))).1,eq⟩
+
+#print axioms recover_input
+end GSTV2

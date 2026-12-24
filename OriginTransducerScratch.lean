@@ -168,3 +168,36 @@ theorem gst_phase_low_prefix_bandsS
     (3*D ≤ 4*(1+D) ∧ 4*(1+D) < 6*D) ∧
     (6*D ≤ 4*(1+2*D) ∧ 4*(1+2*D) < 9*D) := by
   omega
+
+/-! ## Further results -/
+
+/-- Iterate the affine origin step without fixing a horizon or requiring
+a nonzero leading trit. The three coordinates are input, offset and scale. -/
+def gstOriginIterS (Q : Nat → Nat → Nat) (A : Nat → Nat)
+    (t n z m : Nat) : Nat → Nat × Nat × Nat
+  | 0 => (n,z,m)
+  | k+1 =>
+    let s := gstOriginIterS Q A t n z m k
+    (s.1/3, (s.2.1 + s.2.2 * Q (t+k) (s.1%3))/3, s.2.2 * A (t+k)^(s.1%3))
+
+theorem gst_origin_iter_exactS (Q : Nat → Nat → Nat) (A : Nat → Nat)
+    (h : ∀ t u d, d < 3 → Q t (3*u+d) = Q t d + 3*A t^d*Q (t+1) u)
+    (t n z m k : Nat) :
+    let s := gstOriginIterS Q A t n z m k
+    s.1 = n / 3^k ∧ (z + m*Q t n)/3^k = s.2.1 + s.2.2*Q (t+k) s.1 := by
+  induction k with
+  | zero => simp [gstOriginIterS]
+  | succ k ih =>
+    let s := gstOriginIterS Q A t n z m k
+    obtain ⟨hn,he⟩ := ih
+    have hs := affine_origin_stepS Q (t+k) (s.1/3) (s.1%3) s.2.1 s.2.2 (A (t+k))
+      (h _ _ _ (Nat.mod_lt _ (by decide)))
+    dsimp only at hs
+    rw [Nat.div_add_mod] at hs
+    rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul, he, ← hn]
+    change s.1/3 = s.1/3 ∧ (s.2.1 + s.2.2*Q (t+k) s.1)/3 = _
+    rw [hs, Nat.add_mul_div_left _ _ (by decide : 0 < 3),
+      Nat.div_eq_of_lt (Nat.mod_lt _ (by decide : 0 < 3)), Nat.zero_add]
+    exact ⟨rfl,rfl⟩
+
+#print axioms gst_origin_iter_exactS

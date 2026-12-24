@@ -54,3 +54,37 @@ theorem isTernaryDigit_two   : isTernaryDigit 2 = true  := rfl
 theorem isTernaryDigit_three : isTernaryDigit 3 = false := rfl
 
 end ErdosTernary2
+
+/-! ## Further results -/
+
+namespace ErdosTernary2
+
+/-- Each ternary position independently permits 0 and either 1 or 2.
+The same mask must be used for all three inputs. -/
+def maskedWord : List Nat → Nat → Nat
+  | [], _ => 0
+  | a :: w, i => a * (i%2) + 3 * maskedWord w (i/2)
+
+/-- Rigidity for arbitrary mixed masks. This includes the Cantor mask,
+the Stanley low-digit switch, and any combination at higher positions. -/
+theorem maskedWord_rigid (w : List Nat) (hw : ∀ a ∈ w, a = 1 ∨ a = 2)
+    (x y z : Nat) (hx : x < 2^w.length) (hy : y < 2^w.length) (hz : z < 2^w.length)
+    (h : maskedWord w x + maskedWord w z = 2 * maskedWord w y) :
+    x = y ∧ y = z := by
+  induction w generalizing x y z with
+  | nil => simp at hx hy hz; omega
+  | cons a w ih =>
+    simp only [List.length_cons, Nat.pow_succ] at hx hy hz
+    simp only [maskedWord] at h
+    have ht := ih (fun b hb => hw b (List.mem_cons_of_mem _ hb))
+      (x/2) (y/2) (z/2) (by omega) (by omega) (by omega)
+    rcases hw a (by simp) with rfl | rfl
+    · obtain ⟨e,f⟩ := ht (by omega)
+      rw [e, f] at h
+      omega
+    · obtain ⟨e,f⟩ := ht (by omega)
+      rw [e, f] at h
+      omega
+
+#print axioms maskedWord_rigid
+end ErdosTernary2

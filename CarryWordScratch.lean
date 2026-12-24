@@ -120,3 +120,54 @@ theorem gst_strip_carry_is_information_digitS
   rw [hidx] at hshift
   rw [hshift]
   exact gst_strip_quotient_succ_mod4S r M i hM
+
+/-! ## Further results -/
+
+/-- A block distinguishes every pair of remainders exactly at the
+resolution threshold. Below it, 0 and 1 have the same all-zero block. -/
+theorem gst_strip_observability_iff (M k : Nat) (hM : 0 < M) :
+    (∀ r s, r < M → s < M →
+      (∀ i, i < k → gstStripCarryS r M i = gstStripCarryS s M i) → r = s) ↔
+      M ≤ 4^k := by
+  have eqword (r s : Nat) (hr : r < M) (hs : s < M) (n : Nat) :
+      (∀ i, i < n → gstStripCarryS r M i = gstStripCarryS s M i) ↔
+        gstStripQuotientS r M n = gstStripQuotientS s M n := by
+    induction n with
+    | zero => simp [gstStripQuotientS, Nat.div_eq_of_lt hr, Nat.div_eq_of_lt hs]
+    | succ n ih =>
+      constructor
+      · intro h
+        rw [gst_strip_quotient_succS r M n hM, gst_strip_quotient_succS s M n hM,
+          ih.mp (fun i hi => h i (by omega)), h n (by omega)]
+      · intro h i hi
+        by_cases e : i = n
+        · subst i
+          rw [← gst_strip_quotient_succ_mod4S r M n hM, h,
+            gst_strip_quotient_succ_mod4S s M n hM]
+        · apply ih.mpr _ i (by omega)
+          rw [← gst_strip_quotient_succ_div4S r M n hM, h,
+            gst_strip_quotient_succ_div4S s M n hM]
+  constructor
+  · intro h
+    apply Nat.le_of_not_gt
+    intro hsmall
+    have hp : 0 < (4:Nat)^k := Nat.pow_pos (by decide)
+    have h1 : 1 < M := by omega
+    have hz := h 0 1 hM h1 ((eqword _ _ hM h1 k).mpr (by
+      simp [gstStripQuotientS, Nat.div_eq_of_lt hsmall]))
+    omega
+  · intro h r s hr hs hc
+    have he := (eqword r s hr hs k).mp hc
+    unfold gstStripQuotientS at he
+    have strict (a b : Nat) (hab : a < b) : 4^k*a/M < 4^k*b/M := by
+      have hl := Nat.mul_le_mul_left (4^k) (show a+1 ≤ b from hab)
+      rw [Nat.mul_succ] at hl
+      have hh : (4^k*a + M)/M ≤ 4^k*b/M := Nat.div_le_div_right (by omega)
+      rw [Nat.add_div_right _ hM] at hh
+      omega
+    rcases Nat.lt_trichotomy r s with hh|hh|hh
+    · have := strict _ _ hh; omega
+    · exact hh
+    · have := strict _ _ hh; omega
+
+#print axioms gst_strip_observability_iff

@@ -116,3 +116,23 @@ theorem gst_trap_width_peel_packageS
   exact ⟨gst_trap_width_peel_remainder_boundS N W hN hW,
     gst_trap_width_peel_quotientS N D Z W C hN hD hEq,
     gst_trap_width_peel_tailS N D Z W C Y hN hD hEq⟩
+
+/-! ## Further results -/
+
+/-- Reversible descent by an arbitrary block, with no bound on W or C. -/
+theorem gst_trap_block_iff (k n D Z W C : Nat) (hd : D < 4^k) :
+    D + 4^k*Z = W + 4^(k+n)*C ↔
+      W % 4^k = D ∧ Z = W/4^k + 4^n*C := by
+  have hp : 0 < (4:Nat)^k := Nat.pow_pos (by decide)
+  rw [Nat.pow_add, Nat.mul_assoc]
+  constructor
+  · intro h
+    have hm := congrArg (fun x => x % 4^k) h
+    have hq := congrArg (fun x => x / 4^k) h
+    simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hd] at hm
+    simp only [Nat.add_mul_div_left _ _ hp, Nat.div_eq_of_lt hd, Nat.zero_add] at hq
+    exact ⟨hm.symm,hq⟩
+  · rintro ⟨rfl,rfl⟩
+    rw [Nat.mul_add, ← Nat.add_assoc, Nat.mod_add_div]
+
+#print axioms gst_trap_block_iff

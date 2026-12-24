@@ -282,3 +282,31 @@ theorem gst_two_two_forces_happy_gateS
   rw [hd0] at hstep
   simp [gstStepCarryS] at hstep
   omega
+
+/-! ## Further results -/
+
+/-- Carry chain rule for two unrelated affine maps. Offsets need not be
+reduced, and either multiplier may vanish. -/
+theorem gst_affine_compositionS (a b u v x q : Nat) :
+    gstAffineMulCarryS (a*b) (u+a*v) x q =
+      gstAffineMulCarryS a u (v+b*x) q + a * gstAffineMulCarryS b v x q := by
+  have h := gst_affine_tail_div_decompositionS (u+a*v) (a*b) x q
+  rw [show u+a*v+a*b*x = u+a*(v+b*x) by ring,
+      gst_affine_tail_div_decompositionS u a, gst_affine_tail_div_decompositionS v b,
+      Nat.mul_add, ← Nat.add_assoc, ← Nat.mul_assoc a b] at h
+  exact (Nat.add_right_cancel h).symm
+
+/-- Two affine maps commute at every carry cut exactly when their
+offsets commute. Necessity uses the cut of width zero. -/
+theorem gst_affine_commutation_iffS (a b u v : Nat) :
+    (∀ x q, gstAffineMulCarryS a u (v+b*x) q + a * gstAffineMulCarryS b v x q =
+            gstAffineMulCarryS b v (u+a*x) q + b * gstAffineMulCarryS a u x q) ↔
+        u+a*v = v+b*u := by
+  simp only [← gst_affine_compositionS]
+  constructor
+  · intro h
+    simpa [gstAffineMulCarryS] using h 0 0
+  · intro h x q
+    rw [h, Nat.mul_comm a b]
+
+#print axioms gst_affine_commutation_iffS
