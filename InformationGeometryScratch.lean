@@ -190,3 +190,18 @@ theorem gst_information_bridge_24_19 (S N K : Nat)
   omega
 
 #print axioms gst_information_bridge_24_19
+
+/-- Sharp threshold for observing every word of width w in base A
+at a base-B cut. The maximum word gives necessity. -/
+theorem gst_width_threshold (A B w k : Nat) (hB : 0 < B) :
+    (∀ x, x < A^w → x / B^k = 0) ↔ A^w ≤ B^k := by
+  have hp : 0 < B^k := Nat.pow_pos hB
+  constructor
+  · intro h
+    by_cases t : B^k < A^w
+    · have := h _ t
+      rw [Nat.div_self hp] at this
+      omega
+    omega
+  · intro h x hx; exact Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hx h)
+#print axioms gst_width_threshold

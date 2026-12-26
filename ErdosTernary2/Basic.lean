@@ -88,3 +88,35 @@ theorem maskedWord_rigid (w : List Nat) (hw : ∀ a ∈ w, a = 1 ∨ a = 2)
 
 #print axioms maskedWord_rigid
 end ErdosTernary2
+
+namespace ErdosTernary2
+/-- Equality of two pair sums for an arbitrary mixed ternary mask
+is exactly equality of the binary coordinate sums. -/
+theorem masked_pair_classification (w : List Nat)
+    (hw : ∀ t ∈ w, t = 1 ∨ t = 2) (a b c d : Nat) :
+    maskedWord w a + maskedWord w b = maskedWord w c + maskedWord w d ↔
+    ∀ i, i < w.length → a/2^i%2 + b/2^i%2 = c/2^i%2 + d/2^i%2 := by
+  induction w generalizing a b c d with
+  | nil => simp [maskedWord]
+  | cons t w ih =>
+    have eq := ih (fun t h => hw t (List.mem_cons_of_mem _ h)) (a/2) (b/2) (c/2) (d/2)
+    simp only [Nat.div_div_eq_div_mul] at eq
+    simp only [List.length_cons,maskedWord]
+    have ht := hw t (by simp)
+    constructor
+    · intro h
+      have e := eq.mp (by rcases ht with rfl|rfl <;> omega)
+      rintro (_|i) hi
+      · simp only [Nat.pow_zero,Nat.div_one]
+        rcases ht with rfl|rfl <;> omega
+      · rw [Nat.pow_succ,Nat.mul_comm (2^i)]
+        exact e i (by omega)
+    · intro h
+      have e := h 0 (by omega)
+      simp only [Nat.pow_zero,Nat.div_one] at e
+      have f := eq.mpr (fun i hi => by
+        rw [Nat.mul_comm 2,← Nat.pow_succ]
+        exact h _ (by omega))
+      rcases ht with rfl|rfl <;> omega
+#print axioms masked_pair_classification
+end ErdosTernary2

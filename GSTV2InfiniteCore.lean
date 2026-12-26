@@ -115,3 +115,28 @@ theorem recover_input (c e d f : Nat → Nat) (k : Nat) (h0 : c 0 = e 0)
 
 #print axioms recover_input
 end GSTV2
+
+namespace GSTV2
+/-- A physical column read backwards has unique incoming carry and
+digit even if the incoming seed was never recorded. -/
+theorem reverse_column (c e d f : Nat) (hc : c < 4) (he : e < 4)
+    (out : (c+4*d)%3=(e+4*f)%3)
+    (next : (c+4*d)/3=(e+4*f)/3) : c=e ∧ d=f := by omega
+
+theorem recover_from_terminal (c e d f : Nat → Nat) (k : Nat)
+    (last : c k = e k)
+    (cols : ∀ i, i < k → c i < 4 ∧ e i < 4 ∧
+      c (i+1)=(c i+4*d i)/3 ∧ e (i+1)=(e i+4*f i)/3 ∧
+      (c i+4*d i)%3=(e i+4*f i)%3) :
+    ∀ i, i < k → c i = e i ∧ d i = f i := by
+  induction k with
+  | zero => intro i h; omega
+  | succ k ih =>
+    obtain ⟨a,b,u,v,w⟩ := cols k (by omega)
+    have top := reverse_column _ _ _ _ a b w (by rw [← u,← v,last])
+    intro i h
+    by_cases hi : i = k
+    · rwa [hi]
+    exact ih top.1 (fun j hj => cols j (by omega)) i (by omega)
+#print axioms recover_from_terminal
+end GSTV2

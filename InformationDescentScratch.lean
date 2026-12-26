@@ -310,3 +310,19 @@ theorem gst_affine_commutation_iffS (a b u v : Nat) :
     rw [h, Nat.mul_comm a b]
 
 #print axioms gst_affine_commutation_iffS
+
+/-- Exact inverse of a triangular three-coordinate carry block.
+The third coordinate loses at most the cube of the leading multiplier
+in this unnormalized inversion. -/
+theorem gst_triangular_block_inverse (a b c x y z u v w : Int)
+    (hu : u=a*x) (hv : v=a*y+b*x) (hw : w=a*z+b*y+c*x) :
+    a^2*y = a*v-b*u ∧ a^3*z = a^2*w-a*b*v+(b^2-a*c)*u := by
+  constructor <;> grind
+
+/-- If the higher coefficients are already aligned at the leading
+scale, the entire inverse pays that scale only once. -/
+theorem gst_aligned_inverse (a b c x y z u v w : Int)
+    (hu : u=a*x) (hv : v=a*y+a*b*x) (hw : w=a*z+a*b*y+a*c*x) :
+    a*y = v-b*u ∧ a*z = w-b*v+(b^2-c)*u := by
+  constructor <;> grind
+#print axioms gst_aligned_inverse
