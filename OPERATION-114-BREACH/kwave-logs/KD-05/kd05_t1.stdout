@@ -1,0 +1,66 @@
+# KD-05 Task 1 — geometry of the quiet-exponent tree (machine, exact)
+# level convention: Q_P = { v mod 3^(P-1) : 4^v quiet mod 3^P }, canonical reps.
+A. DP built Q_P for P=1..24. |Q_P| doubling at every step (Theorem KD-05-A).
+A. |Q_P| = 2^(P-1) EXACTLY for all P = 1..24: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608]
+A. full 3-lift direct verification (formula vs pow, all nodes): P = 1..17, nodes checked = 131071 (x3 lifts each) — all PASS
+A. spot 3-lift verification at P = 18..23: 20000 random nodes/level x 3 lifts — PASS
+A. killed-digit t* distribution per level (EVIDENCE):
+   P= 2  nodes=       2  t* hist {0: 0, 1: 0, 2: 2}   e_P hist {0: 2, 1: 0, 2: 0}
+   P= 5  nodes=      16  t* hist {0: 3, 1: 6, 2: 7}   e_P hist {0: 7, 1: 6, 2: 3}
+   P=10  nodes=     512  t* hist {0: 149, 1: 189, 2: 174}   e_P hist {0: 174, 1: 189, 2: 149}
+   P=15  nodes=   16384  t* hist {0: 5445, 1: 5433, 2: 5506}   e_P hist {0: 5506, 1: 5433, 2: 5445}
+   P=20  nodes=  524288  t* hist {0: 174725, 1: 174800, 2: 174763}   e_P hist {0: 174763, 1: 174800, 2: 174725}
+   P=23  nodes= 4194304  t* hist {0: 1398869, 1: 1398082, 2: 1397353}   e_P hist {0: 1397353, 1: 1398082, 2: 1398869}
+B. face split: N1_P = #{v in Q_P, v=1 mod 3}, N0_P = #{v=0 mod 3}
+B. N0_P = N1_P = 2^(P-2) EXACTLY for P = 2..24 (face balance theorem KD-05-B).
+C. brute Q_P (all 3^(P-1) classes, direct pow): P = 2..15, set equality with DP — PASS (independent second method; largest: 3^14 = 4,782,969 classes at P=15)
+D. |R_P| = |R0_P| = 2^(P-2) EXACTLY for P = 2..24 (both faces, full 2-of-3 trees).
+D. brute R_P / R0_P (direct pow of 4^(3m+1) / 4^(3m)): P = 2..15 set equality — PASS
+D. R-tree direct lift law (d_P(4^(3(m+s3^(P-2))+1)) = (d_P(4^(3m+1)) + s) mod 3, exactly 2 live of 3): 5000 random nodes/level, P = 2..19 — PASS
+E. D_P = R_P ∩ Q_{P-1} (double-quiet: root still quiet at level P-1),
+   I_P = R_P ∖ Q_{P-1} (counterexample candidates: cube-quiet, root already non-quiet).
+   P |  |R_P| |  |D_P| |  |I_P| | D_P/2^(P-2) | (4/3)^(P-2) |
+    2 |       1 |       1 |       0 |    1.00000 |      1.000
+    3 |       2 |       2 |       0 |    1.00000 |      1.333
+    4 |       4 |       4 |       0 |    1.00000 |      1.778
+    5 |       8 |       7 |       1 |    0.87500 |      2.370
+    6 |      16 |      10 |       6 |    0.62500 |      3.160
+    7 |      32 |      17 |      15 |    0.53125 |      4.214
+    8 |      64 |      27 |      37 |    0.42188 |      5.619
+    9 |     128 |      44 |      84 |    0.34375 |      7.492
+   10 |     256 |      62 |     194 |    0.24219 |      9.989
+   11 |     512 |      97 |     415 |    0.18945 |     13.318
+   12 |    1024 |     140 |     884 |    0.13672 |     17.758
+   13 |    2048 |     205 |    1843 |    0.10010 |     23.677
+   14 |    4096 |     288 |    3808 |    0.07031 |     31.569
+   15 |    8192 |     423 |    7769 |    0.05164 |     42.092
+   16 |   16384 |     595 |   15789 |    0.03632 |     56.123
+   17 |   32768 |     873 |   31895 |    0.02664 |     74.831
+   18 |   65536 |    1199 |   64337 |    0.01830 |     99.775
+   19 |  131072 |    1755 |  129317 |    0.01339 |    133.033
+   20 |  262144 |    2414 |  259730 |    0.00921 |    177.377
+   21 |  524288 |    3522 |  520766 |    0.00672 |    236.503
+   22 | 1048576 |    4827 | 1043749 |    0.00460 |    315.337
+   23 | 2097152 |    7015 | 2090137 |    0.00335 |    420.449
+   24 | 4194304 |    9627 | 4184677 |    0.00230 |    560.599
+   c_fit(P=10) = |D_P|/(4/3)^(P-2) = 6.2070
+   c_fit(P=11) = |D_P|/(4/3)^(P-2) = 7.2832
+   c_fit(P=12) = |D_P|/(4/3)^(P-2) = 7.8839
+   c_fit(P=13) = |D_P|/(4/3)^(P-2) = 8.6582
+   c_fit(P=14) = |D_P|/(4/3)^(P-2) = 9.1228
+   c_fit(P=15) = |D_P|/(4/3)^(P-2) = 10.0493
+   c_fit(P=16) = |D_P|/(4/3)^(P-2) = 10.6017
+   c_fit(P=17) = |D_P|/(4/3)^(P-2) = 11.6663
+   c_fit(P=18) = |D_P|/(4/3)^(P-2) = 12.0171
+   c_fit(P=19) = |D_P|/(4/3)^(P-2) = 13.1922
+   c_fit(P=20) = |D_P|/(4/3)^(P-2) = 13.6094
+   c_fit(P=21) = |D_P|/(4/3)^(P-2) = 14.8920
+   c_fit(P=22) = |D_P|/(4/3)^(P-2) = 15.3074
+   c_fit(P=23) = |D_P|/(4/3)^(P-2) = 16.6845
+   c_fit(P=24) = |D_P|/(4/3)^(P-2) = 17.1727
+F. value-side unification (Theorem KD-05-C): S1_t = {r mod 3^t : 4r^3 quiet mod 3^t}
+Traceback (most recent call last):
+  File "/home/z/breach-reports/K-work/KD-05/kd05_t1.py", line 131, in <module>
+    assert S1 == p4, (t, len(S1), len(p4))
+           ^^^^^^^^
+AssertionError: (2, 1, 3)

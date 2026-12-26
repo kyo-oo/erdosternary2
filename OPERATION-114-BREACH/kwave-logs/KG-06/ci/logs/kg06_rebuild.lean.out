@@ -1,0 +1,10 @@
+'KG06.step_res' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06.r2_res' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06.dig_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06.kg_r2_kill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06.kg_thm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06.kg_r2_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06.kg_kill_13_alt' does not depend on any axioms
+'KG06.kg_kill_12' does not depend on any axioms
+'KG06.kg_refute_wrong_witness_12' does not depend on any axioms
+'KG06.kg_refute_wrong_value_12' does not depend on any axioms

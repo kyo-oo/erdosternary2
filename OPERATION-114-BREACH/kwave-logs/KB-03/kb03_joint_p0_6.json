@@ -1,0 +1,685 @@
+[
+ {
+  "p": 0,
+  "mode": "joint",
+  "M": "27",
+  "levels": {
+   "0": 0
+  },
+  "kills": {},
+  "extinct": 0,
+  "receipts": [
+   [
+    "p0-vacuous",
+    true,
+    "4^v==1 mod 3 for all sampled v => d_0(4^v)=2 impossible; indeed any n=2 mod 3 gives 4n^3=2 mod 3 (column-0 forced death)"
+   ]
+  ],
+  "time_s": 0.00033164024353027344,
+  "survivors": 0,
+  "empty": true
+ },
+ {
+  "p": 1,
+  "mode": "joint",
+  "M": "729",
+  "levels": {
+   "0": 1,
+   "1": 0
+  },
+  "kills": {
+   "0": {
+    "children": 3,
+    "Aquiet": 0,
+    "Aseed": 2,
+    "B": 1,
+    "AB": 0,
+    "surv": 0
+   }
+  },
+  "extinct": 1,
+  "receipts": [
+   [
+    "forced-low-digits",
+    true,
+    "d_0(4^v)=1; d_0=d_1(4^(3v+1))=1 (4^(3v+1)=4 mod 9)"
+   ]
+  ],
+  "time_s": 6.4849853515625e-05,
+  "survivors": 0,
+  "empty": true
+ },
+ {
+  "p": 2,
+  "mode": "joint",
+  "M": "19683",
+  "levels": {
+   "0": 1,
+   "1": 2,
+   "2": 0
+  },
+  "kills": {
+   "0": {
+    "children": 3,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 1,
+    "surv": 2
+   },
+   "1": {
+    "children": 6,
+    "Aquiet": 0,
+    "Aseed": 4,
+    "B": 2,
+    "AB": 0,
+    "surv": 0
+   }
+  },
+  "extinct": 2,
+  "receipts": [
+   [
+    "forced-low-digits",
+    true,
+    "d_0(4^v)=1; d_0=d_1(4^(3v+1))=1 (4^(3v+1)=4 mod 9)"
+   ]
+  ],
+  "time_s": 6.961822509765625e-05,
+  "survivors": 0,
+  "empty": true
+ },
+ {
+  "p": 3,
+  "mode": "joint",
+  "M": "531441",
+  "levels": {
+   "0": 1,
+   "1": 2,
+   "2": 4,
+   "3": 1,
+   "4": 2,
+   "5": 4,
+   "6": 8,
+   "7": 16,
+   "8": 32,
+   "9": 64,
+   "10": 128,
+   "11": 384,
+   "12": 1152
+  },
+  "kills": {
+   "0": {
+    "children": 3,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 1,
+    "surv": 2
+   },
+   "1": {
+    "children": 6,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 2,
+    "surv": 4
+   },
+   "2": {
+    "children": 12,
+    "Aquiet": 0,
+    "Aseed": 7,
+    "B": 3,
+    "AB": 1,
+    "surv": 1
+   },
+   "3": {
+    "children": 3,
+    "B": 1,
+    "surv": 2
+   },
+   "4": {
+    "children": 6,
+    "B": 2,
+    "surv": 4
+   },
+   "5": {
+    "children": 12,
+    "B": 4,
+    "surv": 8
+   },
+   "6": {
+    "children": 24,
+    "B": 8,
+    "surv": 16
+   },
+   "7": {
+    "children": 48,
+    "B": 16,
+    "surv": 32
+   },
+   "8": {
+    "children": 96,
+    "B": 32,
+    "surv": 64
+   },
+   "9": {
+    "children": 192,
+    "B": 64,
+    "surv": 128
+   },
+   "10": {
+    "children": 384,
+    "B": 0,
+    "surv": 384
+   },
+   "11": {
+    "children": 1152,
+    "B": 0,
+    "surv": 1152
+   }
+  },
+  "extinct": null,
+  "receipts": [
+   [
+    "forced-low-digits",
+    true,
+    "d_0(4^v)=1; d_0=d_1(4^(3v+1))=1 (4^(3v+1)=4 mod 9)"
+   ],
+   [
+    "subtree-trace",
+    true,
+    "1 roots -> 128 traced leaves, all in survivor array; survivors=1152"
+   ]
+  ],
+  "time_s": 0.007863998413085938,
+  "survivors": 1152,
+  "empty": false,
+  "example_classes": [
+   165,
+   489,
+   705,
+   1353,
+   1920,
+   2352,
+   2433,
+   2649
+  ]
+ },
+ {
+  "p": 4,
+  "mode": "joint",
+  "M": "14348907",
+  "levels": {
+   "0": 1,
+   "1": 2,
+   "2": 4,
+   "3": 7,
+   "4": 4,
+   "5": 8,
+   "6": 16,
+   "7": 32,
+   "8": 64,
+   "9": 128,
+   "10": 256,
+   "11": 512,
+   "12": 1024,
+   "13": 2048,
+   "14": 6144,
+   "15": 18432
+  },
+  "kills": {
+   "0": {
+    "children": 3,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 1,
+    "surv": 2
+   },
+   "1": {
+    "children": 6,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 2,
+    "surv": 4
+   },
+   "2": {
+    "children": 12,
+    "Aquiet": 1,
+    "Aseed": 0,
+    "B": 1,
+    "AB": 3,
+    "surv": 7
+   },
+   "3": {
+    "children": 21,
+    "Aquiet": 0,
+    "Aseed": 10,
+    "B": 3,
+    "AB": 4,
+    "surv": 4
+   },
+   "4": {
+    "children": 12,
+    "B": 4,
+    "surv": 8
+   },
+   "5": {
+    "children": 24,
+    "B": 8,
+    "surv": 16
+   },
+   "6": {
+    "children": 48,
+    "B": 16,
+    "surv": 32
+   },
+   "7": {
+    "children": 96,
+    "B": 32,
+    "surv": 64
+   },
+   "8": {
+    "children": 192,
+    "B": 64,
+    "surv": 128
+   },
+   "9": {
+    "children": 384,
+    "B": 128,
+    "surv": 256
+   },
+   "10": {
+    "children": 768,
+    "B": 256,
+    "surv": 512
+   },
+   "11": {
+    "children": 1536,
+    "B": 512,
+    "surv": 1024
+   },
+   "12": {
+    "children": 3072,
+    "B": 1024,
+    "surv": 2048
+   },
+   "13": {
+    "children": 6144,
+    "B": 0,
+    "surv": 6144
+   },
+   "14": {
+    "children": 18432,
+    "B": 0,
+    "surv": 18432
+   }
+  },
+  "extinct": null,
+  "receipts": [
+   [
+    "forced-low-digits",
+    true,
+    "d_0(4^v)=1; d_0=d_1(4^(3v+1))=1 (4^(3v+1)=4 mod 9)"
+   ],
+   [
+    "subtree-trace",
+    true,
+    "3 roots -> 1536 traced leaves, all in survivor array; survivors=18432"
+   ]
+  ],
+  "time_s": 0.02691054344177246,
+  "survivors": 18432,
+  "empty": false,
+  "example_classes": [
+   55,
+   874,
+   1918,
+   2577,
+   2575,
+   2820,
+   4519,
+   4764
+  ]
+ },
+ {
+  "p": 5,
+  "mode": "joint",
+  "M": "387420489",
+  "levels": {
+   "0": 1,
+   "1": 2,
+   "2": 4,
+   "3": 7,
+   "4": 10,
+   "5": 3,
+   "6": 6,
+   "7": 12,
+   "8": 24,
+   "9": 48,
+   "10": 96,
+   "11": 192,
+   "12": 384,
+   "13": 768,
+   "14": 1536,
+   "15": 3072,
+   "16": 6144,
+   "17": 18432,
+   "18": 55296
+  },
+  "kills": {
+   "0": {
+    "children": 3,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 1,
+    "surv": 2
+   },
+   "1": {
+    "children": 6,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 2,
+    "surv": 4
+   },
+   "2": {
+    "children": 12,
+    "Aquiet": 1,
+    "Aseed": 0,
+    "B": 1,
+    "AB": 3,
+    "surv": 7
+   },
+   "3": {
+    "children": 21,
+    "Aquiet": 4,
+    "Aseed": 0,
+    "B": 4,
+    "AB": 3,
+    "surv": 10
+   },
+   "4": {
+    "children": 30,
+    "Aquiet": 0,
+    "Aseed": 17,
+    "B": 7,
+    "AB": 3,
+    "surv": 3
+   },
+   "5": {
+    "children": 9,
+    "B": 3,
+    "surv": 6
+   },
+   "6": {
+    "children": 18,
+    "B": 6,
+    "surv": 12
+   },
+   "7": {
+    "children": 36,
+    "B": 12,
+    "surv": 24
+   },
+   "8": {
+    "children": 72,
+    "B": 24,
+    "surv": 48
+   },
+   "9": {
+    "children": 144,
+    "B": 48,
+    "surv": 96
+   },
+   "10": {
+    "children": 288,
+    "B": 96,
+    "surv": 192
+   },
+   "11": {
+    "children": 576,
+    "B": 192,
+    "surv": 384
+   },
+   "12": {
+    "children": 1152,
+    "B": 384,
+    "surv": 768
+   },
+   "13": {
+    "children": 2304,
+    "B": 768,
+    "surv": 1536
+   },
+   "14": {
+    "children": 4608,
+    "B": 1536,
+    "surv": 3072
+   },
+   "15": {
+    "children": 9216,
+    "B": 3072,
+    "surv": 6144
+   },
+   "16": {
+    "children": 18432,
+    "B": 0,
+    "surv": 18432
+   },
+   "17": {
+    "children": 55296,
+    "B": 0,
+    "surv": 55296
+   }
+  },
+  "extinct": null,
+  "receipts": [
+   [
+    "forced-low-digits",
+    true,
+    "d_0(4^v)=1; d_0=d_1(4^(3v+1))=1 (4^(3v+1)=4 mod 9)"
+   ],
+   [
+    "subtree-trace",
+    true,
+    "3 roots -> 6144 traced leaves, all in survivor array; survivors=55296"
+   ]
+  ],
+  "time_s": 0.09664797782897949,
+  "survivors": 55296,
+  "empty": false,
+  "example_classes": [
+   15726,
+   19128,
+   23112,
+   24570,
+   27729,
+   36624,
+   38811,
+   42859
+  ]
+ },
+ {
+  "p": 6,
+  "mode": "joint",
+  "M": "10460353203",
+  "levels": {
+   "0": 1,
+   "1": 2,
+   "2": 4,
+   "3": 7,
+   "4": 10,
+   "5": 17,
+   "6": 7,
+   "7": 14,
+   "8": 28,
+   "9": 56,
+   "10": 112,
+   "11": 224,
+   "12": 448,
+   "13": 896,
+   "14": 1792,
+   "15": 3584,
+   "16": 7168,
+   "17": 14336,
+   "18": 28672,
+   "19": 57344,
+   "20": 172032,
+   "21": 516096
+  },
+  "kills": {
+   "0": {
+    "children": 3,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 1,
+    "surv": 2
+   },
+   "1": {
+    "children": 6,
+    "Aquiet": 0,
+    "Aseed": 0,
+    "B": 0,
+    "AB": 2,
+    "surv": 4
+   },
+   "2": {
+    "children": 12,
+    "Aquiet": 1,
+    "Aseed": 0,
+    "B": 1,
+    "AB": 3,
+    "surv": 7
+   },
+   "3": {
+    "children": 21,
+    "Aquiet": 4,
+    "Aseed": 0,
+    "B": 4,
+    "AB": 3,
+    "surv": 10
+   },
+   "4": {
+    "children": 30,
+    "Aquiet": 3,
+    "Aseed": 0,
+    "B": 3,
+    "AB": 7,
+    "surv": 17
+   },
+   "5": {
+    "children": 51,
+    "Aquiet": 0,
+    "Aseed": 27,
+    "B": 10,
+    "AB": 7,
+    "surv": 7
+   },
+   "6": {
+    "children": 21,
+    "B": 7,
+    "surv": 14
+   },
+   "7": {
+    "children": 42,
+    "B": 14,
+    "surv": 28
+   },
+   "8": {
+    "children": 84,
+    "B": 28,
+    "surv": 56
+   },
+   "9": {
+    "children": 168,
+    "B": 56,
+    "surv": 112
+   },
+   "10": {
+    "children": 336,
+    "B": 112,
+    "surv": 224
+   },
+   "11": {
+    "children": 672,
+    "B": 224,
+    "surv": 448
+   },
+   "12": {
+    "children": 1344,
+    "B": 448,
+    "surv": 896
+   },
+   "13": {
+    "children": 2688,
+    "B": 896,
+    "surv": 1792
+   },
+   "14": {
+    "children": 5376,
+    "B": 1792,
+    "surv": 3584
+   },
+   "15": {
+    "children": 10752,
+    "B": 3584,
+    "surv": 7168
+   },
+   "16": {
+    "children": 21504,
+    "B": 7168,
+    "surv": 14336
+   },
+   "17": {
+    "children": 43008,
+    "B": 14336,
+    "surv": 28672
+   },
+   "18": {
+    "children": 86016,
+    "B": 28672,
+    "surv": 57344
+   },
+   "19": {
+    "children": 172032,
+    "B": 0,
+    "surv": 172032
+   },
+   "20": {
+    "children": 516096,
+    "B": 0,
+    "surv": 516096
+   }
+  },
+  "extinct": null,
+  "receipts": [
+   [
+    "forced-low-digits",
+    true,
+    "d_0(4^v)=1; d_0=d_1(4^(3v+1))=1 (4^(3v+1)=4 mod 9)"
+   ],
+   [
+    "subtree-trace",
+    true,
+    "3 roots -> 24576 traced leaves, all in survivor array; survivors=516096"
+   ]
+  ],
+  "time_s": 0.699591875076294,
+  "survivors": 516096,
+  "empty": false,
+  "example_classes": [
+   20362,
+   26523,
+   34542,
+   47875,
+   52038,
+   66748,
+   67878,
+   73390
+  ]
+ }
+]

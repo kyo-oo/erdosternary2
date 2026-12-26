@@ -1,0 +1,6 @@
+negative/probe6_negative.lean:5:31: error: Tactic `decide` proved that the proposition
+  d 9 (4 ^ 12) = 2
+is false
+negative/probe6_negative.lean:6:32: error: Tactic `decide` proved that the proposition
+  d 11 (4 ^ 12) = 2
+is false

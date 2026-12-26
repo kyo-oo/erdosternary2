@@ -1,0 +1,66 @@
+{
+ "P1": {
+  "pow2_js": [
+   0,
+   1
+  ],
+  "min_oddpart": 5
+ },
+ "P2": {
+  "562": {
+   "factorization": "562 = 2 * 281",
+   "smallest_odd_prime": 281
+  },
+  "7489": {
+   "factorization": "7489 = 7489",
+   "smallest_odd_prime": 7489
+  },
+  "61933": {
+   "factorization": "61933 = 61933",
+   "smallest_odd_prime": 61933
+  },
+  "871070230939": {
+   "factorization": "871070230939 = 254731 * 3419569",
+   "smallest_odd_prime": 254731
+  },
+  "1959572833924": {
+   "factorization": "1959572833924 = 2^2 * 41 * 281 * 42521761",
+   "smallest_odd_prime": 41
+  },
+  "653190945016": {
+   "factorization": "653190945016 = 2^3 * 281 * 2851 * 101917",
+   "smallest_odd_prime": 281
+  }
+ },
+ "P2b": {
+  "562": {
+   "q": 281,
+   "products_checked": 1681
+  },
+  "871070230939": {
+   "q": 254731,
+   "products_checked": 1681
+  }
+ },
+ "P3": {
+  "F0_powers": [
+   0
+  ],
+  "F1_powers": [
+   0,
+   2
+  ],
+  "corr_checks": 41
+ },
+ "P4": [
+  0,
+  1,
+  4
+ ],
+ "P5": "4^(3v+2) never quiet for v<=25: VERIFIED",
+ "quiet_powers_of_2_e160": [
+  0,
+  2,
+  8
+ ]
+}

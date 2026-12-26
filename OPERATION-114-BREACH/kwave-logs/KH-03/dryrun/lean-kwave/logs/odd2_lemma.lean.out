@@ -1,0 +1,12 @@
+'odd2_mod3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'pow2_mod9_cycle' depends on axioms: [propext]
+'pow2_mod9_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'lt_three_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'odd2_mod9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'trit_receipts' does not depend on any axioms
+'mod3_of_mod9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'odd2_mod3_from_mod9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'face_2_4a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'face_2_4a_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'face_2_4a_trit0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kc07_a_odd_faces' depends on axioms: [propext, Classical.choice, Quot.sound]

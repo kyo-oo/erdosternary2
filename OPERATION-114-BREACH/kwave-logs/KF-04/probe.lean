@@ -1,0 +1,19 @@
+-- PROBE: which core names exist in Lean 4.37.1 core (no Mathlib, no Batteries)
+#check @Nat.strongRecOn
+#check @Nat.strongInductionOn
+#check @Not.forall
+#check @Nat.mul_mod
+#check @Nat.pow_add
+#check @Nat.pow_mul
+#check @Nat.pow_succ
+#check @Nat.pow_one
+#check @Nat.div_add_mod
+#check @Nat.mod_add_div
+#check @Nat.lt_of_lt_of_le
+#check @Nat.le_of_lt_succ
+#check @Nat.not_lt_zero
+#check @Nat.le_refl
+#check @Classical.byContradiction
+#check @absurd
+#check @Nat.mul_comm
+#check @Nat.one_mod

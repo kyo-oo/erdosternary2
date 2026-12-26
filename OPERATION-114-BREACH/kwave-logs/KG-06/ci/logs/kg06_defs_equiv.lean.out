@@ -1,0 +1,3 @@
+'KG06D.d_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06D.quiet_ne_iff_quiet_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KG06D.d_tail_zero' depends on axioms: [propext]

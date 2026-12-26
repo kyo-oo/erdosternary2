@@ -1,0 +1,30 @@
+F. (rerun) DP rebuilt P=1..24, |Q_P| = 2^(P-1) re-asserted.
+F. value-side unification (Theorem KD-05-C): S1_t = {r mod 3^t : 4r^3 quiet mod 3^t}
+F. S1_t = 4^(Rtilde1_t) and S0_t = 4^(Rtilde0_t), |S1_t| = |S0_t| = 3*2^(t-2), r = 1 mod 3 throughout: t = 2..12 ALL PASS (banked S-law re-derived in exponent coords).
+G. adjacency: |R_P ∩ R0_P| (m with BOTH 4^(3m) and 4^(3m+1) quiet-mod: adjacent quiet exponents)
+   and triples |Q_P ∩ (Q_P-1) ∩ (Q_P-2)| (three consecutive quiet exponent classes)
+   P= 3  |R∩R0|=     2  triples=0
+   P= 4  |R∩R0|=     3  triples=0
+   P= 5  |R∩R0|=     5  triples=0
+   P= 6  |R∩R0|=     8  triples=0
+   P= 7  |R∩R0|=    13  triples=0
+   P= 8  |R∩R0|=    21  triples=0
+   P= 9  |R∩R0|=    34  triples=0
+   P=10  |R∩R0|=    55  triples=0
+   P=11  |R∩R0|=    89  triples=0
+   P=12  |R∩R0|=   144  triples=0
+   P=13  |R∩R0|=   233  triples=0
+   P=14  |R∩R0|=   377  triples=0
+   P=15  |R∩R0|=   610  triples=0
+   P=16  |R∩R0|=   987  triples=0
+   P=17  |R∩R0|=  1597  triples=0
+   P=18  |R∩R0|=  2584  triples=0
+   P=19  |R∩R0|=  4181  triples=0
+   P=20  |R∩R0|=  6765  triples=0
+   P=21  |R∩R0|= 10946  triples=0
+   P=22  |R∩R0|= 17711  triples=0
+   P=23  |R∩R0|= 28657  triples=0
+   P=24  |R∩R0|= 46368  triples=0
+   triples = 0 at every level P=3..24: class-level echo of KA-09-D (no 3 consecutive quiet exp classes)
+T1b TIME: 57.2 s
+T1B DONE

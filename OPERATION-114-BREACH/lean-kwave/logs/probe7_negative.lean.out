@@ -1,0 +1,6 @@
+negative/probe7_negative.lean:2:82: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≤ 4
+  a ≥ 4
+where
+ a := ↑(K - 1) / 3

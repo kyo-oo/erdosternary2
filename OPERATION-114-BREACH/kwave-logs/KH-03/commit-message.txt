@@ -1,0 +1,42 @@
+lean-kwave: the K-WAVE Lean corpus — conditional Erdos-ternary certificates (CI-green)
+
+Target (Erdos ternary on powers of 4): forall K >= 5, exists p, d p (4^K) = 2,
+with d p x = (x / 3^p) % 3. Delivered as a self-contained, import-free
+Lean 4 corpus (no Mathlib, no lake; pinned leanprover/lean4:v4.37.1 via
+its own lean-toolchain file — elan's nearest-file resolution keeps this
+lane independent of the repo-root pin):
+
+- certificate.lean (KF-04): erdos_ternary_pow4 / certificate_B — the full
+  strong-induction reduction, CONDITIONAL on the two named open lemmas
+  L1_EXCL / L0_EXCL (= ABSORB-TERMINATE's two faces); the A-to-B bridge
+  (EXCL + the K=13 stall kill => POWER) proved in-file. When the sockets
+  are proved, the unconditional theorem lands in one line (README, Future
+  wiring).
+- theorem1.lean (KF-01): Theorem 1, the r=2 rung — d 1 (4^(3m+2)) = 2 for
+  every m >= 0, unconditional (mod-9 route; kernel rfl/omega/decide only).
+- mod8_lemma.lean (KF-02): 3^j + 1 = 2^e iff j in {0,1} — the elementary
+  Catalan replacement inside Theorem PP.
+- odd2_lemma.lean (KF-02): 2^(2u+1) % 9 in {2,5,8} (Theorem ODD-2) plus
+  the KC-07 usage faces (odd-power-of-2 legs dead on both F0/F1 faces).
+- kills.lean (KF-05): the nine numeral kills K = 5..13 (kernel decide) and
+  the base block [5,13]; kill_12 / kill_13 are the two stall kills (4^4 is
+  quiet, so the descent can never close K = 12, 13 from below).
+- negative/: four expected-to-FAIL controls — wrong witnesses refuted by
+  decide, the false K=13 stall lemma refused by omega (counterexample
+  m = 4), and a weakened L1_EXCL refused with counterexample v in {2,3}
+  (the receipt that the hypotheses are invoked at exactly the claimed
+  values, K in {7,10}).
+- run_ci.sh + CHECKSUMS.sha256 + STATEMENT-MANIFEST.md + README.md:
+  CI = sha256 byte-integrity + 5/5 certificate compiles + hygiene grep +
+  axiom audit (standard three only; no sorryAx / ofReduceBool) + 4/4
+  negative-control refusals. Last full run: exit 0, ALL GREEN, ~5.5 s.
+
+Axiom policy: only propext / Classical.choice / Quot.sound (or subsets;
+kills.lean is entirely axiom-free). Every theorem manifest with statement,
+status, source, dependencies in STATEMENT-MANIFEST.md. Excluded (broken,
+do not ingest): KF-03 descent.lean (30 compile errors, false
+self-description), KF-06 bridgeb.lean (unsolved goal + sorry ledger).
+
+Audit: KG-06 (adversarial recompile + statement-truth + completeness —
+100% of the reporting seats' claims reproduced); assembly: KH-03
+(byte-integrity + CI green + push preparation).

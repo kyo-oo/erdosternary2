@@ -1,0 +1,24 @@
+{"fam": "F0", "q": 1, "D": 14, "leaves": 0, "lev_q1": 1, "lev_q2": 0, "lev_D": 0, "members": [], "time": 0.0}
+{"fam": "F0", "q": 2, "D": 15, "leaves": 6144, "lev_q1": 2, "lev_q2": 3, "lev_D": 6144, "members": ["562", "61933"], "time": 0.01}
+{"fam": "F0", "q": 3, "D": 16, "leaves": 0, "lev_q1": 3, "lev_q2": 0, "lev_D": 0, "members": [], "time": 0.0}
+{"fam": "F0", "q": 4, "D": 17, "leaves": 18432, "lev_q1": 6, "lev_q2": 9, "lev_D": 18432, "members": ["7489"], "time": 0.02}
+{"fam": "F0", "q": 5, "D": 18, "leaves": 12288, "lev_q1": 9, "lev_q2": 6, "lev_D": 12288, "members": [], "time": 0.01}
+{"fam": "F0", "q": 6, "D": 19, "leaves": 55296, "lev_q1": 16, "lev_q2": 27, "lev_D": 55296, "members": [], "time": 0.04}
+{"fam": "F0", "q": 7, "D": 20, "leaves": 43008, "lev_q1": 23, "lev_q2": 21, "lev_D": 43008, "members": [], "time": 0.04}
+{"fam": "F0", "q": 8, "D": 21, "leaves": 116736, "lev_q1": 39, "lev_q2": 57, "lev_D": 116736, "members": [], "time": 0.11}
+{"fam": "F0", "q": 9, "D": 22, "leaves": 147456, "lev_q1": 59, "lev_q2": 72, "lev_D": 147456, "members": [], "time": 0.14}
+{"fam": "F0", "q": 10, "D": 23, "leaves": 307200, "lev_q1": 94, "lev_q2": 150, "lev_D": 307200, "members": [], "time": 0.3}
+{"fam": "F0", "q": 11, "D": 24, "leaves": 374784, "lev_q1": 138, "lev_q2": 183, "lev_D": 374784, "members": [], "time": 0.37}
+{"fam": "F0", "q": 12, "D": 25, "leaves": 786432, "lev_q1": 215, "lev_q2": 384, "lev_D": 786432, "members": [], "time": 0.79}
+{"fam": "F0", "q": 13, "D": 26, "leaves": 817152, "lev_q1": 302, "lev_q2": 399, "lev_D": 817152, "members": [], "time": 0.86}
+{"fam": "F0", "q": 14, "D": 27, "leaves": 1726464, "lev_q1": 471, "lev_q2": 843, "lev_D": 1726464, "members": [], "time": 1.81}
+{"fam": "F0", "q": 15, "D": 28, "leaves": 1947648, "lev_q1": 661, "lev_q2": 951, "lev_D": 1947648, "members": [], "time": 2.05}
+{"fam": "F0", "q": 16, "D": 29, "leaves": 3710976, "lev_q1": 1005, "lev_q2": 1812, "lev_D": 3710976, "members": [], "time": 3.88}
+{"fam": "F0", "q": 17, "D": 30, "leaves": 4134912, "lev_q1": 1406, "lev_q2": 2019, "lev_D": 4134912, "members": [], "time": 4.36}
+{"fam": "F0", "q": 18, "D": 31, "leaves": 7974912, "lev_q1": 2139, "lev_q2": 3894, "lev_D": 7974912, "members": [], "time": 8.41}
+{"fam": "F0", "q": 19, "D": 32, "leaves": 8865792, "lev_q1": 2980, "lev_q2": 4329, "lev_D": 8865792, "members": [], "time": 9.51}
+{"fam": "F0", "q": 20, "D": 33, "leaves": 16680960, "lev_q1": 4517, "lev_q2": 8145, "lev_D": 16680960, "members": [], "time": 17.9}
+{"fam": "F0", "q": 21, "D": 34, "leaves": 19292160, "lev_q1": 6319, "lev_q2": 9420, "lev_D": 19292160, "members": [], "time": 30.92}
+{"fam": "F0", "q": 22, "D": 35, "leaves": 35844096, "lev_q1": 9498, "lev_q2": 17502, "lev_D": 35844096, "members": [], "time": 55.64}
+{"fam": "F0", "q": 23, "D": 36, "leaves": 41564160, "lev_q1": 13162, "lev_q2": 20295, "lev_D": 41564160, "members": [], "time": 54.38}
+{"fam": "F0", "q": 24, "D": 37, "leaves": 74354688, "lev_q1": 19559, "lev_q2": 36306, "lev_D": 74354688, "members": [], "time": 119.43}
