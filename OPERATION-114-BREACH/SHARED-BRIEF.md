@@ -30,3 +30,15 @@ EVIDENCE not proof; falsifiers are top-priority results (they save the operation
 lemmas); "guaranteed" needs rigor first.
 PERSISTENCE LAW: sandbox is volatile — local state has been wiped twice this operation. Every
 artifact is committed AND PUSHED to GitHub immediately. Local-only = lost.
+
+## SYNTHESIS NOTE (Berserker, after reading BOSS's ASTRA_HFTAIL_BYPASS_PLAN.md)
+BOSS's BRIDGE B (division machine: X quiet, 4|X ⟹ X/4 quiet IFF every maximal 1-run of X's ternary
+has EVEN length; quiet division tiles by 0 and 11; least shadow m ≥ 6 with even runs descends to
+m−1) is THE SAME STRUCTURE as our GT doubling law (shift-product copies = "11" tiles). BRIDGE A
+(copied window: r = m mod 3^L, 4^r < 3^{L+1}, window-class equality) is the same representative
+r — BOSS flags it needs a genuinely different transfer (Π/Navigation) — that transfer is our
+carry-window machine. UNIFIED NEXT MOVE: minimal counterexample 4^m (m ≥ 6) quiet must have (i) an
+ODD maximal 1-run (else Bridge B descends), AND (ii) survive the carry-window machine (our
+Theorem PP + falsifier-forest exclusion — 4^m never enters the forests). The kill = prove the
+intersection [power-of-4 digit cycles, period 3^{t−1}] ∩ [quiet] ∩ [odd-run-forced] = ∅. Even-run
+census for K ≤ 40 + the tiling-vs-cycle rigidity analysis is the immediate next seat.
