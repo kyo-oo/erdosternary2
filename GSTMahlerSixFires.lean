@@ -11,13 +11,13 @@ import GSTHypothesisKill
 # THE SIX-EXCLUSION BANK (GSTMahlerSixFires)
 
 The formalized core of the six-exclusion attack on Erdős ternary-2
-(branch campaign skeleton: `astra/u-star-selector:campaign/u-star-selector/
-swarm/GSTMahlerSixExclusions.lean`, sixteen statement-only stubs; this file
-replaces it with proofs).
+(skeleton: `astra/u-star-selector:campaign/u-star-selector/swarm/
+GSTMahlerSixExclusions.lean`, sixteen statement-only stubs; this file
+replaces them with proofs).
 
-## What is UNCONDITIONAL here
-* `lock_iff_thin_solution` — the moving relative-precision lock is
-  the pinning system `ThinSolution m u` (iff, both directions).
+## UNCONDITIONAL here
+* `lock_iff_thin_solution` — the moving relative-precision lock is the
+  pinning system `ThinSolution m u` (iff, both directions).
 * `fires_m1_head5`, `fires_m7_head8`, `fires_mm5_head2` — every
   non-rider locked core fires row σ+1 (front law + the k = 1 pin).
 * `fires_m5_head7` — the head-7 stream fires row head7Row σ
@@ -25,38 +25,23 @@ replaces it with proofs).
 * `windowFirst_eq`, `window_read_first`, `digit3_div_shift`,
   `window_read`, `windowSecond_eq` — the full window-gluing law.
 
-## What is carried as named hypotheses
-The two rider fires (`H2` for m = −1, `H6` for m = −7) and the
-compression slot `HC`. Their mathematics is COMPLETE and machine-verified
-in the campaign records (derive_B4b.md — audited 150/150; derive_B4c.md —
-320/320; both in tool-results): tower reflection, window word
-8·windowSecond ≡ m² − 4 + G(m)·3^σ [MOD 3^(σ+2)], the rider edge digits.
-Formalization of those two sections continues on this branch.
+## Carried as named hypotheses
+The two rider fires (H2 for m = −1, H6 for m = −7) and the compression
+slot HC. Their mathematics is COMPLETE and machine-verified in the
+campaign records (derive_B4b.md audited 150/150; derive_B4c.md at
+320/320): tower reflection, the window word 8·windowSecond ≡ m² − 4 +
+G(m)·3^σ [MOD 3^(σ+2)], and the rider edge digits. Formalization of
+those two sections continues on this branch.
 -/
 
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 100000
+set_option exponentiation.threshold 1000
 
 namespace GSTMahlerSix
 open GSTCanonicalSevenAxisBridge (digit3)
 open GSTTowerFire (c)
 
--- NOTE (skeleton repair, forced): the skeleton writes bare `c` with
--- `open GSTTowerFire (c)` in force, but the root namespace also exports
--- `ErdosTernary2.c` in this import closure, and Lean 4 name resolution
--- (v4.33.0-rc2 `ResolveName.resolveGlobalName`) then returns BOTH
--- candidates `[GSTTowerFire.c, c]` for bare `c` — an ambiguous-identifier
--- error.  Every `c` in this part is therefore fully qualified as
--- `GSTTowerFire.c` (identical term).  The two `open` lines are kept for
--- skeleton fidelity; `digit3` resolves uniquely (all three repo `digit3`s
--- are namespaced, none at root).
-open GSTCanonicalSevenAxisBridge (digit3)
-open GSTTowerFire (c)
-
-/-! ## §1 The pinning system and the row functions -/
-
-/-- The ghost lock as pure congruences on the LTE tower:
-`u = ρ_∞(m)`, the unique 3-adic solution of `2u·L = m`, `L = log₃(4)/3 = lim c_s`. -/
 def ThinSolution (m : ℤ) (u : ℕ) : Prop :=
   ∀ k : ℕ, 1 ≤ k → (3:ℤ)^k ∣ 2*(u:ℤ)*(GSTTowerFire.c (k-1)) - m
 
@@ -245,46 +230,7 @@ theorem lock_iff_thin_solution (m : ℤ) (u : ℕ) :
 
 #print axioms lock_iff_thin_solution
 
-open GSTCanonicalSevenAxisBridge (digit3)
-open GSTTowerFire (c)
-set_option maxHeartbeats 20000000
-
--- sibling defs in scope (ThinSolution, head7Row: §1 of the swarm file /
--- B1_bridge.lean); NOT redefined here.
--- Repair as in B1: bare `c` is ambiguous in this import closure
--- (`ErdosTernary2.c` also lives at root), so every tower coefficient
--- below is written `GSTTowerFire.c` (identical term); `digit3` and the
--- `open` lines are fine as-is.
-
-/-! ## §1 The ℤ-lock → ℕ-residue cast bridge -/
-
-/-- **ℤ-lock → ℕ-residue.**  If `(3:ℤ)^k ∣ (u:ℤ) − (r:ℤ)` with `r < 3^k`,
-then `u % 3^k = r`.  The exact bridge from `ThinSolution`'s integer
-divisibilities to natural residues (quotient extraction; no Int-mod
-cast lemmas needed). -/
-theorem int_lock_residue (u r k : ℕ)
-    (h : (3:ℤ)^k ∣ (u:ℤ) - (r:ℤ)) (hr : r < 3^k) : u % 3^k = r := by
-  obtain ⟨z, hz⟩ := h
-  have hu : (u:ℤ) = (r:ℤ) + (3:ℤ)^k * z := by
-    have hzeq : (3:ℤ)^k * z = (u:ℤ) - (r:ℤ) := hz
-    linarith
-  have hk : (0:ℤ) < (3:ℤ)^k := by positivity
-  have hz0 : (0:ℤ) ≤ z := by
-    by_contra hneg
-    push_neg at hneg                       -- hneg : z < 0
-    have hru : (r:ℤ) < (3:ℤ)^k := by exact_mod_cast hr
-    have hmul : (3:ℤ)^k * z ≤ -((3:ℤ)^k) := by
-      have h1 : (3:ℤ)^k * z ≤ (3:ℤ)^k * (-1) :=
-        mul_le_mul_of_nonneg_left (by omega : z ≤ -1) hk.le
-      linarith
-    have hlt : (u:ℤ) < (0:ℤ) := by rw [hu]; linarith
-    exact absurd hlt (by omega)
-  obtain ⟨n, rfl⟩ := Int.eq_natCast_of_zero_le hz0
-  have hu' : (u:ℤ) = ((r + 3^k * n : ℕ) : ℤ) := by
-    push_cast
-    exact hu
-  have huNat : u = r + 3^k * n := Int.natCast_injective hu'
-  rw [huNat, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
+/-! ## §1 The ℤ-lock → ℕ-residue pins (literal moduli, closed by omega) -/
 
 /-! ## §2 The non-riders `m ∈ {1, 7, -5}`: the k = 1 pin + the front law -/
 
@@ -309,7 +255,8 @@ theorem head_pin_mod3 {u : ℕ} {m : ℤ} (h : ThinSolution m u)
   have hfin : (3:ℤ) ∣ (u:ℤ) - 2 := by
     rw [show (u:ℤ) - 2 = 4*((u:ℤ) - 2) - 3*((u:ℤ) - 2) from by ring]
     exact dvd_sub h4 (dvd_mul_right _ _)
-  exact int_lock_residue u 2 1 hfin (by norm_num)
+  have hu3 : u % 3 < 3 := Nat.mod_lt u (by norm_num)
+  omega
 
 theorem fires_m1_head5 (u : ℕ) (h : ThinSolution 1 u) : ∀ σ : ℕ,
     digit3 (4^(3^σ*u)) (σ+1) = 2 := by
@@ -350,8 +297,10 @@ theorem c_two : GSTTowerFire.c 2 = 9709 := by
 /-- The k = 2 lock of the m = 5 stream: `9 ∣ 14u − 5` (since `c 1 = 7`). -/
 theorem head7_lock2 {u : ℕ} (h : ThinSolution 5 u) : (9:ℤ) ∣ 14*(u:ℤ) - 5 := by
   have h2' : (9:ℤ) ∣ 2*(u:ℤ)*(GSTTowerFire.c 1) - 5 := h 2 (by omega)
-  rw [show 14*(u:ℤ) - 5 = 2*(u:ℤ)*(GSTTowerFire.c 1) - 5 from by
-      rw [c_one]; norm_num]
+  have hc1 : ((GSTTowerFire.c 1 : ℕ) : ℤ) = 7 := by exact_mod_cast c_one
+  have heq : 14*(u:ℤ) - 5 = 2*(u:ℤ)*(GSTTowerFire.c 1) - 5 := by
+    rw [hc1]; ring
+  rw [heq]
   exact h2'
 
 /-- The mod-9 pin of the head-7 stream: the inverse of 5 mod 9 is 2, so
@@ -367,7 +316,8 @@ theorem head7_pin_mod9 {u : ℕ} (h : ThinSolution 5 u) : u % 9 = 1 := by
   have hfin : (9:ℤ) ∣ (u:ℤ) - 1 := by
     rw [show (u:ℤ) - 1 = 10*((u:ℤ) - 1) - 9*((u:ℤ) - 1) from by ring]
     exact dvd_sub h10 (dvd_mul_right _ _)
-  exact int_lock_residue u 1 2 hfin (by norm_num)
+  have hu9 : u % 9 < 9 := Nat.mod_lt u (by norm_num)
+  omega
 
 /-- σ ≥ 1 branch of the head-7 law: one paid lemma. -/
 theorem fires_m5_head7_pos (u : ℕ) (h : ThinSolution 5 u) : ∀ σ : ℕ, 1 ≤ σ →
@@ -422,7 +372,12 @@ theorem head7_pin_mod3pow7 {u : ℕ} (h : ThinSolution 5 u) : u % 3^7 = 28 := by
       ring
     rw [heq2]
     exact dvd_sub hmul hBmul
-  exact int_lock_residue u 28 7 hfin (by norm_num)
+  have h2187 : (3:ℤ)^7 = 2187 := by norm_num
+  rw [h2187] at hfin
+  have h2187n : (3:ℕ)^7 = 2187 := by norm_num
+  rw [h2187n]
+  have hu7 : u % 2187 < 2187 := Nat.mod_lt u (by norm_num)
+  omega
 
 /-- The period step: digit 7 of `4^(28 + 3^7·w)` is digit 7 of `4^28`
 (`4^(3^7·w) ≡ 1 [MOD 3^8]` by the LTE scaling law, then
@@ -432,7 +387,8 @@ theorem digit7_period (w : ℕ) :
   have h1 : 4^(3^7 * w) % 3^(7+1) = 1 :=
     GSTCanonicalTailLTE.pow4_scaled_mod_next 7 w
   have hres : 4^(28 + 3^7 * w) % 3^(7+1) = 4^28 % 3^(7+1) := by
-    rw [Nat.pow_add, Nat.mul_mod, h1, Nat.mul_one]
+    rw [Nat.pow_add, Nat.mul_mod, h1, Nat.mul_one,
+        Nat.mod_mod_of_dvd (Nat.dvd_refl _)]
   exact GSTDiagonalRead.digit3_mod_congr _ _ 7 hres
 
 /-- σ = 0 branch: `digit3 (4^u) 7 = 2` from the pin. -/
@@ -460,13 +416,6 @@ theorem fires_m5_head7 (u : ℕ) (h : ThinSolution 5 u) : ∀ σ : ℕ,
 
 #print axioms fires_m5_head7
 
-open GSTCanonicalSevenAxisBridge (digit3)
-open GSTTowerFire (c)
-
-/-! ## §1 Window defs (copied from the swarm skeleton §1 — drop on merge) -/
-
-
-
 /-! ### B4a: the window gluing law, derived -/
 
 /-- **Floor-shift** (B4a Step 3): reading after a floor division by `3^p`
@@ -480,29 +429,29 @@ theorem digit3_div_shift (W p j : ℕ) :
   rw [Nat.div_div_eq_div_mul, ← Nat.pow_add]
 
 /-- **Exact first window** (B4a Step 1): for `K = 3^σ·u`, the two-term
-binomial on `4^(3^σ) = 1 + 3^(σ+1)·c σ` gives `4^K = 1 + 3^(σ+1)·W` with
-`W = u·c σ + 3^(σ+1)·(c σ)²·R`; the division defining `windowFirst`
+binomial on `4^(3^σ) = 1 + 3^(σ+1)·GSTTowerFire.c σ` gives `4^K = 1 + 3^(σ+1)·W` with
+`W = u·GSTTowerFire.c σ + 3^(σ+1)·(GSTTowerFire.c σ)²·R`; the division defining `windowFirst`
 never floors, and the window carries that exact shape (so
-`windowFirst ≡ (K/3^σ)·c σ (mod 3^(σ+1))`). -/
+`windowFirst ≡ (K/3^σ)·GSTTowerFire.c σ (mod 3^(σ+1))`). -/
 theorem windowFirst_eq (σ K : ℕ) (hK : 3^σ ∣ K) :
     ∃ W R : ℕ,
-      W = (K / 3^σ) * c σ + 3^(σ+1) * (c σ * c σ * R)
+      W = (K / 3^σ) * GSTTowerFire.c σ + 3^(σ+1) * (GSTTowerFire.c σ * GSTTowerFire.c σ * R)
         ∧ 4^K = 1 + 3^(σ+1) * W
         ∧ windowFirst σ K = W := by
   obtain ⟨u, hu⟩ := hK
-  obtain ⟨R, hR⟩ := GSTTowerFire.one_add_pow_two_term (3^(σ+1) * c σ) u
+  obtain ⟨R, hR⟩ := GSTTowerFire.one_add_pow_two_term (3^(σ+1) * GSTTowerFire.c σ) u
   have hdiv : K / 3^σ = u := by
     rw [hu, Nat.mul_div_cancel_left _ (by positivity : (0:Nat) < 3^σ)]
-  have hpow : 4^K = (1 + 3^(σ+1) * c σ)^u := by
+  have hpow : 4^K = (1 + 3^(σ+1) * GSTTowerFire.c σ)^u := by
     rw [hu, Nat.pow_mul, GSTTowerFire.four_pow_three_pow_eq]
-  have hW : 4^K = 1 + 3^(σ+1) * (u * c σ + 3^(σ+1) * (c σ * c σ * R)) := by
+  have hW : 4^K = 1 + 3^(σ+1) * (u * GSTTowerFire.c σ + 3^(σ+1) * (GSTTowerFire.c σ * GSTTowerFire.c σ * R)) := by
     rw [hpow, hR]
     ring
-  refine ⟨u * c σ + 3^(σ+1) * (c σ * c σ * R), R, ?_, hW, ?_⟩
+  refine ⟨u * GSTTowerFire.c σ + 3^(σ+1) * (GSTTowerFire.c σ * GSTTowerFire.c σ * R), R, ?_, hW, ?_⟩
   · rw [hdiv]
   · unfold windowFirst
     have hsub : 4^K - 1
-        = 3^(σ+1) * (u * c σ + 3^(σ+1) * (c σ * c σ * R)) := by omega
+        = 3^(σ+1) * (u * GSTTowerFire.c σ + 3^(σ+1) * (GSTTowerFire.c σ * GSTTowerFire.c σ * R)) := by omega
     rw [hsub]
     exact Nat.mul_div_cancel_left _ (by positivity : (0:Nat) < 3^(σ+1))
 
@@ -512,9 +461,9 @@ theorem windowFirst_dvd (σ K : ℕ) (hK : 3^σ ∣ K) : 3^(σ+1) ∣ 4^K - 1 :=
   exact ⟨W, by omega⟩
 
 /-- **Window shape mod `3^(σ+1)`** (feeds `first_order_window`):
-`windowFirst ≡ (K/3^σ)·c σ`. -/
+`windowFirst ≡ (K/3^σ)·GSTTowerFire.c σ`. -/
 theorem windowFirst_mod (σ K : ℕ) (hK : 3^σ ∣ K) :
-    windowFirst σ K % 3^(σ+1) = (K / 3^σ * c σ) % 3^(σ+1) := by
+    windowFirst σ K % 3^(σ+1) = (K / 3^σ * GSTTowerFire.c σ) % 3^(σ+1) := by
   obtain ⟨W, _, hWshape, _, hwin⟩ := windowFirst_eq σ K hK
   rw [hwin, hWshape, Nat.add_mul_mod_self_left]
 
@@ -671,6 +620,9 @@ theorem mahler_sharp_of_six_thin_exclusions
 #print axioms fires_m7_head8
 #print axioms fires_mm5_head2
 #print axioms fires_m5_head7
+#print axioms digit3_div_shift
+#print axioms windowFirst_eq
+#print axioms window_read
 #print axioms ghost_lock_thin_of_six_exclusions
 #print axioms full_erdos_of_six_exclusions
 #print axioms mahler_sharp_of_six_thin_exclusions
