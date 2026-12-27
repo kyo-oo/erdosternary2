@@ -122,8 +122,8 @@ roots = [
   "GSTWorldtraceArithmetic",
   "GSTGhostRayExclusion",
   "GSTWorldtraceMahlerRelativePrecision",
-  "GSTHypothesisKill"
-    "GSTMahlerSixFires",
+  "GSTHypothesisKill",
+  "GSTMahlerSixFires"
 ]
 
 [[lean_exe]]
