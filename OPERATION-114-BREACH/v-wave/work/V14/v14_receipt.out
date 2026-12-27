@@ -1,0 +1,6 @@
+[    0.0s] X1 constants done, fails=0
+[    0.0s] X2 threshold law done, fails=0
+[    0.0s] X3 chain law done, fails=0
+[    0.0s] X4 descent compatibility done, fails=0
+============================================================
+V14 TOTAL: 169 pass, 0 fail

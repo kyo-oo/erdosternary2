@@ -1,0 +1,22 @@
+Q1 iterated chain (minimal clean gaps j_k = 4^{k-1}*T; spans M_k = 4^k*T-1; q_k quiet):
+   core 562 (T=19): k=1: j_k=19, M_k=75 (=4^1T-1=75), quiet=True; k=2: j_k=76, M_k=303 (=4^2T-1=303), quiet=True; k=3: j_k=304, M_k=1215 (=4^3T-1=1215), quiet=True; k=4: j_k=1216, M_k=4863 (=4^4T-1=4863), quiet=True || all ok=True; gap M_3 (one below minimal) dirty at every level: True
+   core 7489 (T=26): k=1: j_k=26, M_k=103 (=4^1T-1=103), quiet=True; k=2: j_k=104, M_k=415 (=4^2T-1=415), quiet=True; k=3: j_k=416, M_k=1663 (=4^3T-1=1663), quiet=True || all ok=True; gap M_2 (one below minimal) dirty at every level: True
+   core 61933 (T=32): k=1: j_k=32, M_k=127 (=4^1T-1=127), quiet=True; k=2: j_k=128, M_k=511 (=4^2T-1=511), quiet=True; k=3: j_k=512, M_k=2047 (=4^3T-1=2047), quiet=True || all ok=True; gap M_2 (one below minimal) dirty at every level: True
+   core 871070230939 (T=78): k=1: j_k=78, M_k=311 (=4^1T-1=311), quiet=True; k=2: j_k=312, M_k=1247 (=4^2T-1=1247), quiet=True; k=3: j_k=1248, M_k=4991 (=4^3T-1=4991), quiet=True || all ok=True; gap M_2 (one below minimal) dirty at every level: True
+Q2 for each core: all j < T give dirty q(3^j+1)^3; j in [T, T+2] clean (threshold law T=M+1 exactly):
+   core 562: quiet products with j<T: 0 (want 0 of 19); j in [T,T+2] clean: True; j=M: 2-set [54] (single at 3M=54)
+   core 7489: quiet products with j<T: 0 (want 0 of 26); j in [T,T+2] clean: True; j=M: 2-set [75] (single at 3M=75)
+   core 61933: quiet products with j<T: 0 (want 0 of 32); j in [T,T+2] clean: True; j=M: 2-set [93] (single at 3M=93)
+   core 871070230939: quiet products with j<T: 0 (want 0 of 78); j in [T,T+2] clean: True; j=M: 2-set [231] (single at 3M=231)
+Q3 3^j+1 is a power of 2 exactly for j in [0, 1] (Mod8Lemma banked: {0,1}), j<=60 verified.
+Q3b no j in [2,40) with 3^j+1 a 2-power: True; hence any (3^j+1)|4^v has j in {0,1} -> NOT clean (clean needs j>=19): NO power 4^v admits a nontrivial clean-gap factor.
+Q4 falsifier span budget (k-th clean gap needs j_k >= 4^{k-1}*19, so chain depth <= floor(log_4(span/19))+1):
+   v=5: span(4^v)=7, span(face)=21; max clean chain depth member/face: 0/1
+   v=10: span(4^v)=13, span(face)=40; max clean chain depth member/face: 0/1
+   v=50: span(4^v)=64, span(face)=191; max clean chain depth member/face: 1/2
+   v=100: span(4^v)=127, span(face)=380; max clean chain depth member/face: 2/3
+   v=300: span(4^v)=379, span(face)=1137; max clean chain depth member/face: 3/3
+   v=3000: span(4^v)=3786, span(face)=11358; max clean chain depth member/face: 4/5
+Q5 second method (top-copy accounting): 562 k=1: top copy cols [57, 74] -> span 75 = 4*19-1 = 75: True
+   recursion M_3 = 3*j_k + M_{k-1} with j_k = M_{k-1}+1 gives M_k = 4*M_{k-1}+3; closed form 4^k*T-1: solve: M_k+1 = 4(M_{k-1}+1) -> M_k+1 = 4^k*T ✓ (verified numerically in Q1 for all four cores).
+Q6 skip gaps stay clean (chain minimal, not unique): j0=24: quiet=True; j0=19,j1=176: quiet=True

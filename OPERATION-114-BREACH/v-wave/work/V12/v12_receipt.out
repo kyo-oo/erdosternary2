@@ -1,0 +1,13 @@
+[    0.1s] A census v<=20000: cases={'K1': 14284, 'K4': 1902, 'K3': 1908, 'K2': 1906}, max s=10, fails=0
+  deepest first-2 row: 27 at v=4243; deepest cake excess: (23, 4243)
+  cake depth (first2 - (2s+2)) histogram: {1: 1269, 2: 846, 3: 563, 4: 373, 5: 251, 6: 172, 7: 113, 8: 73, 9: 56, 10: 31, 11: 16, 12: 19, 13: 7, 14: 6, 15: 7, 16: 2, 17: 2, 23: 2}
+[    0.1s] A2 second-method spot re-verification done, fails=0
+[    0.2s]   B a=6: 4374 cumulative class checks, fails=0
+[    0.2s]   B a=7: 17496 cumulative class checks, fails=0
+[    0.4s]   B a=8: 56862 cumulative class checks, fails=0
+[    1.1s]   B a=9: 174960 cumulative class checks, fails=0
+[    1.1s] B II-row extension a=6..9 complete: 174960 classes, fails=0
+[    1.1s] C witness: case=K2, D=2, s=1, first2=24, absorption length = 20 rows beyond the window kill row
+  rows 0..26 of 4^398808318: [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0, 1]
+============================================================
+V12 TOTAL: 195810 pass, 0 fail

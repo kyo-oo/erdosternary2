@@ -1,0 +1,15 @@
+Q1 seed theorem: v in [5,500], eps in {0,1}: 992/992 blocks satisfy B=D=2,C=1 (mod 3), n0=1,w=2 (mod 3); block identity exact 992/992.
+Q1b kill at seed column p+1 itself: 696/992 faces; of those bare-ground (d_(p+1)(A)=0): 696, on-ground: 0.
+Q1c faces with kill column < p+1 (kill inside A's own low block): 149/992.
+Q2 cores (c, eps, p=first2(c), seed=B%3, ground d_(p+1)(A), carry-in, face digit at p+1 [absorbed], span(q), quiet):
+   c=562, eps=0, p=2, B%3=2, ground=2, carry_in=0, face_d_(p+1)=1, M=18, quiet=True
+   c=7489, eps=0, p=4, B%3=2, ground=1, carry_in=0, face_d_(p+1)=0, M=25, quiet=True
+   c=61933, eps=0, p=2, B%3=2, ground=2, carry_in=0, face_d_(p+1)=1, M=31, quiet=True
+   c=871070230939, eps=1, p=5, B%3=2, ground=1, carry_in=0, face_d_(p+1)=0, M=77, quiet=True
+Q3 threshold law (T=M+1, clean<=>j>=T; j=M gives single 2 at 3M):
+   c=562: M=18 (banked 18), T=19 (banked 19), clean<=>j>=T violations over j in [0,21]: 0; j=M: 2-set=[54] single-at-3M ok=True
+   c=7489: M=25 (banked 25), T=26 (banked 26), clean<=>j>=T violations over j in [0,28]: 0; j=M: 2-set=[75] single-at-3M ok=True
+   c=61933: M=31 (banked 31), T=32 (banked 32), clean<=>j>=T violations over j in [0,34]: 0; j=M: 2-set=[93] single-at-3M ok=True
+   c=871070230939: M=77 (banked 77), T=78 (banked 78), clean<=>j>=T violations over j in [0,80]: 0; j=M: 2-set=[231] single-at-3M ok=True
+Q4 regimes v<=500: clean-branch (span(A)<=p+1, A cannot reach seed column): 529/992; dirty-branch (span(A)>=p+2, seed lands on A's ground): 463/992.
+Q5 dirty-branch: ground+carry=0 (kill exactly at seed col): 220; ground+carry>=1: 243 (of which still digit 2 at p+1: 0).

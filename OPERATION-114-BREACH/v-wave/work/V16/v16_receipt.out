@@ -1,0 +1,89 @@
+=== V16: TREE FORMALIZATION + JOINT ASSAULT (R^(1)_inf cap Z = {0,1}) ===
+[1] spine tree lifted to M=20, per-node odometer asserts passed at EVERY lift
+    |Q_M| (M=0..20): [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576]
+    |Q_M| == 2^M for all M<=20: True
+    split Q_2 over K mod 3: [2, 2, 0]   (banked law: [2^(M-1),2^(M-1),0])
+    split Q_3 over K mod 3: [4, 4, 0]   (banked law: [2^(M-1),2^(M-1),0])
+    split Q_5 over K mod 3: [16, 16, 0]   (banked law: [2^(M-1),2^(M-1),0])
+    split Q_8 over K mod 3: [128, 128, 0]   (banked law: [2^(M-1),2^(M-1),0])
+    split Q_12 over K mod 3: [2048, 2048, 0]   (banked law: [2^(M-1),2^(M-1),0])
+    split Q_16 over K mod 3: [32768, 32768, 0]   (banked law: [2^(M-1),2^(M-1),0])
+    split Q_19 over K mod 3: [262144, 262144, 0]   (banked law: [2^(M-1),2^(M-1),0])
+    split Q_20 over K mod 3: [524288, 524288, 0]   (banked law: [2^(M-1),2^(M-1),0])
+[2] brute Q_6: |64| == lifted 64: True
+[2] brute Q_8: |256| == lifted 256: True
+[2] brute Q_10: |1024| == lifted 1024: True
+[3] face tree eps=0 lifted to M=19, per-node asserts passed
+    |F^0_M| == 2^M for all M<=19: True
+    split F^0_2 over v mod 3: [2, 2, 0]
+    split F^0_3 over v mod 3: [4, 4, 0]
+    split F^0_5 over v mod 3: [16, 16, 0]
+    split F^0_8 over v mod 3: [128, 128, 0]
+    split F^0_12 over v mod 3: [2048, 2048, 0]
+    split F^0_16 over v mod 3: [32768, 32768, 0]
+    split F^0_18 over v mod 3: [131072, 131072, 0]
+    split F^0_19 over v mod 3: [262144, 262144, 0]
+    banked |R^(0)_P| = 3*2^(P-2) check: 3*|F^0_10| = 3072 (P=12)
+[3] face tree eps=1 lifted to M=19, per-node asserts passed
+    |F^1_M| == 2^M for all M<=19: True
+    split F^1_2 over v mod 3: [2, 2, 0]
+    split F^1_3 over v mod 3: [4, 4, 0]
+    split F^1_5 over v mod 3: [16, 16, 0]
+    split F^1_8 over v mod 3: [128, 128, 0]
+    split F^1_12 over v mod 3: [2048, 2048, 0]
+    split F^1_16 over v mod 3: [32768, 32768, 0]
+    split F^1_18 over v mod 3: [131072, 131072, 0]
+    split F^1_19 over v mod 3: [262144, 262144, 0]
+    banked |R^(1)_P| = 3*2^(P-2) check: 3*|F^1_10| = 3072 (P=12)
+[4] kill-digit census F^0_8 (2^8=256 nodes): j* = {0: 79, 1: 98, 2: 79}
+[4] kill-digit census F^0_12 (2^12=4096 nodes): j* = {0: 1400, 1: 1346, 2: 1350}
+[4] kill-digit census F^0_16 (2^16=65536 nodes): j* = {0: 21749, 1: 21831, 2: 21956}
+[4] kill-digit census F^1_8 (2^8=256 nodes): j* = {0: 70, 1: 91, 2: 95}
+[4] kill-digit census F^1_12 (2^12=4096 nodes): j* = {0: 1337, 1: 1376, 2: 1383}
+[4] kill-digit census F^1_16 (2^16=65536 nodes): j* = {0: 21963, 1: 21828, 2: 21745}
+[4] kill-digit census Q_8 (256 nodes): j* = {0: 87, 1: 77, 2: 92}
+[4] kill-digit census Q_12 (4096 nodes): j* = {0: 1367, 1: 1347, 2: 1382}
+[4] kill-digit census Q_16 (65536 nodes): j* = {0: 21775, 1: 21933, 2: 21828}
+[5] FACE census #{v<3^N quiet to level M} = 2^M*3^(N-M): VERIFIED eps=0,1; N=5,8; all M<=N
+[5] SPINE census #{v<3^N quiet to level M} = 2^M*3^(N-M): VERIFIED N=5,8; all M<=N
+[6] AP one-kill SPINE (exactly one of 3 AP members has col-P digit 2): 3000 random (w,P), P<=24 -> violations: 0
+[6] AP one-kill FACE col P+1 over v-ap (w + j*3^(P-1)): 6000 random -> violations: 0
+[6] AP one-kill SPINE complete: all w mod 3^(P-1), P=1..6 (all 3^(P-1) classes): 0 violations
+[6] AP one-kill FACE complete: both eps, all classes, P=1..6: 0 violations
+[7] trivial points (quiet strings): 4^0=1: [1, 0, 0, 0, 0, 0, 0, 0, 0]  4^1=4: [1, 1, 0, 0, 0, 0, 0, 0, 0]  4^4=256: [1, 1, 1, 0, 0, 1, 0, 0, 0]
+    first2(4^3) = 3  (small face kills K=3v+eps)
+    first2(4^6) = 2  (small face kills K=3v+eps)
+    first2(4^7) = 2  (small face kills K=3v+eps)
+    first2(4^9) = 4  (small face kills K=3v+eps)
+    first2(4^10) = 7  (small face kills K=3v+eps)
+    first2(4^12) = 10  (small face kills K=3v+eps)
+    first2(4^13) = 10  (small face kills K=3v+eps)
+[8] RACE N=4: max face death col: eps=0 13, eps=1 15, counting prediction ~ln3/ln(3/2)*N = 10.8
+[8] RACE N=5: max face death col: eps=0 21, eps=1 15, counting prediction ~ln3/ln(3/2)*N = 13.5
+[8] RACE N=6: max face death col: eps=0 21, eps=1 15, counting prediction ~ln3/ln(3/2)*N = 16.3
+[8] RACE N=7: max face death col: eps=0 21, eps=1 19, counting prediction ~ln3/ln(3/2)*N = 19.0
+[8] RACE N=8: max face death col: eps=0 27, eps=1 21, counting prediction ~ln3/ln(3/2)*N = 21.7
+[8] RACE N=9: max face death col: eps=0 27, eps=1 23, counting prediction ~ln3/ln(3/2)*N = 24.4
+[8] sweep v<3^10=59049, eps=0: deaths recorded 59048, survivors past col 170: 1
+    top eps=0 threats (v, death col): [(53539, 32), (53977, 31), (4243, 27), (15541, 27), (25095, 26), (57900, 24), (10449, 23), (15993, 23)]
+[8] sweep v<3^10=59049, eps=1: deaths recorded 59047, survivors past col 170: 2
+    top eps=1 threats (v, death col): [(41661, 36), (49962, 29), (26523, 28), (20362, 26), (27729, 25), (52852, 24), (11316, 23), (17590, 23)]
+[8] RACE N=10: max face death col: eps=0 32, eps=1 36, counting prediction ~ln3/ln(3/2)*N = 27.1
+[8] attribution of deep eps=1 threats (v, lvl, v mod 3^12 in F^1_12?, v mod 243):
+      v=41661 lvl=36  in F^1_12: True  v mod 243 = 108
+      v=49962 lvl=29  in F^1_12: True  v mod 243 = 147
+      v=26523 lvl=28  in F^1_12: True  v mod 243 = 36
+      v=20362 lvl=26  in F^1_12: True  v mod 243 = 193
+      v=27729 lvl=25  in F^1_12: True  v mod 243 = 27
+      v=52852 lvl=24  in F^1_12: True  v mod 243 = 121
+[9] JOINT tree J^0: sizes M=0..18: [1, 2, 3, 6, 9, 16, 23, 39, 59, 94, 138, 215, 302, 471, 661, 1005, 1406, 2139, 2980]
+    branching stats (M, |J_M|, #2-branch, #1-branch): [(1, 2, 1, 0), (2, 3, 1, 1), (3, 6, 3, 0), (4, 9, 3, 3), (5, 16, 7, 2), (6, 23, 7, 9), (7, 39, 16, 7), (8, 59, 20, 19), (9, 94, 35, 24), (10, 138, 44, 50), (11, 215, 77, 61), (12, 302, 87, 128), (13, 471, 169, 133), (14, 661, 190, 281), (15, 1005, 344, 317), (16, 1406, 401, 604), (17, 2139, 733, 673), (18, 2980, 841, 1298)]
+    per-level growth ratios: [2.0, 1.5, 2.0, 1.5, 1.7778, 1.4375, 1.6957, 1.5128, 1.5932, 1.4681, 1.558, 1.4047, 1.5596, 1.4034, 1.5204, 1.399, 1.5213, 1.3932]
+    total branchings: 2-branch 2979, 1-branch 3610, branch-2 fraction 0.4521 (uniform D_s,D_f prediction: 1/3)
+    |J^eps_M| >= 1 at every level M<=17: True
+[9] JOINT tree J^1: sizes M=0..18: [1, 2, 4, 7, 10, 17, 27, 44, 62, 97, 140, 205, 288, 423, 595, 873, 1199, 1755, 2414]
+    branching stats (M, |J_M|, #2-branch, #1-branch): [(1, 2, 1, 0), (2, 4, 2, 0), (3, 7, 3, 1), (4, 10, 3, 4), (5, 17, 7, 3), (6, 27, 10, 7), (7, 44, 17, 10), (8, 62, 18, 26), (9, 97, 35, 27), (10, 140, 43, 54), (11, 205, 65, 75), (12, 288, 83, 122), (13, 423, 135, 153), (14, 595, 172, 251), (15, 873, 278, 317), (16, 1199, 326, 547), (17, 1755, 556, 643), (18, 2414, 659, 1096)]
+    per-level growth ratios: [2.0, 2.0, 1.75, 1.4286, 1.7, 1.5882, 1.6296, 1.4091, 1.5645, 1.4433, 1.4643, 1.4049, 1.4688, 1.4066, 1.4672, 1.3734, 1.4637, 1.3755]
+    total branchings: 2-branch 2413, 1-branch 3336, branch-2 fraction 0.4197 (uniform D_s,D_f prediction: 1/3)
+    |J^eps_M| >= 1 at every level M<=17: True
+=== V16 done in 24.0s ===

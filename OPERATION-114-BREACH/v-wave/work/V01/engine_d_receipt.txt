@@ -1,0 +1,8 @@
+V01 ENGINE D (carry-lemma checker) receipt
+
+(1) mult-by-4 carry recursion reproduces oracle digits: 797160 classes, fails=0
+(2) corridor <==> (x quiet AND no adjacent 1s in x_0..x_m): fails=0
+(3) quiet non-corridor killed at first '11': 7582/7582 cases OK, fails=0
+(4) corridor => y_1=1: fails=0
+(5) corridor => K=0 mod 3: fails=0
+TOTAL checks 797160, TOTAL fails 0

@@ -1,0 +1,21 @@
+V01 ENGINE A (exhaustive level-DP) receipt
+nb(m) = #{K mod 3^m : 4^K and 4^(K+1) both quiet mod 3^(m+1)}
+
+m= 1 |Q_m|=2 (2^m=2) nb_cyc=1 nb_lin=1 wrap=0 F_(m+1)=1 match=True
+m= 2 |Q_m|=4 (2^m=4) nb_cyc=2 nb_lin=2 wrap=0 F_(m+1)=2 match=True
+m= 3 |Q_m|=8 (2^m=8) nb_cyc=3 nb_lin=3 wrap=0 F_(m+1)=3 match=True
+m= 4 |Q_m|=16 (2^m=16) nb_cyc=5 nb_lin=5 wrap=0 F_(m+1)=5 match=True
+m= 5 |Q_m|=32 (2^m=32) nb_cyc=8 nb_lin=8 wrap=0 F_(m+1)=8 match=True
+m= 6 |Q_m|=64 (2^m=64) nb_cyc=13 nb_lin=13 wrap=0 F_(m+1)=13 match=True
+m= 7 |Q_m|=128 (2^m=128) nb_cyc=21 nb_lin=21 wrap=0 F_(m+1)=21 match=True
+m= 8 |Q_m|=256 (2^m=256) nb_cyc=34 nb_lin=34 wrap=0 F_(m+1)=34 match=True
+m= 9 |Q_m|=512 (2^m=512) nb_cyc=55 nb_lin=55 wrap=0 F_(m+1)=55 match=True
+m=10 |Q_m|=1024 (2^m=1024) nb_cyc=89 nb_lin=89 wrap=0 F_(m+1)=89 match=True
+m=11 |Q_m|=2048 (2^m=2048) nb_cyc=144 nb_lin=144 wrap=0 F_(m+1)=144 match=True
+m=12 |Q_m|=4096 (2^m=4096) nb_cyc=233 nb_lin=233 wrap=0 F_(m+1)=233 match=True
+m=13 |Q_m|=8192 (2^m=8192) nb_cyc=377 nb_lin=377 wrap=0 F_(m+1)=377 match=True
+m=14 |Q_m|=16384 (2^m=16384) nb_cyc=610 nb_lin=610 wrap=0 F_(m+1)=610 match=True
+
+no-run-of-3 quiet classes: VERIFIED m=1..14 (exhaustive)
+string bijection: VERIFIED exhaustive m=1..8
+corridor-word theorem: VERIFIED exhaustive m=1..12 (all classes both directions)

@@ -1,0 +1,17 @@
+V01 ENGINE C (pure brute-force pair oracle) receipt
+for each m: all K in [0,3^m) checked straight from the definition
+
+m= 1 nb_lin=1 nb_cyc=1 F_(m+1)=1 match=True
+m= 2 nb_lin=2 nb_cyc=2 F_(m+1)=2 match=True
+m= 3 nb_lin=3 nb_cyc=3 F_(m+1)=3 match=True
+m= 4 nb_lin=5 nb_cyc=5 F_(m+1)=5 match=True
+m= 5 nb_lin=8 nb_cyc=8 F_(m+1)=8 match=True
+m= 6 nb_lin=13 nb_cyc=13 F_(m+1)=13 match=True
+m= 7 nb_lin=21 nb_cyc=21 F_(m+1)=21 match=True
+m= 8 nb_lin=34 nb_cyc=34 F_(m+1)=34 match=True
+m= 9 nb_lin=55 nb_cyc=55 F_(m+1)=55 match=True
+m=10 nb_lin=89 nb_cyc=89 F_(m+1)=89 match=True
+m=11 nb_lin=144 nb_cyc=144 F_(m+1)=144 match=True
+m=12 nb_lin=233 nb_cyc=233 F_(m+1)=233 match=True
+m=13 nb_lin=377 nb_cyc=377 F_(m+1)=377 match=True
+ALL MATCH: True

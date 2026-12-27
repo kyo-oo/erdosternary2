@@ -1,0 +1,20 @@
+[a] spine repunit check: r_t = (3^t-1)/2 as EXPONENT: is 4^(r_t) clean through col t+1?
+    t=1..40: clean-through-(t+1) count = 40/40; failures at t = []
+[a2] joint-tree membership of repunit class: r_t in Q_t and in F^eps_t (t<=20):
+    eps=0: repunit spine-clean t<=20: True; repunit face-clean t<=20: False
+    eps=1: repunit spine-clean t<=20: True; repunit face-clean t<=20: True
+[b] u* mod 3^10 = 42217 (banked mod 3^20 = 235352482; check prefix: True)
+    u* digits LSB: [1, 2, 1, 0, 2, 2, 0, 1] (banked: 1,2,1,0,2,2,0,1,...)
+    D(u*) = 1 (death col t+1+D = t+2 for family [2]: observed t+2)
+    D(256 u*) = 2 (death col t+1+D = t+3 for family [3]: observed t+3)
+[c] negative survivors from [5], followed deeper (cols to 120):
+    v=-15077, eps=0: face 4^(3v+eps) clean through col 24, dies at col 25
+    v=-7044, eps=1: face 4^(3v+eps) clean through col 24, dies at col 25
+    v=-12029, eps=1: face 4^(3v+eps) clean through col 25, dies at col 26
+    v=-19131, eps=1: face 4^(3v+eps) clean through col 28, dies at col 29
+[d] a=1063003 additional readings:
+    face eps=0: first2 = 7
+    face eps=1: first2 = 11
+    a mod 3^12 = 121; a in [0,3^13): True; digits: [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2]
+    NOTE: no natural reading reproduces depth 37; flagged in report.
+=== follow-up done in 0.0s ===

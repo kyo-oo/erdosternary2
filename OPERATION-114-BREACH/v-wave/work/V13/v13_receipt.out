@@ -1,0 +1,33 @@
+[    0.0s] F0 exclusion done, fails=0
+[    0.0s] F1 census sizes t=1..12: [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096]
+[    0.1s] F1 ladder structural checks: 8190, fails=0
+[    0.1s]   F2 s=1: members=2=2^1, cumulative 6 checks, fails=0
+[    0.1s]   F2 s=2: members=4=2^2, cumulative 24 checks, fails=0
+[    0.1s]   F2 s=3: members=8=2^3, cumulative 78 checks, fails=0
+[    0.1s]   F2 s=4: members=16=2^4, cumulative 240 checks, fails=0
+[    0.1s]   F2 s=5: members=32=2^5, cumulative 726 checks, fails=0
+[    0.1s]   F2 s=6: members=64=2^6, cumulative 2184 checks, fails=0
+[    0.1s]   F2 s=7: members=128=2^7, cumulative 6558 checks, fails=0
+[    0.2s]   F2 s=8: members=256=2^8, cumulative 19680 checks, fails=0
+[    0.2s] F2 complete: 21858 class checks, fails=0
+[    0.4s] F3 census v=2..20000: cases={'K1': 14285, 'K2': 1907, 'K4': 1903, 'K3': 1904}, deepest cake excess=(19, 17590), fails=0
+  cake depth histogram: {1: 1271, 2: 845, 3: 565, 4: 376, 5: 253, 6: 174, 7: 106, 8: 75, 9: 56, 10: 23, 11: 30, 12: 14, 13: 5, 14: 4, 15: 8, 16: 3, 17: 1, 19: 1}
+  chain w=1 (repunit/exception family): v = 3^a, exponent 3v+1 = 3^(a+1)·w + 1
+    a=0 v=1 s=1 D(4wu*)=3 case=K4 pred=None actual first2=None
+    a=1 v=3 s=2 D(4wu*)=3 case=K2 pred=None actual first2=7
+    a=2 v=9 s=3 D(4wu*)=3 case=K1 pred=7 actual first2=7
+    a=3 v=27 s=4 D(4wu*)=3 case=K1 pred=8 actual first2=8
+    a=4 v=81 s=5 D(4wu*)=3 case=K1 pred=9 actual first2=9
+    a=5 v=243 s=6 D(4wu*)=3 case=K1 pred=10 actual first2=10
+    a=6 v=729 s=7 D(4wu*)=3 case=K1 pred=11 actual first2=11
+  chain w=4 (anchor-4 family): v = 3^a, exponent 3v+1 = 3^(a+1)·w + 1
+    a=0 v=4 s=1 D(4wu*)=4 case=K4 pred=None actual first2=10
+    a=1 v=12 s=2 D(4wu*)=4 case=K3 pred=6 actual first2=6
+    a=2 v=36 s=3 D(4wu*)=4 case=K2 pred=None actual first2=9
+    a=3 v=108 s=4 D(4wu*)=4 case=K1 pred=9 actual first2=9
+    a=4 v=324 s=5 D(4wu*)=4 case=K1 pred=10 actual first2=10
+    a=5 v=972 s=6 D(4wu*)=4 case=K1 pred=11 actual first2=11
+    a=6 v=2916 s=7 D(4wu*)=4 case=K1 pred=12 actual first2=12
+[    0.4s] F4 chains done, fails=0
+============================================================
+V13 TOTAL: 50098 pass, 0 fail

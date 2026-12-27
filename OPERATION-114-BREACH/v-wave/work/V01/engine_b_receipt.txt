@@ -1,0 +1,41 @@
+V01 ENGINE B v2 (S-tree descent, oracle-only) receipt
+levels m=1..30: corridor class counts (S-tree by construction = Fibonacci)
+
+m= 1 nb=1 F_(m+1)=1 match=True
+m= 2 nb=2 F_(m+1)=2 match=True
+m= 3 nb=3 F_(m+1)=3 match=True
+m= 4 nb=5 F_(m+1)=5 match=True
+m= 5 nb=8 F_(m+1)=8 match=True
+m= 6 nb=13 F_(m+1)=13 match=True
+m= 7 nb=21 F_(m+1)=21 match=True
+m= 8 nb=34 F_(m+1)=34 match=True
+m= 9 nb=55 F_(m+1)=55 match=True
+m=10 nb=89 F_(m+1)=89 match=True
+m=11 nb=144 F_(m+1)=144 match=True
+m=12 nb=233 F_(m+1)=233 match=True
+m=13 nb=377 F_(m+1)=377 match=True
+m=14 nb=610 F_(m+1)=610 match=True
+m=15 nb=987 F_(m+1)=987 match=True
+m=16 nb=1597 F_(m+1)=1597 match=True
+m=17 nb=2584 F_(m+1)=2584 match=True
+m=18 nb=4181 F_(m+1)=4181 match=True
+m=19 nb=6765 F_(m+1)=6765 match=True
+m=20 nb=10946 F_(m+1)=10946 match=True
+m=21 nb=17711 F_(m+1)=17711 match=True
+m=22 nb=28657 F_(m+1)=28657 match=True
+m=23 nb=46368 F_(m+1)=46368 match=True
+m=24 nb=75025 F_(m+1)=75025 match=True
+m=25 nb=121393 F_(m+1)=121393 match=True
+m=26 nb=196418 F_(m+1)=196418 match=True
+m=27 nb=317811 F_(m+1)=317811 match=True
+m=28 nb=514229 F_(m+1)=514229 match=True
+m=29 nb=832040 F_(m+1)=832040 match=True
+m=30 nb=1346269 F_(m+1)=1346269 match=True
+
+odometer self-checks: 3524576, failures: 0
+distinctness failures: 0
+soundness m=20: 10946/10946 nodes direct-oracle-verified corridors (failures=0)
+soundness m=25: 121393/121393 nodes direct-oracle-verified corridors (failures=0)
+soundness m=30: 1346269/1346269 nodes direct-oracle-verified corridors (failures=0)
+set equality with Engine A: VERIFIED m=1..13
+NOTE: every S_m node is a prefix of a verified m=30 leaf, so soundness at m=30 covers all m<=30.

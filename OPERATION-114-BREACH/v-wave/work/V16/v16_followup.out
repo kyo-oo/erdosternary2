@@ -1,0 +1,17 @@
+[a] eps=0: 1 survivors past col 170: [0]
+    v=0: face = 4^0 = 1, fully quiet: True (trivial point)
+[a] eps=1: 2 survivors past col 170: [0, 1]
+    v=0: face = 4^1 = 4, fully quiet: True (trivial point)
+    v=1: face = 4^4 = 256, fully quiet: True (trivial point)
+[a] RECEIPT: sweep to col 170 over ALL v < 3^10 leaves EXACTLY the trivial points {0} (eps=0) and {0,1} (eps=1): the M1 gate's finite shadow, verified in range.
+[b] record threats (face death col D vs spine first2(4^v)):
+    v=53539 eps=0: face death col = 32 (2nd method consistent: True); spine first2(4^v) = 2; v mod 243 = 79
+    v=53977 eps=0: face death col = 31 (2nd method consistent: True); spine first2(4^v) = 6; v mod 243 = 31
+    v=4243 eps=0: face death col = 27 (2nd method consistent: True); spine first2(4^v) = 5; v mod 243 = 112
+    v=15541 eps=0: face death col = 27 (2nd method consistent: True); spine first2(4^v) = 2; v mod 243 = 232
+    v=41661 eps=1: face death col = 36 (2nd method consistent: True); spine first2(4^v) = 7; v mod 243 = 108
+    v=49962 eps=1: face death col = 29 (2nd method consistent: True); spine first2(4^v) = 4; v mod 243 = 147
+    v=26523 eps=1: face death col = 28 (2nd method consistent: True); spine first2(4^v) = 6; v mod 243 = 36
+    v=20362 eps=1: face death col = 26 (2nd method consistent: True); spine first2(4^v) = 6; v mod 243 = 193
+    v=27729 eps=1: face death col = 25 (2nd method consistent: True); spine first2(4^v) = 5; v mod 243 = 27
+=== follow-up done in 0.3s ===
