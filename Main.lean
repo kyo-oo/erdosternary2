@@ -10,6 +10,7 @@ import GSTWorldtraceArithmetic
 import GSTGhostRayExclusion
 import GSTWorldtraceMahlerRelativePrecision
 import GSTHypothesisKill
+import GSTMahlerSixFires
 
 /-!
 # ErdosTernary2 — the monolith's entry face
