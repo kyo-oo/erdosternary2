@@ -39,6 +39,8 @@ set_option maxRecDepth 100000
 set_option exponentiation.threshold 1000
 
 namespace GSTMahlerSix
+open GSTCanonicalSevenAxisBridge (digit3)
+open GSTTowerFire (c)
 def ThinSolution (m : ℤ) (u : ℕ) : Prop :=
   ∀ k : ℕ, 1 ≤ k → (3:ℤ)^k ∣ 2*(u:ℤ)*(GSTTowerFire.c (k-1)) - m
 
