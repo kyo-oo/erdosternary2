@@ -39,9 +39,6 @@ set_option maxRecDepth 100000
 set_option exponentiation.threshold 1000
 
 namespace GSTMahlerSix
-open GSTCanonicalSevenAxisBridge (digit3)
-open GSTTowerFire (c)
-
 def ThinSolution (m : ℤ) (u : ℕ) : Prop :=
   ∀ k : ℕ, 1 ≤ k → (3:ℤ)^k ∣ 2*(u:ℤ)*(GSTTowerFire.c (k-1)) - m
 
@@ -388,7 +385,7 @@ theorem digit7_period (w : ℕ) :
     GSTCanonicalTailLTE.pow4_scaled_mod_next 7 w
   have hres : 4^(28 + 3^7 * w) % 3^(7+1) = 4^28 % 3^(7+1) := by
     rw [Nat.pow_add, Nat.mul_mod, h1, Nat.mul_one,
-        Nat.mod_mod_of_dvd (Nat.dvd_refl _)]
+        Nat.mod_eq_of_lt (Nat.mod_lt _ (by positivity))]
   exact GSTDiagonalRead.digit3_mod_congr _ _ 7 hres
 
 /-- σ = 0 branch: `digit3 (4^u) 7 = 2` from the pin. -/
@@ -511,8 +508,7 @@ VESTIGIAL — the honest core is `window_read` (unconditional in `j`);
 the bound is kept only for API stability with the skeleton consumers
 (`window_word` reads digits `0..σ`; `window_edge_*` read position
 `σ+σ%2 ≤ σ+1`). -/
-set_option linter.unusedVariables false in
-theorem window_read_bounded (σ K j : ℕ) (hK : 3^σ ∣ K) (hj : j ≤ σ+1) :
+theorem window_read_bounded (σ K j : ℕ) (hK : 3^σ ∣ K) (_hj : j ≤ σ+1) :
     digit3 (4^K) (2*σ+2+j) = digit3 (windowSecond σ K) j :=
   window_read σ K j hK
 
@@ -550,14 +546,14 @@ theorem ghost_lock_thin_of_six_exclusions
       ∀ σ : ℕ, ∃ p : ℕ, 1 ≤ p ∧ digit3 (4^(3^σ*u)) p = 2 := by
   intro u hfree hg σ
   obtain ⟨m, hm, hlock⟩ := GSTHypothesisKill.ghost_lock_thin u hfree hg
-  have hthin : ThinSolution m u := (lock_iff_thin_solution m u).mpr hlock
+  have hthin : ThinSolution m u := (lock_iff_thin_solution m u).mp hlock
   rcases hm with rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨σ+1, by omega, H1 u hthin σ⟩
   · exact ⟨head4Row σ, by unfold head4Row; omega, H2 u hthin σ⟩
-  · exact ⟨head7Row σ, by unfold head7Row; split <;> omega, H3 u hthin σ⟩
+  · exact ⟨head7Row σ, by unfold head7Row; split_ifs <;> omega, H3 u hthin σ⟩
   · exact ⟨σ+1, by omega, H4 u hthin σ⟩
   · exact ⟨σ+1, by omega, H5 u hthin σ⟩
-  · exact ⟨head1Row σ, by unfold head1Row; split <;> omega, H6 u hthin σ⟩
+  · exact ⟨head1Row σ, by unfold head1Row; split_ifs <;> omega, H6 u hthin σ⟩
 
 /-- **ASSEMBLY 2 — THE CROWN ENTRY.** The six fires plus the residual
 ghost compression close the FULL Erdős ternary-2 statement: every `2^n`
@@ -603,17 +599,14 @@ theorem mahler_sharp_of_six_thin_exclusions
   intro contra
   obtain ⟨a, u, ⟨ha, hna⟩, hu, hlock⟩ := contra
   have hspec : a = 1 ∨ a = 2 ∨ a = 4 ∨ a = 5 ∨ a = 7 ∨ a = 8 := by
-    have h9 : a < 9 := ha
-    have hn3 : ¬ (3 ∣ a) := hna
     omega
-  rcases hspec with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    have hm : (2*(a:ℤ) - 9) = 1 ∨ (2*(a:ℤ) - 9) = -1 ∨ (2*(a:ℤ) - 9) = 5
-        ∨ (2*(a:ℤ) - 9) = -5 ∨ (2*(a:ℤ) - 9) = 7 ∨ (2*(a:ℤ) - 9) = -7 := by
-      norm_num
-    have hnum : (6*(a:ℤ) - 27) = 3*(2*(a:ℤ) - 9) := by ring
-    rw [hnum] at hlock
-    exact E _ hm ⟨u, (lock_iff_thin_solution _ u).mpr hlock⟩
+  -- move the numerator into the m-form BEFORE anything else
+  have hnum : (3:ℤ)*(2*(a:ℤ) - 9) = (6*(a:ℤ) - 27) := by ring
+  rw [← hnum] at hlock
+  have hmd : (2*(a:ℤ) - 9) = 1 ∨ (2*(a:ℤ) - 9) = -1 ∨ (2*(a:ℤ) - 9) = 5
+      ∨ (2*(a:ℤ) - 9) = -5 ∨ (2*(a:ℤ) - 9) = 7 ∨ (2*(a:ℤ) - 9) = -7 := by
+    rcases hspec with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  exact E _ hmd ⟨u, (lock_iff_thin_solution _ u).mp hlock⟩
 
 #print axioms lock_iff_thin_solution
 #print axioms fires_m1_head5
