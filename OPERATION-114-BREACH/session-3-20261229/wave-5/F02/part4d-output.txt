@@ -1,0 +1,4 @@
+h=9: reachable states = 2532; acceptable = 48
+h=10: reachable states = 6090; acceptable = 2
+h=11: reachable states = 14864; acceptable = 16
+h=12: reachable states = 35496; acceptable = 46

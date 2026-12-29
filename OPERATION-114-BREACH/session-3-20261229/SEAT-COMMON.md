@@ -48,6 +48,9 @@ Fast exact oracle: d_p(4^K) = pow(4, K, 3**(p+1)) // 3**p % 3.
   use `git -C <clone> grep -n <pattern>` and `git show`, never whole-file reads of the monolith ErdosTernary2.lean).
 - Work ONLY inside your seat directory (given in your task); write your report to the report path given in your task.
   Do not modify other files, do not touch git state or credentials, do not push, do not spawn sub-agents.
+- Working rule: never print large tables or long derivations in your replies (an oversized response crashes the seat).
+  Write results to files in your seat directory as you go, keep each tool output under 40 lines, and keep your final
+  message to Command under 25 lines.
 - Label every claim VERIFIED (runnable code, exact counts, range), PROVED (complete written proof, no gaps — otherwise
   it is not PROVED), EVIDENCE, or CONJECTURED. Finite computation is never a proof of a universal statement.
   Report failed attempts and counterexamples to your own claims explicitly.

@@ -49,47 +49,4 @@ for s in range(1, 5):
               f"max run={best} (zone length {s}); #c attaining={natt}; of which with quiet low rows 0..s: {natt_quiet}", flush=True)
 print("total zone rows checked (1):", tot_checks)
 
-# (2) construction + oracle
-print("(2) construction c: low s digits x quiet if possible such that q=2*4^-a x^2 mod 3^s has digits 1..s-1 != 2; rows s+1..2s all 2")
-ok = 0; tot = 0; quiet_ok = 0; nxt = 0
-for s in range(1, 41):
-    n = s + 1
-    for a in [a for a in range(3 ** s) if 4 ** a < 3 ** n]:
-        tot += 1
-        inv = pow(2 * 4 ** a, -1, P3[s])
-        xs = None
-        for x in range(2 ** s):
-            # x is the integer with quiet digits; skip x=0 (then 3|c, q=0, first hit not cancelled)
-            v = 0
-            for t in range(s):
-                if (x >> t) & 1:
-                    v += P3[t]
-            if v == 0:
-                continue
-            q = v * v % P3[s] * inv % P3[s]
-            qd = digits_low(q, s)
-            if all(qd[t] != 2 for t in range(1, s)):
-                xs = v; break
-        if xs is None:
-            c_low = pow(2, a + 1, P3[s])   # A01's construction: q = 2 mod 3^s
-            kind = 'unconstrained'
-        else:
-            c_low = xs; kind = 'quiet-low'
-        # digit_s of c: 0 (quiet); rows s+1..2s: all 2
-        c = c_low + sum(2 * P3[i] for i in range(n, 2 * s + 1))
-        j = c * pow(4 ** a * ustar(2 * s + 1), -1, P3[2 * s + 1]) % P3[2 * s + 1]
-        if j == 0:
-            j = P3[2 * s + 1]
-        K = a + P3[s] * j
-        OR = oracle_rows(a, s, j, 2 * s + 2)
-        cc = digits_low(c_mod(a, j, 2 * s + 1), 2 * s + 1)
-        good = all(cc[i] == 2 for i in range(n, 2 * s + 1)) and all(OR[i] != 2 for i in range(n, 2 * s + 1)) \
-            and all(cc[i] == OR[i] for i in range(n))
-        # low digits of 4^K (positions 0..s) equal digits of c (rows 0..s); report whether c low rows are quiet
-        lowquiet = all(cc[i] <= 1 for i in range(n))
-        next2 = (OR[2 * s + 1] == 2)
-        ok += good; quiet_ok += (good and lowquiet); nxt += next2
-        ok += good; quiet_ok += (good and lowquiet)
-        if not good or s <= 6:
-            print(f"    s={s} a={a} kind={kind} c_low={c_low} j={j} K={K} oracle-zone-digits={OR[n:2*s+1]} low-quiet={lowquiet} next-row-digit={OR[2*s+1]} OK={good}")
-print(f"(2) constructions verified by oracle: {ok}/{tot}; with quiet low rows: {quiet_ok}/{tot}; run followed by a real 2 at row 2s+1: {nxt}/{tot}")
+print("(part 2 moved to thmA2.py / thmA3.py)")

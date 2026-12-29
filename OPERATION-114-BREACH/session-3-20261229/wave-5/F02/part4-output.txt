@@ -1,0 +1,22 @@
+[A] h=2: (q, first differing column, #differing columns of 60) for prefix len q: [(4, 0, 59), (6, 0, 59), (10, 0, 59), (20, 0, 59)]
+[A] h=3: (q, first differing column, #differing columns of 60) for prefix len q: [(4, 0, 59), (6, 0, 59), (10, 0, 59), (20, 0, 59)]
+[A] h=4: (q, first differing column, #differing columns of 60) for prefix len q: [(4, 0, 57), (6, 0, 58), (10, 0, 58), (20, 0, 58)]
+[A] h=5: (q, first differing column, #differing columns of 60) for prefix len q: [(4, 0, 55), (6, 0, 55), (10, 0, 55), (20, 0, 55)]
+[A] h=6: (q, first differing column, #differing columns of 60) for prefix len q: [(4, 0, 56), (6, 0, 55), (10, 0, 54), (20, 0, 54)]
+[A] h=2: carries on tail at columns q+10, q+20 for all-ones / all-zeros prefix: [(1, 1), (0, 0)]; predicted fixed points (0, 1)
+[A] h=3: carries on tail at columns q+10, q+20 for all-ones / all-zeros prefix: [(2, 2), (1, 1)]; predicted fixed points (1, 2)
+[A] h=6: carries on tail at columns q+10, q+20 for all-ones / all-zeros prefix: [(16, 16), (15, 15)]; predicted fixed points (15, 16)
+[A] h=1 unrestricted: agree on columns 2..39: True; digits of 4Y differ at every column in 3..39: True
+[A] h=1 quiet: digit_1(4*(1+3)) = 1 (d_1=1,d_0=1) vs digit_1(4*3) = 1 ... Y=3: [0, 1] ; Y=1+3=4: [1, 2]
+[B] h=1: N_h(20) direct = 17711, DP = 17711; N_h(n) n=1..20: [2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765, 10946, 17711]
+[B] h=2: N_h(20) direct = 1, DP = 1; N_h(n) n=1..20: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+[B] h=3: N_h(20) direct = 513, DP = 513; N_h(n) n=1..20: [1, 2, 3, 4, 5, 7, 9, 13, 18, 25, 33, 45, 60, 82, 111, 152, 205, 279, 377, 513]
+[B] h=4: N_h(20) direct = 991, DP = 991; N_h(n) n=1..20: [2, 3, 4, 5, 6, 7, 10, 14, 20, 29, 42, 60, 86, 122, 173, 246, 350, 497, 704, 991]
+[B] h=5: N_h(20) direct = 31, DP = 31; N_h(n) n=1..20: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 4, 8, 14, 21, 31]
+[B] h=6: N_h(20) direct = 1, DP = 1; N_h(n) n=1..20: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+[C] quiet Y<3^20 (2^20 words) with 4Y and 16Y quiet: 1 (expect 1, namely Y=0)
+[C] DP count of quiet words w (length n=1,2,5,10,30,60) with w,4w,16w quiet: [1, 1, 1, 1, 1, 1]
+[C] 3-adic: quiet Y mod 3^8 with 4Y,16Y quiet mod 3^(n+3): 1
+[C] 3-adic: quiet Y mod 3^12 with 4Y,16Y quiet mod 3^(n+3): 1
+[C] 3-adic: quiet Y mod 3^14 with 4Y,16Y quiet mod 3^(n+3): 1
+[D] digits of 4^K (K=5..60) recomputed from digits of 4^(K-6) via the width-(h+1) rectangle with carries, compared with 4^(K-6+h): checks = 336, mismatches = 6

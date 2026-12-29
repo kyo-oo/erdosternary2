@@ -1,0 +1,7 @@
+TOTAL rows compared=3792000 full-order mismatches=0; r=12 rows=1422000 mismatches=0
+(1) s=4 a=2: all 19683 digit vectors, zone rows=78732, two-term vs full-order mismatches=0; max run=4 (zone length 4); #c attaining=48; of which with quiet low rows 0..s: 4
+(1) s=4 a=3: all 19683 digit vectors, zone rows=78732, two-term vs full-order mismatches=0; max run=4 (zone length 4); #c attaining=48; of which with quiet low rows 0..s: 2
+total zone rows checked (1): 342684
+(part 2 moved to thmA2.py / thmA3.py)
+a=0 s=1 m=13: 3^m=1594323 best run=36 x=450469 y=-1143854 time=23.5s  hist=[(29, 3), (30, 3), (31, 3), (32, 1), (33, 1),
+a=1 s=1 m=10: 3^m=59049 best run=41 x=43884 y=-15165 time=0.7s  hist=[(19, 9), (20, 7), (21, 3), (23, 2), (25, 1), (41, 
