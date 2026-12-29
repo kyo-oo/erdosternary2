@@ -1,0 +1,5 @@
+== A5. H01 p8 chain object (rider -1/2, entries x^i (log x/3)^j mod 3^K): avatar and true valuation ==
+n=2 N= 6 | integer row-congruence lower bound sum(min-1)=20 | K=10: v3=24 l3=40.4 [0s]  <-- avatar value only (>=K) | K=20: v3=28 l3=71.3 [0s]  <-- avatar value only (>=K) | K=40: v3=28 l3=132.5 [0s]  TRUE | K=80: v3=28 l3=251.1 [0s]  TRUE
+n=3 N=10 | integer row-congruence lower bound sum(min-1)=120 | K=40: v3=144 l3=286.5 [0s]  <-- avatar value only (>=K) | K=150: v3=147 l3=947.9 [0s]  TRUE | K=250: v3=147 l3=1549.5 [0s]  TRUE
+n=4 N=15 | integer row-congruence lower bound sum(min-1)=455 | K=40: v3=338 l3=514.4 [0s]  <-- avatar value only (>=K) | K=200: v3=522 l3=2128.4 [0s]  <-- avatar value only (>=K) | K=300: v3=522 l3=3129.0 [0s]  <-- avatar value only (>=K)
+== A6. chain Vandermonde of N distinct truncations of arbitrary xi: surplus = -sum log3(3-free part of window) <= -C(N-1,3) ==

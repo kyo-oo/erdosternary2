@@ -1,6 +1,6 @@
 """E02 Task 3: the honest alternative.  Class F_s(u) = P(u)(4^(3^s)-1) + 3^s Q(u).
 Theorem 1: v_3(F_s(u)) - s = v_3(3P(u)c(s) + Q(u)), and 3P(u)c(s) + Q(u) = Y(u) + 3P(u)(c(s) - u*),  Y = 3P u* + Q,
-           v_3(3P(u)(c(s)-u*)) = s+1+v_3(P(u)).   Hence bounded unless Y(u) = 0."""
+           v_3(3P(u)(c(s)-u*)) = 1 + v_3(P(u)) + (s+1) = s+2+v_3(P(u)).   Hence bounded unless Y(u) = 0."""
 import sys, random
 sys.path.insert(0, "/home/z/projects/draft-ff5af7b7-097c-4500-88ab-aae586c8709d/operation-114/wave-7/E02")
 from e02_engine import *
@@ -35,7 +35,7 @@ def predicted(P, Q, u, smax=SMAX):
         v = v3(qu); return ["=%d" % (v if v is not None else N)] * smax
     out = []
     for s in range(1, smax + 1):
-        t = s + 1 + v3(pu)
+        t = s + 2 + v3(pu)               # v_3(3 P(u) (c(s) - u*)) = 1 + v_3 P + (s+1)
         out.append((">=" if vY == t else "=") + str(min(vY, t)))
     return out
 

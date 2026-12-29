@@ -100,8 +100,12 @@ def three_free(K):
 
 
 def chart(K):
-    """largest admissible scale: K = a + 3^s j, a = K mod 3^s, j >= 1, s maximal."""
+    """largest ADMISSIBLE scale (brief): K = a + 3^s j, a = K mod 3^s, j >= 1, 4^a < 3^(s+1); s maximal."""
+    best = (K % 3, 0, K)
     s = 0
     while 3 ** (s + 1) <= K:
         s += 1
-    return K % 3 ** s, s, K // 3 ** s
+        a = K % 3 ** s
+        if 4 ** a < 3 ** (s + 1):
+            best = (a, s, K // 3 ** s)
+    return best

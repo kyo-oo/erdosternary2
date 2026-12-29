@@ -1,0 +1,32 @@
+== A1. K04 B2 avatar (entries mod 3^8), independent recomputation ==
+n  N   v3    log3|det|   sep     sepN    (H01: n=3/5/8 v3=35/113/293 sep=-32.6/-44.7/-66.6; n=6/7/8 sepN=-5.6/+18.5/+57.8)
+n=3 N=10 v3=  35 log3=   67.64 sep=  -32.64 sepN=  -28.85
+n=5 N=21 v3= 113 log3=  157.67 sep=  -44.67 sepN=  -21.55
+n=6 N=28 v3= 166 log3=  215.76 sep=  -49.76 sepN=   -5.63
+n=7 N=36 v3= 225 log3=  283.12 sep=  -58.12 sepN=  +18.52
+n=8 N=45 v3= 293 log3=  359.63 sep=  -66.63 sepN=  +57.84
+== A2. same object, n=7 (N=36), growing modulus 3^W ==
+W= 8: v3= 225 log3=  283.12 sep=  -58.12 sepN=  +18.52   (N*W=288, Hadamard N*W+(N/2)log3N=346.7)
+W=12: v3= 317 log3=  421.41 sep= -104.41 sepN=  -27.77   (N*W=432, Hadamard N*W+(N/2)log3N=490.7)
+W=16: v3= 394 log3=  561.72 sep= -167.72 sepN=  -91.07   (N*W=576, Hadamard N*W+(N/2)log3N=634.7)
+W=20: v3= 462 log3=  702.17 sep= -240.17 sepN= -163.52   (N*W=720, Hadamard N*W+(N/2)log3N=778.7)
+== A2b. does sepN>0 persist at larger W for larger n?  (K04's crossover n*(W) ~ 2 sqrt(W)+3) ==
+W=12 n= 9 N= 55: v3= 535 log3=  663.28 sep=  -128.28 sepN=   +59.33   n*(W)~9.9  [0s]
+W=12 n=10 N= 66: v3= 658 log3=  801.13 sep=  -143.13 sepN=  +127.10   n*(W)~9.9  [0s]
+W=16 n=10 N= 66: v3= 850 log3= 1061.93 sep=  -211.93 sepN=   +58.31   n*(W)~11.0  [0s]
+W=16 n=12 N= 91: v3=1234 log3= 1485.05 sep=  -251.05 sepN=  +258.56   n*(W)~11.0  [1s]
+W=20 n=12 N= 91: v3=1508 log3= 1844.90 sep=  -336.90 sepN=  +172.70   n*(W)~11.9  [1s]
+W=20 n=14 N=120: v3=2068 log3= 2453.18 sep=  -385.18 sepN=  +488.16   n*(W)~11.9  [3s]
+== A3. true 3-adic valuation of det[4^(it)(u*t)^j], i+j<=n (avatar at modulus 3^K with K > v3) ==
+n=3 N=10 | v3(VdM(4^t))=  58 | K=60: v3=40 (det=0? False) [0s] | K=300: v3=40 (det=0? False) [0s]
+n=4 N=15 | v3(VdM(4^t))= 141 | K=120: v3=102 (det=0? False) [0s] | K=300: v3=102 (det=0? False) [0s]
+n=5 N=21 | v3(VdM(4^t))= 288 | K=250: v3=213 (det=0? False) [0s] | K=400: v3=213 (det=0? False) [0s]
+n=6 N=28 | v3(VdM(4^t))= 526 | K=300: v3=400 (det=0? False) [0s] <-- NOT certified (v3 >= K)
+n=7 N=36 | v3(VdM(4^t))= 891 | K=400: v3=687 (det=0? False) [1s] <-- NOT certified (v3 >= K)
+== A4. K01 chain of truncations of rider -1/2: x_d=(3^d-1)/2, d=1..N; V = prod(x_b-x_a) ==
+N= 4: v3=  10 (C(N+1,3)=10) ln|V|=    16.3 log3|V|=   14.86 | ln-based net=   -6.32 (-0.632 C) | true log3 net=   -4.86 (-0.486 C)
+N= 6: v3=  35 (C(N+1,3)=35) ln|V|=    63.9 log3|V|=   58.13 | ln-based net=  -28.87 (-0.825 C) | true log3 net=  -23.13 (-0.661 C)
+N= 8: v3=  84 (C(N+1,3)=84) ln|V|=   161.4 log3|V|=  146.88 | ln-based net=  -77.36 (-0.921 C) | true log3 net=  -62.88 (-0.749 C)
+N=10: v3= 165 (C(N+1,3)=165) ln|V|=   326.4 log3|V|=  297.10 | ln-based net= -161.39 (-0.978 C) | true log3 net= -132.10 (-0.801 C)
+   (K01 table: 'log3|D|' 170-186 and surplus -73..-91.5 at N=8 are ln-based; H01: true log3 155-169, net -(0.67..0.90)C)
+== A5. H01 p8 chain object (rider -1/2, entries x^i (log x/3)^j mod 3^K): avatar and true valuation ==

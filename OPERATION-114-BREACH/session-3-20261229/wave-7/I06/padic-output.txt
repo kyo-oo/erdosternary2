@@ -1,0 +1,47 @@
+u* mod 3^5: ustar_mod == limit reference: True  digits 
+u* mod 3^9: ustar_mod == limit reference: True  digits 
+u* mod 3^13: ustar_mod == limit reference: True  digits [1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 2]
+Phi(u*) mod 3^12 = 1  (must be 1)
+Phi isometry mod 3^12 on 3000 random pairs (v3 < 11): violations 0
+S_K = Phi(K u*) mod 3^12 for K < 300: violations 0
+m=1: |Q* mod 3^m| = 2, of which quiet (digit-aligned) 2   
+m=2: |Q* mod 3^m| = 4, of which quiet (digit-aligned) 3 Q* mod 9: [0, 1, 3, 7] [[], [1], [0, 1], [1, 2]]
+m=3: |Q* mod 3^m| = 8, of which quiet (digit-aligned) 5   
+m=4: |Q* mod 3^m| = 16, of which quiet (digit-aligned) 7   
+m=5: |Q* mod 3^m| = 32, of which quiet (digit-aligned) 11   
+m=6: |Q* mod 3^m| = 64, of which quiet (digit-aligned) 15   
+m=7: |Q* mod 3^m| = 128, of which quiet (digit-aligned) 25   
+Q_3 mod 9 = [0, 1, 3, 4]  with ternary digits [[], [1], [0, 1], [1, 1]]
+Phi^{-1}(1) mod 9 = 7 = [1, 2] _3 ; u* mod 9 = 7 [1, 2]
+A_1: 2 nodes (2^1)  
+A_2: 4 nodes (2^2) ; reduces onto A_1: True
+A_3: 8 nodes (2^3) ; reduces onto A_2: True
+A_4: 16 nodes (2^4) ; reduces onto A_3: True
+A_5: 32 nodes (2^5) ; reduces onto A_4: True
+A_6: 64 nodes (2^6) ; reduces onto A_5: True
+A_7: 128 nodes (2^7) ; reduces onto A_6: True
+A_8: 256 nodes (2^8) ; reduces onto A_7: True
+A_9: 512 nodes (2^9) ; reduces onto A_8: True
+A_10: 1024 nodes (2^10) ; reduces onto A_9: True
+A_7 from 4^K == Q*/u* (B02 route): True
+level 1: candidates [(1, 0), (2, 1)]
+level 2 : (alpha,beta) with alpha*A+beta == Q mod 3^2: 2 [(1, 0), (8, 4)]
+level 3 : (alpha,beta) with alpha*A+beta == Q mod 3^3: 0 []
+level 4 : (alpha,beta) with alpha*A+beta == Q mod 3^4: 0 []
+level 5 : (alpha,beta) with alpha*A+beta == Q mod 3^5: 0 []
+level 6 : (alpha,beta) with alpha*A+beta == Q mod 3^6: 0 []
+level 7 : (alpha,beta) with alpha*A+beta == Q mod 3^7: 0 []
+level 8 : (alpha,beta) with alpha*A+beta == Q mod 3^8: 0 []
+level 9 : (alpha,beta) with alpha*A+beta == Q mod 3^9: 0 []
+level 10 : (alpha,beta) with alpha*A+beta == Q mod 3^10: 0 []
+brute force m=3: (alpha,beta) with alpha*A+beta == Q mod 3^3: 0
+brute force m=4: (alpha,beta) with alpha*A+beta == Q mod 3^4: 0
+brute force m=5: (alpha,beta) with alpha*A+beta == Q mod 3^5: 0
+brute force m=6: (alpha,beta) with alpha*A+beta == Q mod 3^6: 0
+gamma-search m=9 (run separately with arg gamma, 6.5 min): candidates tested 6718464 solutions 0
+|T below 3^10| = 1024
+H1: n < 3^10 with R(n) = 0: 0
+H2: R(n) != 2^s1(n): 0
+H3: R(n) = 1 != all-digits-even: 0
+H4: loud n with a disjoint representation: 0  quiet n with an overlapping representation: 0
+H3 explicit: {n : R(n)=1} == {2t : t in T, 2t < 3^10}: True

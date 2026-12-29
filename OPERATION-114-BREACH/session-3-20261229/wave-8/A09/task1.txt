@@ -1,0 +1,9 @@
+charts K<=5000: 4100  by s: [(1, 2222), (2, 1110), (3, 496), (4, 164), (5, 70), (6, 24), (7, 14)]
+full P=64-digit identity holds for 4100 / 4100 charts
+oracle digit checks p=0..30: 127100 checks, 0 mismatches
+charts where dropping term k=K(P) changes E mod 3^P (term k=K(P) is really needed): 108
+s  P   K(P)  sharp  naive  #later-terms-missed-by-naive
+1  42    27     27     26      1
+naive rule fails in 1 / 512 (s,P) pairs
+all rows sharp <= K(P): True
+direct-method cross-check on 40 random charts, all k<=K(P): 0 mismatches

@@ -1,0 +1,9 @@
+u* pinned == reference for N in {3,5,8,13,21,34,40}: 7/7
+census K <= 100000: K with >=1 scale 77914; direct-definition cross-check mismatches: 0
+scales per K: {1: 73740, 2: 4174}  pairs: 4174
+gap histogram (s'-s -> pairs): {2: 2469, 3: 823, 4: 548, 5: 184, 6: 90, 7: 40, 8: 16, 9: 4}
+pairs: 4174 | AR(i): 4174 | AR(ii) frozen c_s: 4174 | 4-power form: 4174 | digits of 4^K: 4174 | rows of c_s = digits of 4^a': 4174
+AR(iii) with shift B: 4174 | AR(iv): 4174 | S(ii)(iii) sep law: 4174
+sharp instances s' = 2s+1 (s,s')->count: {(1, 3): 2469}  (min gap per s: {1: 2} )
+D(c): socket kills at the smaller scale: 3763, all at position <= s* and inside the anchor 4^a*: 3763; pairs with no digit 2 in 40 digits of c_s: 0; (s, D(c_s))->count: {(1, 0): 60, (1, 1): 3703}
+bad pairs: [] | elapsed 0.3s

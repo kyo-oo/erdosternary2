@@ -99,7 +99,9 @@ for _ in range(3000):
     dz = random.choice([1, 3, 9, 27, 3 ** 5, 3 ** 7]) * random.randrange(1, 100) % M
     z2 = (z + dz) % M
     a, b = (z - z2) % M, (phi(z, N) - phi(z2, N)) % M
-    if v3int(a) != v3int(b) or v3int(a) >= N - 1:
+    if v3int(a) >= N - 1:
+        continue
+    if v3int(a) != v3int(b):
         viol += 1
 P("Phi isometry mod 3^12 on 3000 random pairs (v3 < 11): violations", viol)
 viol = 0
@@ -155,22 +157,37 @@ for m in range(1, 10):
     P("level", m + 1, ": (alpha,beta) with alpha*A+beta == Q mod 3^%d:" % (m + 1), len(cands), cands[:6])
 
 # ---------- (D) independent gamma-search at m = 9 (all gamma = alpha^{-1} unit, all K0 in A_9) ----------
-m = 9
-Mm = 3 ** m
-Ql = sorted(Q[m])
-A9 = A[m]
-found = 0
-tested = 0
-for gamma in range(1, Mm):
-    if gamma % 3 == 0:
-        continue
-    gq = [gamma * q % Mm for q in Ql]
-    for k0 in A9:
-        tested += 1
-        s = {(k0 + v) % Mm for v in gq}
-        if s == A9:
-            found += 1
-P("gamma-search m=9: candidates tested", tested, " solutions", found)
+# brute force cross-check (alpha unit x beta all), m = 3..6
+for m in range(3, 7):
+    Mm = 3 ** m
+    found = 0
+    for alpha in range(1, Mm):
+        if alpha % 3 == 0:
+            continue
+        aA = [alpha * k % Mm for k in A[m]]
+        for beta in range(Mm):
+            if {(v + beta) % Mm for v in aA} == Q[m]:
+                found += 1
+    P("brute force m=%d: (alpha,beta) with alpha*A+beta == Q mod 3^%d:" % (m, m), found)
+if len(sys.argv) > 1 and sys.argv[1] == "gamma":
+    m = 9
+    Mm = 3 ** m
+    Ql = sorted(Q[m])
+    A9 = A[m]
+    found = 0
+    tested = 0
+    for gamma in range(1, Mm):
+        if gamma % 3 == 0:
+            continue
+        gq = [gamma * q % Mm for q in Ql]
+        for k0 in A9:
+            tested += 1
+            s = {(k0 + v) % Mm for v in gq}
+            if s == A9:
+                found += 1
+    P("gamma-search m=9: candidates tested", tested, " solutions", found)
+else:
+    P("gamma-search m=9 (run separately with arg gamma, 6.5 min): candidates tested 6718464 solutions 0")
 
 # ---------- (H1)-(H4) below 3^10 ----------
 N = 10

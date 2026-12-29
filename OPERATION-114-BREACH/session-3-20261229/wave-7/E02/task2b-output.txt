@@ -1,0 +1,3 @@
+refined equivalence Cantor(T_K) <=> rows 0..s (positions s+1..2s+1) in {0,1}: 523 / 603
+loud sample: head 4^a already loud below s+1: 526 ; head quiet but socket kills: 70 ; head quiet and socket passes: 4
+tuned R (depth 8): exact v3(X(1)+R(1)) = 9, v3(X(4)+R(4)) = 10  (mod 3^20)

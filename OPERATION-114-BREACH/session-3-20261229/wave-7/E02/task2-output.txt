@@ -19,14 +19,15 @@ N=6: K=0 [7, 7, 7] | K=1 [7, 7, 7] | K=4 [7, 7, 7] | loud s=12 histogram {7: 404
 
 == (ii) W_s(j u*) for the chart core j of K (largest admissible scale) ==
 K=0 chart (a,s,j)=(0,0,0): [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
-K=1 chart (a,s,j)=(0,0,1): [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+K=1 chart (a,s,j)=(1,0,1): [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
 K=4 chart (a,s,j)=(1,1,1): [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
-loud K in sample with chart core j = 1 (same value as K=1,4): 391, e.g. [5, 9, 10, 11, 12, 13]
-loud cores, value at s=12 histogram: {3: 209, 4: 391}
+loud K in sample with chart core j = 1 (same value as K=1,4): 16, e.g. [9, 10, 11, 27, 28, 29]
+loud cores, value at s=12 histogram: {3: 395, 4: 142, 5: 38, 6: 13, 7: 9, 8: 2, 9: 1}
 2 j^2 u*^2 - 2A(ju*) + 9 == 0 mod 3^20 for some sampled j: False
 
 == (iv) T_K := 4^a (4^(3^s j) - 1)/3^(s+1) mod 3^(s+1), chart (a,s,j); Cantor-below-(s+1) <=> 4^K quiet below 2s+2 ==
-equivalence Cantor(T_K) <=> 4^K quiet below 2s+2: 550 / 603
-T_K Cantor for K = 0, 1, 4: [True, True, True] ;  loud sample passing this (chart-scale linear socket): 45 / 600
-quiet cores' charts and T_K: [(0, (0, 0, 0), [0]), (1, (0, 0, 1), [1]), (4, (1, 1, 1), [1, 0])]
+equivalence Cantor(T_K) <=> positions s+1..2s+1 of 4^K in {0,1} (Theorem I): 603 / 603
+T_K Cantor for K = 0, 1, 4: [True, True, True] ; loud sample: head 4^a loud below s+1: 81, head quiet but socket kills: 409, head quiet and socket passes: 110
+quiet cores' charts and T_K: [(0, (0, 0, 0), [0]), (1, (1, 0, 1), [1]), (4, (1, 1, 1), [1, 0])]
+sample loud charts: s values histogram: {0: 140, 1: 246, 2: 127, 3: 61, 4: 16, 5: 8, 6: 2}
 raw quotient (4^(3^s j)-1)/3^(s+1) == j u* mod 3^(s+1) on all charts: True

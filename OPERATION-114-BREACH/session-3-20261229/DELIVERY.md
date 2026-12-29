@@ -66,6 +66,8 @@ the objective.
 4. "Cores times shifts" exclusion of powers of 4 — cannot work.
 5. Division E's Worldtrace lock — not a consequence of quietness; dead as stated.
 6. Attack INFINITY as an intersection of derivable constraints — is the target itself, not a reduction.
+7. Division E's polynomial lock witnesses (session 3, seat E02) — every witness `3^s·H(u, c(s))` has an eventually constant `v₃ − s` equal to `v₃(H(u, u*))`; a lock for a fixed core is a rationality statement about `u*` and fails on the three quiet cores.
+8. Multiplicative amplification of a quiet power (session 3, seat C01) — a quiet number has a quiet square only if it is 0 or a power of 3; `4^(nK)` is loud for every `n ≡ 2 (mod 3)` whenever `4^K` is quiet and `K ≠ 0`.
 
 ## 4. Corrections the corpus must adopt
 

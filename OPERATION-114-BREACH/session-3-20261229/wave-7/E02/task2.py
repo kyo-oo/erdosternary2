@@ -74,14 +74,19 @@ def T_of(K):
 def isCantor(x, n):
     return all(d in (0, 1) for d in digits_low(x, n))
 
-agree = cantor = 0
+agree = cantor = head_loud = sock_kill = pass_all = 0
 for K in quietK + Ks:
     T, q, n = T_of(K)
     isC = isCantor(T, n)
-    agree += (isC == (first2(K, 2 * n) is None)); cantor += (isC and K >= 5)
-print("equivalence Cantor(T_K) <=> 4^K quiet below 2s+2: %d / %d" % (agree, len(quietK + Ks)))
-print("T_K Cantor for K = 0, 1, 4: %s ;  loud sample passing this (chart-scale linear socket): %d / %d" % (
-    [isCantor(T_of(K)[0], T_of(K)[2]) for K in quietK], cantor, len(Ks)))
+    rows = digits_low(pow(4, K, 3 ** (2 * n)), 2 * n)[n:2 * n]      # positions s+1..2s+1
+    agree += (isC == all(d in (0, 1) for d in rows))
+    if K >= 5:
+        hq = first2(cj[K][0], n) is None
+        head_loud += (not hq); sock_kill += (hq and not isC); pass_all += (hq and isC); cantor += isC
+print("equivalence Cantor(T_K) <=> positions s+1..2s+1 of 4^K in {0,1} (Theorem I): %d / %d" % (agree, len(quietK + Ks)))
+print("T_K Cantor for K = 0, 1, 4: %s ; loud sample: head 4^a loud below s+1: %d, head quiet but socket kills: %d, head quiet and socket passes: %d" % (
+    [isCantor(T_of(K)[0], T_of(K)[2]) for K in quietK], head_loud, sock_kill, pass_all))
 print("quiet cores' charts and T_K:", [(K, cj[K], digits_low(T_of(K)[0], T_of(K)[2])) for K in quietK])
+print("sample loud charts: s values histogram:", dict(sorted({cj[K][1]: sum(cj[L][1] == cj[K][1] for L in Ks) for K in Ks}.items())))
 print("raw quotient (4^(3^s j)-1)/3^(s+1) == j u* mod 3^(s+1) on all charts: %s" % all(
     (T_of(K)[1] - cj[K][2] * U) % 3 ** T_of(K)[2] == 0 for K in quietK + Ks))

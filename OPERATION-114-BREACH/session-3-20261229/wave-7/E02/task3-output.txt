@@ -1,4 +1,4 @@
-Theorem 1(a,b) on 40 random (P,Q), 603 cores each: pattern == predicted 22845 / 24120; ties encountered 3026; any growth after s=5: 1
+Theorem 1(a,b) on 40 random (P,Q), 603 cores each: pattern == predicted 24120 / 24120; ties encountered 1275; any growth after s=5: 1
 rigged F_s = (u-1)(u-4)(4^(3^s)-1): u=1 [20, 20, 20] ... ; u=4 [20, 20, 20] ... ; loud u=82 [6, 6, 6]
 rigged F_s = (u-5)(u-6)(4^(3^s)-1): loud u=5 [20, 20, 20] ... ; loud u=6 [20, 20, 20] ... ; quiet u=1 [1, 1, 1]
 F_s(1) == 0 and F_s(4) == 0 identically for the first: True

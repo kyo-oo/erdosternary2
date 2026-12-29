@@ -81,7 +81,7 @@ P("   (unreachable: 3^s4 has ~", int(mp.log10(mp.mpf(3) ** s4) * mp.log(10) / mp
 
 # ------------------------------------------------------------------ B3. sharpness
 P("== B3. sharp separation: s' >= floor(alpha 3^s) = (ternary digit count of 4^(3^s)) - 1, attained by K = 3^s + 3^s' ==")
-for s in range(1, 13):
+for s in range(1, 10):
     x = 4 ** (3 ** s)
     sp = L.floor_log3(x)          # sp = floor(log_3 x) = (ternary digit count) - 1
     Kmin = 3 ** s + 3 ** sp

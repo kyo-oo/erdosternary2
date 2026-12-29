@@ -1,0 +1,11 @@
+== A3b. certified true 3-adic valuations, n=6,7 (modulus 3^K with K above the valuation) ==
+n=6 N=28:  K=700: v3=400 (det=0? False) [TRUE] [1s] | K=1000: v3=400 (det=0? False) [TRUE] [2s] | v3(VdM(4^t)) = 526
+n=7 N=36:  K=1000: v3=687 (det=0? False) [TRUE] [5s] | K=1300: v3=687 (det=0? False) [TRUE] [8s] | v3(VdM(4^t)) = 891
+== A3c. best-modulus avatar (W = true v3 + 1): surplus = v3 - log3|det| = -log3(3-free part) ==
+n=3 N=10: W=41: v3=40 log3|det|=310.7 surplus=-270.7  (N*W=410)
+n=4 N=15: W=103: v3=102 log3|det|=1200.4 surplus=-1098.4  (N*W=1545)
+n=5 N=21: W=214: v3=213 log3|det|=3579.6 surplus=-3366.6  (N*W=4494)
+== A3d. moduli that are not powers of 3 (n=3, N=10) ==
+M=2*3^8: v3(det)=40 log3|det|=73.9 surplus=-33.9
+M=3^8+1 (coprime to 3): v3(det)=1 log3|det|=67.6 surplus=-66.6
+M=5*3^8: v3(det)=35 log3|det|=79.8 surplus=-44.8

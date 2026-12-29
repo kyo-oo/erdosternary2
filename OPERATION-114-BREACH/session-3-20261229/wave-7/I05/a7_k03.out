@@ -1,0 +1,5 @@
+== A7. K03 grid on rider -1/2: Delta_W = det[F_i(c_w)], F_i(x)=(2i-1)! * sum_{k<=2i-1}(3x)^k/k!, c_w=(3^w-1)/2 ==
+W= 4: v3(V)= 10 ((W^3-W)/6=10) v3(D)= 23 log3|D|=   55.3 balance=  -32.3 (-0.505 W^3) | rational rebate v3(D)-sum v3((2i-1)!)=19
+W= 6: v3(V)= 35 ((W^3-W)/6=35) v3(D)= 68 log3|D|=  173.4 balance= -105.4 (-0.488 W^3) | rational rebate v3(D)-sum v3((2i-1)!)=56
+W= 8: v3(V)= 84 ((W^3-W)/6=84) v3(D)=144 log3|D|=  394.5 balance= -250.5 (-0.489 W^3) | rational rebate v3(D)-sum v3((2i-1)!)=121
+W=10: v3(V)=165 ((W^3-W)/6=165) v3(D)=259 log3|D|=  750.6 balance= -491.6 (-0.492 W^3) | rational rebate v3(D)-sum v3((2i-1)!)=222
