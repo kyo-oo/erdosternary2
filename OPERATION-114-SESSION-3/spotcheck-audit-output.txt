@@ -1,0 +1,26 @@
+== Mismatch 4: adjacency count nb(m) = #{e mod 3^m : 4^e, 4^(e+1) both quiet mod 3^(m+1)} ==
+computed nb(m), m=0..7 : [1, 1, 2, 3, 5, 8, 13, 21]
+claimed F_{m+1}          : [1, 1, 2, 3, 5, 8, 13, 21]
+2^(m-1) (m>=1)           : [1, 1, 2, 4, 8, 16, 32, 64]
+Fibonacci claim holds    : True | power-of-two law holds: False
+
+== Mismatch 3: pinned general form d_{2(s+v)+2} = (L_{s+2v+1} + 2) mod 3 ==
+v=0: holds 360, fails 0
+v=1: holds 123, fails 237
+v=2: holds 115, fails 245
+
+== Mismatch 2: threshold law for a QUIET core (c = 28) ==
+28^3 = 21952; ternary LSB-first [1, 0, 0, 0, 1, 0, 0, 1, 0, 1]; quiet: True; span M = 9; claimed clean threshold T = M+1 = 10
+  j= 1 (>= False): quiet=False
+  j= 2 (>= False): quiet=False
+  j= 3 (>= False): quiet=False
+  j= 4 (>= False): quiet=False
+  j= 5 (>= False): quiet=True
+  j= 6 (>= False): quiet=False
+  j= 7 (>= False): quiet=False
+  j= 8 (>= False): quiet=False
+  j= 9 (>= False): quiet=False
+  j=10 (>= True): quiet=False
+  j=11 (>= True): quiet=True
+  j=12 (>= True): quiet=True
+  j=13 (>= True): quiet=True

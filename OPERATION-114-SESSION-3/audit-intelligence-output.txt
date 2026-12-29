@@ -1,0 +1,23 @@
+== Theorem III witness ==
+K = 398808318, j = 132936106
+decomposition: a=0, s=1, j=132936106  (matches brief: True); j mod 3 = 1
+u* mod 3^12 (3-adic log(4)/3) digits LSB-first: [1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 2]  [SHARED-BRIEF pins 1,2,1,0,2,2,...]
+L_i (i=0..11) = [1, 0, 2, 2, 0, 1, 2, 0, 1, 0, 0, 0]
+d_p(4^K), p=0..63 = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0, 1, 1, 1, 1, 2, 0, 1, 1, 1, 1, 2, 1, 2, 0, 0, 1, 1, 2, 2, 0, 0, 2, 2, 1, 0, 2, 0, 2, 2, 1, 2, 0, 2, 2, 1, 0, 2, 1]
+first genuine 2 at LSB position p = 24   (brief claims row 24)
+L_0..L_1 != 2 : True   L_2 == 2 : True
+Theorem I  holds on witness : True
+Theorem II holds on witness : d_4 = 1, (L_2+2) mod 3 = 1
+physical digits at rows 0..29 free of 2 up to row 23
+
+== Theorem I / II sweep ==
+Theorem I : 960/960 hold   (failures 0)
+Theorem II: 960/960 hold   (failures 0)
+
+== Delay census: first genuine 2 position, j == 1 mod 3, spine clean, L_{s+1} = 2 ==
+s=1: 29 candidates; first-2 positions observed: min=5, max=12, no-2-below-60: 0
+     histogram (position:count): {5: 10, 6: 6, 7: 4, 8: 1, 9: 3, 10: 3, 12: 2}
+s=2: 20 candidates; first-2 positions observed: min=7, max=13, no-2-below-60: 0
+     histogram (position:count): {7: 7, 8: 4, 9: 4, 10: 2, 11: 1, 12: 1, 13: 1}
+s=3: 14 candidates; first-2 positions observed: min=9, max=14, no-2-below-60: 0
+     histogram (position:count): {9: 6, 10: 2, 11: 1, 12: 2, 14: 3}

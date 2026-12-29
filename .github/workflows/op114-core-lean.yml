@@ -1,0 +1,48 @@
+name: Operation 114 core Lean lane
+
+on:
+  push:
+    branches: ['astra/op114-session-20261229']
+    paths:
+      - 'OPERATION-114-SESSION-3/lean/**'
+      - '.github/workflows/op114-core-lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install exact Lean RC2
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the core-only files and audit axioms
+        run: |
+          set -uo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd OPERATION-114-SESSION-3/lean
+          rc=0
+          for f in certificate.lean theorem1.lean kills.lean mod8_lemma.lean odd2_lemma.lean residue_kills.lean spine.lean; do
+            echo "=== $f"
+            if lean "$f" > "$f.log" 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
+            if grep -q -E '\bsorry\b|admit' "$f.log"; then echo "SORRY/ADMIT IN OUTPUT"; rc=1; fi
+            if grep -q 'sorryAx' "$f.log"; then echo "sorryAx"; rc=1; fi
+            grep -E 'error|warning' "$f.log" || true
+            grep 'depends on axioms' "$f.log" | sed 's/.*: //' | sort | uniq -c || true
+          done
+          echo "=== quiet_tree.lean (imports spine)"
+          lean -o spine.olean spine.lean > /dev/null 2>&1 || rc=1
+          if LEAN_PATH=. lean quiet_tree.lean > quiet_tree.lean.log 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
+          grep -E 'error|warning' quiet_tree.lean.log || true
+          grep 'depends on axioms' quiet_tree.lean.log | sed 's/.*: //' | sort | uniq -c || true
+          echo "=== non-standard axiom lines (must be 0):"
+          cat *.log | grep 'depends on axioms' | grep -v -E '\[(propext(, Classical\.choice)?(, Quot\.sound)?|propext, Quot\.sound)?\]$' | tee /dev/stderr | wc -l
+          exit $rc
