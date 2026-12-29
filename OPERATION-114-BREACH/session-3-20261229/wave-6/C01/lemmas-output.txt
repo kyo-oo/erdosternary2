@@ -1,0 +1,11 @@
+Lemma B: quiet Y<3^12, Y=1 mod 9, Y!=1: 1023  counterexamples among n in (2,5,8,14): []
+  digit_b(Y^n) = n mod 3 for n=2..5: True
+Lemma C: pairs tested: 65025  counterexamples: []
+  digit_(g)(YZ) = 2 whenever leading gaps coincide: True
+double tree 4^K & 4^(8K), levels 1..16: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] time 0
+double tree 4^K & 4^(11K), levels 1..16: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] time 0
+2D tree (K,K') with 4^K,4^K',4^(K+K') quiet, levels 1..12: [3, 9, 25, 71, 195, 531, 1443, 3949, 10637, 28699, 77239, 207869]
+  of which K==K' (square theorem: only 0): [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  level-12 pairs with (K+K') mod 3 != 2: 207869 of 207869
+  level-12 pairs with K!=L and both != 0: 199678
+time 3

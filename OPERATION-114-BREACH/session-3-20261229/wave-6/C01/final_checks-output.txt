@@ -1,0 +1,4 @@
+level-6 (K,3K) nodes: 32  classes K mod 27: [0, 4, 9, 12, 13, 21]
+  all satisfy K%9==0 or K%27==4: False
+unit double tree (quiet & n^3 quiet) at levels 10,20,30: [138, 6319, 237528]  fractions of quiet units: [0.13477, 0.00603, 0.00022]
+unit double tree (quiet & 4n^3 quiet) at levels 10,20,30: [140, 4827, 149191]  fractions: [0.13672, 0.0046, 0.00014]

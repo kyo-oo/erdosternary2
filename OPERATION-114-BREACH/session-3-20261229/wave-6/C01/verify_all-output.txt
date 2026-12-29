@@ -1,0 +1,5 @@
+S: quiet Y<3^16 with Y^2 quiet: 17 == {0} u {3^a}: True | t=0s
+S: Z_3 tree levels 1..20 == [p+1]: True | t=0s
+C: leading-gap product, pairs 65025 counterexamples: 0 | t=0s
+P: quiet Y<3^12, Y=1 mod 9, Y!=1: 1023 counterexamples (n=2,5,8,14): 0 | t=0s
+cube trees full binary (2^(p-1)): False False | t=4s

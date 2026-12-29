@@ -43,3 +43,8 @@ TARGET ⟺ ABSORB-TERMINATE with six finite side checks (K = 6, 7, 9, 10, 12, 13
   only); independent check 12 528 pairs of admissible scales for K ≤ 300000, 0 violations, minimum gap 2.
 - D02 (champions): `scripts/spotcheck_d02.py` recomputes D(7) = 14, D(679) = 19, D(4111) = 22, D(5215) = 27, D(2729236) = 33,
   D(3495775) = 45, D(94385925) = 48 and n_t for t = 1..16 = 1, 3, 4, then 7 up to t = 14, 21, 63. All match.
+- B02 (A, B, H, J): doubling criterion 0 mismatches below 3^10; 4^K quiet iff (4^K−1)/3 quiet for K < 25 (0 mismatches);
+  ordered sumset count below 3^8: no integer has zero representations, exactly 256 have a unique one and all are 2T;
+  rotation x ↦ 3x mod (3^L−1) preserves quietness for L = 2..8 (0 mismatches). All match the report.
+- I04 (audit of the corpus's PROVED claims): its verdicts are consistent with the earlier I-00 audit (threshold law needs a
+  non-quiet core); the corpus-internal items (F0/F1 classes, certificates) were not re-derived by Command.
