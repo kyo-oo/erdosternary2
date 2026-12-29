@@ -1,0 +1,30 @@
+[i] killer-free words: reachable (tail,S) pairs = 12; killer-free words that are killers = 0
+[i] distinct surviving-sets reached: 8; min |S| = 1
+[i] tails reached: ['', '0', '00', '01', '02', '1', '10', '11', '12', '2', '20', '21']
+[ii] |F ∩ Σ^1| = 3 (2^1 = 2) : ['0', '1', '2']
+[ii] |F ∩ Σ^2| = 8 (2^2 = 4) : ['00', '01', '02', '10', '11', '12', '20', '21']
+[ii] |F ∩ Σ^3| = 16 (2^3 = 8) : ['000', '001', '010', '012', '020', '021', '100', '101', '111', '112', '120', '121', '200', '202', '211', '212']
+[ii] |F ∩ Σ^4| = 32 (2^4 = 16)
+[ii] |F ∩ Σ^5| = 64 (2^5 = 32)
+[ii] |F ∩ Σ^6| = 128 (2^6 = 64)
+[ii] |F ∩ Σ^7| = 256 (2^7 = 128)
+[iii] n=1: Live words = 3, Dead words = 0, Dead/3^n = 0.00000
+[iii] n=2: Live words = 6, Dead words = 3, Dead/3^n = 0.33333
+[iii] n=3: Live words = 12, Dead words = 15, Dead/3^n = 0.55556
+[iii] n=4: Live words = 24, Dead words = 57, Dead/3^n = 0.70370
+[iii] n=5: Live words = 48, Dead words = 195, Dead/3^n = 0.80247
+[iii] n=6: Live words = 96, Dead words = 633, Dead/3^n = 0.86831
+[iii] n=7: Live words = 192, Dead words = 1995, Dead/3^n = 0.91221
+[iii] n=8: Live words = 384, Dead words = 6177, Dead/3^n = 0.94147
+[iii] n=9: Live words = 768, Dead words = 18915, Dead/3^n = 0.96098
+[iii] n=10: Live words = 1536, Dead words = 57513, Dead/3^n = 0.97399
+[iii] n=11: Live words = 3072, Dead words = 174075, Dead/3^n = 0.98266
+[iii] n=12: Live words = 6144, Dead words = 525297, Dead/3^n = 0.98844
+[iii] n=13: Live words = 12288, Dead words = 1582035, Dead/3^n = 0.99229
+[iii] n=14: Live words = 24576, Dead words = 4758393, Dead/3^n = 0.99486
+[iii] n=15: Live words = 49152, Dead words = 14299755, Dead/3^n = 0.99657
+[iii] n=16: Live words = 98304, Dead words = 42948417, Dead/3^n = 0.99772
+[iii] n=17: Live words = 196608, Dead words = 128943555, Dead/3^n = 0.99848
+[iii] n=18: Live words = 393216, Dead words = 387027273, Dead/3^n = 0.99899
+[iii] n=19: Live words = 786432, Dead words = 1161475035, Dead/3^n = 0.99932
+[iii] n=20: Live words = 1572864, Dead words = 3485211537, Dead/3^n = 0.99955

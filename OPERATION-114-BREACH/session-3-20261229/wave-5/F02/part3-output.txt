@@ -1,0 +1,20 @@
+[1] rectangle formula vs direct 4^h*Y and carry bound C<=2^h: checks = 37683, mismatches = 0
+[1] h=1: carry on all-2 input reaches 1 (2^h = 2) at column 2
+[1] h=2: carry on all-2 input reaches 3 (2^h = 4) at column 3
+[1] h=3: carry on all-2 input reaches 7 (2^h = 8) at column 4
+[1] h=4: carry on all-2 input reaches 15 (2^h = 16) at column 6
+[1] h=5: carry on all-2 input reaches 31 (2^h = 32) at column 7
+[1] h=6: carry on all-2 input reaches 63 (2^h = 64) at column 8
+[2a] h=1 general: digits(4Y)[2:6] = [1, 0, 0, 0], digits(4Y')[2:6] = [1, 2, 2, 2], agree on cols>=2: True, differ at all p in 2..11: False
+[2b] h=1 quiet inputs: prefixes (LSB-first) a=(0, 0, 0, 0) b=(0, 0, 0, 1) common tail 111111..: digits of 4^h*Y differ at columns 4..4 (values (1, 2))
+[2b] h=2 quiet inputs: prefixes (LSB-first) a=(0, 0, 0, 0) b=(0, 0, 0, 1) common tail 111111..: digits of 4^h*Y differ at columns 4..5 (values (1, 0))
+[2b] h=3 quiet inputs: prefixes (LSB-first) a=(0, 0, 0, 0) b=(0, 0, 0, 1) common tail 111111..: digits of 4^h*Y differ at columns 5..7 (values (1, 2))
+[2b] h=4 quiet inputs: prefixes (LSB-first) a=(0, 0, 0, 0) b=(0, 0, 0, 1) common tail 111111..: digits of 4^h*Y differ at columns 4..8 (values (1, 2))
+[2b] h=5 quiet inputs: prefixes (LSB-first) a=(0, 0, 0, 0) b=(0, 0, 0, 1) common tail 111111..: digits of 4^h*Y differ at columns 4..9 (values (1, 0))
+[2b] h=6 quiet inputs: prefixes (LSB-first) a=(0, 0, 0, 0) b=(0, 0, 0, 1) common tail 111111..: digits of 4^h*Y differ at columns 5..10 (values (1, 0))
+[2c] h=1: carries reachable at entry of all-1 tail (quiet prefix<=6) = [0]; fixed points of C->floor((C+2^h)/3) = [0, 1]; fixed points reachable = [0]
+[2c] h=2: carries reachable at entry of all-1 tail (quiet prefix<=6) = [0, 1]; fixed points of C->floor((C+2^h)/3) = [1, 2]; fixed points reachable = [1]
+[2c] h=3: carries reachable at entry of all-1 tail (quiet prefix<=6) = [0, 1, 2, 3]; fixed points of C->floor((C+2^h)/3) = [3, 4]; fixed points reachable = [3]
+[2c] h=4: carries reachable at entry of all-1 tail (quiet prefix<=6) = [0, 1, 2, 3, 4, 5, 6, 7]; fixed points of C->floor((C+2^h)/3) = [7, 8]; fixed points reachable = [7]
+[2c] h=5: carries reachable at entry of all-1 tail (quiet prefix<=6) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]; fixed points of C->floor((C+2^h)/3) = [15, 16]; fixed points reachable = [15]
+[2c] h=6: carries reachable at entry of all-1 tail (quiet prefix<=6) = [0, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29]; fixed points of C->floor((C+2^h)/3) = [31, 32]; fixed points reachable = []

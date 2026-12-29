@@ -25,6 +25,8 @@ Fast exact oracle: d_p(4^K) = pow(4, K, 3**(p+1)) // 3**p % 3.
   rows s+1..2s are the digits of c + 3^(s+1) * Q with Q = c^2 * (2 * 4^a)^{-1} (kernel-verified for the first row, Theorem II);
   the term of order k in the exponential first acts at row (k-1)(s+1) - v_3(k!) (these entry rows are not monotone in k).
   At every row exactly two of the three digit choices keep the digit in {0,1}: the constraints of quietness never contradict.
+  Two admissible scales of the same exponent are far apart: if s < s' are both admissible for K then s' >= 2s + 1 (seat B01),
+  so the chart with the largest admissible s dominates the others.
 - HIGH END (archimedean). alpha = log_3(4); 4^K has floor(K alpha) + 1 digits and its top m digits are those of 3^{frac(K alpha)}.
 - SOCKET. D(n) := least i with digit i of n*u* equal to 2 (D = infinity if none). If D(4^a j) <= s then 4^K has a digit 2.
   The linear socket kills a set of exponents of density about 0.571; fixed higher-order sockets raise coverage towards 0.779,

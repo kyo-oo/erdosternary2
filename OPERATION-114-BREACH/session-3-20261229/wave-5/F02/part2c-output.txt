@@ -1,0 +1,24 @@
+R (live prefix states) = [(0, 0), (0, 1), (1, 0), (1, 1), (1, 2), (2, 0), (3, 0)]
+Co (survivable states) = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 0), (3, 1), (3, 2)]
+  state (0, 0) in Co: direct-surviving top column? True
+  state (0, 1) in Co: direct-surviving top column? True
+  state (0, 2) in Co: direct-surviving top column? False
+  state (1, 0) in Co: direct-surviving top column? True
+  state (1, 1) in Co: direct-surviving top column? False
+  state (1, 2) in Co: direct-surviving top column? True
+  state (2, 0) in Co: direct-surviving top column? False
+  state (2, 1) in Co: direct-surviving top column? True
+  state (2, 2) in Co: direct-surviving top column? True
+  state (3, 0) in Co: direct-surviving top column? True
+  state (3, 1) in Co: direct-surviving top column? True
+  state (3, 2) in Co: direct-surviving top column? False
+minimal killers (search to length 6): ['22', '002', '011', '102', '110', '201', '210']
+killers: live contexts found (|v|<=6,|x|<=3) = 0
+dead words (len<=7) that are killers but contain no listed minimal killer = 0
+length 1: killer-free words = 3; of which live = 3; killer-free but dead = 0
+length 2: killer-free words = 8; of which live = 6; killer-free but dead = 2
+length 3: killer-free words = 16; of which live = 12; killer-free but dead = 4
+length 4: killer-free words = 32; of which live = 24; killer-free but dead = 8
+length 5: killer-free words = 64; of which live = 48; killer-free but dead = 16
+length 6: killer-free words = 128; of which live = 96; killer-free but dead = 32
+length 7: killer-free words = 256; of which live = 192; killer-free but dead = 64

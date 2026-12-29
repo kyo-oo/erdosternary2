@@ -1,0 +1,9 @@
+[A] carry formula vs direct 4Y, all Y < 3^8, 20 columns: mismatches = 0
+[B] quiet Y < 3^12: count = 4096, mismatches (carry nonzero / digit / no11) = 0
+[C] c=0: quiet Y<3^12 with 4Y+c quiet = 377; language mismatches = 0
+[C] c=1: quiet Y<3^12 with 4Y+c quiet = 233; language mismatches = 0
+[C] c=2: quiet Y<3^12 with 4Y+c quiet = 0; language mismatches = 0
+[C] c=3: quiet Y<3^12 with 4Y+c quiet = 144; language mismatches = 0
+[D] brief's claim C_p = d_{p-1} for quiet Y: quiet Y (of 4096) violating it = 4095; e.g. Y=1: carries=[0, 0, 0, 0, 0]
+[E] Y_n=(3^6-1)/2 (digits all 1): low 6 digits of 4Y_n+2 quiet? True ; of 4Y_n+3: True
+[E] Y_n=(3^9-1)/2 (digits all 1): low 9 digits of 4Y_n+2 quiet? True ; of 4Y_n+3: True

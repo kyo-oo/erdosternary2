@@ -1,0 +1,13 @@
+[1] automaton 'live' vs arithmetic, all words length<=7 (3280 words): mismatches = 0
+[2] live-reachable states (C,prev): [(0, 0), (0, 1), (1, 0), (1, 1), (1, 2), (2, 0), (3, 0)]  (all 6 states minus (0,2)?)
+[2] co-reachable states: [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 0), (3, 1), (3, 2)]
+[3] minimal killers (length<=8 search): ['22', '002', '011', '102', '110', '201', '210']
+[3] killer check in all contexts (|v|<=8, |x|<=2): live contexts found = 0
+[4] shortest Dead word with a Live factor: ['11', '21', '22']; shortest Live word with a Dead factor: ['112', '212', '0212']
+[5] length 1: dead words = 0, words containing a killer = 0, dead without killer = 0
+[5] length 2: dead words = 3, words containing a killer = 1, dead without killer = 2
+[5] length 3: dead words = 15, words containing a killer = 11, dead without killer = 4
+[5] length 4: dead words = 57, words containing a killer = 49, dead without killer = 8
+[5] length 5: dead words = 195, words containing a killer = 179, dead without killer = 16
+[5] length 6: dead words = 633, words containing a killer = 601, dead without killer = 32
+[5] length 7: dead words = 1995, words containing a killer = 1931, dead without killer = 64

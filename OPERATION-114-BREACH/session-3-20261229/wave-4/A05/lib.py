@@ -55,9 +55,9 @@ def H_rows(a, s, c, n, r):
     for k in range(2, r + 1):
         fact *= k
         e = v3(fact)
-        sh = (k + 1 - 2) * (s + 1) - e
+        sh = (k - 1) * (s + 1) - e
         if sh >= n:
-            break
+            continue   # v_k is NOT monotone in k: do not break (k=81 dips below k=80 for s=2)
         # T_k = 3^sh * c^k * inv((fact/3^e) * 4^(a(k-1)))  mod 3^(n-sh)
         mm = P3[n - sh]
         t = pow(c % mm, k, mm) * pow((fact // P3[e]) * pow(4, a * (k - 1), mm), -1, mm) % mm
@@ -67,13 +67,9 @@ def H_rows(a, s, c, n, r):
 
 def rows_needed(s, maxrow):
     """smallest r such that all rows <= maxrow are covered by terms 1..r (v_{r+1} > maxrow)."""
-    r, fact = 1, 1
-    while True:
-        fact *= (r + 1)
-        v = r * (s + 1) - v3(fact)
-        if v > maxrow:
-            return r
-        r += 1
+    n = s + 1
+    # v_k = (k-1)n - v3(k!) > k(n - 1/2) - n  (since v3(k!) < k/2); so all k > (maxrow+n)/(n-1/2) have v_k > maxrow
+    return int((maxrow + n) / (n - 0.5)) + 1
 
 
 def oracle_rows(a, s, j, n):
