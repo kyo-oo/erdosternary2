@@ -383,6 +383,59 @@ theorem quiet_sixteenth_mul' (Y : Nat) (hQ : Quiet Y) (h16 : Quiet (16 * Y)) : Y
     calc Y < 3 ^ Y := lt_three_pow_self Y
       _ ≤ 3 ^ (Y + 1) := Nat.pow_le_pow_right (by decide) (Nat.le_succ _)) hQ h16
 
+/-! ### F02 T1 (arbitrary input): the carry recursion of the shift-add map -/
+
+/-- Column `p` of `4 * Y` receives `d p Y` plus the total carry `c p := 4 * (Y % 3 ^ p) / 3 ^ p` from
+the columns below `p` (this is F02's `C p + d (p-1) Y`): `4 * Y / 3 ^ p = c p + 4 * (Y / 3 ^ p)`. -/
+theorem four_mul_div_pow (Y p : Nat) :
+    4 * Y / 3 ^ p = 4 * (Y % 3 ^ p) / 3 ^ p + 4 * (Y / 3 ^ p) := by
+  have hs : Y % 3 ^ p + 3 ^ p * (Y / 3 ^ p) = Y := Nat.mod_add_div Y (3 ^ p)
+  have h : 4 * Y = 4 * (Y % 3 ^ p) + 3 ^ p * (4 * (Y / 3 ^ p)) := by
+    calc 4 * Y = 4 * (Y % 3 ^ p + 3 ^ p * (Y / 3 ^ p)) := by rw [hs]
+      _ = 4 * (Y % 3 ^ p) + 3 ^ p * (4 * (Y / 3 ^ p)) := by
+          rw [Nat.mul_add, Nat.mul_left_comm]
+  rw [h, Nat.add_mul_div_left _ _ (three_pow_pos p)]
+
+/-- **F02 T1 (digit formula).** For every `Y` (quiet or not), `d p (4 * Y) = (c p + d p Y) % 3`. -/
+theorem digits_four_mul_general (Y p : Nat) :
+    d p (4 * Y) = (4 * (Y % 3 ^ p) / 3 ^ p + d p Y) % 3 := by
+  unfold d
+  rw [four_mul_div_pow, Nat.add_mod]
+  omega
+
+/-- **F02 T1 (carry recursion).** `c 0 = 0` and `c (p + 1) = (c p + 4 * d p Y) / 3`, i.e. the carry
+into column `p + 1` is `floor((c p + d p Y) / 3) + d p Y`. -/
+theorem carry_zero (Y : Nat) : 4 * (Y % 3 ^ 0) / 3 ^ 0 = 0 := by
+  simp
+  omega
+
+theorem carry_succ (Y p : Nat) :
+    4 * (Y % 3 ^ (p + 1)) / 3 ^ (p + 1)
+      = (4 * (Y % 3 ^ p) / 3 ^ p + 4 * d p Y) / 3 := by
+  have h1 : (3 : Nat) ^ (p + 1) = 3 ^ p * 3 := Nat.pow_succ 3 p
+  have h2 : 4 * Y / 3 ^ (p + 1) = (4 * Y / 3 ^ p) / 3 := by
+    rw [h1, ← Nat.div_div_eq_div_mul]
+  rw [four_mul_div_pow Y (p + 1), four_mul_div_pow Y p] at h2
+  have h3 : Y / 3 ^ p = 3 * (Y / 3 ^ (p + 1)) + d p Y := by
+    unfold d
+    rw [h1, ← Nat.div_div_eq_div_mul]
+    omega
+  rw [h3] at h2
+  have h5 : 4 * (Y % 3 ^ p) / 3 ^ p + 4 * (3 * (Y / 3 ^ (p + 1)) + d p Y)
+      = (4 * (Y % 3 ^ p) / 3 ^ p + 4 * d p Y) + 3 * (4 * (Y / 3 ^ (p + 1))) := by omega
+  rw [h5, Nat.add_mul_div_left _ _ (by decide)] at h2
+  omega
+
+/-- The total carry of the shift-add map is at most `3` (sharp for `Y = -1` in `Z_3`). -/
+theorem carry_le_three (Y : Nat) : ∀ p, 4 * (Y % 3 ^ p) / 3 ^ p ≤ 3 := by
+  intro p
+  induction p with
+  | zero => simp; omega
+  | succ p ih =>
+    rw [carry_succ]
+    have h := digit_lt p Y
+    omega
+
 /-! ### Sanity checks (closed numerals only) and audit -/
 
 /-- `4 = 11_3` is a nonzero quiet number (the hypotheses of (2)-(4) are not vacuous). -/
@@ -395,7 +448,7 @@ example : d 0 (4 * 4) = 1 ∧ d 1 (4 * 4) = 2 ∧ d 2 (4 * 4) = 1 := by decide
 example : d 3 (4 * 9) = 1 ∧ d 2 (4 * 9) = 1 ∧ d 1 (4 * 9) = 0 ∧ d 0 (4 * 9) = 0 := by decide
 
 /-- `16 = 121_3`: `16 * 4 = 64 = 2101_3` is not quiet (the integer `4` is not a 3-adic exception). -/
-example : d 2 (16 * 4) = 2 := by decide
+example : d 3 (16 * 4) = 2 := by decide
 
 theorem quiet_zero : Quiet 0 := fun q => by rw [digits_zero]; decide
 
@@ -429,3 +482,8 @@ theorem quiet_zero : Quiet 0 := fun q => by rw [digits_zero]; decide
 #print axioms quiet_three_levels
 #print axioms quiet_sixteenth_mul'
 #print axioms quiet_zero
+#print axioms four_mul_div_pow
+#print axioms digits_four_mul_general
+#print axioms carry_zero
+#print axioms carry_succ
+#print axioms carry_le_three

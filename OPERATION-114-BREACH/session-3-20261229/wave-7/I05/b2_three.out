@@ -3,14 +3,31 @@ A(3) = 3 | A(37) = 30 | 4^30 < 3^38: True | 4^30 < 3^37: False
 K0 = 3^37 + 30 = 450283905890997393  admissible scales (s,a,j): [(1, 0, 150094635296999131), (3, 3, 16677181699666570), (37, 30, 1)]
    K0 mod 3 = 0  j1 = K0/3 = 150094635296999131 | K0 mod 27 = 3  j2 = 16677181699666570 | K0 mod 3^37 = 30  j37 = 1
 K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
-K0: pairs=3 AR(i)=3 AR(ii)3/3/3/3 AR(iii)=3 AR(iv)=3 S-law=3 kills=3 (ok 3)
 == B2b. exhaustive search for three-scale exponents with largest scale s3 <= 48 and j3 <= 24 ==
+three-scale exponents found: 192  (none with 4 scales: True)  [0s]
+   scale triple (1, 3, 37) : count 16  smallest K = 450283905890997393
+   scale triple (1, 3, 38) : count 16  smallest K = 1350851717672992119
+   scale triple (1, 3, 39) : count 16  smallest K = 4052555153018976297
+   scale triple (1, 3, 40) : count 16  smallest K = 12157665459056928831
+   scale triple (1, 3, 41) : count 16  smallest K = 36472996377170786433
+   scale triple (1, 3, 42) : count 16  smallest K = 109418989131512359239
+   scale triple (1, 3, 43) : count 16  smallest K = 328256967394537077657
+   scale triple (1, 3, 44) : count 16  smallest K = 984770902183611232911
+   scale triple (1, 3, 45) : count 16  smallest K = 2954312706550833698673
+   scale triple (1, 3, 46) : count 16  smallest K = 8862938119652501095959
+   scale triple (1, 3, 47) : count 16  smallest K = 26588814358957503287817
+   scale triple (1, 3, 48) : count 16  smallest K = 79766443076872509863391
+all 192 three-scale exponents, 576 pairs: AR(i)=576 AR(ii)=400/576/576/576 AR(iii)=576 AR(iv)=576 S-law=576 kills=576 (ok 576)
+   Theorem S(iv) chain s2 >= 2 s1 + 1 and s3 >= 2 s2 + 1 on all: True
+== B2c. four-scale exponents: a4 >= a3 + 3^s3 >= 3^37, so s4 >= floor(alpha*3^37) = 568195027562000595.0 ; K >= 3^s4 ~ 10^ 271097924475854905
+   (unreachable: 3^s4 has ~ 271097924475854905 decimal digits of exponent-size; a modular exponentiation needs ~s4 squarings)
+== B3. sharp separation: s' >= floor(alpha 3^s) = (ternary digit count of 4^(3^s)) - 1, attained by K = 3^s + 3^s' ==
+s= 1: s'_min=   3  (2s+1=  3, gap    2)  K_min=3^1+3^3=30  scales of K_min: [1, 3]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 2: s'_min=  11  (2s+1=  5, gap    9)  K_min=3^2+3^11=177156  scales of K_min: [2, 11]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 3: s'_min=  34  (2s+1=  7, gap   31)  K_min=3^3+3^34=~3^34  scales of K_min: [3, 34]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 4: s'_min= 102  (2s+1=  9, gap   98)  K_min=3^4+3^102=~3^102  scales of K_min: [4, 102]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 5: s'_min= 306  (2s+1= 11, gap  301)  K_min=3^5+3^306=~3^306  scales of K_min: [5, 306]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 6: s'_min= 919  (2s+1= 13, gap  913)  K_min=3^6+3^919=~3^919  scales of K_min: [6, 919]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 7: s'_min=2759  (2s+1= 15, gap 2752)  K_min=3^7+3^2759=~3^2759  scales of K_min: [7, 2759]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 8: s'_min=8279  (2s+1= 17, gap 8271)  K_min=3^8+3^8279=~3^8279  scales of K_min: [8, 8279]  4^(3^s) < 3^(s'+1): True, not < 3^s': True
+s= 9: s'_min=24837  (2s+1= 19, gap 24828)  K_min=3^9+3^24837=~3^24837  scales of K_min: [9, 24837]  4^(3^s) < 3^(s'+1): True, not < 3^s': True

@@ -1,0 +1,1 @@
+sol 12151 fam 11 triv 12140 out 0; gap3 tested 15720 found 827

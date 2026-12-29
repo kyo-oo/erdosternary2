@@ -17,7 +17,20 @@ every earlier Lean file.
 | `quiet_tree.lean` (new) | for **every** depth n: the odometer law; exactly two of three lifts survive; exactly 2^n residue classes mod 3^n are quiet below column n + 1 | 23 theorems, exit 0 |
 | `residue_kills.lean` | depth-5..10 survivor tables and residue-class kills | 34 theorems, exit 0 |
 | `separation.lean` (session 3) | separation of admissible scales: `s' ≥ 2s + 1`, nesting of the decompositions, at most `1 + log₂(log₃K + 1)` scales | 13 theorems, exit 0 |
+| `f03_digits.lean` (session 3, seat F03) | digit map of multiplication by 4 for quiet inputs (no carry into any column); 4Y quiet iff the word of Y has no factor 11; **a quiet integer Y with 16Y quiet is 0**; the carry recursion for arbitrary inputs | 35 theorems, exit 0 |
 | prior lane | `certificate.lean` (conditional: its hypotheses are the open faces), `theorem1.lean`, `kills.lean`, `mod8_lemma.lean`, `odd2_lemma.lean` | exit 0, standard axioms |
+
+| Session 3, rounds 1–3 | Result | Review |
+|---|---|---|
+| A05 | longest run of cancelled linear hits inside the two-term zone is exactly s; unbounded across charts | Command |
+| F02 | digit map of ×4: no carry for quiet inputs; live language regular with seven minimal forbidden factors; T + T structure | Command re-enumeration matches; F03 Lean port of T1, T2, T7, T8 |
+| B01 | separation of admissible scales (s' ≥ 2s + 1), chart transition, largest chart dominates | Theorem S kernel-verified (`separation.lean`); Theorem AR under adversarial review (I05) |
+| G01 | cardinal identity v₂(3^(2^j) − 1) = j + 2 and the Navigation recurrence confirmed | — |
+| H01 | determinant ledger: DEAD (incompatible credit objects; mod-3⁸ artefact) | adversarial review I05 |
+| D02 | champions of the socket: exact structure, D(n) for all n ≤ 10⁸ (max 48); integer-point theorem is not implied by irrationality or transcendence of u* | Command re-check 7/7 values |
+| I04 | audit of the corpus's PROVED claims: chain upheld; threshold law and "4Y dominoed" overturned as worded; 11 corrections | — |
+| B02 | equivalent reformulations (doubling, (X − 1)/3, balanced ternary, rotation, sumset T + T); no reformulation removes the obstruction | Command re-check A, B, H, J match; adversarial review I06 |
+| C01 | a quiet number has a quiet square only if it is 0 or a power of 3; multiplicative amplification dead in every decidable case | Command re-check matches; adversarial review I06 |
 
 `quiet_tree.lean` supersedes the brute-force tables and the corpus's machine-verified laws
 "|R_P| = 2^(P−1)", the odometer law and the branching law, by proofs for all depths. None of these files implies

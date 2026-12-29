@@ -105,26 +105,44 @@ def bareiss(mat):
     return sign * mat[-1][-1]
 
 
+_AC = {}
+
+
 def A_of(s):
     """A(s) = max{a : 4^a < 3^(s+1)}; A_s = {0..A(s)}."""
-    a = 0
-    while 4 ** (a + 1) < 3 ** (s + 1):
-        a += 1
-    return a
+    if s not in _AC:
+        a = 0
+        while 4 ** (a + 1) < 3 ** (s + 1):
+            a += 1
+        _AC[s] = a
+    return _AC[s]
 
 
 def admissible(K):
+    """admissible scales: K = a + 3^s j, a = K mod 3^s, j >= 1, 3 !| j, 4^a < 3^(s+1)  ( <=> a <= A(s) )."""
     out = []
     s = 1
     p3 = 3
     while p3 <= K:
         a = K % p3
         j = K // p3
-        if j % 3 != 0 and 4 ** a < 3 * p3:
+        if j % 3 != 0 and a <= A_of(s):
             out.append((s, a, j))
         s += 1
         p3 *= 3
     return out
+
+
+def floor_log3(x):
+    """floor(log_3 x) for integer x >= 1, exactly (bit-length guess + integer verification)."""
+    if x < 3:
+        return 0
+    g = int((x.bit_length() - 1) * 0.6309297535714574)
+    while 3 ** (g + 1) <= x:
+        g += 1
+    while 3 ** g > x:
+        g -= 1
+    return g
 
 
 def core(a, j, N):

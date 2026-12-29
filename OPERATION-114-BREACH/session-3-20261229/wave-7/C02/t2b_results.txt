@@ -1,0 +1,4 @@
+run-parity mismatches 0 of 218422
+nontriv f=1 count 7, allR1 True
+valuation violations 0
+conjecture violations 827

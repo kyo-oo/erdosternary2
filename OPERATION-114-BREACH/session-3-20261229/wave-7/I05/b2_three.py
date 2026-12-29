@@ -62,8 +62,7 @@ K0 = 3 ** 37 + 30
 P("K0 = 3^37 + 30 =", K0, " admissible scales (s,a,j):", L.admissible(K0))
 P("   K0 mod 3 =", K0 % 3, " j1 = K0/3 =", K0 // 3, "| K0 mod 27 =", K0 % 27, " j2 =", (K0 - 3) // 27, "| K0 mod 3^37 =", K0 % 3 ** 37, " j37 =", (K0 - 30) // 3 ** 37)
 tot = dict(tot=0, ar1=0, ar2a=0, ar2b=0, ar2c=0, ar2d=0, ar3=0, ar4=0, S=0, kill=0, kill_ok=0)
-for key in tot:
-    tot[key] += check_pairs(K0, L.admissible(K0), "K0")[key]
+check_pairs(K0, L.admissible(K0), "K0")
 
 # ------------------------------------------------------------------ B2b. a family: K = a + 3^s3 * j, s3 in 37..48, a in A(s3), j not divisible by 3, j <= 24
 P("== B2b. exhaustive search for three-scale exponents with largest scale s3 <= 48 and j3 <= 24 ==")
@@ -133,10 +132,7 @@ P("   (unreachable: 3^s4 has ~", int(mp.log10(mp.mpf(3) ** s4) * mp.log(10) / mp
 P("== B3. sharp separation: s' >= floor(alpha 3^s) = (ternary digit count of 4^(3^s)) - 1, attained by K = 3^s + 3^s' ==")
 for s in range(1, 13):
     x = 4 ** (3 ** s)
-    sp = 0
-    y = x
-    while y >= 3:
-        y //= 3; sp += 1          # sp = floor(log_3 x)
+    sp = L.floor_log3(x)          # sp = floor(log_3 x) = (ternary digit count) - 1
     Kmin = 3 ** s + 3 ** sp
     e = L.admissible(Kmin)
     P(f"s={s:2d}: s'_min={sp:4d}  (2s+1={2 * s + 1:3d}, gap {sp - s:4d})  K_min=3^{s}+3^{sp}={Kmin if Kmin < 10 ** 12 else '~3^' + str(sp)}  scales of K_min: {[(q[0]) for q in e]}  4^(3^s) < 3^(s'+1): {4 ** (3 ** s) < 3 ** (sp + 1)}, not < 3^s': {not (4 ** (3 ** s) < 3 ** sp)}")
