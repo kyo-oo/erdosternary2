@@ -1,0 +1,6 @@
+erdos_ternary_pow4 : L1_EXCL → L0_EXCL → ∀ (K : Nat), K ≥ 5 → ∃ p, d p (4 ^ K) = 2
+certificate_B : L1_POWER → L0r_POWER → ∀ (K : Nat), K ≥ 5 → ∃ p, d p (4 ^ K) = 2
+erdos_ternary_pow4' : L1_EXCL → L0_EXCL → ∀ (K : Nat), K ≥ 5 → ∃ p, d p (4 ^ K) = 2
+'erdos_ternary_pow4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'certificate_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'erdos_ternary_pow4'' depends on axioms: [propext, Classical.choice, Quot.sound]

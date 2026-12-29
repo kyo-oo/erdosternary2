@@ -35,3 +35,11 @@ TARGET ⟺ ABSORB-TERMINATE with six finite side checks (K = 6, 7, 9, 10, 12, 13
 - Do not build on the "all v" form of Theorem II or on the threshold law for quiet cores.
 - The V-wave's adjacency law survives; the V-wave's report V01 should still be read for its definition, but the
   law is confirmed under the original definition.
+
+## Session 3 addendum — Command re-checks of the round 1–3 discovery seats
+- F02 (T3, T11): direct enumeration (`scripts/spotcheck_f02.py`) over all 4 096 quiet Y < 3^12 gives 377, 233, 0, 144 for
+  4Y + c quiet, c = 0..3, and N₁…N₆(20) = 17711, 1, 513, 991, 31, 1 over all 2^20 words. Both match the report exactly.
+- B01 (Theorem S): kernel-verified port `lean-tree/separation.lean` (13 theorems, exit 0, axioms propext and Quot.sound
+  only); independent check 12 528 pairs of admissible scales for K ≤ 300000, 0 violations, minimum gap 2.
+- D02 (champions): `scripts/spotcheck_d02.py` recomputes D(7) = 14, D(679) = 19, D(4111) = 22, D(5215) = 27, D(2729236) = 33,
+  D(3495775) = 45, D(94385925) = 48 and n_t for t = 1..16 = 1, 3, 4, then 7 up to t = 14, 21, 63. All match.

@@ -1,0 +1,7 @@
+562 = 202211 _3 ; c^3 = 110101000011011101 _3 quiet: True ; support: [0, 1]  first 2 at: 2
+7489 = 101021101 _3 ; c^3 = 1111011011000111111011001 _3 quiet: True ; support: [0, 2, 3, 6, 8]  first 2 at: 4
+61933 = 10010221211 _3 ; c^3 = 1011011010011001101010110001101 _3 quiet: True ; support: [0, 1, 3, 7, 10]  first 2 at: 2
+3-element (b,c) with quiet cube: [(1, 2), (3, 5), (4, 7), (5, 9), (6, 11), (7, 13)]
+  all have c=2b-1 and b>=3: False
+2-element gaps b<20 with quiet cube: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+full run lengths N with quiet cube: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19]
