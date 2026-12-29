@@ -48,3 +48,5 @@ TARGET ⟺ ABSORB-TERMINATE with six finite side checks (K = 6, 7, 9, 10, 12, 13
   rotation x ↦ 3x mod (3^L−1) preserves quietness for L = 2..8 (0 mismatches). All match the report.
 - I04 (audit of the corpus's PROVED claims): its verdicts are consistent with the earlier I-00 audit (threshold law needs a
   non-quiet core); the corpus-internal items (F0/F1 classes, certificates) were not re-derived by Command.
+- C01 (Theorem S, quiet squares): direct enumeration of all quiet Y < 3^14 gives exactly 15 with a quiet square, namely
+  0 and 3^0 … 3^13. Matches the report (17 below 3^16).

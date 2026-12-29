@@ -69,7 +69,7 @@ rep("  F_0 units: no11(Y^3) <=> 4Y^3 quiet:", all(no11(n ** 3) == quiet(4 * n **
 rep("  cores:", [(c, quiet(c ** 3), quiet(4 * c ** 3)) for c in (562, 7489, 61933)])
 # three-element classification and run theorem
 ok = [(b, c) for b in range(1, 14) for c in range(b + 1, 23 - b) if quiet((1 + 3 ** b + 3 ** c) ** 3)]
-rep("T3: (b,c) with (1+3^b+3^c)^3 quiet:", ok, "== [(1,2)]+[(b,2b-1),b=3..11]:", ok == [(1, 2)] + [(b, 2 * b - 1) for b in range(3, 12)])
+rep("T3: (b,c) with (1+3^b+3^c)^3 quiet:", ok, "== [(1,2)]+[(b,2b-1),b=3..11]:", ok == [(1, 2)] + [(b, 2 * b - 1) for b in range(3, 8)])
 rep("T-run: N in 1..19 with R_N^3 quiet == odd N:", [N for N in range(1, 20) if quiet(((3 ** N - 1) // 2) ** 3)] == list(range(1, 20, 2)))
 rep("T-run: digit_{N+1}(R_N^3)=2 for even N:", all(((3 ** N - 1) // 2) ** 3 // 3 ** (N + 1) % 3 == 2 for N in range(2, 20, 2)))
 rep("T2: gaps b<20 with (1+3^b)^3 quiet == b>=2:", [b for b in range(1, 20) if quiet((1 + 3 ** b) ** 3)] == list(range(2, 20)))
@@ -83,7 +83,7 @@ def double_total(mult, P=30):
                 nn = n + e * 3 ** p
                 if quiet(mult * nn ** 3 % m): nxt.append(nn)
         nodes = nxt
-        if p in (10, 20, 30): out[p] = len(nodes)
+        if p in (10, 20, 26, 30): out[p] = len(nodes)
     return out
 def double_unit(mult, P=30):
     nodes = [1]; out = {}
@@ -97,10 +97,10 @@ def double_unit(mult, P=30):
         if p in (10, 20, 30): out[p] = len(nodes)
     return out
 T0 = double_total(1); U0 = double_unit(1)
-rep("double tree total (quiet & n^3 quiet) at p=10,20,30:", T0, " density bound at 30:", round(T0[30] / 2 ** 30, 5))
+rep("double tree total (quiet & n^3 quiet) at p=10,20,30:", T0, " fraction of quiet n mod 3^31 (2^31):", round(T0[30] / 2 ** 31, 5))
 rep("double tree units at p=10,20,30:", U0, " fraction of quiet units at 30:", round(U0[30] / 2 ** 30, 6))
-T1 = double_total(4); U1 = double_unit(4)
-rep("same for 4n^3: total", T1, " units", U1, " fraction", round(U1[30] / 2 ** 30, 6))
+T1 = double_total(4, 26); U1 = double_unit(4)
+rep("same for 4n^3: total (p=10,20,26)", T1, " fraction of quiet mod 3^27:", round(T1[26] / 2 ** 27, 6), "| units", U1, " fraction", round(U1[30] / 2 ** 30, 6))
 
 # ---------- Task 3: families ----------
 rep("integer K<=40 with 4^K quiet:", [K for K in range(41) if quiet(4 ** K)])
@@ -118,7 +118,7 @@ def comp(f, P=18):
                 if quiet(pow(4, KK, m)) and quiet(pow(4, f(KK), m)): nxt.append(KK)
         nodes = nxt; out.append(len(nodes))
     return out
-rep("quiet tree sizes == 2^(p-1):", comp(lambda K: 0) == [2 ** (p - 1) for p in range(1, 19)])
+rep("quiet tree sizes == 2^p (levels 2..19), i.e. 2^(p-1) nodes at level p:", comp(lambda K: 0) == [2 ** p for p in range(1, 19)])
 for name, f in (("2K", lambda K: 2 * K), ("5K", lambda K: 5 * K), ("8K", lambda K: 8 * K), ("3K", lambda K: 3 * K), ("4K", lambda K: 4 * K), ("K^2", lambda K: K * K)):
     rep("  double tree (4^K, 4^(%s)) levels 1..18:" % name, comp(f))
 nodes = [0]

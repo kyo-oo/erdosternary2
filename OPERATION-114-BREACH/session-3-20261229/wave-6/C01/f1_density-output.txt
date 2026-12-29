@@ -1,0 +1,2 @@
+units (quiet & 4n^3 quiet) p=10,20,31: {10: 140, 20: 4827, 31: 215198}  fraction of quiet units mod 3^32: 0.0001 t 2
+total (quiet & 4n^3 quiet) p=10,20,26: {10: 732, 20: 100535, 26: 1701798}  fraction of quiet mod 3^27: 0.012679 t 10

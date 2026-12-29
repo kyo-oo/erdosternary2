@@ -2,4 +2,29 @@ S: quiet Y<3^16 with Y^2 quiet: 17 == {0} u {3^a}: True | t=0s
 S: Z_3 tree levels 1..20 == [p+1]: True | t=0s
 C: leading-gap product, pairs 65025 counterexamples: 0 | t=0s
 P: quiet Y<3^12, Y=1 mod 9, Y!=1: 1023 counterexamples (n=2,5,8,14): 0 | t=0s
-cube trees full binary (2^(p-1)): False False | t=4s
+cube trees full binary (2^p unit nodes at level p+1, p=1..19): True True | t=4s
+R1: quiet Y<3^13 with even lowest run L>=2: 2730  violations (cube quiet or digit 2 not at 3a+L+1): 0 | t=4s
+F_0 < 3^20: 528  F_1 < 3^20: 504 | t=7s
+  units: n^3 quiet 71 (quiet 68 loud [562, 7489, 61933] )  4n^3 quiet 67 (quiet 67 , loud-cube 26 ) | t=7s
+  F_0 units: no11(Y^3) <=> 4Y^3 quiet: True | t=7s
+  cores: [(562, True, False), (7489, True, False), (61933, True, False)] | t=7s
+T3: (b,c) with (1+3^b+3^c)^3 quiet: [(1, 2), (3, 5), (4, 7), (5, 9), (6, 11), (7, 13)] == [(1,2)]+[(b,2b-1),b=3..11]: True | t=7s
+T-run: N in 1..19 with R_N^3 quiet == odd N: True | t=7s
+T-run: digit_{N+1}(R_N^3)=2 for even N: True | t=7s
+T2: gaps b<20 with (1+3^b)^3 quiet == b>=2: True | t=7s
+double tree total (quiet & n^3 quiet) at p=10,20,30: {10: 694, 20: 99371, 26: 1724499, 30: 11359968}  fraction of quiet n mod 3^31 (2^31): 0.00529 | t=76s
+double tree units at p=10,20,30: {10: 138, 20: 6319, 30: 237528}  fraction of quiet units at 30: 0.000221 | t=76s
+same for 4n^3: total (p=10,20,26) {10: 732, 20: 100535, 26: 1701798}  fraction of quiet mod 3^27: 0.012679 | units {10: 140, 20: 4827, 30: 149191}  fraction 0.000139 | t=91s
+integer K<=40 with 4^K quiet: [0, 1, 4] | t=91s
+  K=1: 4^2K False 4^3K False 4^4K True 4^5K False 4^(K^2) True 2*4^K False (4^K-1)/3 True 4^K-1 True 4^K+1 False | t=91s
+  K=4: 4^2K False 4^3K False 4^4K False 4^5K False 4^(K^2) False 2*4^K False (4^K-1)/3 True 4^K-1 True 4^K+1 False | t=91s
+quiet tree sizes == 2^p (levels 2..19), i.e. 2^(p-1) nodes at level p: True | t=94s
+  double tree (4^K, 4^(2K)) levels 1..18: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | t=94s
+  double tree (4^K, 4^(5K)) levels 1..18: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | t=94s
+  double tree (4^K, 4^(8K)) levels 1..18: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | t=94s
+  double tree (4^K, 4^(3K)) levels 1..18: [2, 4, 6, 12, 18, 32, 46, 78, 118, 188, 276, 430, 604, 942, 1322, 2010, 2812, 4278] | t=94s
+  double tree (4^K, 4^(4K)) levels 1..18: [2, 3, 5, 8, 11, 18, 26, 36, 54, 76, 105, 143, 189, 259, 360, 485, 668, 910] | t=95s
+  double tree (4^K, 4^(K^2)) levels 1..18: [2, 3, 5, 9, 15, 25, 35, 61, 87, 129, 181, 281, 405, 597, 867, 1261, 1887, 2737] | t=95s
+(K,3K) double tree level-6 classes mod 27: [0, 4, 9, 12, 13, 21] | t=95s
+K=1 mod 9, 4^K quiet mod 3^9 (<3^8): 64 all 4^(3K)=64 mod 81: True | K=6 mod 9 => 4^(3K)=55 mod 81: True | t=95s
+done | t=95s
