@@ -1,0 +1,5 @@
+NMAX = 40000
+exponents n with 2^n having no ternary digit 2: [0, 2, 8]
+ternary expansions: [(0, '1'), (2, '11'), (8, '100111')]
+exponents n with 4^n having no ternary digit 2: [0, 1, 4]
+ternary expansions: [(0, '1'), (1, '11'), (4, '100111')]

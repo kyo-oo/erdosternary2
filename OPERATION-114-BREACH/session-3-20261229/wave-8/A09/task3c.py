@@ -81,16 +81,24 @@ for (s, a) in [(1, 0), (1, 1), (2, 1), (3, 2)]:
     out.append("s=%d a=%d R=%d: c mod 3^R with Y(c) quiet: %d (expect 2^R=%d); units among them: %d (expect 2^(R-1)=%d)" % (
         s, a, R, tot, 2 ** R, uni, 2 ** (R - 1)))
 
-# (4) carry reconstruction identity: gamma_p == (c_p - sum_k floor(A_k/3^p)) mod 3^(P-p)   (c_p = floor(E/3^p))
+# (4) carry reconstruction identity: gamma_p == floor(sum_k A_k / 3^p) - sum_k floor(A_k/3^p)   (unreduced, exact)
+#     and gamma_p == (c_p - sum_k floor(A_k/3^p)) mod 3^(P-p) whenever gamma_p < 3^(P-p)
 bad = 0
+bad_r = 0
+tests_r = 0
 for (K, s, a, j) in random.sample(ch, 200):
     A = terms(s, a, j, P)
     E = E_of(A, len(A) - 1, P)
     gamma, delta, gen, dg = carry_stream(A, P)
+    S = sum(A)
     for p in range(P):
-        if gamma[p] != (E // 3 ** p - sum(x // 3 ** p for x in A)) % 3 ** (P - p):
+        if gamma[p] != S // 3 ** p - sum(x // 3 ** p for x in A):
             bad += 1
-out.append("identity gamma_p = (c_p - sum_k floor(A_k/3^p)) mod 3^(60-p) on 200 charts x 60 positions: %d mismatches" % bad)
+        if gamma[p] < 3 ** (P - p):
+            tests_r += 1
+            if gamma[p] != (E // 3 ** p - sum(x // 3 ** p for x in A)) % 3 ** (P - p):
+                bad_r += 1
+out.append("reconstruction: gamma_p = floor(sum A_k/3^p) - sum floor(A_k/3^p): %d mismatches / 12000; reduced form gamma_p=(c_p-sum floor(A_k/3^p)) mod 3^(60-p): %d mismatches / %d (tested where gamma_p < 3^(60-p))" % (bad, bad_r, tests_r))
 with open(os.path.join(SEAT, 'task3c.txt'), 'w') as f:
     f.write("\n".join(out) + "\n")
 print("\n".join(out))
