@@ -1,0 +1,69 @@
+Roof lemma identity 4Y = (4A + C_c) 3^c + (4B mod 3^c), C_c in {0,1,2,3}: checks 1085 (K = 1..40, all cuts), failures 0
+
+Per K: cuts c for which the bottom window (4^K mod 3^c) is quiet, and cuts for which the top window
+(4^K // 3^c) is quiet.  Both quiet <=> 4^K quiet.  Also the carry C_c at the cut just above the first 2.
+K | roof | bottom-quiet cuts | top-quiet cuts | both | C_c at c = first2+1 | longest quiet top window (digits)
+1 | 2 | 0..2 | 0..2 | [0, 1, 2] | None | 0
+2 | 3 | 0..1 | 2..3 | [] | 1 | 0
+3 | 4 | 0..3 | 4..4 | [] | 0 | 0
+4 | 6 | 0..6 | 0..6 | [0, 1, 2, 3, 4, 5, 6] | None | 0
+5 | 7 | 0..1 | 3..7 | [] | 1 | 0
+6 | 8 | 0..2 | 7..8 | [] | 3 | 0
+7 | 9 | 0..2 | 9..9 | [] | 2 | 0
+8 | 11 | 0..1 | 8..11 | [] | 1 | 0
+9 | 12 | 0..4 | 8..12 | [] | 2 | 0
+10 | 13 | 0..7 | 12..13 | [] | 3 | 0
+11 | 14 | 0..1 | 14..14 | [] | 1 | 0
+12 | 16 | 0..10 | 11..16 | [] | 2 | 0
+13 | 17 | 0..10 | 15..17 | [] | 2 | 0
+14 | 18 | 0..1 | 18..18 | [] | 1 | 0
+15 | 19 | 0..2 | 19..19 | [] | 3 | 0
+16 | 21 | 0..2 | 19..21 | [] | 2 | 0
+17 | 22 | 0..1 | 20..22 | [] | 1 | 0
+18 | 23 | 0..3 | 23..23 | [] | 1 | 0
+19 | 24 | 0..3 | 24..24 | [] | 2 | 0
+20 | 26 | 0..1 | 24..26 | [] | 1 | 0
+21 | 27 | 0..4 | 26..27 | [] | 3 | 0
+22 | 28 | 0..3 | 28..28 | [] | 1 | 0
+23 | 30 | 0..1 | 26..30 | [] | 1 | 0
+24 | 31 | 0..2 | 27..31 | [] | 3 | 0
+25 | 32 | 0..2 | 31..32 | [] | 2 | 0
+26 | 33 | 0..1 | 33..33 | [] | 1 | 0
+27 | 35 | 0..5 | 32..35 | [] | 0 | 0
+28 | 36 | 0..7 | 33..36 | [] | 0 | 0
+29 | 37 | 0..1 | 36..37 | [] | 1 | 0
+30 | 38 | 0..3 | 38..38 | [] | 0 | 0
+31 | 40 | 0..6 | 36..40 | [] | 3 | 0
+32 | 41 | 0..1 | 37..41 | [] | 1 | 0
+33 | 42 | 0..2 | 42..42 | [] | 3 | 0
+34 | 43 | 0..2 | 43..43 | [] | 2 | 0
+35 | 45 | 0..1 | 42..45 | [] | 1 | 0
+36 | 46 | 0..11 | 44..46 | [] | 2 | 0
+37 | 47 | 0..6 | 47..47 | [] | 1 | 0
+38 | 48 | 0..1 | 48..48 | [] | 1 | 0
+39 | 50 | 0..5 | 48..50 | [] | 3 | 0
+40 | 51 | 0..9 | 50..51 | [] | 1 | 0
+
+Survivor tree of exponents: classes K mod 3^(P-1) with 4^K quiet below column P (row P).
+P | modulus 3^(P-1) | #survivors | = 2^(P-1)? | 21 survivor? | 63 survivor?
+1 | 1 | 1 | True | n/a | n/a
+2 | 3 | 2 | True | n/a | n/a
+3 | 9 | 4 | True | n/a | n/a
+4 | 27 | 8 | True | True | n/a
+5 | 81 | 16 | True | False | True
+6 | 243 | 32 | True | False | True
+7 | 729 | 64 | True | False | True
+8 | 2187 | 128 | True | False | True
+9 | 6561 | 256 | True | False | True
+10 | 19683 | 512 | True | False | True
+11 | 59049 | 1024 | True | False | False
+lifted tree == direct definition for P = 1..9: True
+
+Where do K = 21 and K = 63 die?  first2(4^21) = 4, first2(4^63) = 10 ;  4^21 mod 3^5 = 21101_3, 4^63 mod 3^5 = 11001_3
+
+Residues newly forbidden at row P (survive below column P-1 but not below column P), for P = 2..6:
+  P=2: 1 residues mod 3: [2]
+  P=3: 2 residues mod 9: [6, 7]
+  P=4: 4 residues mod 27: [3, 18, 19, 22]
+  P=5: 8 residues mod 81: [9, 21, 54, 55, 58, 64, 66, 67]
+  P=6: 16 residues mod 243: [27, 39, 48, 85, 91, 112, 117, 118, 156, 162, 163, 174, 175, 190, 202, 225]

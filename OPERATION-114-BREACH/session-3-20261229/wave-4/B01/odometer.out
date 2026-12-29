@@ -1,0 +1,2 @@
+K -> K + t 3^(P-1): columns 0..P-1 unchanged and column P advances by t : 6300 / 6300
+SEAT-COMMON literal (columns 0..P-2 unchanged, column P-1 advances by t), P>=2 : 1800 / 5400

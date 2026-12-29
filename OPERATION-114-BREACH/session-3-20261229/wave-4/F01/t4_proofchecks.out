@@ -1,0 +1,19 @@
+(i) x(4^h), quiet input words {0,1}, quiet output: reachable states / persistent states / a shortest periodic absorber
+   h= 1 n=       4 reachable     2 persistent     2 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 2 n=      16 reachable     5 persistent     5 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 3 n=      64 reachable    14 persistent    14 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 4 n=     256 reachable    35 persistent    35 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 5 n=    1024 reachable    77 persistent    77 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 6 n=    4096 reachable   181 persistent   181 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 7 n=   16384 reachable   442 persistent   442 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 8 n=   65536 reachable  1079 persistent  1079 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h= 9 n=  262144 reachable  2531 persistent  2531 shortest periodic absorber: length 1 from carry 0 with input word 0
+   h=10 n= 1048576 reachable  6089 persistent  6089 shortest periodic absorber: length 1 from carry 0 with input word 0
+(ii) brute force: Y in [0, 3^L) with Y, 4Y, 16Y all quiet -> list (expect only Y = 0)
+    L=8: Y with Y,4Y,16Y quiet: [0] ; #(Y quiet & 4Y quiet) = 55
+    L=10: Y with Y,4Y,16Y quiet: [0] ; #(Y quiet & 4Y quiet) = 144
+    L=12: Y with Y,4Y,16Y quiet: [0] ; #(Y quiet & 4Y quiet) = 377
+(iii) for quiet Y < 3^L:  4Y quiet <=> Y has no factor '11'
+    for all X = 4Y with Y < 3^L:   (X quiet & X/4 quiet)  <=>  (X quiet & all 1-runs of X even)
+    L=9: quiet Y tested 512 ; violations of '4Y quiet <=> no 11': 0 ; violations of the run-parity equivalence: 0
+    L=11: quiet Y tested 2048 ; violations of '4Y quiet <=> no 11': 0 ; violations of the run-parity equivalence: 0

@@ -1,0 +1,2 @@
+K<=1e6: admissible pairs 41766  violations of separation 0  min gap 2 []
+admissible scales per K: {0: 220837, 1: 737397, 2: 41766}  max 2  (bound floor(log2(log3(1e6)+1))+1 = 4 )

@@ -1,0 +1,35 @@
+== (C) cardinal identity ==
+  j=1: d(j)=1, v2(3^(2^j)-1)=3 (want 3), d odd=True
+  j=2: d(j)=5, v2(3^(2^j)-1)=4 (want 4), d odd=True
+  j=3: d(j)=205, v2(3^(2^j)-1)=5 (want 5), d odd=True
+  j=4: d(j)=672605, v2(3^(2^j)-1)=6 (want 6), d odd=True
+  j=5: d(j)=14476720225405, v2(3^(2^j)-1)=7 (want 7), d odd=True
+  j=6: d(j)=13412827423017626893194723005, v2(3^(2^j)-1)=8 (want 8), d odd=True
+  (C) exact valuation j+2 and d(j) odd unit: j=1..12 failures = 0
+  j=0: 3^1-1=2, 2^2=4 does not divide 2 -> d(0)=1/2 not an integer; v2=1 != 0+2
+== (C) quadratic lift d(j+1) = d(j) + 2^(j+1) d(j)^2 ==
+  failures j=1..11: 0
+  d mod 2^16 = 47677,  d mod 2^32 = 3366238781,  d mod 2^64 = 12299856942547122749
+  d(j) mod 2^16 for j=1..8: [1, 5, 205, 17245, 15485, 32445, 17213, 52285]
+  exact d(j) mod 2^64 for j=1..8 vs recurrence: [True, True, True, True, True, True, True, True]
+  d(j) = d mod 2^(j+1): failures j=1..63 = 0;  exactness (d(j)-d NOT div by 2^(j+2)), j=1..62 non-exact cases: 0
+  d(63) = d(64) = d mod 2^64 : True
+  stable values d mod 2^k (k=1..16), each equal to d(k-1) mod 2^k: [1, 1, 5, 13, 29, 61, 61, 61, 61, 573, 573, 2621, 6717, 14909, 14909, 47677]
+  d(k-1) mod 2^k for k=1..16:                                      [1, 1, 5, 13, 29, 61, 61, 61, 61, 573, 573, 2621, 6717, 14909, 14909, 47677]
+
+== (N) v3(4^n - 1) = 1 + v3(n) ==
+  n = 1..5000 failures: 0
+  Q_s(u) integral: s=0..4, u=0..30 -> 155 cases, failures 0
+== (N) 3-adic limit: Q_s(u) = u u* + 3^(s+1) R_s(u),  R_s(u) = (u u*)^2/2 mod 3^s ==
+  s=1..5, u=1..50: 250 cases; failures of 'Q_s(u)=u u* mod 3^(s+1)' or '= u u* + 3^(s+1)(u u*)^2/2 mod 3^(2s+1)': 0; reference-mismatch: 0
+  s=3,u=7: v3(Q-(u u*)) = 4, v3(Q-[+k=2]) = 7, v3(Q-[+k=3]) = 11  (predicted (s+1)(k-1)-v3(k!) for the first omitted term k: 4, 7, 11)
+
+== (R) Q_s(1+3m) = c_s + 3 * 4^(3^s) * Q_(s+1)(m) ==
+  s=0..6, m=0..50: 357 cases, failures 0
+  generalised Q_s(1+3^k m) = c_s + 3^k 4^(3^s) Q_(s+k)(m): s=0..4,k=1..3,m=0..20 -> 315 cases, failures 0
+  c_s = u* mod 3^(s+1), s=1..6: failures 0;  c_1..c_4 = [7, 9709, 222399981598543, 24057640120673299065081231814259802792690247621]
+
+== d = log(3)/4 = log(9)/8 in Z_2 ==
+  d mod 2^16 = 47677 = 1011101000111101 (MSB first); LSB-first digits 0..15: [1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1]
+  LSB-first digits 16..31: [0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1]
+  check: sum d_i 2^i mod 2^32 = 3366238781 == d mod 2^32: 3366238781

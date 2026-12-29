@@ -1,0 +1,31 @@
+== (h) survivors mod 3^(P-1) number 2^(P-1); a killed class rho has first 2 at a position depending only on rho ==
+  P=2: survivors 2 (want 2);  killed classes 1;  position depends only on class: True;  histogram (position: #classes) {1: 1}
+  P=3: survivors 4 (want 4);  killed classes 5;  position depends only on class: True;  histogram (position: #classes) {1: 3, 2: 2}
+  P=4: survivors 8 (want 8);  killed classes 19;  position depends only on class: True;  histogram (position: #classes) {1: 9, 2: 6, 3: 4}
+  P=5: survivors 16 (want 16);  killed classes 65;  position depends only on class: True;  histogram (position: #classes) {1: 27, 2: 18, 3: 12, 4: 8}
+  P=6: survivors 32 (want 32);  killed classes 211;  position depends only on class: True;  histogram (position: #classes) {1: 81, 2: 54, 3: 36, 4: 24, 5: 16}
+  P=7: survivors 64 (want 64);  killed classes 665;  position depends only on class: True;  histogram (position: #classes) {1: 243, 2: 162, 3: 108, 4: 72, 5: 48, 6: 32}
+  P=8: survivors 128 (want 128);  killed classes 2059;  position depends only on class: True;  histogram (position: #classes) {1: 729, 2: 486, 3: 324, 4: 216, 5: 144, 6: 96, 7: 64}
+  P=9: survivors 256 (want 256);  killed classes 6305;  position depends only on class: True;  histogram (position: #classes) {1: 2187, 2: 1458, 3: 972, 4: 648, 5: 432, 6: 288, 7: 192, 8: 128}
+
+== (i) smallest quiet n = 1 (mod 3) with v2(n) = a, its ternary length L, versus Postulate II bound n >= 3^(a-3) ==
+  a= 0: least n = 1, L = 1 ternary digits,  n = 1_3,  n >= 3^(a-3) = 0: True;  n / 3^(a-3) ~ inf
+  a= 1: least n = 10, L = 3 ternary digits,  n = 101_3,  n >= 3^(a-3) = 0: True;  n / 3^(a-3) ~ inf
+  a= 2: least n = 4, L = 2 ternary digits,  n = 11_3,  n >= 3^(a-3) = 0: True;  n / 3^(a-3) ~ inf
+  a= 3: least n = 40, L = 4 ternary digits,  n = 1111_3,  n >= 3^(a-3) = 1: True;  n / 3^(a-3) ~ 40
+  a= 4: least n = 112, L = 5 ternary digits,  n = 11011_3,  n >= 3^(a-3) = 3: True;  n / 3^(a-3) ~ 37.3
+  a= 5: least n = 352, L = 6 ternary digits,  n = 111001_3,  n >= 3^(a-3) = 9: True;  n / 3^(a-3) ~ 39.1
+  a= 6: least n = 6592, L = 9 ternary digits,  n = 100001011_3,  n >= 3^(a-3) = 27: True;  n / 3^(a-3) ~ 244
+  a= 7: least n = 2944, L = 8 ternary digits,  n = 11001001_3,  n >= 3^(a-3) = 81: True;  n / 3^(a-3) ~ 36.3
+  a= 8: least n = 256, L = 6 ternary digits,  n = 100111_3,  n >= 3^(a-3) = 243: True;  n / 3^(a-3) ~ 1.05
+  a= 9: least n = 186880, L = 12 ternary digits,  n = 100111100111_3,  n >= 3^(a-3) = 729: True;  n / 3^(a-3) ~ 256
+  a=10: least n = 68608, L = 11 ternary digits,  n = 10111010001_3,  n >= 3^(a-3) = 2187: True;  n / 3^(a-3) ~ 31.4
+  a=11: least n = 256000, L = 12 ternary digits,  n = 111000011111_3,  n >= 3^(a-3) = 6561: True;  n / 3^(a-3) ~ 39
+  a=12: least n = 19394560, L = 16 ternary digits,  n = 1100111100100001_3,  n >= 3^(a-3) = 19683: True;  n / 3^(a-3) ~ 985
+  a=13: least n = 19849216, L = 16 ternary digits,  n = 1101100110000011_3,  n >= 3^(a-3) = 59049: True;  n / 3^(a-3) ~ 336
+  a=14: least n = 58998784, L = 17 ternary digits,  n = 11010000110010011_3,  n >= 3^(a-3) = 177147: True;  n / 3^(a-3) ~ 333
+  a=15: least n = 16678912, L = 16 ternary digits,  n = 1011101101011111_3,  n >= 3^(a-3) = 531441: True;  n / 3^(a-3) ~ 31.4
+  a=16: least n = 5570560, L = 15 ternary digits,  n = 101111000101001_3,  n >= 3^(a-3) = 1594323: True;  n / 3^(a-3) ~ 3.49
+P=3..8, K=0..29, t in (1,2,4): 540 cases
+  lift by t*3^(P-2): columns 0..P-2 fixed, column P-1 -> +t (mod 3): failures 0
+  lift by t*3^(P-1): columns 0..P-1 all fixed: failures 0

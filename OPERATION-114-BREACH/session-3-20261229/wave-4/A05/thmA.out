@@ -1,0 +1,13 @@
+(1) s=1 a=0: all 27 digit vectors, zone rows=27, two-term vs full-order mismatches=0; max run=1 (zone length 1); #c attaining=6; of which with quiet low rows 0..s: 2
+(1) s=1 a=1: all 27 digit vectors, zone rows=27, two-term vs full-order mismatches=0; max run=1 (zone length 1); #c attaining=6; of which with quiet low rows 0..s: 2
+(1) s=2 a=0: all 243 digit vectors, zone rows=486, two-term vs full-order mismatches=0; max run=2 (zone length 2); #c attaining=12; of which with quiet low rows 0..s: 2
+(1) s=2 a=1: all 243 digit vectors, zone rows=486, two-term vs full-order mismatches=0; max run=2 (zone length 2); #c attaining=12; of which with quiet low rows 0..s: 2
+(1) s=2 a=2: all 243 digit vectors, zone rows=486, two-term vs full-order mismatches=0; max run=2 (zone length 2); #c attaining=12; of which with quiet low rows 0..s: 4
+(1) s=3 a=0: all 2187 digit vectors, zone rows=6561, two-term vs full-order mismatches=0; max run=3 (zone length 3); #c attaining=24; of which with quiet low rows 0..s: 2
+(1) s=3 a=1: all 2187 digit vectors, zone rows=6561, two-term vs full-order mismatches=0; max run=3 (zone length 3); #c attaining=24; of which with quiet low rows 0..s: 4
+(1) s=3 a=2: all 2187 digit vectors, zone rows=6561, two-term vs full-order mismatches=0; max run=3 (zone length 3); #c attaining=24; of which with quiet low rows 0..s: 4
+(1) s=3 a=3: all 2187 digit vectors, zone rows=6561, two-term vs full-order mismatches=0; max run=3 (zone length 3); #c attaining=24; of which with quiet low rows 0..s: 2
+(1) s=4 a=0: all 19683 digit vectors, zone rows=78732, two-term vs full-order mismatches=0; max run=4 (zone length 4); #c attaining=48; of which with quiet low rows 0..s: 2
+(1) s=4 a=1: all 19683 digit vectors, zone rows=78732, two-term vs full-order mismatches=0; max run=4 (zone length 4); #c attaining=48; of which with quiet low rows 0..s: 8
+(1) s=4 a=2: all 19683 digit vectors, zone rows=78732, two-term vs full-order mismatches=0; max run=4 (zone length 4); #c attaining=48; of which with quiet low rows 0..s: 4
+(1) s=4 a=3: all 19683 digit vectors, zone rows=78732, two-term vs full-order mismatches=0; max run=4 (zone length 4); #c attaining=48; of which with quiet low rows 0..s: 2

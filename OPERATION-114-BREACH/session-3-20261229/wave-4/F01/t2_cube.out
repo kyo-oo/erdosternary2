@@ -1,0 +1,74 @@
+(A) column-sum recurrence (with brute-force c_n) matches digits: 2589/2589 ;  quotient-carry recurrence: 2589/2589
+(B) carry alone is not a Markov state. Counterexamples (eps, p, Y_p, Y'_p, C_p, d_p -> next digit z, z'):
+    eps=0 p=1  Y_p=0  Y'_p=1  C_p=0  d_p=1  ->  z=0 vs z'=1
+    eps=0 p=1  Y_p=0  Y'_p=1  C_p=0  d_p=2  ->  z=0 vs z'=2
+    eps=0 p=2  Y_p=0  Y'_p=1  C_p=0  d_p=1  ->  z=0 vs z'=1
+    eps=0 p=2  Y_p=0  Y'_p=1  C_p=0  d_p=2  ->  z=0 vs z'=2
+    eps=0 p=2  Y_p=0  Y'_p=2  C_p=0  d_p=1  ->  z=0 vs z'=1
+    eps=0 p=2  Y_p=0  Y'_p=2  C_p=0  d_p=2  ->  z=0 vs z'=2
+    total (eps, p, Y_p, Y'_p, d_p) with equal full carry C_p and equal next digit but different next output: 14
+(C) #distinct values of the pair (f Y_p^3 // 3^p, f (Y_p + 3^p)^3 // 3^p) over prefixes  (must equal #prefixes)
+    eps=0 p=1: all prefixes 3 distinct of 3 ; quiet unit prefixes 1 distinct of 1 ; (single tail only: 2 distinct)
+    eps=0 p=2: all prefixes 9 distinct of 9 ; quiet unit prefixes 2 distinct of 2 ; (single tail only: 7 distinct)
+    eps=0 p=3: all prefixes 27 distinct of 27 ; quiet unit prefixes 4 distinct of 4 ; (single tail only: 25 distinct)
+    eps=0 p=4: all prefixes 81 distinct of 81 ; quiet unit prefixes 8 distinct of 8 ; (single tail only: 77 distinct)
+    eps=0 p=5: all prefixes 243 distinct of 243 ; quiet unit prefixes 16 distinct of 16 ; (single tail only: 237 distinct)
+    eps=0 p=6: all prefixes 729 distinct of 729 ; quiet unit prefixes 32 distinct of 32 ; (single tail only: 718 distinct)
+    eps=0 p=7: all prefixes 2187 distinct of 2187 ; quiet unit prefixes 64 distinct of 64 ; (single tail only: 2169 distinct)
+    eps=0 p=8: all prefixes 6561 distinct of 6561 ; quiet unit prefixes 128 distinct of 128 ; (single tail only: 6529 distinct)
+    eps=1 p=1: all prefixes 3 distinct of 3 ; quiet unit prefixes 1 distinct of 1 ; (single tail only: 3 distinct)
+    eps=1 p=2: all prefixes 9 distinct of 9 ; quiet unit prefixes 2 distinct of 2 ; (single tail only: 8 distinct)
+    eps=1 p=3: all prefixes 27 distinct of 27 ; quiet unit prefixes 4 distinct of 4 ; (single tail only: 26 distinct)
+    eps=1 p=4: all prefixes 81 distinct of 81 ; quiet unit prefixes 8 distinct of 8 ; (single tail only: 79 distinct)
+    eps=1 p=5: all prefixes 243 distinct of 243 ; quiet unit prefixes 16 distinct of 16 ; (single tail only: 240 distinct)
+    eps=1 p=6: all prefixes 729 distinct of 729 ; quiet unit prefixes 32 distinct of 32 ; (single tail only: 723 distinct)
+    eps=1 p=7: all prefixes 2187 distinct of 2187 ; quiet unit prefixes 64 distinct of 64 ; (single tail only: 2178 distinct)
+    eps=1 p=8: all prefixes 6561 distinct of 6561 ; quiet unit prefixes 128 distinct of 128 ; (single tail only: 6545 distinct)
+(D1) window (C_p mod 3^w, Y_p mod 3^(w-1)) determines the next w digits, p >= w-1:
+    eps=0 w=1: within-group comparisons 4768, disagreements 0
+    eps=0 w=2: within-group comparisons 6212, disagreements 0
+    eps=0 w=3: within-group comparisons 5448, disagreements 0
+    eps=0 w=4: within-group comparisons 4196, disagreements 0
+    eps=0 w=5: within-group comparisons 2756, disagreements 0
+    eps=1 w=1: within-group comparisons 4768, disagreements 0
+    eps=1 w=2: within-group comparisons 6200, disagreements 0
+    eps=1 w=3: within-group comparisons 5412, disagreements 0
+    eps=1 w=4: within-group comparisons 4164, disagreements 0
+    eps=1 w=5: within-group comparisons 2664, disagreements 0
+(D2a) negative control: window (C_p mod 3^(w-1), Y_p mod 3^(w-1)) does NOT determine w digits:
+    eps=0 w=2: within-group comparisons 6292, disagreements 1532 (expected > 0)
+    eps=0 w=3: within-group comparisons 5816, disagreements 1420 (expected > 0)
+    eps=0 w=4: within-group comparisons 4332, disagreements 332 (expected > 0)
+    eps=1 w=2: within-group comparisons 6292, disagreements 1796 (expected > 0)
+    eps=1 w=3: within-group comparisons 5808, disagreements 1360 (expected > 0)
+    eps=1 w=4: within-group comparisons 4332, disagreements 328 (expected > 0)
+(D2b) negative control: window (C_p mod 3^w, Y_p mod 3^(w-2)) does NOT determine w digits (w >= 3):
+    eps=0 w=3: within-group comparisons 5780, disagreements 528 (expected > 0)
+    eps=0 w=4: within-group comparisons 4344, disagreements 109 (expected > 0)
+    eps=0 w=5: within-group comparisons 2772, disagreements 21 (expected > 0)
+    eps=1 w=3: within-group comparisons 5792, disagreements 352 (expected > 0)
+    eps=1 w=4: within-group comparisons 4376, disagreements 81 (expected > 0)
+    eps=1 w=5: within-group comparisons 2792, disagreements 19 (expected > 0)
+(D2c) window (C_p mod 3^w, Y_p mod 3^(w-1)) one step too early (p = w-2) :
+    eps=0 w=2 p=1: within-group comparisons 1588, disagreements 0
+    eps=0 w=3 p=1: within-group comparisons 1588, disagreements 0
+    eps=0 w=4 p=2: within-group comparisons 1564, disagreements 0
+    eps=1 w=2 p=1: within-group comparisons 1588, disagreements 0
+    eps=1 w=3 p=1: within-group comparisons 1588, disagreements 0
+    eps=1 w=4 p=2: within-group comparisons 1564, disagreements 0
+(D3) stationary window automaton: C_{q+1} mod 3^(w+1) = (floor(C_q/3) + f (Y mod 3^(w+1))^2 d_q) mod 3^(w+1) for q >= w+1
+    eps=0 w=1: checks 3200, failures 0
+    eps=0 w=2: checks 3000, failures 0
+    eps=0 w=3: checks 2800, failures 0
+    eps=0 w=5: checks 2400, failures 0
+    eps=1 w=1: checks 3200, failures 0
+    eps=1 w=2: checks 3000, failures 0
+    eps=1 w=3: checks 2800, failures 0
+    eps=1 w=5: checks 2400, failures 0
+(D3') negative control: the same formula at q = w (one step too early) fails:
+    eps=0 w=1: checks 200, failures 77 (expected > 0)
+    eps=0 w=2: checks 200, failures 84 (expected > 0)
+    eps=0 w=3: checks 200, failures 81 (expected > 0)
+    eps=1 w=1: checks 200, failures 90 (expected > 0)
+    eps=1 w=2: checks 200, failures 89 (expected > 0)
+    eps=1 w=3: checks 200, failures 92 (expected > 0)

@@ -1,0 +1,125 @@
+h | n=4^h | quiet-input reachable carries | full-input reachable carries | [0,n/2-1] size | [0,n-1] size
+0 1 1 [0] | 1 [0] | bound 0 | bound 1
+1 4 2 [0, 1] | 4 [0, 1, 2, 3] | bound 2 | bound 4
+2 16 6 [0, 1, 2, 5, 6, 7] | 16 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] | bound 8 | bound 16
+3 64 16 [0, 1, 2, 3, 7, 8, 9, 10, 21, 22, 23, 24, 28, 29, 30, 31] | 64 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(64 total) | bound 32 | bound 64
+4 256 42 [0, 1, 3, 4, 9, 10, 11, 12, 13, 14, 28, 29] ...(42 total) | 256 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(256 total) | bound 128 | bound 256
+5 1024 102 [0, 1, 2, 4, 5, 6, 12, 13, 14, 16, 17, 18] ...(102 total) | 1024 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(1024 total) | bound 512 | bound 1024
+6 4096 240 [0, 1, 2, 5, 6, 7, 8, 16, 17, 18, 19, 22] ...(240 total) | 4096 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(4096 total) | bound 2048 | bound 4096
+7 16384 570 [0, 1, 2, 3, 7, 8, 9, 10, 11, 22, 23, 24] ...(570 total) | 16384 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(16384 total) | bound 8192 | bound 16384
+8 65536 1340 [0, 1, 3, 4, 9, 10, 11, 13, 14, 29, 30, 31] ...(1340 total) | 65536 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(65536 total) | bound 32768 | bound 65536
+9 262144 3286 [0, 1, 2, 4, 5, 6, 13, 14, 15, 17, 18, 19] ...(3286 total) | 262144 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(262144 total) | bound 131072 | bound 262144
+10 1048576 8112 [0, 1, 2, 5, 6, 7, 8, 17, 18, 19, 20, 23] ...(8112 total) | 1048576 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] ...(1048576 total) | bound 524288 | bound 1048576
+
+Invariants checked: quiet reachable max <= n/2 - 1 ; full reachable max <= n - 1 ; n itself never reachable from 0
+invariants: HOLD
+
+Is the quiet-input reachable set exactly [0, n/2-1] for h>=2?  (n/2-1 = 4^h/2 - 1)
+1 quiet reachable == [0,n/2-1]: True | count 2 of 2 | full reachable == [0,n-1]: True | count 4 of 4
+2 quiet reachable == [0,n/2-1]: False | count 6 of 8 | full reachable == [0,n-1]: True | count 16 of 16
+3 quiet reachable == [0,n/2-1]: False | count 16 of 32 | full reachable == [0,n-1]: True | count 64 of 64
+4 quiet reachable == [0,n/2-1]: False | count 42 of 128 | full reachable == [0,n-1]: True | count 256 of 256
+5 quiet reachable == [0,n/2-1]: False | count 102 of 512 | full reachable == [0,n-1]: True | count 1024 of 1024
+6 quiet reachable == [0,n/2-1]: False | count 240 of 2048 | full reachable == [0,n-1]: True | count 4096 of 4096
+7 quiet reachable == [0,n/2-1]: False | count 570 of 8192 | full reachable == [0,n-1]: True | count 16384 of 16384
+8 quiet reachable == [0,n/2-1]: False | count 1340 of 32768 | full reachable == [0,n-1]: True | count 65536 of 65536
+9 quiet reachable == [0,n/2-1]: False | count 3286 of 131072 | full reachable == [0,n-1]: True | count 262144 of 262144
+10 quiet reachable == [0,n/2-1]: False | count 8112 of 524288 | full reachable == [0,n-1]: True | count 1048576 of 1048576
+
+Quiet-output subgraph (unrestricted input), h = 1 (n = 4):
+ states: [0, 1, 2, 3]
+   C=0, d=0 -> e=0, C'=0
+   C=0, d=1 -> e=1, C'=1
+   C=1, d=0 -> e=1, C'=0
+   C=1, d=2 -> e=0, C'=3
+   C=2, d=1 -> e=0, C'=2
+   C=2, d=2 -> e=1, C'=3
+   C=3, d=0 -> e=0, C'=1
+   C=3, d=1 -> e=1, C'=2
+Quiet-output subgraph (quiet input), h = 1 (n = 4):
+ states: [0, 1]
+   C=0, d=0 -> e=0, C'=0
+   C=0, d=1 -> e=1, C'=1
+   C=1, d=0 -> e=1, C'=0
+
+Periodic absorbers (closed walks keeping the output quiet), minimal period <= 6:
+ h=1 n=4 quiet input: 31 nontrivial periodic absorbers reachable from C_0=0
+    start carry 0, input word 10, output word 11
+    start carry 1, input word 01, output word 11
+    start carry 0, input word 100, output word 110
+    start carry 0, input word 010, output word 011
+    start carry 1, input word 001, output word 101
+    start carry 0, input word 1000, output word 1100
+    start carry 0, input word 0100, output word 0110
+    start carry 0, input word 0010, output word 0011
+    ... (23 more)
+ h=1 n=4 full input: 125 nontrivial periodic absorbers reachable from C_0=0
+    start carry 2, input word 1, output word 0
+    start carry 0, input word 10, output word 11
+    start carry 1, input word 20, output word 00
+    start carry 1, input word 01, output word 11
+    start carry 2, input word 21, output word 11
+    start carry 3, input word 02, output word 00
+    start carry 3, input word 12, output word 11
+    start carry 0, input word 100, output word 110
+    ... (117 more)
+ h=2 n=16 quiet input: 10 nontrivial periodic absorbers reachable from C_0=0
+    start carry 2, input word 10, output word 00
+    start carry 6, input word 01, output word 00
+    start carry 2, input word 110, output word 011
+    start carry 6, input word 101, output word 110
+    start carry 7, input word 011, output word 101
+    start carry 2, input word 11010, output word 01100
+    start carry 2, input word 10110, output word 00011
+    start carry 6, input word 10101, output word 11000
+    ... (2 more)
+ h=2 n=16 full input: 117 nontrivial periodic absorbers reachable from C_0=0
+    start carry 8, input word 1, output word 0
+    start carry 2, input word 10, output word 00
+    start carry 4, input word 20, output word 00
+    start carry 6, input word 01, output word 00
+    start carry 10, input word 21, output word 00
+    start carry 12, input word 02, output word 00
+    start carry 14, input word 12, output word 00
+    start carry 2, input word 110, output word 011
+    ... (109 more)
+ h=3 n=64 quiet input: 11 nontrivial periodic absorbers reachable from C_0=0
+    start carry 8, input word 10, output word 00
+    start carry 24, input word 01, output word 00
+    start carry 2, input word 100, output word 011
+    start carry 7, input word 010, output word 101
+    start carry 22, input word 001, output word 110
+    start carry 0, input word 110000, output word 111001
+    start carry 1, input word 011000, output word 111100
+    start carry 3, input word 001100, output word 011110
+    ... (3 more)
+ h=3 n=64 full input: 117 nontrivial periodic absorbers reachable from C_0=0
+    start carry 32, input word 1, output word 0
+    start carry 8, input word 10, output word 00
+    start carry 16, input word 20, output word 00
+    start carry 24, input word 01, output word 00
+    start carry 40, input word 21, output word 00
+    start carry 48, input word 02, output word 00
+    start carry 56, input word 12, output word 00
+    start carry 2, input word 100, output word 011
+    ... (109 more)
+ h=4 n=256 quiet input: 17 nontrivial periodic absorbers reachable from C_0=0
+    start carry 32, input word 10, output word 00
+    start carry 96, input word 01, output word 00
+    start carry 39, input word 110, output word 101
+    start carry 98, input word 101, output word 011
+    start carry 118, input word 011, output word 110
+    start carry 0, input word 100000, output word 111001
+    start carry 1, input word 010000, output word 111100
+    start carry 3, input word 001000, output word 011110
+    ... (9 more)
+ h=4 n=256 full input: 117 nontrivial periodic absorbers reachable from C_0=0
+    start carry 128, input word 1, output word 0
+    start carry 32, input word 10, output word 00
+    start carry 64, input word 20, output word 00
+    start carry 96, input word 01, output word 00
+    start carry 160, input word 21, output word 00
+    start carry 192, input word 02, output word 00
+    start carry 224, input word 12, output word 00
+    start carry 39, input word 110, output word 101
+    ... (109 more)

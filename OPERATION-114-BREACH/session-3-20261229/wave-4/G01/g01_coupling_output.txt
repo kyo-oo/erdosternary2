@@ -1,0 +1,39 @@
+== (a) d(j) = 3^(2^j) - (2^(j+2))^(-1) mod 3^(2^j) ; ternary expansion of -1/2^(j+2) is purely periodic, period 2^j ==
+  j=1: d(j)=3^N-inv: True;  ternary digits of d(j) = 1 <= period 2^j = 2: True;  expansion of -1/2^(j+2) periodic with period 2: True;  first 2 in d(j) at position None
+  j=2: d(j)=3^N-inv: True;  ternary digits of d(j) = 2 <= period 2^j = 4: True;  expansion of -1/2^(j+2) periodic with period 4: True;  first 2 in d(j) at position 0
+  j=3: d(j)=3^N-inv: True;  ternary digits of d(j) = 5 <= period 2^j = 8: True;  expansion of -1/2^(j+2) periodic with period 8: True;  first 2 in d(j) at position 1
+  j=4: d(j)=3^N-inv: True;  ternary digits of d(j) = 13 <= period 2^j = 16: True;  expansion of -1/2^(j+2) periodic with period 16: True;  first 2 in d(j) at position 0
+  j=5: d(j)=3^N-inv: True;  ternary digits of d(j) = 28 <= period 2^j = 32: True;  expansion of -1/2^(j+2) periodic with period 32: True;  first 2 in d(j) at position 5
+  j=6: d(j)=3^N-inv: True;  ternary digits of d(j) = 59 <= period 2^j = 64: True;  expansion of -1/2^(j+2) periodic with period 64: True;  first 2 in d(j) at position 0
+  j=7: d(j)=3^N-inv: True;  ternary digits of d(j) = 123 <= period 2^j = 128: True;  expansion of -1/2^(j+2) periodic with period 128: True;  first 2 in d(j) at position 5
+  j=8: d(j)=3^N-inv: True;  ternary digits of d(j) = 250 <= period 2^j = 256: True;  expansion of -1/2^(j+2) periodic with period 256: True;  first 2 in d(j) at position 0
+  j=9: d(j)=3^N-inv: True;  ternary digits of d(j) = 506 <= period 2^j = 512: True;  expansion of -1/2^(j+2) periodic with period 512: True;  first 2 in d(j) at position 1
+
+== (b) Postulate I of the monolith (d(j) has a ternary digit 2, j>=2): first position, j = 1..16 ==
+  (j, first 2 position): [(1, None), (2, 0), (3, 1), (4, 0), (5, 5), (6, 0), (7, 5), (8, 0), (9, 1), (10, 0), (11, 2), (12, 0), (13, 2), (14, 0), (15, 1), (16, 0)]
+  even j -> position 0 (d(j) = -(-1)^j = 2 mod 3); odd j -> low two digits in {1,0},{1,1}
+
+== (c) c_s = 2^(2*3^s) - (3^(s+1))^(-1) mod 2^(2*3^s) ; binary expansion of -1/3^(s+1) purely periodic, period 2*3^s ==
+  s=0: c_s = 2^N - inv: True;  binary digits of c_s = 1 <= period 2: True;  periodic: True
+  s=1: c_s = 2^N - inv: True;  binary digits of c_s = 3 <= period 6: True;  periodic: True
+  s=2: c_s = 2^N - inv: True;  binary digits of c_s = 14 <= period 18: True;  periodic: True
+  s=3: c_s = 2^N - inv: True;  binary digits of c_s = 48 <= period 54: True;  periodic: True
+  s=4: c_s = 2^N - inv: True;  binary digits of c_s = 155 <= period 162: True;  periodic: True
+  s=5: c_s = 2^N - inv: True;  binary digits of c_s = 477 <= period 486: True;  periodic: True
+
+== (d) blindness: 4^K mod 2^N = 0 for all K with 2K >= N ==
+  N=1..40, ceil(N/2)<=K<=60: 2020 cases, failures 0
+  first2(4^K) for K=5..100 takes values [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13]  (all these K share the cardinal value 0 mod 2^40)
+
+== (e) cardinal surgery preserving the roof: X = 4^K mod 2^N, same number of ternary digits ==
+  K=10, N=10: 4^K=1048576 has 13 ternary digits, first 2 at 7, 4^K mod 2^N = 0;  quiet X' = 4^K mod 2^N with 13 digits: 3 (least 560128 = 1001110100111_3);  X'' with digit 1 equal to 2: 346 (least 531456)
+  K=20, N=24: 4^K=1099511627776 has 26 ternary digits, first 2 at 1, 4^K mod 2^N = 0;  quiet X' = 4^K mod 2^N with 26 digits: 2 (least 1144843665408 = 11001110001010100000001100_3);  X'' with digit 1 equal to 2: 33669 (least 847333294080)
+  K=30, N=40: 4^K=1152921504606846976 has 38 ternary digits, first 2 at 3, 4^K mod 2^N = 0;  quiet X' = 4^K mod 2^N with 38 digits: 2 (least 507958978869723136 = 10101101010100111010111001001001000111_3);  X'' with digit 1 equal to 2: 273021 (least 450285195946360832)
+
+== (f) 4^K mod 6^j is determined by 4^K mod 3^j once 2K >= j ==
+  j=1..8, ceil(j/2)<=K<=40: 308 cases, failures 0
+
+== (g) Postulate II: quiet n = 1 mod 3  =>  v2(n) <= log_3(n) + 3, i.e. 3^(v2(n)-3) <= n when v2(n) >= 3 ==
+  n < 3^13: quiet, n=1 mod 3, violating Postulate II: 0
+  tight cases (3^(v2-3) <= n < 3^(v2-2)): [(256, 8)]  total 1
+  consequence for powers of 4: quiet 4^K => 2K <= 2K log_3 2 + 3 => K <= 4; 4^4 = 256 = 100111_3 is quiet, v2=8, 3^5=243<=256<729

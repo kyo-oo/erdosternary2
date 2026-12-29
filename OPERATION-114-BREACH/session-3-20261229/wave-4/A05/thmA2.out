@@ -1,0 +1,25 @@
+    s=1 a=0 kind=quiet-low c_low=1 j=13 K=39 oracle zone digits=[1] low-quiet=True next-row-digit=2 OK=True
+    s=1 a=1 kind=quiet-low c_low=1 j=10 K=31 oracle zone digits=[1] low-quiet=True next-row-digit=1 OK=True
+    s=2 a=0 kind=quiet-low c_low=1 j=49 K=441 oracle zone digits=[1, 1] low-quiet=True next-row-digit=2 OK=True
+    s=2 a=1 kind=quiet-low c_low=4 j=130 K=1171 oracle zone digits=[1, 0] low-quiet=True next-row-digit=1 OK=True
+    s=2 a=2 kind=quiet-low c_low=1 j=79 K=713 oracle zone digits=[1, 0] low-quiet=True next-row-digit=1 OK=True
+    s=3 a=0 kind=quiet-low c_low=1 j=1291 K=34857 oracle zone digits=[1, 1, 1] low-quiet=True next-row-digit=0 OK=True
+    s=3 a=1 kind=quiet-low c_low=4 j=1534 K=41419 oracle zone digits=[1, 0, 0] low-quiet=True next-row-digit=0 OK=True
+    s=3 a=2 kind=quiet-low c_low=4 j=1477 K=39881 oracle zone digits=[1, 1, 1] low-quiet=True next-row-digit=0 OK=True
+    s=3 a=3 kind=quiet-low c_low=10 j=589 K=15906 oracle zone digits=[1, 1, 0] low-quiet=True next-row-digit=2 OK=True
+    s=4 a=0 kind=quiet-low c_low=1 j=15223 K=1233063 oracle zone digits=[1, 1, 1, 1] low-quiet=True next-row-digit=2 OK=True
+    s=4 a=1 kind=quiet-low c_low=13 j=1543 K=124984 oracle zone digits=[1, 0, 1, 0] low-quiet=True next-row-digit=0 OK=True
+    s=4 a=2 kind=quiet-low c_low=4 j=17110 K=1385912 oracle zone digits=[1, 1, 1, 1] low-quiet=True next-row-digit=1 OK=True
+    s=4 a=3 kind=quiet-low c_low=37 j=9040 K=732243 oracle zone digits=[1, 1, 0, 0] low-quiet=True next-row-digit=1 OK=True
+    s=5 a=0 kind=quiet-low c_low=1 j=135751 K=32987493 oracle zone digits=[1, 1, 1, 1, 1] low-quiet=True next-row-digit=0 OK=True
+    s=5 a=1 kind=quiet-low c_low=121 j=55597 K=13510072 oracle zone digits=[1, 0, 1, 1, 0] low-quiet=True next-row-digit=2 OK=True
+    s=5 a=2 kind=quiet-low c_low=4 j=44326 K=10771220 oracle zone digits=[1, 1, 1, 1, 1] low-quiet=True next-row-digit=2 OK=True
+    s=5 a=3 kind=quiet-low c_low=37 j=173308 K=42113847 oracle zone digits=[1, 1, 0, 0, 0] low-quiet=True next-row-digit=1 OK=True
+    s=5 a=4 kind=quiet-low c_low=4 j=157774 K=38339086 oracle zone digits=[1, 0, 1, 1, 0] low-quiet=True next-row-digit=2 OK=True
+    s=6 a=0 kind=quiet-low c_low=1 j=969727 K=706930983 oracle zone digits=[1, 1, 1, 1, 1, 1] low-quiet=True next-row-digit=1 OK=True
+    s=6 a=1 kind=quiet-low c_low=121 j=972679 K=709082992 oracle zone digits=[1, 0, 1, 1, 0, 1] low-quiet=True next-row-digit=0 OK=True
+    s=6 a=2 kind=quiet-low c_low=4 j=7876 K=5741606 oracle zone digits=[1, 1, 1, 1, 1, 1] low-quiet=True next-row-digit=1 OK=True
+    s=6 a=3 kind=quiet-low c_low=118 j=1045516 K=762181167 oracle zone digits=[1, 1, 0, 0, 1, 0] low-quiet=True next-row-digit=1 OK=True
+    s=6 a=4 kind=quiet-low c_low=328 j=1014673 K=739696621 oracle zone digits=[1, 0, 1, 1, 1, 0] low-quiet=True next-row-digit=0 OK=True
+    s=6 a=5 kind=quiet-low c_low=94 j=9658 K=7040687 oracle zone digits=[1, 1, 0, 1, 1, 1] low-quiet=True next-row-digit=2 OK=True
+(2) constructions verified by oracle: 701/701; with quiet low rows 0..s: 701/701; fallback used: 0; run followed by digit 2 at row 2s+1: 233/701
