@@ -23,8 +23,10 @@ arXiv:2105.06440, arXiv:1308.3133, arXiv:1508.05967) fixes the overlap exactly: 
 residue classes is a sentence in the proof of Lagarias's Theorem 1.4 and its odometer law is Saye's Lemma 3.1(iii)
 restricted to even exponents — both re-proved here in `quiet_tree.lean`, neither new; the closest published theorem
 to the target is Dimitrov–Howe, Theorem 1.2 (for x ∉ {0, 2, 8}, 2^x has a digit 2 or at least 26 ones); the
-exponential chart (Theorems I–II), the socket theorem, the separation of scales and the classifications of seats
-F02, C01 were not found in that literature. The same seat proves that the published low-end and high-end counting
+exponential chart (Theorems I–II), the socket theorem, the separation of scales, the T7/T8 classification of seat
+F02 and the classifications of seat C01 were not found in that literature; F02's T2/T3 is the explicit M = 4 instance of
+a theorem of Abram–Lagarias 2014 (Thm 3.1/3.4), which that paper does not work out. Seat I08 confirmed all five
+attributions by opening the sources independently. The same seat proves that the published low-end and high-end counting
 bounds combine as a minimum, not a product. Nothing in this delivery is a step toward a proof that the literature
 recognises; the finite checks of this operation (to 10^8) are far below the published range.
 
@@ -57,7 +59,7 @@ recognises; the finite checks of this operation (to 10^8) are far below the publ
 | A09 | exact truncation rule and first-carry law of the exponential series; the seven carry transitions compatible with quietness | — |
 | F03, F04, C03 | core-Lean ports of the digit map, the classification and the quiet-square theorem | re-compiled by Command; in the session CI |
 | E03 | literature: the target is Erdős's conjecture; verified to 2·3^45 by Saye 2022; no method known | Command opened arXiv:2202.13256 |
-| E04, I07, B03, G02 | literature overlap fixed (low-end count and odometer law are published; chart, socket, separation and classifications are not); A09 upheld; binomial chart laws proved with a clean negative on pure carry digits; Division G's charter audited (5 items undefined, 5 elementary) and the two-chart compatibility proved | attributions under review (I08) |
+| E04, I07, B03, G02 | literature overlap fixed (low-end count and odometer law are published; chart, socket, separation and classifications are not); A09 upheld; binomial chart laws proved with a clean negative on pure carry digits; Division G's charter audited (5 items undefined, 5 elementary) and the two-chart compatibility proved | attributions confirmed by I08 (5 of 5) |
 
 `quiet_tree.lean` supersedes the brute-force tables and the corpus's machine-verified laws
 "|R_P| = 2^(P−1)", the odometer law and the branching law, by proofs for all depths. None of these files implies

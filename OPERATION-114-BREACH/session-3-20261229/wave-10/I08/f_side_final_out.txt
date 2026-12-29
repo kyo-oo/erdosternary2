@@ -1,0 +1,20 @@
+level m=4 (x mod 3^5, eq. mod 3^7): 21 residues (brute force over 243)
+levels m = 5..40: 21 residues at every level (every child tested).
+x mod 3^30 with 4^x = 1+3x (mod 3^32): 21 residues; classes mod 3^29: 7
+   classes mod 3^29: [0, 1, 11438396227480, 22876792454962, 34315188682441, 45753584909923, 57191981137402]
+   0, 1, -1/2 present: True True True
+   class x0=0 : children at next level: [0]
+   class x0=1 : children at next level: [0, 1, 2]
+   class x0=11438396227480 : children at next level: []
+   class x0=22876792454962 : children at next level: []
+   class x0=34315188682441 : children at next level: [0, 1, 2]
+   class x0=45753584909923 : children at next level: []
+   class x0=57191981137402 : children at next level: []
+v_3(a_k), k=1..24: [0, 0, 0, 1, 2, 2, 3, 4, 3, 4, 5, 5, 6, 7, 7, 8, 9, 8, 9, 10, 10, 11, 12, 12]
+   g(2) mod 3^20: direct 1, series 895478086, equal False
+   g(3) mod 3^20: direct 6, series 6, equal True
+   g(5) mod 3^20: direct 112, series 1875986842, equal False
+   g(7) mod 3^20: direct 1818, series 1810089864, equal False
+   g(10) mod 3^20: direct 116505, series 1695413295, equal False
+   g(100) mod 3^20: direct 1867326021, series 635445783, equal False
+v_3(u*-1) = 1 (g'(0) unit), v_3(4u*-1) = 2 (g'(1) = (4u*-1)/3 has v_3 = 1), v_3(u*+2) = 2 (g'(-1/2) = -(u*+2)/6 has v_3 = 1)

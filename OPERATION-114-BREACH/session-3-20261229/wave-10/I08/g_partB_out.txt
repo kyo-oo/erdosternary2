@@ -1,0 +1,28 @@
+(i) operation form: K mod 3^n with 4^K quiet in columns 0..n
+   n= 1 :      2 classes (2^n =      2) OK
+   n= 2 :      4 classes (2^n =      4) OK
+   n= 3 :      8 classes (2^n =      8) OK
+   n= 4 :     16 classes (2^n =     16) OK
+   n= 5 :     32 classes (2^n =     32) OK
+   n= 6 :     64 classes (2^n =     64) OK
+   n= 7 :    128 classes (2^n =    128) OK
+   n= 8 :    256 classes (2^n =    256) OK
+   n= 9 :    512 classes (2^n =    512) OK
+   n=10 :   1024 classes (2^n =   1024) OK
+   n=11 :   2048 classes (2^n =   2048) OK
+   n=12 :   4096 classes (2^n =   4096) OK
+(i) Lagarias form (k = n+1): units u mod 3^k omitting digit 2 ; exponents n mod 2*3^(k-1) with 2^n quiet in positions 0..k-1
+   k= 1 : units     1, exponents     1 (2^(k-1) =     1), odd exponents among them: 0  OK
+   k= 2 : units     2, exponents     2 (2^(k-1) =     2), odd exponents among them: 0  OK
+   k= 3 : units     4, exponents     4 (2^(k-1) =     4), odd exponents among them: 0  OK
+   k= 4 : units     8, exponents     8 (2^(k-1) =     8), odd exponents among them: 0  OK
+   k= 5 : units    16, exponents    16 (2^(k-1) =    16), odd exponents among them: 0  OK
+   k= 6 : units    32, exponents    32 (2^(k-1) =    32), odd exponents among them: 0  OK
+   k= 7 : units    64, exponents    64 (2^(k-1) =    64), odd exponents among them: 0  OK
+   k= 8 : units   128, exponents   128 (2^(k-1) =   128), odd exponents among them: 0  OK
+   k= 9 : units   256, exponents   256 (2^(k-1) =   256), odd exponents among them: 0  OK
+   k=10 : units   512, exponents   512 (2^(k-1) =   512), odd exponents among them: 0  OK
+(ii) Saye Lemma 3.1(iii): k = 1..10, i in {0,1,2}, j = 0..200
+   6030 tests, 0 violations, first: None
+   extended (i < 3^6, j < 3^8, 200 random pairs per k): 2000 tests, 0 violations
+   operation odometer form (n=0..9, r=0..200, t=0..2): 6030 tests, 0 violations
