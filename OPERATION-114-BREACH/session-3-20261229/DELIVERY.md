@@ -5,8 +5,8 @@
 The central objective — for every K ≥ 5, the ternary expansion of 4^K contains a digit 2 — is **not proved** and
 remains an open problem. This document does not describe closure.
 
-Twelve seats ran in three waves (four at a time, the session's limit), each load-bearing number re-checked by Command,
-plus Command's own Lean work. The second session reinstalled the Lean toolchain after a sandbox reset and re-verified
+Sessions 1–2 ran twelve seats; session 3 ran a rolling program of 28 further seats, four at a time (ledger in `ROUNDS.md`), each
+load-bearing number re-checked by Command or by an adversarial seat, plus Command's own Lean work. The second session reinstalled the Lean toolchain after a sandbox reset and re-verified
 every earlier Lean file.
 
 ## 0. The problem in the literature (session 3, seat E03; sources opened by Command where marked)
@@ -33,8 +33,8 @@ recognises; the finite checks of this operation (to 10^8) are far below the publ
 | File | Content | Status |
 |---|---|---|
 | `spine.lean` | lifting-the-exponent law for base 4; Theorem I (exact spine) for all a, j, s, i; exact edge for every j; Theorem II; trap door | 52 theorems, exit 0, recompiled after the reset |
-| `quiet_tree.lean` (new) | for **every** depth n: the odometer law; exactly two of three lifts survive; exactly 2^n residue classes mod 3^n are quiet below column n + 1 | 23 theorems, exit 0 |
-| `residue_kills.lean` | depth-5..10 survivor tables and residue-class kills | 34 theorems, exit 0 |
+| `quiet_tree.lean` (re-derivation of a published result: the count is stated in the proof of Lagarias 2009 Thm 1.4, the odometer law is Saye 2022 Lemma 3.1(iii); see §0) | for **every** depth n: the odometer law; exactly two of three lifts survive; exactly 2^n residue classes mod 3^n are quiet below column n + 1 | 23 theorems, exit 0 |
+| `residue_kills.lean` | depth-5..10 survivor tables and residue-class kills (in `lean-check/`) | 30 theorems, 9 definitions, exit 0 |
 | `separation.lean` (session 3) | separation of admissible scales: `s' ≥ 2s + 1`, nesting of the decompositions, at most `1 + log₂(log₃K + 1)` scales | 13 theorems, exit 0 |
 | `f03_digits.lean` (session 3, seat F03) | digit map of multiplication by 4 for quiet inputs (no carry into any column); 4Y quiet iff the word of Y has no factor 11; **a quiet integer Y with 16Y quiet is 0**; the carry recursion for arbitrary inputs | 35 theorems, exit 0 |
 | `c03_square.lean` (session 3, seat C03) | **a quiet integer with a quiet square is 0 or a power of 3**; hence 4^(K+K) is loud whenever 4^K is quiet and K ≥ 1 | 18 new theorems (53 with the base), exit 0 |
@@ -117,8 +117,12 @@ ternary digits of n·u* in {0, 1} (D-01).
 
 ## 7. Scope against the 114-seat charter
 
-Twelve seats ran. Not run: Divisions B (16), G (10), H (8); the remaining seats of A, C, D, E, F, I, J. Divisions B
-and G rest on the GST, cardinal-worlds and Navigation objects defined in the repository's Mathlib-dependent monolith,
-which cannot be compiled in this sandbox; Division H (determinants) was not reached. Mathlib was not installed (disk).
-The four source files listed in the brief were not uploaded, so the brief's Theorems III and IV remain unaudited as Lean
-source, although Theorems I and II are now independently formalised.
+Thirty-four seat reports exist (sessions 1–3), plus Command's five. Division A: A01, A05, A09, A-SOCK. Division B: B01–B03.
+Division C: C01–C03. Division D: D-01, D02. Division E: E-LOCK, E02–E04. Division F: F-CUBE, F01–F04. Division G: G01, G02
+(G02 audited the whole charter of the division: five items undefined in the repository, five elementary). Division H: H01
+(upheld by I05). Division I: I-00 to I-08 (adversarial). Division J: J01, J02. Not run: the remaining numbered seats of each
+division; several of them are, per G02 and D02, restatements of the same question in the corpus's vocabulary. Mathlib was not
+installed in the sandbox (disk); every Mathlib build ran on GitHub Actions. The four source files listed in the brief were not
+uploaded, so the brief's Theorems III and IV remain unaudited as Lean source; Theorems I and II are independently formalised.
+The synthesis of the whole operation is seat J01's report (`reports/J01.md`); the audit of these delivery documents is
+`reports/J02.md` (41 findings; the serious ones are incorporated here).

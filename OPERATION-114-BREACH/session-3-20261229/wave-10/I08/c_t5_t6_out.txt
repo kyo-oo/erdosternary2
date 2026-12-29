@@ -1,0 +1,23 @@
+K range 5..2000
+n=  0         K=1996 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1996 later    0 earlier    0
+n=  1         K=1996 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1331 later  665 earlier    0
+n=  2 n+1=3^L K=1996 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1996 later    0 earlier    0
+n=  3 n=3     K=1996 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1996 later    0 earlier    0
+n=  4         K=1996 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1331 later  665 earlier    0
+n=  5         K=1995 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1995 later    0 earlier    0
+n=  6         K=1994 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1994 later    0 earlier    0
+n=  7         K=1993 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq  444 later  221 earlier 1328
+n=  8 n+1=3^L K=1992 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1992 later    0 earlier    0
+n=  9         K=1991 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1991 later    0 earlier    0
+n= 10         K=1990 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1327 later  663 earlier    0
+n= 11         K=1989 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1989 later    0 earlier    0
+n= 12         K=1988 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1988 later    0 earlier    0
+n= 13         K=1987 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1325 later  662 earlier    0
+n= 14         K=1986 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1986 later    0 earlier    0
+n= 15         K=1985 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1324 later  661 earlier    0
+n= 26 n+1=3^L K=1974 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1974 later    0 earlier    0
+n= 80 n+1=3^L K=1920 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1920 later    0 earlier    0
+n=242 n+1=3^L K=1758 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1758 later    0 earlier    0
+n=728 n+1=3^L K=1272 | T5 failures 0 (non-divisible/nonpositive 0, Kummer 0) | leading-term: eq 1272 later    0 earlier    0
+examples: [('earlier', 9, 7, 9, 10), ('earlier', 10, 7, 9, 10), ('earlier', 12, 7, 9, 10), ('earlier', 13, 7, 9, 10), ('earlier', 15, 7, 9, 10), ('earlier', 16, 7, 9, 10), ('earlier', 18, 7, 9, 10), ('earlier', 19, 7, 9, 10), ('earlier', 21, 7, 9, 10), ('earlier', 22, 7, 9, 10)]
+R_n sum-definition identity, K=5..200, n=0..39: 0 failures

@@ -1,0 +1,58 @@
+brute force (all residues):
+  m=0  |S_m| = 3
+  m=1  |S_m| = 6
+  m=2  |S_m| = 12
+  m=3  |S_m| = 21
+  m=4  |S_m| = 21
+Hensel tree from all residues mod 3^5 (level m=4), every child tested:
+  m= 4  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m= 5  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m= 6  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m= 7  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m= 8  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m= 9  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=10  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=11  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=12  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=13  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=14  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=15  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=16  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=17  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=18  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=19  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=20  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=21  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=22  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=23  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=24  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=25  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=26  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=27  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=28  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=28: |S_m| = 21 ; S_m == {0, 1, -1/2 mod 3^29} : False
+  m=29  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=29: |S_m| = 21 ; S_m == {0, 1, -1/2 mod 3^30} : False
+  m=30  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=30: |S_m| = 21 ; S_m == {0, 1, -1/2 mod 3^31} : False
+  m=31  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=32  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=33  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=34  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=35  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=36  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=37  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=38  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=39  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=40  |S_m| = 21  survivors (not yet exactly {0,1,-1/2})
+  m=40: |S_m| = 21 ; S_m == {0, 1, -1/2 mod 3^41} : False
+counts |S_m| for m = 4..40: [21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21]
+x mod 3^30 with 4^x = 1+3x (mod 3^31): 21  ->  [0, 1, 2026277576509488133, 4052555153018976268, 6078832729528464400, 8105110306037952535, 10131387882547440667, 12157665459056928801, 12157665459056928802, 14183943035566416934, 16210220612075905069, 18236498188585393201, 20262775765094881336, 22289053341604369468, 24315330918113857602, 24315330918113857603, 26341608494623345735, 28367886071132833870, 30394163647642322002, 32420441224151810137, 34446718800661298269]
+x mod 3^29 with 4^x = 1+3x (mod 3^30): 21
+u* mod 3^8 stable under t -> t+1: False  v_3(u*-1) = 1
+v_3(a_k) for k=1..12: [0, 0, 0, 1, 2, 2, 3, 4, 3, 4, 5, 5]
+  g(2) mod 3^8: direct 1, series(k<=12) 2188, equal: False
+  g(3) mod 3^8: direct 6, series(k<=12) 4380, equal: False
+  g(5) mod 3^8: direct 112, series(k<=12) 2299, equal: False
+  g(7) mod 3^8: direct 1818, series(k<=12) 4005, equal: False
+  g(10) mod 3^8: direct 4968, series(k<=12) 594, equal: False

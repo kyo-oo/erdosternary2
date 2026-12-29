@@ -207,7 +207,7 @@ Setup: clone of kyo-oo/erdosternary2 on branch `astra/operation-114-session3`, L
 - [x] Build of EVERY Lean module on GitHub (`operation-114-all-lean.yml`): both extra libraries compile; of the 203
       standalone top-level files 167 compile (none uses `sorry`), 20 have genuine compile errors, 16 are blocked by an
       import — `reports/COMMAND-CI-ALL-LEAN.md`.
-- [x] Round 1–3 seats (24 launched, 20 reported at the time of writing): A05, F01, B01, G01, F02, H01, D02, I04, B02, C01,
+- [x] Round 1–3 seats (28 launched in session 3; see ROUNDS.md for the per-seat status): A05, F01, B01, G01, F02, H01, D02, I04, B02, C01,
       F03, C02, E02, I05, I06, A09; running: F04, E03, C03, B03. Reports in `reports/`, round ledger in `ROUNDS.md`.
 - [x] New kernel-verified Lean: `separation.lean` (Theorem S), `f03_digits.lean` (digit map of ×4, T8).
 - [ ] Remaining charter seats to schedule in order: F05 (T4–T6), D03, G02, B04, E04, J01–J03 (synthesis).

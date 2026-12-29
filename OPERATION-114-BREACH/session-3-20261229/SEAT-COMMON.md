@@ -22,10 +22,10 @@ Fast exact oracle: d_p(4^K) = pow(4, K, 3**(p+1)) // 3**p % 3.
 - EXPONENTIAL STRUCTURE. For K = a + 3^s * j (a = K mod 3^s, 4^a < 3^(s+1), j >= 1): 4^K = 4^a * exp(W), W = 3^(s+1) * j * u*.
   With c := 4^a * j * u* and rows counted from position s+1 (position = s+1+i):
   rows 0..s are the digits of c (Theorem I, kernel-verified);
-  rows s+1..2s are the digits of c + 3^(s+1) * Q with Q = c^2 * (2 * 4^a)^{-1} (kernel-verified for the first row, Theorem II);
+  rows s+1..2s are the digits of c + 3^(s+1) * Q with Q = c^2 * (2 * 4^a)^{-1} (kernel-verified for the first row, Theorem II, which needs the hypothesis 3 does not divide j);
   the term of order k in the exponential first acts at row (k-1)(s+1) - v_3(k!) (these entry rows are not monotone in k).
   At every row exactly two of the three digit choices keep the digit in {0,1}: the constraints of quietness never contradict.
-  Two admissible scales of the same exponent are far apart: if s < s' are both admissible for K then s' >= 2s + 1 (seat B01;
+  Two admissible scales of the same exponent are far apart: if s < s' are both admissible for K (admissible: a = K mod 3^s, j >= 1, 3 does not divide j, 4^a < 3^(s+1)) then s' >= 2s + 1 (seat B01;
   kernel-verified in lean-tree/separation.lean, 13 theorems),
   so the chart with the largest admissible s dominates the others.
 - HIGH END (archimedean). alpha = log_3(4); 4^K has floor(K alpha) + 1 digits and its top m digits are those of 3^{frac(K alpha)}.

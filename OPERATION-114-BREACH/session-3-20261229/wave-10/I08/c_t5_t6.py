@@ -28,9 +28,11 @@ for K in range(K1, K2 + 1):
         C[i] = (C[i - 1] * (K - i + 1)) // i
     T = 0
     for n in range(0, len(C)):
-        if n > NMAX:
+        if n > NMAX or n >= K:               # hypothesis of T5: n >= 0, K > n
             break
         T += C[n] * 3 ** n                    # T_n
+        if n not in stats:
+            continue
         st = stats[n]; st["K"] += 1
         diff = N - T
         if diff <= 0 or diff % 3 ** (n + 1) != 0:
@@ -66,7 +68,7 @@ bad = 0
 from math import comb
 for K in range(5, 201):
     N = 4 ** K
-    for n in range(0, 40):
+    for n in range(0, min(40, K)):              # K > n (hypothesis); the earlier 630 "failures" were n >= K cases
         T = sum(comb(K, i) * 3 ** i for i in range(n + 1))
         Rdef = sum(comb(K, n + j) * 3 ** (j - 1) for j in range(1, K - n + 1))
         bad += (N - T != 3 ** (n + 1) * Rdef) or (Rdef <= 0)
