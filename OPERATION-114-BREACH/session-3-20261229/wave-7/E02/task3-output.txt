@@ -1,0 +1,12 @@
+Theorem 1(a,b) on 40 random (P,Q), 603 cores each: pattern == predicted 22845 / 24120; ties encountered 3026; any growth after s=5: 1
+rigged F_s = (u-1)(u-4)(4^(3^s)-1): u=1 [20, 20, 20] ... ; u=4 [20, 20, 20] ... ; loud u=82 [6, 6, 6]
+rigged F_s = (u-5)(u-6)(4^(3^s)-1): loud u=5 [20, 20, 20] ... ; loud u=6 [20, 20, 20] ... ; quiet u=1 [1, 1, 1]
+F_s(1) == 0 and F_s(4) == 0 identically for the first: True
+X(1) = 2u*-5, v3 = 3 ; X(4) = 8u*+7, v3 = 3
+depth 4: quiet cores locked (val>=4): [True, True] ; loud K in [5,1e5] locked: 11128 ; of them in class u==1,4 mod 3^4: 3714 (class size 3714)
+depth 6: quiet cores locked (val>=6): [True, True] ; loud K in [5,1e5] locked: 1254 ; of them in class u==1,4 mod 3^6: 424 (class size 424)
+depth 8: quiet cores locked (val>=8): [True, True] ; loud K in [5,1e5] locked: 159 ; of them in class u==1,4 mod 3^8: 60 (class size 60)
+M=4: u==1 mod 3^M: 11 loud cores, exact pattern == K=1: 11, capped-at-M == : 11 | u==4 mod 3^M: 13, exact == K=4: 10, capped == : 13
+M=5: u==1 mod 3^M: 5 loud cores, exact pattern == K=1: 5, capped-at-M == : 5 | u==4 mod 3^M: 6, exact == K=4: 6, capped == : 6
+M=6: u==1 mod 3^M: 1 loud cores, exact pattern == K=1: 1, capped-at-M == : 1 | u==4 mod 3^M: 4, exact == K=4: 4, capped == : 4
+M=7: u==1 mod 3^M: 1 loud cores, exact pattern == K=1: 1, capped-at-M == : 1 | u==4 mod 3^M: 2, exact == K=4: 2, capped == : 2

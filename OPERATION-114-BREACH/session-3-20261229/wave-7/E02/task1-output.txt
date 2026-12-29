@@ -1,0 +1,14 @@
+Lemma A (c(s) ~ u* mod 3^(s+1), not mod 3^(s+2)), s = 0..21: True
+u* digits (LSB first, 12): [1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 2]
+
+== quiet cores (exact integers) ==
+K=0  u=0  v3(W_s(u))-s, s=1..12: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]   rho1=2 predicted ['=3', '=3', '=3', '=3', '=3', '=3', '=3', '=3', '=3', '=3', '=3', '=3']
+K=1  u=1  v3(W_s(u))-s, s=1..12: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]   rho1=3 predicted ['=3', '>=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4']
+K=4  u=4  v3(W_s(u))-s, s=1..12: [3, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]   rho1=3 predicted ['=3', '>=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4', '=4']
+
+== 600 exponents K in [5, 1e5] (300 consecutive 5..304 + 300 random, seed 20261229) ==
+all loud (a digit 2 below position 40): 600 / 600;  max first2 = 18
+pattern == 1+min(rho1, s+1+v3(u)) (ties >=): 600 / 600   (ties predicted: 600, of which >= holds: 600)
+v3(W_12(u))-12 histogram: {3: 418, 4: 122, 5: 41, 6: 12, 7: 4, 8: 3}
+constant for all s>=3: 563 / 600;  v3(W_12)-12 == 4: 122
+u == 1 mod 81 (K != 1): 13 cores, pattern == K=1 pattern: 13;  u == 4 mod 81 (K != 4): 10 cores, == K=4 pattern: 9

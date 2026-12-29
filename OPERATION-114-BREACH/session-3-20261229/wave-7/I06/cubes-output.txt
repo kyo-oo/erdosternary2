@@ -1,0 +1,19 @@
+Theorem C: quiet Y < 3^13 tested 8192  recursion-vs-direct mismatches 0  quiet cubes 150  criterion mismatches 0
+4Y^3 criterion: quiet cubes tested 150  4Y^3 quiet 106  violations 0
+T2: (a,b) tested 78  violations 0  quiet b-values [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+T3: (a,b,c) tested 286  violations 0  solutions (b,c) [(1, 2), (3, 5), (4, 7), (5, 9), (6, 11)]
+T4: runs tested 91  violations 0
+R1: quiet Y < 3^13 with even lowest run (run end <= 12): tested 2724  violations 0
+Product lemma: pairs satisfying hypothesis 3051  violations 0  (pairs with quiet product but hypothesis failing, not claimed: 295 )
+Theorem X: p 1  unit nodes with quiet cube mod 3^(p+1): 1  (expect 2^(p-1) = 1 ) violations 0
+Theorem X: p 2  unit nodes with quiet cube mod 3^(p+1): 2  (expect 2^(p-1) = 2 ) violations 0
+Theorem X: p 3  unit nodes with quiet cube mod 3^(p+1): 4  (expect 2^(p-1) = 4 ) violations 0
+Theorem X: p 4  unit nodes with quiet cube mod 3^(p+1): 8  (expect 2^(p-1) = 8 ) violations 0
+Theorem X: p 5  unit nodes with quiet cube mod 3^(p+1): 16  (expect 2^(p-1) = 16 ) violations 0
+Theorem X: p 6  unit nodes with quiet cube mod 3^(p+1): 32  (expect 2^(p-1) = 32 ) violations 0
+Theorem X: p 7  unit nodes with quiet cube mod 3^(p+1): 64  (expect 2^(p-1) = 64 ) violations 0
+Theorem X: p 8  unit nodes with quiet cube mod 3^(p+1): 128  (expect 2^(p-1) = 128 ) violations 0
+Theorem X: p 9  unit nodes with quiet cube mod 3^(p+1): 256  (expect 2^(p-1) = 256 ) violations 0
+Theorem X: p 10  unit nodes with quiet cube mod 3^(p+1): 512  (expect 2^(p-1) = 512 ) violations 0
+Theorem X: p 11  unit nodes with quiet cube mod 3^(p+1): 1024  (expect 2^(p-1) = 1024 ) violations 0
+Theorem X: p 12  unit nodes with quiet cube mod 3^(p+1): 2048  (expect 2^(p-1) = 2048 ) violations 0

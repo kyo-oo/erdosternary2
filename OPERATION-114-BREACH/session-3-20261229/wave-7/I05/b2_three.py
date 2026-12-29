@@ -14,45 +14,24 @@ def P(*a):
 
 
 N = 40
-M = 3 ** N
-u = L.U(N)
+KEYS = ("ar1", "ar2a", "ar2b", "ar2c", "ar2d", "ar3", "ar4", "S")
 
 
 def check_pairs(K, e, label):
-    """AR(i)-(iv) and D(c) on every pair of admissible scales e of K. Returns dict of counters."""
-    c = dict(tot=0, ar1=0, ar2a=0, ar2b=0, ar2c=0, ar2d=0, ar3=0, ar4=0, S=0, kill=0, kill_ok=0)
+    agg = {k: 0 for k in KEYS}; agg.update(tot=0, kill=0, kill_ok=0)
     smax, a_star = e[-1][0], e[-1][1]
     for i in range(len(e)):
         for k in range(i + 1, len(e)):
-            s, a, j = e[i]; s2, a2, j2 = e[k]; g = s2 - s
-            c["tot"] += 1
-            if s2 >= 2 * s + 1 and 4 ** (3 ** s) < 3 ** (s2 + 1) and a2 >= 3 ** s:
-                c["S"] += 1
-            r = j % 3 ** g
-            cs = L.core(a, j, N); cs2 = L.core(a2, j2, N)
-            c["ar1"] += pow(3, g, M) * cs2 % M == (pow(4, a2 - a, M) * cs - pow(4, a2, M) * r % M * u) % M
-            c["ar2a"] += cs % 3 ** g == pow(4, a, M) * r % M * u % 3 ** g
-            mod2 = 3 ** (2 * s + 2)
-            c["ar2b"] += pow(4, a2, mod2) == pow(4, a, mod2) * (1 + 3 ** (s + 1) * r % mod2 * L.U(2 * s + 2)) % mod2
-            XK = pow(4, K, mod2); A2 = pow(4, a2, mod2); Cs = L.dl(cs, 2 * s + 2)
-            c["ar2c"] += all(L.d(XK, s + 1 + q) == L.d(A2, s + 1 + q) for q in range(s + 1))
-            c["ar2d"] += all(Cs[q] == L.d(A2, s + 1 + q) for q in range(s + 1))
-            Np = N + g
-            Ps = L.pi(L.core(a, j, Np), a, s, Np); Ps2 = L.pi(cs2, a2, s2, N)
-            B = (4 ** a2 - 4 ** a) // 3 ** (s + 1)
-            Dv = (Ps - B) % 3 ** Np
-            c["ar3"] += Dv % 3 ** g == 0 and Dv // 3 ** g % M == Ps2
-            Mq = 3 ** Np; uq = L.U(Np)
-            csq = pow(4, a, Mq) * (j % Mq) % Mq * uq % Mq
-            rhs = pow(4, 3 ** s * r % Mq, Mq) * ((csq - pow(4, a, Mq) * r % Mq * uq) % Mq) % Mq
-            c["ar4"] += rhs % 3 ** g == 0 and rhs // 3 ** g % M == cs2
-            Dc = L.D_of(cs, N)
-            if Dc is not None and Dc <= s:
-                c["kill"] += 1
-                pos = s + 1 + Dc
-                c["kill_ok"] += pos <= smax and L.d(pow(4, K, 3 ** (pos + 1)), pos) == 2 and L.d(pow(4, a_star, 3 ** (pos + 1)), pos) == 2
-    P(f"{label}: pairs={c['tot']} AR(i)={c['ar1']} AR(ii){c['ar2a']}/{c['ar2b']}/{c['ar2c']}/{c['ar2d']} AR(iii)={c['ar3']} AR(iv)={c['ar4']} S-law={c['S']} kills={c['kill']} (ok {c['kill_ok']})")
-    return c
+            r = L.check_pair(K, e[i], e[k], N)
+            agg["tot"] += 1
+            for key in KEYS:
+                agg[key] += r[key]
+            if r["kill"]:
+                agg["kill"] += 1
+                pos = r["kill_pos"]
+                agg["kill_ok"] += pos <= smax and L.d(pow(4, K, 3 ** (pos + 1)), pos) == 2 and L.d(pow(4, a_star, 3 ** (pos + 1)), pos) == 2
+    P(f"{label}: pairs={agg['tot']} AR(i)={agg['ar1']} AR(ii)={agg['ar2a']}/{agg['ar2b']}/{agg['ar2c']}/{agg['ar2d']} AR(iii)={agg['ar3']} AR(iv)={agg['ar4']} S-law={agg['S']} kills={agg['kill']} (all at position <= s* and = digit of anchor 4^a*: {agg['kill_ok']})")
+    return agg
 
 
 # ------------------------------------------------------------------ B2a. the minimum three-scale exponent
@@ -84,40 +63,12 @@ for K, e in found:
     trip.setdefault((e[0][0], e[1][0], e[2][0]), []).append((K, e))
 for key in sorted(trip):
     P("   scale triple", key, ": count", len(trip[key]), " smallest K =", trip[key][0][0])
-agg = dict(tot=0, ar1=0, ar2a=0, ar2b=0, ar2c=0, ar2d=0, ar3=0, ar4=0, S=0, kill=0, kill_ok=0)
+agg = {k: 0 for k in KEYS}; agg.update(tot=0, kill=0, kill_ok=0)
 for K, e in found:
-    # inline (silent) aggregation
-    smax, a_star = e[-1][0], e[-1][1]
-    for i in range(len(e)):
-        for k in range(i + 1, len(e)):
-            s, a, j = e[i]; s2, a2, j2 = e[k]; g = s2 - s
-            agg["tot"] += 1
-            if s2 >= 2 * s + 1 and 4 ** (3 ** s) < 3 ** (s2 + 1) and a2 >= 3 ** s:
-                agg["S"] += 1
-            r = j % 3 ** g
-            cs = L.core(a, j, N); cs2 = L.core(a2, j2, N)
-            agg["ar1"] += pow(3, g, M) * cs2 % M == (pow(4, a2 - a, M) * cs - pow(4, a2, M) * r % M * u) % M
-            agg["ar2a"] += cs % 3 ** g == pow(4, a, M) * r % M * u % 3 ** g
-            mod2 = 3 ** (2 * s + 2)
-            agg["ar2b"] += pow(4, a2, mod2) == pow(4, a, mod2) * (1 + 3 ** (s + 1) * r % mod2 * L.U(2 * s + 2)) % mod2
-            XK = pow(4, K, mod2); A2 = pow(4, a2, mod2); Cs = L.dl(cs, 2 * s + 2)
-            agg["ar2c"] += all(L.d(XK, s + 1 + q) == L.d(A2, s + 1 + q) for q in range(s + 1))
-            agg["ar2d"] += all(Cs[q] == L.d(A2, s + 1 + q) for q in range(s + 1))
-            Np = N + g
-            Ps = L.pi(L.core(a, j, Np), a, s, Np); Ps2 = L.pi(cs2, a2, s2, N)
-            B = (4 ** a2 - 4 ** a) // 3 ** (s + 1)
-            Dv = (Ps - B) % 3 ** Np
-            agg["ar3"] += Dv % 3 ** g == 0 and Dv // 3 ** g % M == Ps2
-            Mq = 3 ** Np; uq = L.U(Np)
-            csq = pow(4, a, Mq) * (j % Mq) % Mq * uq % Mq
-            rhs = pow(4, 3 ** s * r % Mq, Mq) * ((csq - pow(4, a, Mq) * r % Mq * uq) % Mq) % Mq
-            agg["ar4"] += rhs % 3 ** g == 0 and rhs // 3 ** g % M == cs2
-            Dc = L.D_of(cs, N)
-            if Dc is not None and Dc <= s:
-                agg["kill"] += 1
-                pos = s + 1 + Dc
-                agg["kill_ok"] += pos <= smax and L.d(pow(4, K, 3 ** (pos + 1)), pos) == 2 and L.d(pow(4, a_star, 3 ** (pos + 1)), pos) == 2
-P(f"all {len(found)} three-scale exponents, {agg['tot']} pairs: AR(i)={agg['ar1']} AR(ii)={agg['ar2a']}/{agg['ar2b']}/{agg['ar2c']}/{agg['ar2d']} AR(iii)={agg['ar3']} AR(iv)={agg['ar4']} S-law={agg['S']} kills={agg['kill']} (ok {agg['kill_ok']})")
+    r = check_pairs(K, e, "")
+    for key in agg:
+        agg[key] += r[key]
+P(f"all {len(found)} three-scale exponents, {agg['tot']} pairs: AR(i)={agg['ar1']} AR(ii)={agg['ar2a']}/{agg['ar2b']}/{agg['ar2c']}/{agg['ar2d']} AR(iii)={agg['ar3']} AR(iv)={agg['ar4']} S-law={agg['S']} kills={agg['kill']} (all at position <= s* and inside anchor: {agg['kill_ok']})")
 P("   Theorem S(iv) chain s2 >= 2 s1 + 1 and s3 >= 2 s2 + 1 on all:", all(e[1][0] >= 2 * e[0][0] + 1 and e[2][0] >= 2 * e[1][0] + 1 for _, e in found))
 
 # ------------------------------------------------------------------ B2c. four-scale bound

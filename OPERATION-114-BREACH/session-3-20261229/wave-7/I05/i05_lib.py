@@ -197,3 +197,50 @@ def D_of(c, N):
 def pad(s, n=10 ** 5):
     """Seat directory path helper."""
     return os.path.join("/home/z/projects/draft-ff5af7b7-097c-4500-88ab-aae586c8709d/operation-114/wave-7/I05", s)
+
+
+def check_pair(K, e_i, e_k, N=40):
+    """AR(i)-(iv) and D(c) for one pair of admissible scales e_i=(s,a,j) < e_k=(s2,a2,j2) of K.
+    All congruences are computed with enough digits (N + (s2-s)) so that gaps > N are handled."""
+    s, a, j = e_i
+    s2, a2, j2 = e_k
+    g = s2 - s
+    Np = N + g
+    Mp = 3 ** Np
+    up = L_U = U(Np)
+    M = 3 ** N
+    u = U(N)
+    r = j % 3 ** g
+    cs = pow(4, a, Mp) * (j % Mp) % Mp * up % Mp          # c_s  mod 3^(N+g)
+    cs2 = pow(4, a2, M) * (j2 % M) % M * u % M            # c_s' mod 3^N
+    out = {}
+    # AR(i): 3^g c_s' = 4^(a2-a) c_s - 4^a2 r u*   (mod 3^N)   [lhs needs c_s' mod 3^N only]
+    out["ar1"] = pow(3, g, Mp) * cs2 % Mp == (pow(4, a2 - a, Mp) * cs - pow(4, a2, Mp) * r % Mp * up) % Mp
+    # AR(ii): c_s = 4^a r u* (mod 3^g)
+    out["ar2a"] = cs % 3 ** g == pow(4, a, Mp) * r % Mp * up % 3 ** g
+    # AR(ii) 4-power form: 4^a2 = 4^a (1 + 3^(s+1) r u*) (mod 3^(2s+2))
+    mod2 = 3 ** (2 * s + 2)
+    out["ar2b"] = pow(4, a2, mod2) == pow(4, a, mod2) * (1 + 3 ** (s + 1) * r % mod2 * U(2 * s + 2)) % mod2
+    # AR(ii) digit forms: d_(s+1+i)(4^K) = d_(s+1+i)(4^a2) and rows 0..s of c_s = digits of 4^a2 at s+1..2s+1
+    XK = pow(4, K, mod2)
+    A2 = pow(4, a2, mod2)
+    out["ar2c"] = all(d(XK, s + 1 + q) == d(A2, s + 1 + q) for q in range(s + 1))
+    out["ar2d"] = all(dl(cs, 2 * s + 2)[q] == d(A2, s + 1 + q) for q in range(s + 1))
+    # AR(iii): pi_{a2,s2}(c_s') = (pi_{a,s}(c_s) - B)/3^g,  B = (4^a2 - 4^a)/3^(s+1)
+    Ps = pi(cs, a, s, Np)
+    Ps2 = pi(cs2, a2, s2, N)
+    B = (4 ** a2 - 4 ** a) // 3 ** (s + 1)
+    Dv = (Ps - B) % Mp
+    out["ar3"] = Dv % 3 ** g == 0 and Dv // 3 ** g % M == Ps2
+    # AR(iv): c_s' = 4^(3^s r) (c_s - 4^a r u*)/3^g  (mod 3^N)
+    rhs = pow(4, 3 ** s * r % Mp, Mp) * ((cs - pow(4, a, Mp) * r % Mp * up) % Mp) % Mp
+    out["ar4"] = rhs % 3 ** g == 0 and rhs // 3 ** g % M == cs2
+    # Theorem S(ii)(iii)
+    out["S"] = s2 >= 2 * s + 1 and 4 ** (3 ** s) < 3 ** (s2 + 1) and a2 >= 3 ** s
+    # D(c_s): socket kill at the smaller scale
+    Dc = D_of(cs, N)
+    out["kill"] = Dc is not None and Dc <= s
+    pos = s + 1 + (Dc if Dc is not None else 0)
+    out["kill_pos"] = pos if out["kill"] else None
+    out["Dc"] = Dc
+    return out

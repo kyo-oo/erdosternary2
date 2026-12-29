@@ -1,0 +1,32 @@
+== (0) W_s on quiet cores, s = 1..40 via c(s) mod 3^20 ==
+K=0 u=0: s=1..12 [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] | s=13..40 all equal to 3: True
+K=1 u=1: s=1..12 [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] | s=13..40 all equal to 4: True
+K=4 u=4: s=1..12 [3, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] | s=13..40 all equal to 4: True
+
+== (i-literal) W'_s(u) = 2u(4^(3^s)-1) - (42u-27) 3^s   [A(u) := exact 7u] ==
+K=0: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+K=1: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+K=4: [3, 4, 7, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+loud cores: histogram of value at s=12: {3: 293, 4: 204, 5: 69, 6: 27, 7: 6, 8: 1}
+loud cores whose full pattern equals K=1's: 105 / 600 ; equals K=4's: 8 / 600
+
+== (i-depth-N) W^(N)_s(u) = 3^(s+1)(2u c(s) - 2(u u* mod 3^N) - 3^N); eventual v_3 - s = 1 + rho_N(u) ==
+N=2: K=0 [3, 3, 3] | K=1 [3, 3, 3] | K=4 [3, 3, 3] | loud s=12 histogram {3: 395, 4: 136, 5: 47, 6: 17, 7: 4, 8: 1} | automatic floor N+1=3 for all: True
+N=3: K=0 [4, 4, 4] | K=1 [4, 4, 4] | K=4 [5, 5, 5] | loud s=12 histogram {4: 401, 5: 131, 6: 45, 7: 15, 8: 8} | automatic floor N+1=4 for all: True
+N=4: K=0 [5, 5, 5] | K=1 [6, 6, 6] | K=4 [7, 7, 7] | loud s=12 histogram {5: 408, 6: 134, 7: 35, 8: 11, 9: 8, 10: 4} | automatic floor N+1=5 for all: True
+N=5: K=0 [6, 6, 6] | K=1 [7, 7, 7] | K=4 [6, 6, 6] | loud s=12 histogram {6: 404, 7: 127, 8: 50, 9: 14, 10: 4, 11: 1} | automatic floor N+1=6 for all: True
+N=6: K=0 [7, 7, 7] | K=1 [7, 7, 7] | K=4 [7, 7, 7] | loud s=12 histogram {7: 404, 8: 125, 9: 49, 10: 15, 11: 6, 12: 1} | automatic floor N+1=7 for all: True
+
+== (ii) W_s(j u*) for the chart core j of K (largest admissible scale) ==
+K=0 chart (a,s,j)=(0,0,0): [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+K=1 chart (a,s,j)=(0,0,1): [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+K=4 chart (a,s,j)=(1,1,1): [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+loud K in sample with chart core j = 1 (same value as K=1,4): 391, e.g. [5, 9, 10, 11, 12, 13]
+loud cores, value at s=12 histogram: {3: 209, 4: 391}
+2 j^2 u*^2 - 2A(ju*) + 9 == 0 mod 3^20 for some sampled j: False
+
+== (iv) T_K := 4^a (4^(3^s j) - 1)/3^(s+1) mod 3^(s+1), chart (a,s,j); Cantor-below-(s+1) <=> 4^K quiet below 2s+2 ==
+equivalence Cantor(T_K) <=> 4^K quiet below 2s+2: 550 / 603
+T_K Cantor for K = 0, 1, 4: [True, True, True] ;  loud sample passing this (chart-scale linear socket): 45 / 600
+quiet cores' charts and T_K: [(0, (0, 0, 0), [0]), (1, (0, 0, 1), [1]), (4, (1, 1, 1), [1, 0])]
+raw quotient (4^(3^s j)-1)/3^(s+1) == j u* mod 3^(s+1) on all charts: True
