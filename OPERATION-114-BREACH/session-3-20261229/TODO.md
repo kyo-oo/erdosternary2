@@ -197,9 +197,25 @@ Mathlib-dependent monolith, which cannot be compiled here.
 
 Delivery document: `operation-114/DELIVERY.md` (second edition; verdict: RESEARCH RESULT).
 
-## 6. WAITING ON THE USER
+## 6. SESSION 3 (rolling 4-seat program; ledger of every round in ROUNDS.md)
+
+Setup: clone of kyo-oo/erdosternary2 on branch `astra/operation-114-session3`, Lean 4.33.0-rc2 installed locally
+(core only); Mathlib builds run on GitHub Actions. Every round is pushed with `scripts/push_session.sh`.
+
+- [x] GitHub CI for the session's Lean files (core only, hygiene checks, negative control) — green on every push.
+- [x] Repository "Lean Action CI" (full Mathlib build of the default target) — green on every push.
+- [x] Build of EVERY Lean module on GitHub (`operation-114-all-lean.yml`): both extra libraries compile; of the 203
+      standalone top-level files 167 compile (none uses `sorry`), 20 have genuine compile errors, 16 are blocked by an
+      import — `reports/COMMAND-CI-ALL-LEAN.md`.
+- [x] Round 1–3 seats (24 launched, 20 reported at the time of writing): A05, F01, B01, G01, F02, H01, D02, I04, B02, C01,
+      F03, C02, E02, I05, I06, A09; running: F04, E03, C03, B03. Reports in `reports/`, round ledger in `ROUNDS.md`.
+- [x] New kernel-verified Lean: `separation.lean` (Theorem S), `f03_digits.lean` (digit map of ×4, T8).
+- [ ] Remaining charter seats to schedule in order: F05 (T4–T6), D03, G02, B04, E04, J01–J03 (synthesis).
+- [ ] Adversarial review of A09, B03 (schedule as I07 after they report).
+
+## 7. WAITING ON THE USER
 
 1. Upload `GSTUSTARTransfer.lean`, `USTAR_TRANSFER.md`, `USTAR-Transfer.zip`, `GST-Direct.zip` (put them in `upload/`).
-   Until then Theorems I–IV can only be checked numerically, as done in §2.
-2. Rotate the GitHub token (it is in the chat transcript). Tell me if you want reports pushed to a branch;
-   nothing has been pushed from this session.
+   Until then Theorems III–IV can only be checked numerically (Theorems I–II are independently formalised in `spine.lean`).
+2. Rotate the GitHub token: it was pasted into the chat and is stored only in `/tmp/.gh_token` for this session.
+3. Twenty Lean files on the branch do not compile (`reports/COMMAND-CI-ALL-LEAN.md`); say if you want them repaired.

@@ -1,0 +1,1 @@
+K=5..300 P=60: comparisons=18056 mismatches=0

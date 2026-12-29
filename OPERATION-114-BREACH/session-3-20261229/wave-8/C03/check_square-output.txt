@@ -1,0 +1,9 @@
+[1] quiet Y < 3^14: 16384 (expected 16384); enumeration cross-checked below 3^9
+[2] quiet Y < 3^14 with quiet square: 15 = {0} u {3^a : a < 14}? True; violations of the iff: 0
+[3] key lemma over quiet Y < 3^14 with >= 2 one-digits: 16369 cases, digit at 2a+b (= a+c) equal to 2 in all; violations: 0; min b = 1
+[4] digits of 3^a (a < 14) and of 3^a * 3^a as stated (digits_three_pow, quiet_three_pow_sq)
+[5] K <= 60 with 4^K quiet: [0, 1, 4]; 4^(K+K) loud for all K >= 1 among them: True
+[6] digit_two_core: hypotheses 1 <= m and W % 3 = 1 both necessary (digit 0 / 1 / 0 when dropped);
+    square_digit_two with b = 0: quietness hypothesis fails (digit a = 2), as the Lean proof uses.
+[7] Lean examples 4, 12, 13, 9 verified independently.
+ALL CHECKS PASSED

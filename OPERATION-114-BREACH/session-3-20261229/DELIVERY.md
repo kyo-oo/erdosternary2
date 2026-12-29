@@ -9,6 +9,18 @@ Twelve seats ran in three waves (four at a time, the session's limit), each load
 plus Command's own Lean work. The second session reinstalled the Lean toolchain after a sandbox reset and re-verified
 every earlier Lean file.
 
+## 0. The problem in the literature (session 3, seat E03; sources opened by Command where marked)
+
+The target is **Erdős's conjecture**: 1, 4 and 256 are the only powers of two whose ternary expansions consist only of 0s
+and 1s (so for 4^K, K ≥ 5, exactly the objective). Command opened the abstract of R. I. Saye, "On two conjectures
+concerning the ternary digits of powers of two", arXiv:2202.13256 (2022): it attributes the conjecture to Erdős and
+verifies it for all 2^n with n ≤ 2·3^45 ≈ 5.9·10^21, i.e. for 4^K with K ≤ 2.95·10^21. Seat E03's report
+(`reports/E03.md`) further lists Erdős Problem #406 (open; page blocked to Command), the earlier checks (Gupta 1978,
+Vardi 1991), Lagarias 2009 (arXiv:math/0512006) on the absence of a method, and the prior art for this operation's
+"low end": the count 2^(P−1) is Gupta 1978 / Narkiewicz 1980 / Lagarias Thm 1.4 and the odometer law is Saye 2022,
+Lemma 3.1. Nothing in this delivery is a step toward a proof that the literature recognises; the finite checks of this
+operation (to 10^8) are far below the published range.
+
 ## 1. Kernel-verified theorems (Lean 4.33.0-rc2, core only; axioms limited to propext, Classical.choice, Quot.sound)
 
 | File | Content | Status |
@@ -18,6 +30,8 @@ every earlier Lean file.
 | `residue_kills.lean` | depth-5..10 survivor tables and residue-class kills | 34 theorems, exit 0 |
 | `separation.lean` (session 3) | separation of admissible scales: `s' ≥ 2s + 1`, nesting of the decompositions, at most `1 + log₂(log₃K + 1)` scales | 13 theorems, exit 0 |
 | `f03_digits.lean` (session 3, seat F03) | digit map of multiplication by 4 for quiet inputs (no carry into any column); 4Y quiet iff the word of Y has no factor 11; **a quiet integer Y with 16Y quiet is 0**; the carry recursion for arbitrary inputs | 35 theorems, exit 0 |
+| `c03_square.lean` (session 3, seat C03) | **a quiet integer with a quiet square is 0 or a power of 3**; hence 4^(K+K) is loud whenever 4^K is quiet and K ≥ 1 | 18 new theorems (53 with the base), exit 0 |
+| `f04_classification.lean` (session 3, seat F04) | for quiet Y: 4Y+1 quiet iff the word of Y starts with 0 and has no factor 11; 4Y+2 never quiet; 4Y+3 quiet iff the word starts with 00 and has no factor 11; for quiet N divisible by 4, N/4 is quiet iff every run of 1s of N has even length | 55 new theorems (90 with the base), exit 0 |
 | prior lane | `certificate.lean` (conditional: its hypotheses are the open faces), `theorem1.lean`, `kills.lean`, `mod8_lemma.lean`, `odd2_lemma.lean` | exit 0, standard axioms |
 
 | Session 3, rounds 1–3 | Result | Review |
@@ -31,6 +45,11 @@ every earlier Lean file.
 | I04 | audit of the corpus's PROVED claims: chain upheld; threshold law and "4Y dominoed" overturned as worded; 11 corrections | — |
 | B02 | equivalent reformulations (doubling, (X − 1)/3, balanced ternary, rotation, sumset T + T); no reformulation removes the obstruction | Command re-check A, B, H, J match; adversarial review I06 |
 | C01 | a quiet number has a quiet square only if it is 0 or a power of 3; multiplicative amplification dead in every decidable case | Command re-check matches; adversarial review I06 |
+| E02 | every polynomial lock witness has eventually constant valuation; Division E closed by a proved obstruction | — |
+| I05 | H01 and B01 upheld; three-scale exponents exist (smallest 3^37 + 30) and satisfy the chart-transition theorems; s' = 2s+1 only for (s, s') = (1, 3) | Command re-check of the three-scale example |
+| A09 | exact truncation rule and first-carry law of the exponential series; the seven carry transitions compatible with quietness | — |
+| F03, F04, C03 | core-Lean ports of the digit map, the classification and the quiet-square theorem | re-compiled by Command; in the session CI |
+| E03 | literature: the target is Erdős's conjecture; verified to 2·3^45 by Saye 2022; no method known | Command opened arXiv:2202.13256 |
 
 `quiet_tree.lean` supersedes the brute-force tables and the corpus's machine-verified laws
 "|R_P| = 2^(P−1)", the odometer law and the branching law, by proofs for all depths. None of these files implies
