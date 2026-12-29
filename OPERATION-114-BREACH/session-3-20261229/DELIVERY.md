@@ -16,6 +16,7 @@ every earlier Lean file.
 | `spine.lean` | lifting-the-exponent law for base 4; Theorem I (exact spine) for all a, j, s, i; exact edge for every j; Theorem II; trap door | 52 theorems, exit 0, recompiled after the reset |
 | `quiet_tree.lean` (new) | for **every** depth n: the odometer law; exactly two of three lifts survive; exactly 2^n residue classes mod 3^n are quiet below column n + 1 | 23 theorems, exit 0 |
 | `residue_kills.lean` | depth-5..10 survivor tables and residue-class kills | 34 theorems, exit 0 |
+| `separation.lean` (session 3) | separation of admissible scales: `s' ≥ 2s + 1`, nesting of the decompositions, at most `1 + log₂(log₃K + 1)` scales | 13 theorems, exit 0 |
 | prior lane | `certificate.lean` (conditional: its hypotheses are the open faces), `theorem1.lean`, `kills.lean`, `mod8_lemma.lean`, `odd2_lemma.lean` | exit 0, standard axioms |
 
 `quiet_tree.lean` supersedes the brute-force tables and the corpus's machine-verified laws

@@ -1,0 +1,15 @@
+quiet Y < 3^16 with Y^2 quiet: 17
+  equals {0} u {3^a : a<16}? True
+  members: [0, 1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683, 59049, 177147, 531441, 1594323, 4782969, 14348907]
+loud Y < 3^12 with Y^2 quiet: 394  smallest: [2, 6, 11, 16, 18, 19, 29, 33, 48, 54, 55, 57]
+level : #nodes (Y quiet mod 3^p and Y^2 quiet mod 3^p)
+1 2 expected p+1 = 2
+2 3 expected p+1 = 3
+3 5 expected p+1 = 4
+4 7 expected p+1 = 5
+5 11 expected p+1 = 6
+6 15 expected p+1 = 7
+10 63 expected p+1 = 11
+15 383 expected p+1 = 16
+20 2047 expected p+1 = 21
+level-20 nodes == {0,1,3,...,3^19}: False

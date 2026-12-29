@@ -1,0 +1,14 @@
+unit tree sizes per level 1..20 (n^3): [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288]
+unit tree sizes per level 1..20 (4n^3): [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288]
+units < 3^20 with n^3 quiet: 71  with 4n^3 quiet: 67
+  both: 41  4n^3 quiet only: 26  n^3 quiet only: 30
+F_0 below 3^20: 528  F_1 below 3^20: 504
+F_0 below 3^14: 201 (brute 201)  F_1 below 3^14: 196 (brute 196)
+quiet units < 3^20 in F_0: 68  in F_1: 67  in F_1 with loud cube: 26
+F_1 units with loud cube: 26  of which loud n: 0
+loud units in F_1 < 3^20: 0  smallest: []
+loud units in F_0 < 3^20: 3  smallest: [562, 7489, 61933]
+core 562 cube quiet: True  4cube quiet: False  v3: 0
+core 7489 cube quiet: True  4cube quiet: False  v3: 0
+core 61933 cube quiet: True  4cube quiet: False  v3: 0
+time 7.1

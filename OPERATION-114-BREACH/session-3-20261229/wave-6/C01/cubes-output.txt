@@ -1,0 +1,7 @@
+Z_3 square tree (window 2p-1), levels 1..20: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+  == [p+1 for p in 1..20]: True
+unit tree level 20 : n mod 3^20 with n^3 quiet mod 3^21 -> 524288 (2^20 = 1048576 )
+units m < 3^20 with m^3 quiet: 71 ; with 4m^3 quiet: 42
+F_0 below 3^20 (n^3 quiet): 528  ; F_1 below 3^20 (4n^3 quiet): 317
+units with both m^3 and 4m^3 quiet: 41 ; units with m^3 loud and 4m^3 quiet: 1
+time 3.1

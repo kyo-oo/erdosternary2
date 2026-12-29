@@ -1,0 +1,11 @@
+#check @Nat.add_mul_div_left
+#check @Nat.mul_div_cancel_left
+#check @Nat.div_add_mod
+#check @Nat.mod_add_mod
+#check @Nat.mul_mod_right
+#check @Nat.pow_succ
+#check @Nat.mul_add
+#check @Nat.add_mul
+#check @Nat.sub_one_mul
+#check @Nat.find
+#check @Nat.mod_lt

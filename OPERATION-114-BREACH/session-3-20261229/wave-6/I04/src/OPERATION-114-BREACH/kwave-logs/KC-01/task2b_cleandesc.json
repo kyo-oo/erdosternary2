@@ -1,0 +1,46 @@
+{
+ "562": {
+  "label": "562",
+  "M": 18,
+  "pairs": 4116,
+  "cl16": 257,
+  "cl16_member_mismatch": 0,
+  "genuine_members": [],
+  "cl16_members": 257,
+  "genuine_nonmembers_cl16b": 0
+ },
+ "falsifier": {
+  "label": "falsifier",
+  "M": 77,
+  "pairs": 26228,
+  "cl16": 10,
+  "cl16_member_mismatch": 0,
+  "genuine_members": [],
+  "cl16_members": 10,
+  "genuine_nonmembers_cl16b": 0
+ },
+ "core1": {
+  "label": "core1",
+  "M": 2,
+  "pairs": 3900,
+  "cl16": 2843,
+  "cl16_member_mismatch": 0,
+  "genuine_members": [
+   [
+    1,
+    2
+   ]
+  ],
+  "cl16_members": 2843,
+  "genuine_nonmembers_cl16b": 0
+ },
+ "band_formula_M18": {
+  "bad": []
+ },
+ "band_formula_M77": {
+  "bad": []
+ },
+ "band_formula_M2": {
+  "bad": []
+ }
+}
