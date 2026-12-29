@@ -1,0 +1,2 @@
+forbidden remainders: |S_P| = 2^(P-1) (P=2..9), position depends only on the class (4 representatives), #{p(rho)=p} = 2^(p-1) 3^(P-1-p): 37364/37364
+residue 19 mod 27 (K=6 mod 9): digit 2 at column 2 with carry 0 (NULL gate); residue 22 (K=7 mod 9): carry 1

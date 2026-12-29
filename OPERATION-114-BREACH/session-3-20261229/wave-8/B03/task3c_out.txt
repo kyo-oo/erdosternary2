@@ -1,0 +1,5 @@
+classification counts n=1..40: Counter({'clean': 22, 'tie': 13, 'early': 5})
+tie   n: [1, 4, 6, 10, 13, 15, 19, 22, 28, 31, 33, 37, 40]
+early n: [7, 16, 24, 25, 34]
+classification mismatches (n=1..40, K<=2000): [(6, 'tie', 'clean', {'eq': 1994}), (33, 'tie', 'clean', {'eq': 1967})] total 2
+pure-carry claim: (K,p) with p>log_3(K)+1, p<=60, C(K,p)%3!=0: 21462 pairs over 1814 K values; ex=[(5, 3), (5, 4), (5, 5), (6, 3), (6, 6)]

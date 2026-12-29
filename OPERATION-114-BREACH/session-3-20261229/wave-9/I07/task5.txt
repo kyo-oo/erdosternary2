@@ -1,0 +1,9 @@
+TASK 5 (extra probes)
+(1) charts K<=5000 with e_{K(64)} < 64 (term K(64) needed): 108  [A09: 108]
+(2) NON-admissible charts with 3|j, K<=20000: 8194; sum==oracle 8194; bound 8194; gamma_p=0 for p<=2s+2 8194; B2 holds 2722; B3-law holds 2722  (2s)
+    example (K,s,a,j)=(9, 1, 0, 3): L_{s+1}=2, digit(row s+1)=2, Gamma_{s+2}=0, first carry at row 6 value 2
+(3) admissible charts K<=20000: 16415; gamma_p = 0 for all p <= 2s+2: 16415
+    charts with L_{s+1}=0 and first carry later than row s+8: [(14585, 6, 5, 20, 15)]
+(4) carry patterns (Gamma_{s+1..first-2 row}), K<=20000: charts with nonempty pattern 4337; distinct per s: {1: 227, 2: 95, 3: 41, 4: 12, 5: 8, 6: 6, 7: 1, 8: 1}
+    patterns with first 2 after row s+1 starting (0,1): 2884 of 2884
+(5) K<=5000: charts with nonempty pattern 1083 [A09: 1084]; distinct per s {1: 92, 2: 33, 3: 18, 4: 8, 5: 1} [A09: 93,33,18,8,1]

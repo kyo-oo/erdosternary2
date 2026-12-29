@@ -1,0 +1,4 @@
+four_power_happy_climb (K >= 8: exists p >= 3 with digit 2 and carry in {0,3}): K=8..2500 -> 2493/2493
+K whose FIRST digit 2 (at position >= 3) already survives x4: 544/2493 ; first 2 destroyed or below 3: 1949
+examples (K, first2, carry at first2, first surviving position): [(8, 1, 1, 4), (9, 4, 1, 7), (10, 7, 1, 10), (11, 1, 1, 10), (13, 10, 1, 14), (14, 1, 1, 3)]
+largest first surviving position observed: K=497 p=41

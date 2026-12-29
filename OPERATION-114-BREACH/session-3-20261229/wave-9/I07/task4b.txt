@@ -1,0 +1,5 @@
+TASK 4b: exhaustive structured isometry at R=9: all c, c' = c + u*3^t (u in {1,2}, t=0..8) and c'=c
+s=1 a=0: pairs 354294, isometry failures 0  (A09 census: quiet 512 of which units 256)  0.3s
+s=1 a=1: pairs 354294, isometry failures 0  (A09 census: quiet 512 of which units 256)  0.3s
+s=2 a=1: pairs 354294, isometry failures 0  (A09 census: quiet 512 of which units 256)  0.3s
+s=3 a=2: pairs 354294, isometry failures 0  (A09 census: quiet 512 of which units 256)  0.3s

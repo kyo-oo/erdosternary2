@@ -1,0 +1,16 @@
+(a) cardinal identity v_2(3^(2^j)-1)=j+2, d(j) odd, 3^(2^j) = 1+2^(j+2) mod 2^(j+3): j=1..14 -> 14/14
+    ternary digits of 3^(2^5): 1 ; of 3^(2^5)-1: sum=64 (all 2s: True)
+(b) 4^K = 0 (mod 2^N) for 1<=N<=2K, K=1..120: 14520/14520
+(c) Q_s(j) = 2^(2 3^s j) - (3^(s+1))^-1 mod 2^(2 3^s j), and Q_s(j) odd: s=0..4, j=1..40 -> 400/400
+    d(j) = 3^(2^j) - (2^(j+2))^-1 mod 3^(2^j): j=1..10 -> 10/10
+    s=3,j=2: Q_s(j) has 102 binary digits and 65 ternary digits; the modulus 2^(2 3^s j) has 108 bits
+(d) t -> 2^j (2^-j t mod 3^j) is a bijection Z/3^j -> {0 mod 2^j} mod 6^j, and 4^K mod 6^j is determined by 4^K mod 3^j (2K>=j): j=1..7 -> 14/14
+(e) quiet patterns rho < 3^12: 4096 (=2^12: True); for each rho and each sigma < 2^8 the CRT number X exists: 1048576/1048576; distinct X: 1048576
+(f) T = pi_{a,s}(c) satisfies  T = -4^a (3^(s+1))^-1 (mod 2^(2 3^s j)): s=0..3, j=1..5, a=0..3 -> 80/80
+(g) K, L=#ternary digits, #quiet L-digit numbers, #multiples of 2^(2K)=4^K with L digits:
+    K=10 L=13 quiet=4096 multiples-of-4^K=1
+    K=15 L=19 quiet=262144 multiples-of-4^K=1
+    K=20 L=26 quiet=33554432 multiples-of-4^K=2
+    K=25 L=32 quiet=2147483648 multiples-of-4^K=1
+    K=30 L=38 quiet=137438953472 multiples-of-4^K=1
+    K=40 L=51 quiet=1125899906842624 multiples-of-4^K=1

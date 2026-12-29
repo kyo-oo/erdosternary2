@@ -9,7 +9,7 @@ from math import comb, log
 
 def v3(x):
     v = 0
-    while x % 3 == 0:
+    while x and x % 3 == 0:
         x //= 3; v += 1
     return v
 
@@ -23,7 +23,7 @@ _MS = {}
 def minSum(L):
     # min over x of sum_{t<L} v3(x+t), cached; brute force over x mod 3^5
     if L not in _MS:
-        _MS[L] = min(sum(v3(x + t) for t in range(L)) for x in range(3 ** 5))
+        _MS[L] = min(sum(v3(x + t) for t in range(L)) for x in range(1, 3 ** 5 + 1))
     return _MS[L]
 
 def T(K, n):

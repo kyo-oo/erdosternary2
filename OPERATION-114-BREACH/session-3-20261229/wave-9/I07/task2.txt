@@ -1,0 +1,25 @@
+TASK 2: Theorem B on all charts K <= 20000, P = 100, gamma exact incremental
+charts: 16415 {1: 8888, 2: 4446, 3: 1976, 4: 656, 5: 275, 6: 108, 7: 42, 8: 16, 9: 8}
+series sum == 4^K mod 3^P: 16415  series digits == oracle digits (all P positions): 16415
+B0 recurrence failures: 0  B4 bound gamma_p <= m_p-1 (all positions): 16415  violations: []
+B1 gamma_p = 0 for p <= s+1: 16415
+B2 digit(row s+1)=2 iff L_{s+1}=0: 16415  Gamma_{s+2}=1 iff L_{s+1}!=0: 16415
+charts with L_{s+1} != 0: 10931  = 0: 5484
+B3: (rgen==s+1 and value==1) == (L_{s+1}!=0): 16415 of 16415
+quiet through row s+1: 2535  of which first carry inside row s+1, value 1, (Gamma_{s+1},Gamma_{s+2})=(0,1): 2535
+rent == rgen+1: 16415  charts with no carry in range: []
+first carry value histogram: {1: 16022, 2: 393}
+value>=2 first carries: (rgen - (2s+1)) min/max: (0, 5)  count 393
+L_{s+1}=0 charts: delay rgen-(s+1) histogram: {1: 3137, 2: 1381, 3: 645, 4: 188, 5: 95, 6: 21, 7: 16, 8: 1}
+   s=1: {1: 2305, 2: 384, 3: 229, 4: 24, 5: 14, 6: 7}
+   s=2: {1: 495, 2: 767, 3: 125, 4: 53, 5: 40, 6: 2, 7: 1}
+   s=3: {1: 219, 2: 143, 3: 231, 4: 40, 5: 15, 6: 3, 7: 6}
+   s=4: {1: 67, 2: 49, 3: 38, 4: 55, 5: 8, 6: 2, 7: 3}
+   s=5: {1: 37, 2: 24, 3: 12, 4: 11, 5: 13, 7: 1}
+   s=6: {1: 5, 2: 10, 3: 7, 4: 1, 5: 3, 6: 5, 8: 1}
+   s=7: {1: 5, 2: 3, 3: 2, 4: 4, 5: 2, 6: 2, 7: 5}
+   s=8: {1: 2, 2: 1, 3: 1}
+   s=9: {1: 2}
+first-2 row histogram (None = no digit 2 in range): {-9: 2, -8: 6, -7: 17, -6: 44, -5: 61, -4: 182, -3: 549, -2: 1646, -1: 494, 0: 6704, 1: 2237, 2: 1490, 3: 999, 4: 667, 5: 438, 6: 287, 7: 191, 8: 117, 9: 96, 10: 64, 11: 38, 12: 21, 13: 21, 14: 22, 15: 8, 16: 4, 17: 5, 18: 2, 19: 1, 25: 1, None: 1}
+charts quiet through row 2s, by s: {1: 1975, 2: 291, 3: 45, 4: 3}
+time 17.8s

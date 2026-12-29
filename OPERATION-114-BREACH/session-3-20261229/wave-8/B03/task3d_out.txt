@@ -1,0 +1,13 @@
+W_1 dist K=5..2000: [(2, 99), (3, 66), (4, 55), (5, 51), (6, 17), (7, 6), (8, 2)]
+lead  dist K=5..2000: [(0, 99), (1, 131), (2, 44), (3, 16), (4, 4), (5, 2)]
+K with W_1==2+v3(C(K,2)): 0  cancellations: 296
+m=0: #r<3^1 with W_1(r)>=2+m : 3  (ratio to 3^(m+1): 1.000)
+m=1: #r<3^2 with W_1(r)>=2+m : 6  (ratio to 3^(m+1): 0.667)
+m=2: #r<3^3 with W_1(r)>=2+m : 12  (ratio to 3^(m+1): 0.444)
+m=3: #r<3^4 with W_1(r)>=2+m : 21  (ratio to 3^(m+1): 0.259)
+m=4: #r<3^5 with W_1(r)>=2+m : 21  (ratio to 3^(m+1): 0.086)
+m=5: #r<3^6 with W_1(r)>=2+m : 21  (ratio to 3^(m+1): 0.029)
+m=6: #r<3^7 with W_1(r)>=2+m : 21  (ratio to 3^(m+1): 0.010)
+m=7: #r<3^8 with W_1(r)>=2+m : 21  (ratio to 3^(m+1): 0.003)
+m=8: #r<3^9 with W_1(r)>=2+m : 21  (ratio to 3^(m+1): 0.001)
+NOTE: the two distribution lines above are for K=5..300 (rows file from the K=5..300 run), and 'lead' there is v3(C(K,2)) alone. For K=5..2000: W_1==2+v3(C(K,2)) for 1331 K, cancellations 665 (task3b_out.txt).

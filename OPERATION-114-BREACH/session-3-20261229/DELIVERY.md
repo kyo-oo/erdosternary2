@@ -18,8 +18,15 @@ verifies it for all 2^n with n ≤ 2·3^45 ≈ 5.9·10^21, i.e. for 4^K with K �
 (`reports/E03.md`) further lists Erdős Problem #406 (open; page blocked to Command), the earlier checks (Gupta 1978,
 Vardi 1991), Lagarias 2009 (arXiv:math/0512006) on the absence of a method, and the prior art for this operation's
 "low end": the count 2^(P−1) is Gupta 1978 / Narkiewicz 1980 / Lagarias Thm 1.4 and the odometer law is Saye 2022,
-Lemma 3.1. Nothing in this delivery is a step toward a proof that the literature recognises; the finite checks of this
-operation (to 10^8) are far below the published range.
+Lemma 3.1. Seat E04's deep read (`reports/E04.md`; sources opened by that seat: arXiv:2202.13256, arXiv:math/0512006,
+arXiv:2105.06440, arXiv:1308.3133, arXiv:1508.05967) fixes the overlap exactly: the operation's count of quiet
+residue classes is a sentence in the proof of Lagarias's Theorem 1.4 and its odometer law is Saye's Lemma 3.1(iii)
+restricted to even exponents — both re-proved here in `quiet_tree.lean`, neither new; the closest published theorem
+to the target is Dimitrov–Howe, Theorem 1.2 (for x ∉ {0, 2, 8}, 2^x has a digit 2 or at least 26 ones); the
+exponential chart (Theorems I–II), the socket theorem, the separation of scales and the classifications of seats
+F02, C01 were not found in that literature. The same seat proves that the published low-end and high-end counting
+bounds combine as a minimum, not a product. Nothing in this delivery is a step toward a proof that the literature
+recognises; the finite checks of this operation (to 10^8) are far below the published range.
 
 ## 1. Kernel-verified theorems (Lean 4.33.0-rc2, core only; axioms limited to propext, Classical.choice, Quot.sound)
 

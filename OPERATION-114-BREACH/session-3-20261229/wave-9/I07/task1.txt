@@ -1,0 +1,13 @@
+TASK 1(a): truncation rule K(P)=floor((2P-1)/(2s+1)), s=1..40, P=1..200
+  values of e_k checked beyond K(P): 1698207  violations (e_k < P): 0
+  min over all s,P,k>K(P) of e_k - P = 1 at (s,P,k) = (1, 1, 1)
+  universal rule K=P-1: violations: 0
+  (s,P) pairs where K(P) is NOT the sharp truncation (sharp < K(P)): 1964 of 8000
+  lag K(P)-sharp histogram: {1: 1806, 2: 153, 3: 5}  max lag 3 at (1, 110, 73, 70)
+  time 1.0s
+TASK 1(b): truncated identity 4^K = 4^a sum_{k<=K(P)} T_k mod 3^50, all charts K <= 3000 (2460 charts)
+  full series == oracle: 2460  truncated at K(P) == oracle: 2460  sharp truncation == oracle: 2460
+  term K(P) has e_K < P (genuinely non-zero mod 3^50): 691  of those, dropping it still gives oracle: 0
+  dropped-term failures (should equal need_last): 1769
+  naive 'stop at first e_k>=P' rule holds: 2460 of 2460
+  time 0.2s

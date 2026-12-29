@@ -1,0 +1,18 @@
+five-rotation law: 5 iterations = id on 12/12 cells; fixed points 2; periods [1, 5]
+dual rotation (x3, base 2): periods [1, 4]; half-turn image [((0, 0), (0, 0)), ((0, 1), (2, 0)), ((1, 0), (1, 1)), ((1, 1), (1, 0)), ((2, 0), (0, 1)), ((2, 1), (2, 1))]
+carry law d_p(4R) = (d_p(R)+C_p) mod 3, C_{p+1} = floor((C_p+4 d_p)/3): 4050/4050 numbers (40 columns each)
+forward recursion reproduces gstCarry definition: 162000/162000 columns
+output digit 2 at a column: SURVIVE cells (carry,digit) [(0, 2), (3, 2)] ; CREATE cells [(1, 1), (2, 0)]
+a digit 2 is DESTROYED exactly at cells [(1, 2), (2, 2)]
+R=16: h_creation holds? False ; 4R=64 has a digit 2? True ; 64 in base 3 = 2101
+k in 1..399 with h_creation(4^k) FALSE: 6 ; least such k: [1, 2, 3, 4, 7, 9]
+gst_null_two_regenerates (carry0,digit2 -> next carry 2): 2604 cases, all hold? True
+gst_plus_two_propagates (carry3,digit2 -> next carry 3): 1106 cases, all hold? True
+gstInfiniteParadoxEnergy t T j = 1 + 3^(t+1) T: 8400/8400 cases
+c_stable k % 9 == 7 (= 21_3) for k=2..12: True
+k=2: h_creation false; first 2 of 4^(k+1) at column 3 via cell (carry,digit)=(2, 0) of 4^k
+k=7: h_creation false; first 2 of 4^(k+1) at column 1 via cell (carry,digit)=(1, 1) of 4^k
+k=9: h_creation false; first 2 of 4^(k+1) at column 7 via cell (carry,digit)=(3, 2) of 4^k
+6^j = 2^j 3^j, j<30: 30/30
+5*sum_{j<K}6^j = 6^K - 1 and path-code identity, K=1..24: 48/48
+gst_origin_prefix_remaining_U_conservationS: 1800/1800 cases

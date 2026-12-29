@@ -1,0 +1,6 @@
+A: Saye (iii) violations: 0
+B: translation Saye(iii)<->odometer violations: 0
+C: Saye(b)/e_mod_three violations: 0
+D: 2^(k-1) quiet classes mod 3^k (k=1..8), all reached by even n only: OK
+E: trailing non-2 digits of 2^710982592620911336 : 100
+E: trailing non-2 digits of 2^201015414581294   : 98

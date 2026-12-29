@@ -1,0 +1,5 @@
+V1 carry formula K=5..1000 p<=60: comparisons=60756 mismatches=0
+V2 locality T_m(K+3^q)=T_m(K) mod 3^(q+1): tests=23880 failures=0
+V3 oracle locality 4^K = 4^(K mod 3^p) mod 3^(p+1): tests=3160 failures=0
+V4 low-digit law (digits 3..nu zero; d_(nu+1)=k_nu for nu>=2): nu>=2 tests=999 failures=0
+V5 Kummer v3(C(K,i)) = #carries(i+(K-i)): tests=11170 failures=0
