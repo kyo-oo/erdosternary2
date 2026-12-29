@@ -82,7 +82,7 @@ for dg in digits_sets:
     for i in range(Nn):
         for j in range(i + 1, Nn):
             a, b = levels[i], levels[j]
-            w = (xi >> a) % 3 ** (b - a)
+            w = (xi // 3 ** a) % 3 ** (b - a)      # ternary shift
             diff = 3 ** a * w
             V *= diff; vsum += a + L.v3(w); cost += math.log(w // 3 ** L.v3(w), 3)
     assert L.v3(V) == vsum

@@ -1,0 +1,7 @@
+c-form Y(c) == (E - 4^a)/3^(s+1) mod 3^60 on 300 random charts: 278 mismatches
+isometry |Y(c)-Y(c')|_3 = |c-c'|_3 on 300 random pairs (s,a) in 5 cases, R=14: 0 mismatches
+s=1 a=0 R=9: c mod 3^R with Y(c) quiet: 512 (expect 2^R=512); units among them: 256 (expect 2^(R-1)=256)
+s=1 a=1 R=9: c mod 3^R with Y(c) quiet: 512 (expect 2^R=512); units among them: 256 (expect 2^(R-1)=256)
+s=2 a=1 R=9: c mod 3^R with Y(c) quiet: 512 (expect 2^R=512); units among them: 256 (expect 2^(R-1)=256)
+s=3 a=2 R=9: c mod 3^R with Y(c) quiet: 512 (expect 2^R=512); units among them: 256 (expect 2^(R-1)=256)
+identity gamma_p = c_p - sum_k floor(A_k/3^p) on 200 charts x 60 positions: 12000 mismatches

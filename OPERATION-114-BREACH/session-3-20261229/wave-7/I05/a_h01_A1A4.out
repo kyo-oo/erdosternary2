@@ -29,4 +29,3 @@ N= 6: v3=  35 (C(N+1,3)=35) ln|V|=    63.9 log3|V|=   58.13 | ln-based net=  -28
 N= 8: v3=  84 (C(N+1,3)=84) ln|V|=   161.4 log3|V|=  146.88 | ln-based net=  -77.36 (-0.921 C) | true log3 net=  -62.88 (-0.749 C)
 N=10: v3= 165 (C(N+1,3)=165) ln|V|=   326.4 log3|V|=  297.10 | ln-based net= -161.39 (-0.978 C) | true log3 net= -132.10 (-0.801 C)
    (K01 table: 'log3|D|' 170-186 and surplus -73..-91.5 at N=8 are ln-based; H01: true log3 155-169, net -(0.67..0.90)C)
-== A5. H01 p8 chain object (rider -1/2, entries x^i (log x/3)^j mod 3^K): avatar and true valuation ==

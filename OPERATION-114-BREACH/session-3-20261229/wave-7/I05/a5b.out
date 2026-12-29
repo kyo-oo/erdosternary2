@@ -1,0 +1,3 @@
+== A5b. certified true valuation of the chain object, n=4 (N=15) ==
+n=4 N=15 K=600: v3=522 (det=0? False) [TRUE] log3|det|=6125.2 [0s]
+n=4 N=15 K=800: v3=522 (det=0? False) [TRUE] log3|det|=8128.6 [0s]
