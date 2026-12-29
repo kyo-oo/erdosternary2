@@ -1,0 +1,42 @@
+name: Operation 114 - build every Lean module with Mathlib
+
+# Manual only: compiles the two non-default libraries and every standalone top-level GST*.lean file
+# with the repository's Mathlib setup, continuing past failures and writing a per-file summary.
+on:
+  workflow_dispatch:
+
+jobs:
+  all-lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "GSTTactic GSTLocalClosure"
+        continue-on-error: true
+      - name: Compile every standalone top-level Lean file with Mathlib available
+        continue-on-error: true
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          mkdir -p /tmp/lean-all
+          : > /tmp/lean-all/summary.txt
+          for f in GST*.lean *.lean; do
+            [ -f "$f" ] || continue
+            case "$f" in Main.lean|ErdosTernary2.lean) continue;; esac
+            if grep -q '^import' "$f" 2>/dev/null || ! grep -q 'Mathlib\|GSTTactic\|ErdosTernary2' "$f"; then :; fi
+            if timeout 1500 lake env lean "$f" > "/tmp/lean-all/$f.log" 2>&1; then
+              echo "PASS $f" >> /tmp/lean-all/summary.txt
+            else
+              echo "FAIL $f" >> /tmp/lean-all/summary.txt
+            fi
+          done
+          echo "== summary =="; sort /tmp/lean-all/summary.txt | awk '{print $1}' | uniq -c
+          sort /tmp/lean-all/summary.txt > /tmp/lean-all/sorted.txt
+          cat /tmp/lean-all/sorted.txt | head -400
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: operation-114-all-lean-logs
+          path: /tmp/lean-all/
+          if-no-files-found: ignore
