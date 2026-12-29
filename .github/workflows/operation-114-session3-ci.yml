@@ -1,0 +1,19 @@
+name: Operation 114 session-3 core Lean CI
+
+on:
+  push:
+    branches: ["astra/operation-114-session3"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install elan with the repository's toolchain
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit the session-3 core-only Lean files
+        run: OPERATION-114-BREACH/session-3-20261229/lean/run_session3_ci.sh

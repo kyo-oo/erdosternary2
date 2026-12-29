@@ -1,0 +1,15 @@
+[T6] t in [1,200]: identity, word, F1 membership, F0 iff t odd -- failures: 0
+[T6] t=1000 spot: identity True F1 True F0 False
+[T7] k in [3,100]: nine distinct exponents, exact cube identity, F0 membership, first2(4 n_k^3)=2k+1 -- failures: 0
+[T7] k=1 (outside range): n_k=7, n_k^3 quiet? False, digits [1, 0, 2, 0, 1, 1]
+[T7] k=2 (outside range): n_k=37, n_k^3 quiet? False, digits [1, 0, 0, 1, 1, 1, 0, 2, 1, 2]
+[T7] big spot k=300: cube identity True
+[T8] quiet X<=3^13, 4|X: 2079 numbers; iff-run-law and (1,2) localisation failures: 0 []
+[T8] X=28: quiet True X/4=7 digits [1, 2] runs [(0, 1), (3, 1)]
+[T5b] 329 products of (3^j+1), j<=6, <=4 factors: powers of 2 using some j>=2: []
+[T5b] 3^j+1 for j=0..8: [2, 4, 10, 28, 82, 244, 730, 2188, 6562] ; odd part of 3^j+1, j odd: [7, 61, 547]
+[T5a] 3^0+1 = 2 3^1+1 = 4
+[C1] 3-free members n<=3^12: F0 27, F1 25; violations of C1: {0: 0, 1: 0}
+[claim10] 4^m in F_eps <=> 4^(3m+eps) quiet, m<=600: failures 0; quiet 4^K for K in [1,400]: K = [1, 4]
+[claim10] m>=2 <=> K>=5 for eps=0,1:  True ; K=4 <-> (m,eps)=(1,1): True
+[claim10] m=4,eps=1 <-> K=13; 4^13 quiet? False ; 4^4 in F_1? False

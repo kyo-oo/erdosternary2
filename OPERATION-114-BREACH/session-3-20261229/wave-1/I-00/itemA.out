@@ -1,0 +1,18 @@
+u* series  mod 3^62 : 60776643992856088575557123854
+u* limit61 mod 3^62 : 60776643992856088575557123854
+u* limit63 mod 3^62 : 60776643992856088575557123854
+u* log16  mod 3^62  : 60776643992856088575557123854
+series == limit mod 3^60 : True
+series == log16 mod 3^60 : True
+limit61 == limit63 mod 3^60: True
+u* mod 3^20 : mine 235352482 corpus 235352482 MATCH
+u*^-1 mod 3^60: mine 41029954769460897429924006832 corpus 41029954769460897429924006832 MATCH
+corpus_inv * my_u* mod 3^60 == 1 : True
+my 60 digits  : 121022010212101121000120012010002120112102000111102110102201
+corpus digits : 121022010212101121000120012010002120112102000111102110102201
+digits MATCH ; len 60 60
+low 6 digits  : 121022 (corpus says 1,2,1,0,2,2)
+exp_3(3u*) mod 3^60 : 4 ; == 4 : True MATCH
+exp_3(3u*_limit) == 4 : True
+log_3(4) == 3u* mod 3^60 : True
+control exp_3(3u*+3^59) == 4 : False (expect False)

@@ -1,0 +1,35 @@
+=== (A1) Theorem 3: digit at row i is affine in L_i with unit slope; rows < i unchanged; rows to 600 ===
+affine (three distinct digits {0,1,2}) at random rows i<=600: 480/480 ; lower positions unchanged: 480/480
+=== (A1b) Theorem 3 digit formula with carry, rows n..120, oracle H; Q from own series; Q depends on c mod 3^(p+1) only ===
+digit formula rows checked: 27054, matches: 27054, mismatches(formula+crit): 0
+hits L_i=2 at rows i>=n: 9029, cancelled: 6013
+Q: series == oracle, and truncation-invariance: 468/468
+=== (A2) Theorem 6: term k changes digit at its entry row v_k, by delta_k = j^k u_k^-1 mod 3 ===
+entry-row checks (k>=2, v_k<150): 5345, ok: 5345 ; cases with v_k = v_(k-1) included: 110
+=== (A3) Theorem 8: construction c = 2^(a+1) mod 3^(n-1), L_i = 2 on [n, 2n-2], oracle ===
+full two-term-zone constructions (s=1..40, all admissible a), oracle: 701 / 701
+=== (A3b) Theorem 8 criterion, exhaustive over ALL digit vectors (n=2,3,4; a=0) ===
+a=0 s=1: all digit vectors: per-row criterion mismatches: 0 ; maximal runs of cancelled hits: 6, longest 1 (<= s=1)
+a=1 s=1: all digit vectors: per-row criterion mismatches: 0 ; maximal runs of cancelled hits: 6, longest 1 (<= s=1)
+a=0 s=2: all digit vectors: per-row criterion mismatches: 0 ; maximal runs of cancelled hits: 78, longest 2 (<= s=2)
+a=0 s=3: all digit vectors: per-row criterion mismatches: 0 ; maximal runs of cancelled hits: 954, longest 3 (<= s=3)
+=== (A4) Theorem 9: greedy free choice to row 600, ORACLE ONLY; choices per row ===
+a=0 s=1: rows with #quiet choices != 2: 0 ; 4^K quiet at positions 0..602: True ; c==L: True ; #hits placed: 56 (1.3s)
+a=1 s=1: rows with #quiet choices != 2: 0 ; 4^K quiet at positions 0..602: True ; c==L: True ; #hits placed: 59 (1.3s)
+a=0 s=3: rows with #quiet choices != 2: 0 ; 4^K quiet at positions 0..604: True ; c==L: True ; #hits placed: 50 (1.3s)
+a=1 s=4: rows with #quiet choices != 2: 0 ; 4^K quiet at positions 0..605: True ; c==L: True ; #hits placed: 53 (1.3s)
+a=4 s=6: rows with #quiet choices != 2: 0 ; 4^K quiet at positions 0..607: True ; c==L: True ; #hits placed: 55 (1.3s)
+a=0 s=8: rows with #quiet choices != 2: 0 ; 4^K quiet at positions 0..609: True ; c==L: True ; #hits placed: 58 (1.3s)
+a=12 s=15: rows with #quiet choices != 2: 0 ; 4^K quiet at positions 0..616: False ; c==L: True ; #hits placed: 56 (1.3s)
+=== (A4b) exhaustive suffix counts with ORACLE: #quiet suffixes (L_n..L_P) == 2^(P+1-n) ===
+a=0 s=1 P=9: quiet suffixes 256, predicted 256 -> True
+a=1 s=1 P=9: quiet suffixes 256, predicted 256 -> True
+a=0 s=3 P=11: quiet suffixes 256, predicted 256 -> True
+a=0 s=6 P=14: quiet suffixes 256, predicted 256 -> True
+a=2 s=2 P=10: quiet suffixes 256, predicted 256 -> True
+=== (A5) witnesses and the section-5 equivalence (K=4) ===
+K=120: first 2 in 4^K at position 10
+K=160617: first 2 in 4^K at position 32
+K=398808318: first 2 in 4^K at position 24
+K=4: 4^4 digits: [1, 1, 1, 0, 0, 1, 0, 0]  digits of c=4u* below n=2: [1, 0]   all digits of 4^4 in {0,1}: True
+  => c = 4 u* belongs to Q_{2,1} (quiet rows >= n) and 4^a = 4 is quiet, yet K = a + 3^s j = 4 < 5: the section-5 'formal' statement omits this exception

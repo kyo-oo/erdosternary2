@@ -1,0 +1,6 @@
+P=20: K=4727249679 (10 digits), only decomposition True, oracle first2 = 23 (expected 23), r(K) = 14 (direct), all lower orders 2-free in range: True, digits of K mod 81 = 12
+P=40: K=66811514805140553390 (20 digits), only decomposition True, oracle first2 = 49 (expected 43), r(K) = 31 (direct), all lower orders 2-free in range: True, digits of K mod 81 = 12
+P=60: K=220421009153509236220306837044 (30 digits), only decomposition True, oracle first2 = 71 (expected 63), r(K) = 46 (direct), all lower orders 2-free in range: True, digits of K mod 81 = 12
+P=80: K=685189981282783603677740283937761460704 (39 digits), only decomposition True, oracle first2 = 85 (expected 83), r(K) = 55 (direct), all lower orders 2-free in range: True, digits of K mod 81 = 12
+P=100: K=3747610274468627642217086601214475837005267129101 (49 digits), only decomposition True, oracle first2 = 104 (expected 103), r(K) = 67 (direct), all lower orders 2-free in range: True, digits of K mod 81 = 12
+P=120: K=12015640337612764288092806998813399091434794860499060147045 (59 digits), only decomposition True, oracle first2 = 123 (expected 123), r(K) = 79 (direct), all lower orders 2-free in range: True, digits of K mod 81 = 12

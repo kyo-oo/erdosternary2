@@ -1,0 +1,117 @@
+loaded 99999995 exponents, K = 5..99999999
+no decomposition: 22083355 (0.220834); all are K=2 mod 3: True
+with decomposition but r(K) undefined (no 2 found): 0   <- counterexample candidates if > 0
+first2 >= 64 (capped 999): 0
+distribution of r(K) (0 = no decomposition):
+   r=  0: 22083355  all=0.220834  of-decomposable=0.283423  ND
+   r=  1: 59257524  all=0.592575  of-decomposable=0.760525  
+   r=  2:  7473635  all=0.074736  of-decomposable=0.095918  
+   r=  3:  6588984  all=0.065890  of-decomposable=0.084565  
+   r=  4:  2629983  all=0.026300  of-decomposable=0.033754  
+   r=  5:   687509  all=0.006875  of-decomposable=0.008824  
+   r=  6:   719643  all=0.007196  of-decomposable=0.009236  
+   r=  7:   313366  all=0.003134  of-decomposable=0.004022  
+   r=  8:     1744  all=0.000017  of-decomposable=0.000022  
+   r=  9:   136198  all=0.001362  of-decomposable=0.001748  
+   r= 10:    60184  all=0.000602  of-decomposable=0.000772  
+   r= 11:    16112  all=0.000161  of-decomposable=0.000207  
+   r= 12:    17605  all=0.000176  of-decomposable=0.000226  
+   r= 13:     7897  all=0.000079  of-decomposable=0.000101  
+   r= 14:     2084  all=0.000021  of-decomposable=0.000027  
+   r= 15:     2343  all=0.000023  of-decomposable=0.000030  
+   r= 16:     1014  all=0.000010  of-decomposable=0.000013  
+   r= 18:      445  all=0.000004  of-decomposable=0.000006  
+   r= 19:      215  all=0.000002  of-decomposable=0.000003  
+   r= 20:       59  all=0.000001  of-decomposable=0.000001  
+   r= 21:       54  all=0.000001  of-decomposable=0.000001  
+   r= 22:       25  all=0.000000  of-decomposable=0.000000  
+   r= 23:        7  all=0.000000  of-decomposable=0.000000  
+   r= 24:        7  all=0.000000  of-decomposable=0.000000  
+   r= 25:        2  all=0.000000  of-decomposable=0.000000  
+   r= 27:        1  all=0.000000  of-decomposable=0.000000  
+cumulative coverage (fraction of ALL K in [5,X) killed at order <= R):
+   R= 1: 0.592575
+   R= 2: 0.667312
+   R= 3: 0.733201
+   R= 4: 0.759501
+   R= 5: 0.766376
+   R= 6: 0.773573
+   R= 7: 0.776706
+   R= 8: 0.776724
+   R= 9: 0.778086
+   R=10: 0.778688
+   R=12: 0.779025
+   R=15: 0.779148
+   R=20: 0.779165
+   R=30: 0.779166
+killed at some order: 0.779166;  1 - ND density = 0.779166
+max r(K) = 27 at K = [9267817] (count 1)
+
+by decade: X, ND, cov<=1, cov<=2, cov<=3, cov<=4, cov<=6, cov<=10, killed-any, max r, K at max r, first2 there, smax there, ndec there
+         10: ND=0.4000  0.6000  0.6000  0.6000  0.6000  0.6000  0.6000  any=0.60000  maxr= 1 at K=[6, 7, 9]  f2=[2, 2, 4] smax=[1, 1, 2] ndec=[1, 1, 1]
+        100: ND=0.2316  0.5789  0.6421  0.7053  0.7158  0.7579  0.7684  any=0.76842  maxr= 7 at K=[93]  f2=[13] smax=[1] ndec=[1]
+       1000: ND=0.2221  0.5910  0.6673  0.7276  0.7538  0.7729  0.7779  any=0.77789  maxr= 9 at K=[166, 822, 939]  f2=[15, 15, 15] smax=[1, 1, 1] ndec=[1, 1, 1]
+      10000: ND=0.2210  0.5924  0.6668  0.7327  0.7591  0.7730  0.7786  any=0.77899  maxr=12 at K=[5755, 7788, 7789]  f2=[19, 20, 19] smax=[1, 1, 1] ndec=[1, 1, 1]
+     100000: ND=0.2209  0.5925  0.6673  0.7331  0.7595  0.7735  0.7787  any=0.77915  maxr=16 at K=[12729, 46623, 61087]  f2=[27, 27, 26] smax=[1, 1, 1] ndec=[1, 1, 1]
+    1000000: ND=0.2208  0.5926  0.6673  0.7332  0.7595  0.7736  0.7787  any=0.77916  maxr=21 at K=[794820]  f2=[33] smax=[1] ndec=[1]
+   10000000: ND=0.2208  0.5926  0.6673  0.7332  0.7595  0.7736  0.7787  any=0.77917  maxr=27 at K=[9267817]  f2=[42] smax=[1] ndec=[1]
+  100000000: ND=0.2208  0.5926  0.6673  0.7332  0.7595  0.7736  0.7787  any=0.77917  maxr=27 at K=[9267817]  f2=[42] smax=[1] ndec=[1]
+
+max r(K) among K < X for X = 3^m (finer):
+   X=3^2=       9: max r =  1 at K = 6, f2 = 2, smax = 1, ndec = 1
+   X=3^3=      27: max r =  6 at K = 12, f2 = 10, smax = 1, ndec = 1
+   X=3^4=      81: max r =  6 at K = 12, f2 = 10, smax = 1, ndec = 1
+   X=3^5=     243: max r =  9 at K = 166, f2 = 15, smax = 1, ndec = 1
+   X=3^6=     729: max r =  9 at K = 166, f2 = 15, smax = 1, ndec = 1
+   X=3^7=    2187: max r = 10 at K = 1668, f2 = 16, smax = 1, ndec = 1
+   X=3^8=    6561: max r = 12 at K = 5755, f2 = 19, smax = 1, ndec = 1
+   X=3^9=   19683: max r = 16 at K = 12729, f2 = 27, smax = 1, ndec = 1
+   X=3^10=   59049: max r = 16 at K = 12729, f2 = 27, smax = 1, ndec = 1
+   X=3^11=  177147: max r = 20 at K = 160617, f2 = 32, smax = 1, ndec = 1
+   X=3^12=  531441: max r = 20 at K = 160617, f2 = 32, smax = 1, ndec = 1
+   X=3^13= 1594323: max r = 21 at K = 794820, f2 = 33, smax = 1, ndec = 1
+   X=3^14= 4782969: max r = 22 at K = 2490034, f2 = 36, smax = 1, ndec = 1
+   X=3^15=14348907: max r = 27 at K = 9267817, f2 = 42, smax = 1, ndec = 1
+
+record holders (running max of r(K)):
+   K=        5 r= 0 f2=  1 smax=0 ndec=0 dec=[]
+   K=        6 r= 1 f2=  2 smax=1 ndec=1 dec=[(1, 0, 2)]
+   K=       10 r= 2 f2=  7 smax=2 ndec=1 dec=[(2, 1, 1)]
+   K=       12 r= 6 f2= 10 smax=1 ndec=1 dec=[(1, 0, 4)]
+   K=       93 r= 7 f2= 13 smax=1 ndec=1 dec=[(1, 0, 31)]
+   K=      166 r= 9 f2= 15 smax=1 ndec=1 dec=[(1, 1, 55)]
+   K=     1668 r=10 f2= 16 smax=1 ndec=1 dec=[(1, 0, 556)]
+   K=     5755 r=12 f2= 19 smax=1 ndec=1 dec=[(1, 1, 1918)]
+   K=    12729 r=16 f2= 27 smax=1 ndec=1 dec=[(1, 0, 4243)]
+   K=   160617 r=20 f2= 32 smax=1 ndec=1 dec=[(1, 0, 53539)]
+   K=   794820 r=21 f2= 33 smax=1 ndec=1 dec=[(1, 0, 264940)]
+   K=  2490034 r=22 f2= 36 smax=1 ndec=1 dec=[(1, 1, 830011)]
+   K=  9267817 r=27 f2= 42 smax=1 ndec=1 dec=[(1, 1, 3089272)]
+
+for K with r(K) >= 10: K, r, f2, smax, ndec, (f2+1)/(smax+1)
+   K=  9267817 r=27 f2= 42 smax=1 ndec=1 ratio=21.50
+   K= 24640761 r=25 f2= 40 smax=1 ndec=1 ratio=20.50
+   K= 30362314 r=25 f2= 40 smax=1 ndec=1 ratio=20.50
+   K= 60772476 r=24 f2= 38 smax=1 ndec=1 ratio=19.50
+   K= 47368156 r=24 f2= 39 smax=1 ndec=1 ratio=20.00
+   K= 34721049 r=24 f2= 39 smax=1 ndec=1 ratio=20.00
+   K= 58373005 r=24 f2= 38 smax=1 ndec=1 ratio=19.50
+   K= 26479480 r=24 f2= 38 smax=1 ndec=1 ratio=19.50
+   K= 78385935 r=24 f2= 38 smax=1 ndec=1 ratio=19.50
+   K= 60175345 r=24 f2= 38 smax=1 ndec=1 ratio=19.50
+   K= 75133371 r=23 f2= 37 smax=1 ndec=1 ratio=19.00
+   K= 88251295 r=23 f2= 37 smax=1 ndec=1 ratio=19.00
+   K= 76311004 r=23 f2= 37 smax=1 ndec=1 ratio=19.00
+   K= 36441832 r=23 f2= 37 smax=1 ndec=1 ratio=19.00
+   K= 56530579 r=23 f2= 37 smax=1 ndec=1 ratio=19.00
+   K= 82408962 r=23 f2= 37 smax=1 ndec=1 ratio=19.00
+   K= 85871190 r=23 f2= 37 smax=1 ndec=1 ratio=19.00
+   K= 74403408 r=22 f2= 35 smax=1 ndec=1 ratio=18.00
+   K= 95361582 r=22 f2= 35 smax=1 ndec=1 ratio=18.00
+   K= 50999746 r=22 f2= 36 smax=1 ndec=1 ratio=18.50
+   K= 89618431 r=22 f2= 36 smax=1 ndec=1 ratio=18.50
+   K= 33909799 r=22 f2= 36 smax=1 ndec=1 ratio=18.50
+   K= 43998024 r=22 f2= 36 smax=1 ndec=1 ratio=18.50
+   K= 11141427 r=22 f2= 35 smax=1 ndec=1 ratio=18.00
+   K= 64197319 r=22 f2= 35 smax=1 ndec=1 ratio=18.00
+count r>=10: 108054, r>=15: 4172, r>=20: 155

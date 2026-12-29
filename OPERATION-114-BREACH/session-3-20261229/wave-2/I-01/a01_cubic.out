@@ -1,0 +1,1 @@
+Theorem 5 cubic-zone rows: 6225, three-term formula ok: 6225 ; two-term formula still ok there: 1645 (should fail at row 2n-1 only)

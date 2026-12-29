@@ -1,0 +1,8 @@
+range s=1..6, all admissible a, 1<=j<=3000, 3∤j; rows i=n..38
+digit formula rows=1630000 failures=0
+hits=543593 cancelled=367872 criterion mismatches=0
+max consecutive cancelled hits, any row, per s: {1: 6, 2: 7, 3: 7, 4: 8, 5: 7, 6: 7}
+max consecutive cancelled hits within two-term zone, per s: {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 5}
+max delay (first physical 2) - (n + first linear 2) over quiet-a cases with first linear 2 at i>=n, per s: {1: 15, 2: 14, 3: 20, 4: 26, 5: 13, 6: 10}
+cases (quiet a, first linear 2 at i>=n) with NO physical 2 in rows n..N-2, per s: {1: 1}
+examples {}

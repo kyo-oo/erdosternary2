@@ -1,0 +1,5 @@
+(1) two-term-zone formula: 10800/10800 hold
+(2) a=0 s=1: K has 83 digits; c has digit 2 at position 2; first physical 2 of 4^K at position 172 (None = none below 173)
+(2) a=1 s=1: K has 83 digits; c has digit 2 at position 2; first physical 2 of 4^K at position None (None = none below 173)
+(2) a=0 s=3: K has 84 digits; c has digit 2 at position 4; first physical 2 of 4^K at position None (None = none below 175)
+(2) a=4 s=5: K has 85 digits; c has digit 2 at position 6; first physical 2 of 4^K at position 176 (None = none below 177)

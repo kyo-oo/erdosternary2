@@ -1,0 +1,1 @@
+integers y=1 mod 3, y<= 100000, with log(y)/3 having 30 digits in {0,1}: 0

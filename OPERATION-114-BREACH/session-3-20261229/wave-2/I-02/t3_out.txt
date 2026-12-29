@@ -1,0 +1,16 @@
+[T3 exhaustive] Y<3^13, 3-free, first2(Y)<=4: 426465 Y x 2 eps = 852930 instances; cases {'A': 39366, 'B': 688905, 'C': 124659}
+   failures: {}  (none listed = 0 failures)
+[T3 larger p] Y<3^11, 3-free, first2 in [5,8]: 9360 Y x 2 eps; cases {'A': 9333, 'B': 6012, 'C': 3375}
+   failures: {}  (none listed = 0 failures)
+   (4^1 is quiet; T3 hypotheses do not apply)
+   (4^4 is quiet; T3 hypotheses do not apply)
+[T3 powers] m in [1,600]: cases eps=0 {'A': 105, 'B': 388, 'C': 105}, eps=1 {'A': 74, 'B': 451, 'C': 73}; min first2(4^m) = 1
+   report's counts for m in [2,400]: eps=0 A69 B259 C70, eps=1 A50 B299 C49 -> mine {0: {'A': 69, 'B': 259, 'C': 70}, 1: {'A': 50, 'B': 299, 'C': 49}}
+   failures: {}  (none listed = 0 failures)
+   distribution of first2(4^m), m<=600: [(1, 200), (2, 133), (3, 89), (4, 58), (5, 38), (6, 26), (7, 19), (8, 8), (9, 7), (10, 8), (11, 3), (12, 4), (13, 2), (14, 1), (15, 1), (21, 1), (None, 2)]
+[weak hypothesis] instances satisfying it: 185346; first2(Z)=p+1 in 178782, NOT in 6564
+   examples where weak hyp holds but first2(Z) != p+1: [(58, 0, 3, 3, 4), (139, 0, 3, 3, 4), (220, 0, 3, 3, 4), (301, 0, 3, 3, 4), (382, 0, 3, 3, 4), (463, 0, 3, 3, 4)]
+[weak hypothesis on Y_q^3 alone] first2=p+1 in 184249, NOT in 7015; examples [(58, 0, 3, 3), (139, 0, 3, 3), (220, 0, 3, 3), (301, 0, 3, 3)]
+Y=58: digits [2, 0, 1, 1] first2 3 Yq 4 Yq^3 64 [2, 1, 0, 1] Y^3 digits [1, 0, 0, 2, 2, 0, 1, 2, 2, 1, 0, 1] first2(Y^3) 3
+[report sec.4 recount] instances 1790, cases {'A': 156, 'B': 1366, 'C': 268}; H2 alone failures 268; H3 alone failures 80 smallest [(58, 0, 3, 3)]
+   smallest 4^m H2-alone failure: m 3 eps 1 p 3 A 4000 first2(Z) 7

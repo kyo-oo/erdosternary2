@@ -1,0 +1,9 @@
+CAP = 120 (a run of length CAP means ">= CAP": the construction c = prefix - 3^i0 gives an infinite all-2 tail)
+a=0 s=1: max run by start row i0 (exhaustive over all prefixes): [(2, 4), (3, 5), (4, 6), (5, 13), (6, 14), (7, 23), (8, 22), (9, 21), (10, 23), (11, 33), (12, 33)]   [40s]
+a=0 s=2: max run by start row i0 (exhaustive over all prefixes): [(3, 4), (4, 12), (5, 11), (6, 10), (7, 17), (8, 18), (9, 24), (10, 26), (11, 30), (12, 31)]   [29s]
+a=0 s=3: max run by start row i0 (exhaustive over all prefixes): [(4, 6), (5, 9), (6, 15), (7, 21), (8, 23), (9, 22), (10, 24), (11, 28), (12, 31)]   [24s]
+a=0 s=4: max run by start row i0 (exhaustive over all prefixes): [(5, 16), (6, 15), (7, 16), (8, 18), (9, 22), (10, 29), (11, 28), (12, 32)]   [21s]
+a=1 s=1: max run by start row i0 (exhaustive over all prefixes): [(2, 6), (3, 5), (4, 8), (5, 10), (6, 13), (7, 24), (8, 23), (9, 22), (10, 25), (11, 32), (12, 31)]   [39s]
+a=1 s=2: max run by start row i0 (exhaustive over all prefixes): [(3, 6), (4, 8), (5, 18), (6, 17), (7, 19), (8, 20), (9, 21), (10, 24), (11, 26), (12, 31)]   [29s]
+a=1 s=3: max run by start row i0 (exhaustive over all prefixes): [(4, 9), (5, 11), (6, 10), (7, 15), (8, 41), (9, 40), (10, 39), (11, 38), (12, 37)]   [24s]
+a=1 s=4: max run by start row i0 (exhaustive over all prefixes): [(5, 11), (6, 24), (7, 23), (8, 23), (9, 22), (10, 28), (11, 28), (12, 34)]   [25s]

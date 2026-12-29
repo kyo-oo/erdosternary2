@@ -1,0 +1,18 @@
+=== (2) FULL TWO-TERM ZONE construction: c = 2^(a+1) mod 3^(n-1), L_i = 2 on [n, 2n-2] ===
+full two-term-zone cancellation constructions verified: 114 / 114  (s=1..15, all admissible a)
+=== (3) longest run of consecutive cancelled hits starting at row n; digits L_0..L_{n-1} free (exhaustive) ===
+s=1 a=0: longest run of consecutive cancelled hits = 4 (exhaustive); oracle-verified: True; low digits=(1, 1)
+s=2 a=0: longest run of consecutive cancelled hits = 4 (exhaustive); oracle-verified: True; low digits=(2, 0, 1)
+s=3 a=0: longest run of consecutive cancelled hits = 6 (exhaustive); oracle-verified: True; low digits=(2, 0, 0, 1)
+s=4 a=0: longest run of consecutive cancelled hits = 16 (exhaustive); oracle-verified: True; low digits=(1, 2, 0, 1, 0)
+s=5 a=0: longest run of consecutive cancelled hits = 14 (exhaustive); oracle-verified: True; low digits=(2, 2, 0, 1, 2, 0)
+s=6 a=0: longest run of consecutive cancelled hits = 18 (exhaustive); oracle-verified: True; low digits=(1, 0, 2, 1, 2, 1, 2)
+s=7 a=0: longest run of consecutive cancelled hits = 18 (exhaustive); oracle-verified: True; low digits=(2, 0, 0, 2, 0, 2, 0, 1)
+Traceback (most recent call last):
+  File "/home/z/projects/draft-ff5af7b7-097c-4500-88ab-aae586c8709d/operation-114/wave-1/A01/construct.py", line 166, in <module>
+    ver = all(Lc[i] == 2 and D[n + i] != 2 for i in range(n, n + best))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/projects/draft-ff5af7b7-097c-4500-88ab-aae586c8709d/operation-114/wave-1/A01/construct.py", line 166, in <genexpr>
+    ver = all(Lc[i] == 2 and D[n + i] != 2 for i in range(n, n + best))
+                             ~^^^^^^^
+IndexError: list index out of range

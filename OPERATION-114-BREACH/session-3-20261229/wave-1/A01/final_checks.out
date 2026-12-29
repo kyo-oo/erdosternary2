@@ -1,0 +1,19 @@
+=== (Z) zone entry rows vs formula v_k = (k-1)n - v3(k!) ===
+zone entry rows: 1348 / 1348 agree
+n=2: entry rows v_2..v_12 = [2, 3, 5, 7, 8, 10, 12, 12, 14, 16, 17]
+n=3: entry rows v_2..v_12 = [3, 5, 8, 11, 13, 16, 19, 20, 23, 26, 28]
+n=4: entry rows v_2..v_12 = [4, 7, 11, 15, 18, 22, 26, 28, 32, 36, 39]
+=== (X) number of quiet suffixes = 2^(P+1-n) ===
+s=1 a=0 P=6: quiet suffixes 32, predicted 32 -> True
+s=1 a=1 P=6: quiet suffixes 32, predicted 32 -> True
+s=2 a=0 P=7: quiet suffixes 32, predicted 32 -> True
+s=3 a=0 P=8: quiet suffixes 32, predicted 32 -> True
+=== (Y) minimal K (s=1,a=0) with a 2 in c at position <=2 and no 2 in 4^K at positions <= P ===
+P=6: minimal K=120 (j=40); first 2 in c at position 2; first 2 in 4^K at position 10
+P=8: minimal K=120 (j=40); first 2 in c at position 2; first 2 in 4^K at position 10
+P=10: minimal K=237 (j=79); first 2 in c at position 2; first 2 in 4^K at position 12
+P=12: minimal K=4332 (j=1444); first 2 in c at position 2; first 2 in 4^K at position 15
+P=15: minimal K=7410 (j=2470); first 2 in c at position 2; first 2 in 4^K at position 18
+P=18: minimal K=20649 (j=6883); first 2 in c at position 2; first 2 in 4^K at position 19
+P=20: minimal K=46047 (j=15349); first 2 in c at position 2; first 2 in 4^K at position 21
+P=24: minimal K=160617 (j=53539); first 2 in c at position 2; first 2 in 4^K at position >25

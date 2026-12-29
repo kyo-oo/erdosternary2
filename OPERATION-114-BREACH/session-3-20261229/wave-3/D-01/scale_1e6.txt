@@ -1,0 +1,36 @@
+# K in [5, 1000000]  [24s]   truncation/true-digit mismatches: 0
+b0: 150148  (0.150149)
+b0_or_o1: 592576  (0.592578)
+b0_or_o1_or_o2: 667312  (0.667315)
+b0_or_o1_or_o2_or_o3: 733172  (0.733175)
+K: 999996  (1.000000)
+nodecomp: 220835  (0.220836)
+decomp: 779161  (0.779164)
+o1: 571364  (0.571366)
+o2: 658720  (0.658723)
+o3: 730762  (0.730765)
+actual: 999996  (1.000000)
+quiet60: 0  (0.000000)
+decomp_not_o2_but_o3: 0  (0.000000)
+decomp_not_o3: 45989  (0.045989)
+nodecomp_k2: 220835  (0.220836)
+# among K with a decomposition:
+  order-1 success 0.733307  order-2 0.845422  order-3 0.937883
+# among all K: order-1 0.571366 order-2 0.658723 order-3 0.730765; order-3 or no decomposition(=K=2 mod 3, dies mod 9): 0.951601
+# decomp, not order-3: 45989; first-2 position: min 7 max 36
+   K=12 first2=10 s_max=1 (4 s_max+2 = 6)
+   K=13 first2=10 s_max=1 (4 s_max+2 = 6)
+   K=36 first2=11 s_max=2 (4 s_max+2 = 10)
+   K=40 first2=9 s_max=1 (4 s_max+2 = 6)
+   K=93 first2=13 s_max=1 (4 s_max+2 = 6)
+   K=94 first2=9 s_max=1 (4 s_max+2 = 6)
+   K=120 first2=10 s_max=1 (4 s_max+2 = 6)
+   K=121 first2=10 s_max=1 (4 s_max+2 = 6)
+   K=166 first2=15 s_max=1 (4 s_max+2 = 6)
+   K=193 first2=9 s_max=1 (4 s_max+2 = 6)
+   K=210 first2=7 s_max=1 (4 s_max+2 = 6)
+   K=237 first2=12 s_max=1 (4 s_max+2 = 6)
+   K=274 first2=7 s_max=1 (4 s_max+2 = 6)
+   K=280 first2=12 s_max=2 (4 s_max+2 = 10)
+   K=283 first2=9 s_max=1 (4 s_max+2 = 6)
+# first-2 histogram (decomp, not order-3): [(7, 13719), (8, 9145), (9, 6095), (10, 4062), (11, 4165), (12, 2784), (13, 1820), (14, 1219), (15, 985), (16, 656), (17, 451), (18, 282), (19, 203), (20, 122), (21, 89), (22, 74), (23, 34), (24, 25), (25, 22), (26, 11), (27, 12), (28, 4), (29, 3), (30, 3), (31, 1), (32, 1), (33, 1), (36, 1)]

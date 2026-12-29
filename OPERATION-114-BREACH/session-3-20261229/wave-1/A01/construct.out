@@ -1,0 +1,28 @@
+=== (1) FREE CHOICE construction ===
+a=0 s=1 plain: K has 77 digits; c has 2 at position n=2; 4^K quiet at ALL positions 0..162: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=1 s=1 plain: K has 78 digits; c has 2 at position n=2; 4^K quiet at ALL positions 0..162: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=0 s=2 plain: K has 78 digits; c has 2 at position n=3; 4^K quiet at ALL positions 0..163: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=1 s=2 plain: K has 78 digits; c has 2 at position n=3; 4^K quiet at ALL positions 0..163: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=0 s=3 plain: K has 79 digits; c has 2 at position n=4; 4^K quiet at ALL positions 0..164: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=1 s=3 plain: K has 77 digits; c has 2 at position n=4; 4^K quiet at ALL positions 0..164: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=0 s=4 plain: K has 78 digits; c has 2 at position n=5; 4^K quiet at ALL positions 0..165: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=1 s=4 plain: K has 79 digits; c has 2 at position n=5; 4^K quiet at ALL positions 0..165: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=0 s=5 plain: K has 80 digits; c has 2 at position n=6; 4^K quiet at ALL positions 0..166: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=1 s=5 plain: K has 79 digits; c has 2 at position n=6; 4^K quiet at ALL positions 0..166: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=4 s=5 plain: K has 79 digits; c has 2 at position n=6; 4^K quiet at ALL positions 0..166: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=0 s=6 plain: K has 80 digits; c has 2 at position n=7; 4^K quiet at ALL positions 0..167: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=1 s=6 plain: K has 80 digits; c has 2 at position n=7; 4^K quiet at ALL positions 0..167: True ; #linear hits (L_i=2, i in [n,P]) = 1
+a=4 s=6 plain: K has 80 digits; c has 2 at position n=7; 4^K quiet at ALL positions 0..167: True ; #linear hits (L_i=2, i in [n,P]) = 1
+free-choice constructions verified: 28 / 28
+=== (2) FULL TWO-TERM ZONE construction: c = 2^(a+1) mod 3^(n-1), L_i = 2 on [n, 2n-2] ===
+Traceback (most recent call last):
+  File "/home/z/projects/draft-ff5af7b7-097c-4500-88ab-aae586c8709d/operation-114/wave-1/A01/construct.py", line 129, in <module>
+    j, K = realise(a, s, L, 2 * n + 40)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/projects/draft-ff5af7b7-097c-4500-88ab-aae586c8709d/operation-114/wave-1/A01/construct.py", line 58, in realise
+    c = sum(L[i] * P3[i] for i in range(length))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z/projects/draft-ff5af7b7-097c-4500-88ab-aae586c8709d/operation-114/wave-1/A01/construct.py", line 58, in <genexpr>
+    c = sum(L[i] * P3[i] for i in range(length))
+            ~^^^
+IndexError: list index out of range

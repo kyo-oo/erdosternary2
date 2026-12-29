@@ -1,0 +1,9 @@
+=== (C1) Theorem TD: ternary digits of 3^{K alpha} (computed from alpha only) vs top digits of 4^K ===
+K=0..120: digits of 3^{K alpha} == top digits of 4^K: 121 / 121
+quiet 4^K (K<=120): [0, 1, 4] ; K with 3^{K alpha} all digits in {0,1}: [0, 1, 4] ; sets equal: True
+{K alpha} for quiet K: ['0.0', '0.26185951', '0.047438029'] ; log_3(3/2) = 0.36907025
+=== (C2) Theorem M / margin for the quiet exponent K=4 ; OMEGA-2 hypotheses ===
+K=0 decompositions none (K<3) ; margins (s - D(4^a j)): []
+K=1 decompositions none (K<3) ; margins (s - D(4^a j)): []
+K=4 decompositions [(1, 1, 1)] ; margins (s - D(4^a j)): [-2]
+OMEGA-2 / Theorem S: quiet 4^(a+3^s j) despite s >= D and 4^a < 3^(s+1): 0 (of 228) ; quiet cases with s below the theorem's hypotheses: 1

@@ -1,0 +1,15 @@
+G3 cubic zone: positions checked=242000 hits=80594 cancelled=53587 criterion mismatches=8254 ; max consecutive cancelled per s={1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 5}
+F sharpness: pairs (s,a,j),(s,a,j') with same c mod 3^n (n=s+1): 35892 ; with different d_{2n}(4^K): 25428
+range: s=1..6, all a with 4^a<3^(s+1), 1<=j<=3000, 3∤j
+cases per s: {1: 4000, 2: 6000, 3: 8000, 4: 8000, 5: 10000, 6: 12000}  total 48000
+A checks=242000 failures=0
+B checks=48000 failures=0
+C checks=194000 failures=0
+D checks=242000 failures=0
+E: linear-only wrong at i=n: 48000 / 48000
+E: two-term wrong at i=2n-1: 48000 / 48000   (cubic term is genuinely needed)
+E: three-term wrong at i=3n-1: 48000 / 48000
+E: two-term below 2n-1 ok=194000 fail=0 ; three-term below 3n-1 ok=194000 fail=0
+G: linear hits L_i=2 in two-term zone=64608, cancelled=48439, criterion mismatches=0
+max consecutive cancelled hits in two-term zone, per s: {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 5}
+examples: {('2term', 1): (0, 1), ('3term', 1): (0, 1), ('2term', 2): (0, 1), ('3term', 2): (0, 1), ('2term', 3): (0, 1), ('3term', 3): (0, 1), ('2term', 4): (0, 1), ('3term', 4): (0, 1), ('2term', 5): (0, 1), ('3term', 5): (0, 1), ('2term', 6): (0, 1), ('3term', 6): (0, 1), 'G3': (0, 1, 1, 4, 2, 1, 0, 0)}

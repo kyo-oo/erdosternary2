@@ -1,0 +1,8 @@
+range K=5..200000, r=1..10, LIM=163
+K with >=1 decomposition: 155829; decompositions: 164181
+(i) exactness: 1641810 (decomposition, r) checks, 25992324 digit comparisons, failures: 0 []
+(ii) sharpness law failures: 0; prediction wrong at position N: 1597366, cancelled (right at N): 44444
+    cases with Nval_exact != Nval (edge of validity): 0
+(iii) rK direct vs fast mismatches: 0
+histogram r(K): {1: 118515, 2: 14945, 3: 13167, 4: 5285, 5: 1356, 6: 1429, 7: 642, 8: 2, 9: 274, 10: 121, 11: 23, 12: 39, 13: 19, 14: 4, 15: 3, 16: 3, 19: 1, 20: 1}
+22.1s

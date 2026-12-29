@@ -1,0 +1,14 @@
+Q_22 generated: 2097152 elements (2^21 = 2097152), 16.0s
+spot check all 2097152 elements against oracle: OK  33.4s
+per-L pass done 179.0s
+ND density in [0.2208291, 0.2208367]  (count 352085 / 3^13)
+
+order-r killed-set density delta_r = 1 - ND - dens(silent_r);  silent_r bracketed, tail = (2/3)^(N_r(S*+1)-1)
+  r= 1: S*=10  dens(silent_r) in [0.186591, 0.186680]   delta_r in [0.592483, 0.592580]   simple upper bound on silent: (2/3)^(N_r(1)-1) = 0.296296
+  r= 2: S*= 6  dens(silent_r) in [0.111853, 0.111986]   delta_r in [0.667177, 0.667318]   simple upper bound on silent: (2/3)^(N_r(1)-1) = 0.197531
+  r= 3: S*= 4  dens(silent_r) in [0.045958, 0.046092]   delta_r in [0.733072, 0.733213]   simple upper bound on silent: (2/3)^(N_r(1)-1) = 0.087791
+  r= 4: S*= 3  dens(silent_r) in [0.019659, 0.019748]   delta_r in [0.759415, 0.759512]   simple upper bound on silent: (2/3)^(N_r(1)-1) = 0.039018
+  r= 5: S*= 3  dens(silent_r) in [0.012789, 0.012807]   delta_r in [0.766357, 0.766382]   simple upper bound on silent: (2/3)^(N_r(1)-1) = 0.026012
+  r= 6: S*= 2  dens(silent_r) in [0.005588, 0.005628]   delta_r in [0.773535, 0.773583]   simple upper bound on silent: (2/3)^(N_r(1)-1) = 0.011561
+  r=10: S*= 1  dens(silent_r) in [0.000476, 0.000487]   delta_r in [0.778676, 0.778695]   simple upper bound on silent: (2/3)^(N_r(1)-1) = 0.001015
+total 180.5s

@@ -1,0 +1,71 @@
+=== E1: the F1 falsifier 871070230939 ===
+factorization 254731*3419569 == n : True ; isprime(254731) = True ; isprime(3419569) = True ; factorint(n) = {254731: 1, 3419569: 1}
+4*n^3 quiet : True (corpus: quiet)
+first2(n) = 5 (corpus 5)
+supp2(n) = [5, 6, 9, 10, 19, 21] (corpus {5,6,9,10,19,21})
+trits of n = 26 (corpus 26);  3^24 < n < 3^26 : True (corpus: in (3^24, 3^26));  3^25 < n : True
+n = 10002021101101022112201011 _3 (corpus 10002021101101022112201011_3)
+n quiet ? False (corpus: n NOT quiet);  4n^3 quiet : True ; span(4n^3) = 77 (corpus 77)
+=== E2: the F0 cores ===
+c=562: c^3 quiet = True ; c quiet = False ; 3-free = True ; factorint = {2: 1, 281: 1} ; span(c^3) = 18 ; first2(c) = 2
+c=7489: c^3 quiet = True ; c quiet = False ; 3-free = True ; factorint = {7489: 1} ; span(c^3) = 25 ; first2(c) = 4
+c=61933: c^3 quiet = True ; c quiet = False ; 3-free = True ; factorint = {61933: 1} ; span(c^3) = 31 ; first2(c) = 2
+562 = 2*281 : True ; isprime(281) = True
+(562*(3^19+1))^3 quiet : True ; (562*(3^20+1))^3 quiet : True (corpus: both quiet)
+562*(3^19+1) = 653190945016 (corpus 653190945016); 562*(3^20+1) = 1959572833924 (corpus 1959572833924)
+v2(562*(3^19+1)) = 3 (corpus 3);  a quiet = False (corpus: not quiet)
+=== E3: threshold law T = M+1 on the four cores ===
+core eps=0 c=562: 3-free=True q quiet=True span(q)=18 (corpus 18) T=span+1=19 (corpus 19) MATCH
+    j= 1: face quiet=False #2s=7 first 2s at [2, 6, 8, 14, 15, 16] ; four copies disjoint=False
+    j= 2: face quiet=False #2s=8 first 2s at [3, 5, 11, 13, 18, 19] ; four copies disjoint=False
+    j=17: face quiet=False #2s=2 first 2s at [35, 51] ; four copies disjoint=False
+    j=18: face quiet=False #2s=1 first 2s at [54] ; four copies disjoint=False
+    j=19: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=20: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=21: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=22: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    quiet(face_j) <=> j >= T for j=1..T+3 : MATCH ; minimal clean j = 19 ; 2s at j=T-1: [54] (corpus: exactly one at column 54) MATCH
+    chain k=1: span = 75, law 4^k(M+1)-1 = 75, quiet = True -> MATCH
+    chain k=2: span = 303, law 4^k(M+1)-1 = 303, quiet = True -> MATCH
+    chain k=3: span = 1215, law 4^k(M+1)-1 = 1215, quiet = True -> MATCH
+core eps=0 c=7489: 3-free=True q quiet=True span(q)=25 (corpus 25) T=span+1=26 (corpus 26) MATCH
+    j= 1: face quiet=False #2s=7 first 2s at [4, 9, 10, 11, 15, 20] ; four copies disjoint=False
+    j= 2: face quiet=False #2s=7 first 2s at [3, 9, 17, 18, 19, 24] ; four copies disjoint=False
+    j=24: face quiet=False #2s=2 first 2s at [49, 72] ; four copies disjoint=False
+    j=25: face quiet=False #2s=1 first 2s at [75] ; four copies disjoint=False
+    j=26: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=27: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=28: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=29: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    quiet(face_j) <=> j >= T for j=1..T+3 : MATCH ; minimal clean j = 26 ; 2s at j=T-1: [75] (corpus: exactly one at column 75) MATCH
+    chain k=1: span = 103, law 4^k(M+1)-1 = 103, quiet = True -> MATCH
+    chain k=2: span = 415, law 4^k(M+1)-1 = 415, quiet = True -> MATCH
+    chain k=3: span = 1663, law 4^k(M+1)-1 = 1663, quiet = True -> MATCH
+core eps=0 c=61933: 3-free=True q quiet=True span(q)=31 (corpus 31) T=span+1=32 (corpus 32) MATCH
+    j= 1: face quiet=False #2s=10 first 2s at [2, 4, 7, 16, 19, 24] ; four copies disjoint=False
+    j= 2: face quiet=False #2s=13 first 2s at [3, 5, 6, 7, 9, 10] ; four copies disjoint=False
+    j=30: face quiet=False #2s=1 first 2s at [61] ; four copies disjoint=False
+    j=31: face quiet=False #2s=1 first 2s at [93] ; four copies disjoint=False
+    j=32: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=33: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=34: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=35: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    quiet(face_j) <=> j >= T for j=1..T+3 : MATCH ; minimal clean j = 32 ; 2s at j=T-1: [93] (corpus: exactly one at column 93) MATCH
+    chain k=1: span = 127, law 4^k(M+1)-1 = 127, quiet = True -> MATCH
+    chain k=2: span = 511, law 4^k(M+1)-1 = 511, quiet = True -> MATCH
+    chain k=3: span = 2047, law 4^k(M+1)-1 = 2047, quiet = True -> MATCH
+core eps=1 c=871070230939: 3-free=True q quiet=True span(q)=77 (corpus 77) T=span+1=78 (corpus 78) MATCH
+    j= 1: face quiet=False #2s=23 first 2s at [2, 4, 6, 10, 12, 18] ; four copies disjoint=False
+    j= 2: face quiet=False #2s=34 first 2s at [4, 9, 13, 14, 17, 19] ; four copies disjoint=False
+    j=76: face quiet=False #2s=3 first 2s at [153, 228, 229] ; four copies disjoint=False
+    j=77: face quiet=False #2s=1 first 2s at [231] ; four copies disjoint=False
+    j=78: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=79: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=80: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    j=81: face quiet=True  #2s=0 first 2s at [] ; four copies disjoint=True
+    quiet(face_j) <=> j >= T for j=1..T+3 : MATCH ; minimal clean j = 78 ; 2s at j=T-1: [231] (corpus: exactly one at column 231) MATCH
+    chain k=1: span = 311, law 4^k(M+1)-1 = 311, quiet = True -> MATCH
+    chain k=2: span = 1247, law 4^k(M+1)-1 = 1247, quiet = True -> MATCH
+=== E4: threshold law on ALL small 3-free cores with quiet face (c < 3^8) ===
+cores tested: 26 ; violations of 'quiet <=> j >= M+1' or 'one 2 at 3M when j=M': 19 -> MISMATCH [(0, 28, 5), (0, 244, 3), (0, 244, 13), (0, 730, 9), (0, 730, 15), (0, 730, 16), (0, 2188, 17), (0, 2188, 18), (0, 2188, 19), (1, 1, 1)]
+t=0.0s

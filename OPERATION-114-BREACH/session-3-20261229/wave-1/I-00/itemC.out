@@ -1,0 +1,101 @@
+(C1) odometer P=1 : mismatches 0 (assertions 3)
+(C1) odometer P=12 : mismatches 0 (assertions 531441)
+(C1) odometer law P=1..12 exhaustive: assertions 797160, mismatches 0 -> MATCH  t=0.2s
+(C2) M= 1 : distinct strings        3 of        3  MATCH
+(C2) M= 2 : distinct strings        9 of        9  MATCH
+(C2) M= 3 : distinct strings       27 of       27  MATCH
+(C2) M= 4 : distinct strings       81 of       81  MATCH
+(C2) M= 5 : distinct strings      243 of      243  MATCH
+(C2) M= 6 : distinct strings      729 of      729  MATCH
+(C2) M= 7 : distinct strings     2187 of     2187  MATCH
+(C2) M= 8 : distinct strings     6561 of     6561  MATCH
+(C2) M=12 : distinct strings   531441 of   531441  MATCH
+(C2) string bijection M=1..12: mismatches 0 -> MATCH  t=1.4s
+(C3) eps=0 t= 1 direct    : |S_eps,t|=       1  corpus 3*2^(t-2)=       1  MATCH
+(C3) eps=0 t= 2 direct    : |S_eps,t|=       3  corpus 3*2^(t-2)=       3  MATCH
+(C3) eps=0 t= 3 direct    : |S_eps,t|=       6  corpus 3*2^(t-2)=       6  MATCH
+(C3) eps=0 t= 4 direct    : |S_eps,t|=      12  corpus 3*2^(t-2)=      12  MATCH
+(C3) eps=0 t= 5 direct    : |S_eps,t|=      24  corpus 3*2^(t-2)=      24  MATCH
+(C3) eps=0 t= 6 direct    : |S_eps,t|=      48  corpus 3*2^(t-2)=      48  MATCH
+(C3) eps=0 t= 7 direct    : |S_eps,t|=      96  corpus 3*2^(t-2)=      96  MATCH
+(C3) eps=0 t= 8 direct    : |S_eps,t|=     192  corpus 3*2^(t-2)=     192  MATCH
+(C3) eps=0 t= 9 direct    : |S_eps,t|=     384  corpus 3*2^(t-2)=     384  MATCH
+(C3) eps=0 t=10 direct    : |S_eps,t|=     768  corpus 3*2^(t-2)=     768  MATCH
+(C3) eps=0 t=11 direct    : |S_eps,t|=    1536  corpus 3*2^(t-2)=    1536  MATCH
+(C3) eps=0 t=12 direct    : |S_eps,t|=    3072  corpus 3*2^(t-2)=    3072  MATCH
+(C3) eps=0 t=13 exact lift: |S_eps,t|=    6144  corpus 3*2^(t-2)=    6144  MATCH
+(C3) eps=0 t=14 exact lift: |S_eps,t|=   12288  corpus 3*2^(t-2)=   12288  MATCH
+(C3) eps=0 t=18 exact lift: |S_eps,t|=  196608  corpus 3*2^(t-2)=  196608  MATCH
+      t=0.7s
+(C3) eps=1 t= 1 direct    : |S_eps,t|=       1  corpus 3*2^(t-2)=       1  MATCH
+(C3) eps=1 t= 2 direct    : |S_eps,t|=       3  corpus 3*2^(t-2)=       3  MATCH
+(C3) eps=1 t= 3 direct    : |S_eps,t|=       6  corpus 3*2^(t-2)=       6  MATCH
+(C3) eps=1 t= 4 direct    : |S_eps,t|=      12  corpus 3*2^(t-2)=      12  MATCH
+(C3) eps=1 t= 5 direct    : |S_eps,t|=      24  corpus 3*2^(t-2)=      24  MATCH
+(C3) eps=1 t= 6 direct    : |S_eps,t|=      48  corpus 3*2^(t-2)=      48  MATCH
+(C3) eps=1 t= 7 direct    : |S_eps,t|=      96  corpus 3*2^(t-2)=      96  MATCH
+(C3) eps=1 t= 8 direct    : |S_eps,t|=     192  corpus 3*2^(t-2)=     192  MATCH
+(C3) eps=1 t= 9 direct    : |S_eps,t|=     384  corpus 3*2^(t-2)=     384  MATCH
+(C3) eps=1 t=10 direct    : |S_eps,t|=     768  corpus 3*2^(t-2)=     768  MATCH
+(C3) eps=1 t=11 direct    : |S_eps,t|=    1536  corpus 3*2^(t-2)=    1536  MATCH
+(C3) eps=1 t=12 direct    : |S_eps,t|=    3072  corpus 3*2^(t-2)=    3072  MATCH
+(C3) eps=1 t=13 exact lift: |S_eps,t|=    6144  corpus 3*2^(t-2)=    6144  MATCH
+(C3) eps=1 t=14 exact lift: |S_eps,t|=   12288  corpus 3*2^(t-2)=   12288  MATCH
+(C3) eps=1 t=18 exact lift: |S_eps,t|=  196608  corpus 3*2^(t-2)=  196608  MATCH
+      t=1.3s
+      Theorem A eps=0 t= 1: parents       1, violations 1
+      Theorem A eps=0 t= 2: parents       3, violations 3
+      Theorem A eps=0 t= 3: parents       6, violations 6
+      Theorem A eps=0 t= 4: parents      12, violations 12
+      Theorem A eps=0 t= 5: parents      24, violations 24
+      Theorem A eps=0 t= 6: parents      48, violations 48
+      Theorem A eps=0 t= 7: parents      96, violations 96
+      Theorem A eps=0 t= 8: parents     192, violations 192
+      Theorem A eps=0 t= 9: parents     384, violations 384
+      Theorem A eps=0 t=10: parents     768, violations 768
+      Theorem A eps=1 t= 1: parents       1, violations 1
+      Theorem A eps=1 t= 2: parents       3, violations 3
+      Theorem A eps=1 t= 3: parents       6, violations 6
+      Theorem A eps=1 t= 4: parents      12, violations 12
+      Theorem A eps=1 t= 5: parents      24, violations 24
+      Theorem A eps=1 t= 6: parents      48, violations 48
+      Theorem A eps=1 t= 7: parents      96, violations 96
+      Theorem A eps=1 t= 8: parents     192, violations 192
+      Theorem A eps=1 t= 9: parents     384, violations 384
+      Theorem A eps=1 t=10: parents     768, violations 768
+      t=0.1s
+(C5) P= 1 : |RA|=      3 (3*2^(P-1)=      3) |RB|=      2 (2^P=      2) |RC|=      0 (2^(P-1)=      1) split(K mod 3)=[0, 0, 0] (corpus (2^(P-2),2^(P-2),0)=[None, None, 0]) |RD|=     2
+(C5) P= 2 : |RA|=      6 (3*2^(P-1)=      6) |RB|=      4 (2^P=      4) |RC|=      2 (2^(P-1)=      2) split(K mod 3)=[1, 1, 0] (corpus (2^(P-2),2^(P-2),0)=[1, 1, 0]) |RD|=     3
+(C5) P= 3 : |RA|=     12 (3*2^(P-1)=     12) |RB|=      8 (2^P=      8) |RC|=      4 (2^(P-1)=      4) split(K mod 3)=[2, 2, 0] (corpus (2^(P-2),2^(P-2),0)=[2, 2, 0]) |RD|=     6
+      RC_3 = classes K mod 9 with 4^K quiet mod 27 : [0, 1, 3, 4]  (corpus: live classes mod 9 = {0,1,3,4})
+(C5) P= 4 : |RA|=     24 (3*2^(P-1)=     24) |RB|=     16 (2^P=     16) |RC|=      8 (2^(P-1)=      8) split(K mod 3)=[4, 4, 0] (corpus (2^(P-2),2^(P-2),0)=[4, 4, 0]) |RD|=    13
+(C5) P= 5 : |RA|=     48 (3*2^(P-1)=     48) |RB|=     32 (2^P=     32) |RC|=     16 (2^(P-1)=     16) split(K mod 3)=[8, 8, 0] (corpus (2^(P-2),2^(P-2),0)=[8, 8, 0]) |RD|=    24
+(C5) P= 6 : |RA|=     96 (3*2^(P-1)=     96) |RB|=     64 (2^P=     64) |RC|=     32 (2^(P-1)=     32) split(K mod 3)=[16, 16, 0] (corpus (2^(P-2),2^(P-2),0)=[16, 16, 0]) |RD|=    42
+(C5) P= 7 : |RA|=    192 (3*2^(P-1)=    192) |RB|=    128 (2^P=    128) |RC|=     64 (2^(P-1)=     64) split(K mod 3)=[32, 32, 0] (corpus (2^(P-2),2^(P-2),0)=[32, 32, 0]) |RD|=    98
+(C5) P= 8 : |RA|=    384 (3*2^(P-1)=    384) |RB|=    256 (2^P=    256) |RC|=    128 (2^(P-1)=    128) split(K mod 3)=[64, 64, 0] (corpus (2^(P-2),2^(P-2),0)=[64, 64, 0]) |RD|=   169
+(C5) P= 9 : |RA|=    768 (3*2^(P-1)=    768) |RB|=    512 (2^P=    512) |RC|=    256 (2^(P-1)=    256) split(K mod 3)=[128, 128, 0] (corpus (2^(P-2),2^(P-2),0)=[128, 128, 0]) |RD|=   363
+(C5) P=10 : |RA|=   1536 (3*2^(P-1)=   1536) |RB|=   1024 (2^P=   1024) |RC|=    512 (2^(P-1)=    512) split(K mod 3)=[256, 256, 0] (corpus (2^(P-2),2^(P-2),0)=[256, 256, 0]) |RD|=   681
+(C5) P=11 : |RA|=   3072 (3*2^(P-1)=   3072) |RB|=   2048 (2^P=   2048) |RC|=   1024 (2^(P-1)=   1024) split(K mod 3)=[512, 512, 0] (corpus (2^(P-2),2^(P-2),0)=[512, 512, 0]) |RD|=  1342
+(C5) P=12 : |RA|=   6144 (3*2^(P-1)=   6144) |RB|=   4096 (2^P=   4096) |RC|=   2048 (2^(P-1)=   2048) split(K mod 3)=[1024, 1024, 0] (corpus (2^(P-2),2^(P-2),0)=[1024, 1024, 0]) |RD|=  2729
+(C5) P=13 : |RA|=  12288 (3*2^(P-1)=  12288) |RB|=   8192 (2^P=   8192) |RC|=   4096 (2^(P-1)=   4096) split(K mod 3)=[2048, 2048, 0] (corpus (2^(P-2),2^(P-2),0)=[2048, 2048, 0]) |RD|=  5455
+(C5) P=14 : |RA|=  24576 (3*2^(P-1)=  24576) |RB|=  16384 (2^P=  16384) |RC|=   8192 (2^(P-1)=   8192) split(K mod 3)=[4096, 4096, 0] (corpus (2^(P-2),2^(P-2),0)=[4096, 4096, 0]) |RD|= 10939
+      t=8.1s
+(C5) lift RC_P exact P=15 : |RC|=   16384  2^(P-1)=   16384  MATCH  split=[8192, 8192, 0]
+(C5) lift RC_P exact P=16 : |RC|=   32768  2^(P-1)=   32768  MATCH  split=[16384, 16384, 0]
+(C5) lift RC_P exact P=17 : |RC|=   65536  2^(P-1)=   65536  MATCH  split=[32768, 32768, 0]
+(C5) lift RC_P exact P=18 : |RC|=  131072  2^(P-1)=  131072  MATCH  split=[65536, 65536, 0]
+      t=2.7s
+(C4) t= 0 : N_t (quiet mod 3^(t+2), literal) = [1, 1] ; (quiet mod 3^(t+1)) = [1, 1] ; corpus 2^t = 1
+(C4) t= 1 : N_t (quiet mod 3^(t+2), literal) = [2, 2] ; (quiet mod 3^(t+1)) = [3, 3] ; corpus 2^t = 2
+(C4) t= 2 : N_t (quiet mod 3^(t+2), literal) = [4, 4] ; (quiet mod 3^(t+1)) = [6, 6] ; corpus 2^t = 4
+(C4) t= 3 : N_t (quiet mod 3^(t+2), literal) = [8, 8] ; (quiet mod 3^(t+1)) = [12, 12] ; corpus 2^t = 8
+(C4) t= 4 : N_t (quiet mod 3^(t+2), literal) = [16, 16] ; (quiet mod 3^(t+1)) = [24, 24] ; corpus 2^t = 16
+(C4) t= 5 : N_t (quiet mod 3^(t+2), literal) = [32, 32] ; (quiet mod 3^(t+1)) = [48, 48] ; corpus 2^t = 32
+(C4) t= 6 : N_t (quiet mod 3^(t+2), literal) = [64, 64] ; (quiet mod 3^(t+1)) = [96, 96] ; corpus 2^t = 64
+(C4) t= 7 : N_t (quiet mod 3^(t+2), literal) = [128, 128] ; (quiet mod 3^(t+1)) = [192, 192] ; corpus 2^t = 128
+(C4) t= 8 : N_t (quiet mod 3^(t+2), literal) = [256, 256] ; (quiet mod 3^(t+1)) = [384, 384] ; corpus 2^t = 256
+(C4) t= 9 : N_t (quiet mod 3^(t+2), literal) = [512, 512] ; (quiet mod 3^(t+1)) = [768, 768] ; corpus 2^t = 512
+(C4) t=10 : N_t (quiet mod 3^(t+2), literal) = [1024, 1024] ; (quiet mod 3^(t+1)) = [1536, 1536] ; corpus 2^t = 1024
+(C4) t=11 : N_t (quiet mod 3^(t+2), literal) = [2048, 2048] ; (quiet mod 3^(t+1)) = [3072, 3072] ; corpus 2^t = 2048
+(C4) t=12 : N_t (quiet mod 3^(t+2), literal) = [4096, 4096] ; (quiet mod 3^(t+1)) = [6144, 6144] ; corpus 2^t = 4096
+      t=1.3s

@@ -1,0 +1,2 @@
+corrected formula (linear + quadratic digit + carry) for 2v < s: 108/108 digit assertions hold
+pinned '+2' form for 2v < s: 44/108 assertions hold (fails because digit_{2v}(Q)+carry is not identically 2)

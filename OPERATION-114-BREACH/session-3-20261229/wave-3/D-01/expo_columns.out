@@ -1,0 +1,6 @@
+term valuations (k + s_3(k))/2 : [1, 2, 2, 3, 4, 4, 5, 6, 5, 6, 7, 7, 8, 9, 9]
+(1) column-p dependence on c mod 3^p only: violations = 0 /300
+(2) y == 1 mod 3, d_1(y) = eps_0, d_2(y) = eps_0 + eps_1 mod 3 : violations = 0 / 400
+(3) v_3(exp(3c) - exp(3c')) = v_3(c - c') + 1 : violations = 0 /300
+(5) every c in E_8 is n u* mod 3^8 for exactly one n mod 3^8 (256 classes): failures = 0
+(6) exp_3(3 n u*) == 4^n mod 3^30 for n=1..299 : violations = 0
