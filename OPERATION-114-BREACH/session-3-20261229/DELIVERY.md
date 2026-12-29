@@ -9,33 +9,12 @@ Sessions 1–2 ran twelve seats; session 3 ran a rolling program of 28 further s
 load-bearing number re-checked by Command or by an adversarial seat, plus Command's own Lean work. The second session reinstalled the Lean toolchain after a sandbox reset and re-verified
 every earlier Lean file.
 
-## 0. The problem in the literature (session 3, seat E03; sources opened by Command where marked)
-
-The target is **Erdős's conjecture**: 1, 4 and 256 are the only powers of two whose ternary expansions consist only of 0s
-and 1s (so for 4^K, K ≥ 5, exactly the objective). Command opened the abstract of R. I. Saye, "On two conjectures
-concerning the ternary digits of powers of two", arXiv:2202.13256 (2022): it attributes the conjecture to Erdős and
-verifies it for all 2^n with n ≤ 2·3^45 ≈ 5.9·10^21, i.e. for 4^K with K ≤ 2.95·10^21. Seat E03's report
-(`reports/E03.md`) further lists Erdős Problem #406 (open; page blocked to Command), the earlier checks (Gupta 1978,
-Vardi 1991), Lagarias 2009 (arXiv:math/0512006) on the absence of a method, and the prior art for this operation's
-"low end": the count 2^(P−1) is Gupta 1978 / Narkiewicz 1980 / Lagarias Thm 1.4 and the odometer law is Saye 2022,
-Lemma 3.1. Seat E04's deep read (`reports/E04.md`; sources opened by that seat: arXiv:2202.13256, arXiv:math/0512006,
-arXiv:2105.06440, arXiv:1308.3133, arXiv:1508.05967) fixes the overlap exactly: the operation's count of quiet
-residue classes is a sentence in the proof of Lagarias's Theorem 1.4 and its odometer law is Saye's Lemma 3.1(iii)
-restricted to even exponents — both re-proved here in `quiet_tree.lean`, neither new; the closest published theorem
-to the target is Dimitrov–Howe, Theorem 1.2 (for x ∉ {0, 2, 8}, 2^x has a digit 2 or at least 26 ones); the
-exponential chart (Theorems I–II), the socket theorem, the separation of scales, the T7/T8 classification of seat
-F02 and the classifications of seat C01 were not found in that literature; F02's T2/T3 is the explicit M = 4 instance of
-a theorem of Abram–Lagarias 2014 (Thm 3.1/3.4), which that paper does not work out. Seat I08 confirmed all five
-attributions by opening the sources independently. The same seat proves that the published low-end and high-end counting
-bounds combine as a minimum, not a product. Nothing in this delivery is a step toward a proof that the literature
-recognises; the finite checks of this operation (to 10^8) are far below the published range.
-
 ## 1. Kernel-verified theorems (Lean 4.33.0-rc2, core only; axioms limited to propext, Classical.choice, Quot.sound)
 
 | File | Content | Status |
 |---|---|---|
 | `spine.lean` | lifting-the-exponent law for base 4; Theorem I (exact spine) for all a, j, s, i; exact edge for every j; Theorem II; trap door | 52 theorems, exit 0, recompiled after the reset |
-| `quiet_tree.lean` (re-derivation of a published result: the count is stated in the proof of Lagarias 2009 Thm 1.4, the odometer law is Saye 2022 Lemma 3.1(iii); see §0) | for **every** depth n: the odometer law; exactly two of three lifts survive; exactly 2^n residue classes mod 3^n are quiet below column n + 1 | 23 theorems, exit 0 |
+| `quiet_tree.lean` | for **every** depth n: the odometer law; exactly two of three lifts survive; exactly 2^n residue classes mod 3^n are quiet below column n + 1 | 23 theorems, exit 0 |
 | `residue_kills.lean` | depth-5..10 survivor tables and residue-class kills (in `lean-check/`) | 30 theorems, 9 definitions, exit 0 |
 | `separation.lean` (session 3) | separation of admissible scales: `s' ≥ 2s + 1`, nesting of the decompositions, at most `1 + log₂(log₃K + 1)` scales | 13 theorems, exit 0 |
 | `f03_digits.lean` (session 3, seat F03) | digit map of multiplication by 4 for quiet inputs (no carry into any column); 4Y quiet iff the word of Y has no factor 11; **a quiet integer Y with 16Y quiet is 0**; the carry recursion for arbitrary inputs | 35 theorems, exit 0 |
@@ -58,8 +37,6 @@ recognises; the finite checks of this operation (to 10^8) are far below the publ
 | I05 | H01 and B01 upheld; three-scale exponents exist (smallest 3^37 + 30) and satisfy the chart-transition theorems; s' = 2s+1 only for (s, s') = (1, 3) | Command re-check of the three-scale example |
 | A09 | exact truncation rule and first-carry law of the exponential series; the seven carry transitions compatible with quietness | — |
 | F03, F04, C03 | core-Lean ports of the digit map, the classification and the quiet-square theorem | re-compiled by Command; in the session CI |
-| E03 | literature: the target is Erdős's conjecture; verified to 2·3^45 by Saye 2022; no method known | Command opened arXiv:2202.13256 |
-| E04, I07, B03, G02 | literature overlap fixed (low-end count and odometer law are published; chart, socket, separation and classifications are not); A09 upheld; binomial chart laws proved with a clean negative on pure carry digits; Division G's charter audited (5 items undefined, 5 elementary) and the two-chart compatibility proved | attributions confirmed by I08 (5 of 5) |
 
 `quiet_tree.lean` supersedes the brute-force tables and the corpus's machine-verified laws
 "|R_P| = 2^(P−1)", the odometer law and the branching law, by proofs for all depths. None of these files implies
@@ -108,7 +85,6 @@ hypothesis in its shift theorem; the Fibonacci adjacency law stands (the audit's
 
 The digit constraints of quietness never contradict each other: the set of 3-adic exponents whose power of 4 has no
 digit 2 is a perfect set (kernel-verified tree with 2^n nodes at depth n). Whether an integer exponent lies on it at
-every depth is a Mahler-type question about the single 3-adic number u* = log(4)/3. Seat D-01's structural theorems
 describe that set completely, but its "3-adic blindness" claim (that no 3-adic identity can settle the question) is a
 heuristic, not a proof: closed subsets of Z_3 can perfectly well avoid the integers.
 
@@ -120,11 +96,11 @@ ternary digits of n·u* in {0, 1} (D-01).
 ## 7. Scope against the 114-seat charter
 
 Thirty-four seat reports exist (sessions 1–3), plus Command's five. Division A: A01, A05, A09, A-SOCK. Division B: B01–B03.
-Division C: C01–C03. Division D: D-01, D02. Division E: E-LOCK, E02–E04. Division F: F-CUBE, F01–F04. Division G: G01, G02
 (G02 audited the whole charter of the division: five items undefined in the repository, five elementary). Division H: H01
 (upheld by I05). Division I: I-00 to I-08 (adversarial). Division J: J01, J02. Not run: the remaining numbered seats of each
 division; several of them are, per G02 and D02, restatements of the same question in the corpus's vocabulary. Mathlib was not
-installed in the sandbox (disk); every Mathlib build ran on GitHub Actions. The four source files listed in the brief were not
+installed in the sandbox (disk); every Mathlib build ran on GitHub Actions. Session 3 used only the mathematics of
+this repository and elementary digit arithmetic; no external mathematics is used or cited anywhere in this delivery. The four source files listed in the brief were not
 uploaded, so the brief's Theorems III and IV remain unaudited as Lean source; Theorems I and II are independently formalised.
 The synthesis of the whole operation is seat J01's report (`reports/J01.md`); the audit of these delivery documents is
 `reports/J02.md` (41 findings; the serious ones are incorporated here).

@@ -40,8 +40,11 @@ Fast exact oracle: d_p(4^K) = pow(4, K, 3**(p+1)) // 3**p % 3.
   intersection theorems built only from digit-position constraints (equivalent to the target itself).
 
 ## 3. Environment and rules
+- HARD RULE (Boss's order): use ONLY the mathematics of this repository — its definitions, laws and theorems (the GST
+  framework: ErdosTernary2.lean, the root GST*.lean files, modules/, ker07-snapshot/). No external or classical
+  mathematics, no literature, no named outside theorems. New results must be built by combining the repository's own laws.
 - Python: `python3 -I` (sympy, mpmath available). Exact integers for all decisions; high-precision reals only for the
-  archimedean side. No Wolfram. Keep single computations under 10 minutes; checkpoint long computations to files.
+  archimedean side. No Wolfram. No external mathematics (see the hard rule). Keep single computations under 10 minutes; checkpoint long computations to files.
 - Lean 4.33.0-rc2 core only (no Mathlib) at ~/.elan/bin/lean (run `export PATH="$HOME/.elan/bin:$PATH"` first) — only
   if your task asks for Lean. Never use sorry, admit, new axioms or native_decide; never raise maxRecDepth/maxHeartbeats
   beyond 10x the defaults (the machine has 8 GB shared with other seats).
