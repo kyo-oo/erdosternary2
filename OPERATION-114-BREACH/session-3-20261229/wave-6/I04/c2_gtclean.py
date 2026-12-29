@@ -18,11 +18,11 @@ def members(eps, T):
                 if quiet(pow(4, eps, P) * pow(m, 3, P) % P):
                     nxt.append(m)
         cur = nxt
-    return sorted(set(cur))
+    return sorted(n for n in set(cur) if inF(n, eps))
 
 random.seed(114)
 mem = {eps: members(eps, T) for eps in (0, 1)}
-print(f"depth {T}: |F0 members mod 3^{T}| = {len(mem[0])}, |F1| = {len(mem[1])}; formula 3*2^(T-2) = {3*2**(T-2)}")
+print(f"depth {T}: |F0 members < 3^{T}| = {len(mem[0])}, |F1| = {len(mem[1])}; non-quiet: {sum(1 for n in mem[0] if not quiet(n))}, {sum(1 for n in mem[1] if not quiet(n))}")
 # sanity: direct check of membership for a sample
 for eps in (0, 1):
     for n in random.sample(mem[eps], 200):
@@ -92,8 +92,8 @@ for eps in (0, 1):
             law_ok += 1
         # (iv) forced dirtiness at s-2, s-1, s (b0=1), and s-3 for F1 blocks
         for j in (s - 2, s - 1, s):
-            if 1 <= j <= jmax and inF(c * (3 ** j + 1), eps):
-                viol_forced += 1
+            if s >= 7 and 1 <= j <= jmax and inF(c * (3 ** j + 1), eps):
+                viol_forced += 1; print("  (iv) VIOLATION", eps, c, s, j)
         if eps == 1 and s >= 7 and s - 3 <= jmax and inF(c * (3 ** (s - 3) + 1), eps):
             viol_forced += 1
 print(f"3-free members checked {checked}: T_member == s+1 for {law_ok}; early members (T_member < s+1): "

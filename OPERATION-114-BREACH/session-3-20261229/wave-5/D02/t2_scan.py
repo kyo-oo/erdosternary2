@@ -24,7 +24,7 @@ for x in range(3 ** 10):
 def run(ci):
     n0 = ci * CHUNK + 1
     n1 = min(NMAX, (ci + 1) * CHUNK)
-    lo = (n0 * U20) % M20
+    lo = ((n0 - 1) * U20) % M20   # value for n0-1; the loop adds u* first, so lo is n*u* when n is processed
     tab = TAB; u20 = U20; m20 = M20; m10 = M10
     hist = [0] * 121
     big = []          # n with D >= 30
