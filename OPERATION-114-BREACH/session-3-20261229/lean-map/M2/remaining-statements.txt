@@ -1,0 +1,552 @@
+=== GSTFourPowerDirectExistenceFromHappy.lean lines=170 imports: GSTFourPowerDirectExistence,GSTFourPowerExactExponentPeriod,GSTFourPowerDirectAdditionCarry,GSTFourPowerDirectNo22,GSTFourPowerNo22Magnitude,GSTFourPowerAffinePeelClassifier,GSTFourPowerDirectFailedRelocationState,GSTFourPowerDirectHappyBridge,GSTFourPowerDirectCreationMaster,GSTInfiniteFourPowerNavigation
+L34 [structure] structure DirectBadDossier (K : Nat) : Prop where exactExponentPeriod : ∀ p n : Nat, 4^n % 3^(p+1) = 1 ↔ 3^p ∣ n noMod9Five : K % 9 ≠ 5 noMod9Six : K % 9 ≠ 6 noMod27Fourteen : K % 27 ≠ 14 noMod27Eighteen : K % 27 ≠ 18 noMod27Nineteen : K % 27 ≠ 19 noMod27TwentyFive : K % 27 ≠ 25 noRowFourClass : ¬ GSTFourPowerDirectResidue81.RowFourClass (K % 81) noSource22 : ∀ p : Nat, ¬ (digit3 (4^K) p = 2 ∧ digit3 (4^K) (p+1) = 2)
+L64 [theorem] theorem noCommonTwo_builds_direct_bad_dossier (K : Nat) (hNo : ¬ CommonTwo K) : DirectBadDossier K
+L96 [theorem] theorem happy_row_to_commonTwo (K p : Nat) (hp : 1 ≤ p) (hHappy : GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)) : CommonTwo K
+L127 [theorem] theorem fourPowerDirectExistence_closed (hClimb : GSTInfiniteFourPowerNavigation.four_power_happy_climb) : FourPowerDirectExistence
+L143 [theorem] theorem creation_certificate_inline_direct (hClimb : GSTInfiniteFourPowerNavigation.four_power_happy_climb) (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≠ 7) : GSTFourPowerOntologicalAdapter.CreationCertificate (4^K)
+L153 [theorem] theorem fourPowerCreationMaster_direct (hClimb : GSTInfiniteFourPowerNavigation.four_power_happy_climb) : GSTFourPowerOntologicalAdapter.FourPowerCreationMaster
+=== GSTFourPowerDirectExistenceProviderPipeline.lean lines=231 imports: GSTFourPowerDirectExistenceNoAxiom,GSTFourPowerDirectCreationMaster,GSTFourPowerOntologicalAdapter,GSTFourPowerDirectChat2Application,GSTFourPowerHappyProvider
+L43 [def] def FourPowerHappyGeThreeProvider : Prop
+L53 [def] def FourPowerCommonTwoGeThreeProvider : Prop
+L60 [def] def FourPowerDirectNoCounterexampleClosure : Prop
+L65 [def] def FourPowerDirectNoBadAffineChannelOne : Prop
+L70 [theorem] theorem fourPowerHappyGeThreeProvider_from_commonTwoGeThree (hProvider : FourPowerCommonTwoGeThreeProvider) : FourPowerHappyGeThreeProvider
+L80 [theorem] theorem fourPowerDirectExistence_noAxiom_from_provider (hProvider : FourPowerHappyGeThreeProvider) : FourPowerDirectExistence
+L87 [theorem] theorem fourPowerDirectExistence_noAxiom_from_commonTwoGeThree (hProvider : FourPowerCommonTwoGeThreeProvider) : FourPowerDirectExistence
+L96 [theorem] theorem fourPowerDirectExistence_noAxiom_from_chat2_closure (hClosed : FourPowerDirectNoCounterexampleClosure) : FourPowerDirectExistence
+L102 [theorem] theorem fourPowerDirectExistence_noAxiom_from_no_bad_affine_channel_one (hNoBad : FourPowerDirectNoBadAffineChannelOne) : FourPowerDirectExistence
+L109 [theorem] theorem chat2_counterexample_closure_iff_no_bad_affine_channel_one : FourPowerDirectNoCounterexampleClosure ↔ FourPowerDirectNoBadAffineChannelOne
+L116 [theorem] theorem chat2_counterexample_obstruction_from_pipeline (K : Nat) (hNo : ¬ CommonTwo K) : (K % 9 ≠ 5 ∧ K % 9 ≠ 6) ∧ (K % 27 ≠ 14 ∧ K % 27 ≠ 18 ∧ K % 27 ≠ 19 ∧ K % 27 ≠ 25) ∧ (¬ GSTFourPowerDirectResidue81.RowFourClass (K % 81)) ∧ (∀ p : Nat, GSTFourPowerDirectResidue.digit3 (4^(GSTFourPowerExponentTritObstruction.exponentPrefix K p)) (p+1) = GSTFourPowerDirectResidue.digit3 (4^((GSTFourPowerExponentTritObstruction.exp
+L130 [theorem] theorem fourPowerCreationMaster_noAxiom_from_provider (hProvider : FourPowerHappyGeThreeProvider) : GSTFourPowerOntologicalAdapter.FourPowerCreationMaster
+L139 [theorem] theorem fourPowerCreationMaster_noAxiom_from_commonTwoGeThree (hProvider : FourPowerCommonTwoGeThreeProvider) : GSTFourPowerOntologicalAdapter.FourPowerCreationMaster
+L147 [theorem] theorem fourPowerCreationMaster_noAxiom_from_chat2_closure (hClosed : FourPowerDirectNoCounterexampleClosure) : GSTFourPowerOntologicalAdapter.FourPowerCreationMaster
+L155 [theorem] theorem fourPowerCreationMaster_noAxiom_from_no_bad_affine_channel_one (hNoBad : FourPowerDirectNoBadAffineChannelOne) : GSTFourPowerOntologicalAdapter.FourPowerCreationMaster
+L163 [theorem] theorem fourPowerCreationCertificate_noAxiom_from_provider (hProvider : FourPowerHappyGeThreeProvider) (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≠ 7) : GSTFourPowerOntologicalAdapter.CreationCertificate (4^K)
+L172 [theorem] theorem fourPowerCreationCertificate_noAxiom_from_commonTwoGeThree (hProvider : FourPowerCommonTwoGeThreeProvider) (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≠ 7) : GSTFourPowerOntologicalAdapter.CreationCertificate (4^K)
+L180 [theorem] theorem fourPowerCreationCertificate_noAxiom_from_chat2_closure (hClosed : FourPowerDirectNoCounterexampleClosure) (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≠ 7) : GSTFourPowerOntologicalAdapter.CreationCertificate (4^K)
+L189 [theorem] theorem fourPowerCreationCertificate_noAxiom_from_no_bad_affine_channel_one (hNoBad : FourPowerDirectNoBadAffineChannelOne) (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≠ 7) : GSTFourPowerOntologicalAdapter.CreationCertificate (4^K)
+=== GSTFourPowerDirectFailedRelocationState.lean lines=214 imports: GSTFourPowerDirectExistence,GSTFourPowerDirectNo22
+L25 [theorem] theorem failed_relocation_forces_post_witness_state (K p : Nat) (hp : 1 ≤ p) (hSource : digit3 (4^K) p = 2) (hTarget : digit3 (4^(K+1)) p = 2) (hNoNext : ¬ CommonTwo (K+1)) : binaryCarry (4^(K+1)) (p+1) = 1 ∧ directCarry4 (4^(K+1)) (p+1) = 3 ∧ digit3 (4^(K+1)) (p+1) ≠ 2
+L59 [theorem] theorem failed_relocation_forces_equal_non_two_row (K p : Nat) (hp : 1 ≤ p) (hSource : digit3 (4^K) p = 2) (hTarget : digit3 (4^(K+1)) p = 2) (hNoNext : ¬ CommonTwo (K+1)) : directCarry4 (4^(K+1)) (p+1) = 3 ∧ digit3 (4^(K+1)) (p+1) = digit3 (4^(K+2)) (p+1) ∧ digit3 (4^(K+1)) (p+1) < 2
+L92 [theorem] theorem commonTwo_failed_relocation_has_carry_three_row (K : Nat) (hCommon : CommonTwo K) (hNoNext : ¬ CommonTwo (K+1)) : ∃ p : Nat, 1 ≤ p ∧ digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2 ∧ directCarry4 (4^(K+1)) (p+1) = 3 ∧ digit3 (4^(K+1)) (p+1) ≠ 2
+L107 [theorem] theorem commonTwo_failed_relocation_has_equal_non_two_row (K : Nat) (hCommon : CommonTwo K) (hNoNext : ¬ CommonTwo (K+1)) : ∃ q : Nat, 2 ≤ q ∧ directCarry4 (4^(K+1)) q = 3 ∧ digit3 (4^(K+1)) q = digit3 (4^(K+2)) q ∧ digit3 (4^(K+1)) q < 2
+L122 [theorem] theorem carry_three_non_two_state_forces_next_binary_one (R q : Nat) (hq : 1 ≤ q) (hprev : digit3 R (q-1) = 2) (hbit : binaryCarry R q = 1) (hcur : digit3 R q < 2) : binaryCarry R (q+1) = 1
+L142 [theorem] theorem carry_three_non_two_state_next_carry (R q : Nat) (hq : 1 ≤ q) (hprev : digit3 R (q-1) = 2) (hbit : binaryCarry R q = 1) (hcur : digit3 R q < 2) : directCarry4 R (q+1) = digit3 R q + 1 ∧ (directCarry4 R (q+1) = 1 ∨ directCarry4 R (q+1) = 2)
+L163 [theorem] theorem commonTwo_failed_relocation_two_step_physical_state (K : Nat) (hCommon : CommonTwo K) (hNoNext : ¬ CommonTwo (K+1)) : ∃ q : Nat, 2 ≤ q ∧ directCarry4 (4^(K+1)) q = 3 ∧ digit3 (4^(K+1)) q = digit3 (4^(K+2)) q ∧ digit3 (4^(K+1)) q < 2 ∧ binaryCarry (4^(K+1)) (q+1) = 1 ∧ (directCarry4 (4^(K+1)) (q+1) = 1 ∨
+=== GSTFourPowerDirectHappyBridge.lean lines=156 imports: GSTFourPowerDirectExistence,GSTFourPowerDirectAdditionCarry,GSTCanonicalTailStateIso,GSTFourPowerAffineTwoTritClassifier
+L20 [theorem] theorem commonTwo_to_physical_happy_row (K : Nat) (h : CommonTwo K) : ∃ q : Nat, 1 ≤ q ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) q) (GSTCanonicalTailStateIso.digit3 (4^K) q)
+L45 [theorem] theorem affine_zero_two_to_physical_happy (u : Nat) (hu : u % 3 = 2) : ∃ q : Nat, 1 ≤ q ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^(3*u)) q) (GSTCanonicalTailStateIso.digit3 (4^(3*u)) q)
+L56 [theorem] theorem affine_two_one_to_physical_happy (u : Nat) (hu : u % 3 = 1) : ∃ q : Nat, 1 ≤ q ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^(3*u+2)) q) (GSTCanonicalTailStateIso.digit3 (4^(3*u+2)) q)
+L68 [theorem] theorem affine_zero_two_forces_relocated_physical_happy (K u : Nat) (hExp : K+1 = 3*u) (hu : u % 3 = 2) : ∃ q : Nat, 1 ≤ q ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^(K+1)) q) (GSTCanonicalTailStateIso.digit3 (4^(K+1)) q)
+L80 [theorem] theorem affine_two_one_forces_relocated_physical_happy (K u : Nat) (hExp : K+1 = 3*u+2) (hu : u % 3 = 1) : ∃ q : Nat, 1 ≤ q ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^(K+1)) q) (GSTCanonicalTailStateIso.digit3 (4^(K+1)) q)
+L92 [theorem] theorem directExistence_to_physical_happy_forcing (hDirect : FourPowerDirectExistence) : ∀ K : Nat, 5 ≤ K → K ≠ 7 → ∃ q : Nat, 1 ≤ q ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) q) (GSTCanonicalTailStateIso.digit3 (4^K) q)
+L108 [theorem] theorem directExistence_forces_relocated_physical_happy (hDirect : FourPowerDirectExistence) : ∀ K p : Nat, 8 ≤ K → 1 ≤ p → GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p) → ∃ q : Nat, 1 ≤ q ∧ GSTCanonicalTailStateIso.HappyCell
+L126 [theorem] theorem four_power_happy_propagates (hDirect : FourPowerDirectExistence) (K p : Nat) (hK : 8 ≤ K) (hp : 1 ≤ p) (hHappy : GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)) : ∃ q : Nat, 1 ≤ q ∧
+=== GSTFourPowerDirectNo22.lean lines=109 imports: GSTFourPowerDirectAdditionCarry
+L13 [theorem] theorem next_binary_zero_after_two_iff (prev bit : Nat) (hprev : prev < 3) (hbit : bit < 2) : (2 + prev + bit) / 3 = 0 ↔ (prev = 0 ∧ bit = 0)
+L21 [theorem] theorem source_two_forces_next_binary_one_of_no_common (R p : Nat) (hp : 1 ≤ p) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ digit3 R q = 2 ∧ digit3 (4*R) q = 2) (h2 : digit3 R p = 2) : binaryCarry R (p+1) = 1
+L50 [theorem] theorem no_common_forbids_source_22 (R p : Nat) (hp : 1 ≤ p) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ digit3 R q = 2 ∧ digit3 (4*R) q = 2) (h2 : digit3 R p = 2) : digit3 R (p+1) ≠ 2
+L68 [theorem] theorem no_common_pow4_forbids_positive_22 (K p : Nat) (hp : 1 ≤ p) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ digit3 (4^K) q = 2 ∧ digit3 (4^(K+1)) q = 2) : ¬ (digit3 (4^K) p = 2 ∧ digit3 (4^K) (p+1) = 2)
+L86 [theorem] theorem no_common_pow4_forbids_all_22 (K : Nat) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ digit3 (4^K) q = 2 ∧ digit3 (4^(K+1)) q = 2) : ∀ p : Nat, ¬ (digit3 (4^K) p = 2 ∧ digit3 (4^K) (p+1) = 2)
+=== GSTFourPowerDirectResidue.lean lines=285 imports: Mathlib
+L9 [def] def digit3 (R p : Nat) : Nat
+L14 [def] def lteCoeff : Nat → Nat | 0 => 1 | r+1 => let c
+L21 [theorem] theorem pow4_three_power_lte_exact : ∀ r : Nat, 4^(3^r) = 1 + 3^(r+1) * lteCoeff r | 0 => by norm_num [lteCoeff] | r+1 => by have ih
+L50 [theorem] theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1 | 0 => by decide | r+1 => by have ih
+L64 [theorem] theorem pow4_scaled_mod_next (r u : Nat) : 4^(3^r * u) % 3^(r+1) = 1
+L77 [theorem] theorem digit3_eq_of_mod_next (R S p : Nat) (hmod : R % 3^(p+1) = S % 3^(p+1)) : digit3 R p = digit3 S p
+L106 [theorem] theorem pow4_digit_period (p K u : Nat) : digit3 (4^(K + 3^p*u)) p = digit3 (4^K) p
+L115 [theorem] theorem pow4_mod3_one (m : Nat) : 4^m % 3 = 1
+L120 [theorem] theorem pow4_exponent_lift_one_digit (p m c : Nat) (hA : 4^(3^p) = 1 + 3^(p+1)*c) (hc : c % 3 = 1) : digit3 (4^(m + 3^p)) (p+1) = (digit3 (4^m) (p+1) + 1) % 3
+L139 [theorem] theorem pow4_exponent_lift_two_digit (p m c : Nat) (hA : 4^(3^p) = 1 + 3^(p+1)*c) (hc : c % 3 = 1) : digit3 (4^(m + 2*3^p)) (p+1) = (digit3 (4^m) (p+1) + 2) % 3
+L156 [theorem] theorem pow4_exponent_trit_lift_digit (p m a : Nat) (ha : a < 3) : digit3 (4^(m + a*3^p)) (p+1) = (digit3 (4^m) (p+1) + a) % 3
+L177 [theorem] theorem row_two_overlap_of_mod9_five_or_six (L : Nat) (hres : L % 9 = 5 ∨ L % 9 = 6) : digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2
+L215 [theorem] theorem row_two_overlap_iff_mod9_five_or_six (L : Nat) : (digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2) ↔ (L % 9 = 5 ∨ L % 9 = 6)
+L251 [theorem] theorem no_common_two_forbids_mod9_five_six (K : Nat) (hNo : ¬ ∃ p : Nat, 1 ≤ p ∧ digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2) : K % 9 ≠ 5 ∧ K % 9 ≠ 6
+=== GSTFourPowerDirectResidue27.lean lines=120 imports: GSTFourPowerDirectResidue
+L14 [theorem] theorem row_three_overlap_of_mod27_classes (K : Nat) (hres : K % 27 = 14 ∨ K % 27 = 18 ∨ K % 27 = 19 ∨ K % 27 = 25) : digit3 (4^K) 3 = 2 ∧ digit3 (4^(K+1)) 3 = 2
+L90 [theorem] theorem no_common_two_forbids_mod27_classes (K : Nat) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ digit3 (4^K) q = 2 ∧ digit3 (4^(K+1)) q = 2) : K % 27 ≠ 14 ∧ K % 27 ≠ 18 ∧ K % 27 ≠ 19 ∧ K % 27 ≠ 25
+=== GSTFourPowerDirectResidue81.lean lines=84 imports: GSTFourPowerDirectResidue
+L13 [def] def RowFourClass (r : Nat) : Prop
+L19 [theorem] theorem row_four_overlap_of_mod81_residue (K r : Nat) (hr : K % 81 = r) (h0 : digit3 (4^r) 4 = 2) (h1 : digit3 (4^(r+1)) 4 = 2) : digit3 (4^K) 4 = 2 ∧ digit3 (4^(K+1)) 4 = 2
+L45 [theorem] theorem row_four_overlap_of_mod81_classes (K : Nat) (hres : RowFourClass (K % 81)) : digit3 (4^K) 4 = 2 ∧ digit3 (4^(K+1)) 4 = 2
+L66 [theorem] theorem no_common_two_forbids_mod81_classes (K : Nat) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ digit3 (4^K) q = 2 ∧ digit3 (4^(K+1)) q = 2) : ¬ RowFourClass (K % 81)
+=== GSTFourPowerDirectTransplantProbe.lean lines=66 imports: GSTFourPowerDirectExistenceNoAxiom,GSTFourPowerDirectCreationMaster
+L26 [abbrev] abbrev HappyGeThreeProvider : Prop
+L33 [theorem] theorem directExistence_from_isolated_noaxiom (happy_ge_three : HappyGeThreeProvider) : FourPowerDirectExistence
+L43 [theorem] theorem creationMaster_from_isolated_noaxiom (happy_ge_three : HappyGeThreeProvider) : GSTFourPowerOntologicalAdapter.FourPowerCreationMaster
+L52 [theorem] theorem creationCertificate_from_isolated_noaxiom (happy_ge_three : HappyGeThreeProvider) (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≠ 7) : GSTFourPowerOntologicalAdapter.CreationCertificate (4^K)
+=== GSTFourPowerExactExponentPeriod.lean lines=88 imports: GSTFourPowerDirectResidue
+L10 [theorem] private theorem three_pow_succ_gt_one (p : Nat) : 1 < 3^(p+1)
+L17 [theorem] theorem pow4_mod_one_iff_three_pow_dvd : ∀ p n : Nat, 4^n % 3^(p+1) = 1 ↔ 3^p ∣ n
+=== GSTFourPowerExponentTritObstruction.lean lines=213 imports: GSTFourPowerDirectResidue
+L11 [def] def exponentPrefix (K p : Nat) : Nat
+L14 [def] def exponentTrit (K p : Nat) : Nat
+L18 [theorem] theorem exponent_prefix_trit_decomposition (K p : Nat) : K = exponentPrefix K p + exponentTrit K p * 3^p + 3^(p+1) * ((K / 3^p) / 3)
+L38 [theorem] theorem pow4_shared_trit_pair (p m a u : Nat) (ha : a < 3) : let K
+L70 [theorem] theorem pow4_pair_from_exponent_trit (K p : Nat) : digit3 (4^K) (p+1) = (digit3 (4^(exponentPrefix K p)) (p+1) + exponentTrit K p) % 3 ∧ digit3 (4^(K+1)) (p+1) = (digit3 (4^((exponentPrefix K p)+1)) (p+1) + exponentTrit K p) % 3
+L101 [theorem] theorem shifted_pair_eq_two_iff (d0 d1 a : Nat) (hd0 : d0 < 3) (hd1 : d1 < 3) (ha : a < 3) : ((d0 + a) % 3 = 2 ∧ (d1 + a) % 3 = 2) ↔ (d0 = d1 ∧ a = 2 - d0)
+L111 [theorem] theorem row_common_two_iff_prefix_killing_trit (K p : Nat) : (digit3 (4^K) (p+1) = 2 ∧ digit3 (4^(K+1)) (p+1) = 2) ↔ (digit3 (4^(exponentPrefix K p)) (p+1) = digit3 (4^((exponentPrefix K p)+1)) (p+1) ∧ exponentTrit K p = 2 - digit3 (4^(exponentPrefix K p)) (p+1))
+L134 [theorem] theorem pow4_digit_from_exponent_trit (K p : Nat) : digit3 (4^K) (p+1) = (digit3 (4^(exponentPrefix K p)) (p+1) + exponentTrit K p) % 3
+L143 [theorem] theorem equal_prefix_pair_has_killing_trit (p m u : Nat) (heq : digit3 (4^m) (p+1) = digit3 (4^(m+1)) (p+1)) : let d
+L180 [theorem] theorem no_common_two_exponent_trit_obstruction (K p : Nat) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ digit3 (4^K) q = 2 ∧ digit3 (4^(K+1)) q = 2) (heq : digit3 (4^(exponentPrefix K p)) (p+1) = digit3 (4^((exponentPrefix K p)+1)) (p+1)) : exponentTrit K p ≠
+=== GSTFourPowerHappyProvider.lean lines=238 imports: GSTFourPowerDirectExistence,GSTFourPowerDirectHappyBridge,GSTFourPowerDirectResidue,GSTFourPowerDirectResidue27,GSTFourPowerDirectResidue81,GSTFourPowerExponentTritObstruction,GSTFourPowerAffineTwoTritClassifier,GSTFourPowerAffinePeelClassifier,GSTFourPowerDirectFailedRelocationState,GSTFourPowerDirectChat2Application
+L21 [def] def CommonTwoGeThree (K : Nat) : Prop
+L29 [def] def PrefixHitGeThree (K : Nat) : Prop
+L42 [theorem] theorem commonTwoAt_ge_three_to_physical_happy (K p : Nat) (hp : 3 ≤ p) (hs : GSTFourPowerDirectResidue.digit3 (4^K) p = 2) (ht : GSTFourPowerDirectResidue.digit3 (4^(K+1)) p = 2) : GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L79 [theorem] theorem commonTwoGeThree_to_physical_happy_ge_three (K : Nat) (h : CommonTwoGeThree K) : ∃ p : Nat, 3 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L89 [theorem] theorem row_three_commonTwoGeThree_of_mod27_classes (K : Nat) (hres : K % 27 = 14 ∨ K % 27 = 18 ∨ K % 27 = 19 ∨ K % 27 = 25) : CommonTwoGeThree K
+L97 [theorem] theorem row_four_commonTwoGeThree_of_mod81_classes (K : Nat) (hres : GSTFourPowerDirectResidue81.RowFourClass (K % 81)) : CommonTwoGeThree K
+L105 [theorem] theorem commonTwoGeThree_of_prefix_killing_trit (K p : Nat) (hp : 2 ≤ p) (heq : GSTFourPowerDirectResidue.digit3 (4^(GSTFourPowerExponentTritObstruction.exponentPrefix K p)) (p+1) = GSTFourPowerDirectResidue.digit3 (4^((GSTFourPowerExponentTritObstruction.exponentPrefix K p)+1)) (p+1)) (hkill :
+L123 [theorem] theorem commonTwoGeThree_of_prefixHitGeThree (K : Nat) (hHit : PrefixHitGeThree K) : CommonTwoGeThree K
+L132 [theorem] theorem no_commonTwoGeThree_exponent_trit_obstruction (K p : Nat) (hp : 2 ≤ p) (hNo : ¬ CommonTwoGeThree K) (heq : GSTFourPowerDirectResidue.digit3 (4^(GSTFourPowerExponentTritObstruction.exponentPrefix K p)) (p+1) = GSTFourPowerDirectResidue.digit3 (4^((GSTFourPowerExponentTritObstruction.exponentPrefix K p)+1)) (p+1)) :
+L147 [theorem] theorem happy_ge_three_of_mod27_row_three (K : Nat) (hres : K % 27 = 14 ∨ K % 27 = 18 ∨ K % 27 = 19 ∨ K % 27 = 25) : ∃ p : Nat, 3 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L158 [theorem] theorem happy_ge_three_of_mod81_row_four (K : Nat) (hres : GSTFourPowerDirectResidue81.RowFourClass (K % 81)) : ∃ p : Nat, 3 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L168 [theorem] theorem happy_ge_three_of_prefixHitGeThree (K : Nat) (hHit : PrefixHitGeThree K) : ∃ p : Nat, 3 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L180 [theorem] theorem four_power_happy_ge_three_from_commonTwoGeThree (hProvider : ∀ K : Nat, 8 ≤ K → CommonTwoGeThree K) (K : Nat) (hK : 8 ≤ K) : ∃ p : Nat, 3 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L192 [theorem] theorem four_power_happy_ge_three_from_prefixHitGeThree (hProvider : ∀ K : Nat, 8 ≤ K → PrefixHitGeThree K) (K : Nat) (hK : 8 ≤ K) : ∃ p : Nat, 3 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L203 [def] def FourPowerHappyGeThreeFromMonolith : Prop
+=== GSTFourPowerMultiscaleRenormalization.lean lines=107 imports: GSTFourPowerDirectResidue
+L15 [def] def scaleOrbit (m : Nat) : Nat → Nat | 0 => 0 | q+1 => 4^(3^m) * scaleOrbit m q + lteCoeff m /-- Exact multiscale renormalization identity. -/ theorem scaleOrbit_exact (m : Nat) : ∀ q : Nat, 4^(3^m * q) = 1 + 3^(m+1) * scaleOrbit m q | 0 => by simp [scaleOrbit]
+L20 [theorem] theorem scaleOrbit_exact (m : Nat) : ∀ q : Nat, 4^(3^m * q) = 1 + 3^(m+1) * scaleOrbit m q | 0 => by simp [scaleOrbit] | q+1 => by have ih
+L40 [theorem] theorem scaleOrbit_mod_three (m : Nat) : ∀ q : Nat, scaleOrbit m q % 3 = q % 3 | 0 => by simp [scaleOrbit] | q+1 => by have ih
+L51 [theorem] theorem scaleOrbit_three_mul (m q : Nat) : scaleOrbit m (3*q) = 3 * scaleOrbit (m+1) q
+L77 [theorem] theorem scaleOrbit_zero_succ (q : Nat) : scaleOrbit 0 (q+1) = 4 * scaleOrbit 0 q + 1
+L83 [theorem] theorem scaleOrbit_one_succ (q : Nat) : scaleOrbit 1 (q+1) = 64 * scaleOrbit 1 q + 7
+L88 [theorem] theorem scaleOrbit_one_point (m : Nat) : scaleOrbit m 1 = lteCoeff m
+L94 [theorem] theorem coarse_power_factorization (m q : Nat) : 4^(3^m*q) = 1 + 3^(m+1) * scaleOrbit m q
+=== GSTFourPowerNo22Magnitude.lean lines=108 imports: GSTFourPowerDirectResidue
+L11 [def] def No22Ternary (X : Nat) : Prop
+L16 [theorem] theorem digit3_div_three_pow_shift (X q j : Nat) : digit3 (X / 3^q) j = digit3 X (q+j)
+L21 [theorem] theorem no22_div_three_pow (X q : Nat) (hno : No22Ternary X) : No22Ternary (X / 3^q)
+L34 [theorem] theorem no22_low_pair_le_seven (X : Nat) (hno : No22Ternary X) : X % 9 ≤ 7
+L66 [theorem] theorem no22_nine_power_bound (X m : Nat) (hX : X < 9^m) (hno : No22Ternary X) : 8 * X ≤ 7 * (9^m - 1)
+=== GSTFourPowerOntologicalAdapter.lean lines=58 imports: GSTCanonicalCarryDynamics
+L12 [def] def CreationCertificate (R : Nat) : Prop
+L20 [def] def FourPowerCreationMaster : Prop
+L25 [theorem] theorem creation_certificate_to_navigation (R : Nat) (hCreate : CreationCertificate R) : Navigation R
+L52 [theorem] theorem gst_four_power_ontological_navigation_of_master (hMaster : FourPowerCreationMaster) (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≠ 7) : Navigation (4^K)
+=== GSTFourPowerThirdWave.lean lines=221 imports: GSTFourPowerDirectExistence
+L59 [def] def prefixBand (K p : Nat) : Prop
+L63 [def] def thirdWaveRow (K p : Nat) : Prop
+L67 [def] def thirdWave (K : Nat) : Prop
+L74 [theorem] theorem digit3_four_mul_of_lt (R p : Nat) (hband : 4 * (R % 3^p) < 3^p) : digit3 (4 * R) p = (4 * (R / 3^p)) % 3
+L88 [theorem] theorem digit3_four_mul_of_ge (R p : Nat) (hband : 3 * 3^p ≤ 4 * (R % 3^p)) : digit3 (4 * R) p = (4 * (R / 3^p) + 3) % 3
+L107 [theorem] theorem digit3_four_mul_of_mid1 (R p : Nat) (hlo : 3^p ≤ 4 * (R % 3^p)) (hhi : 4 * (R % 3^p) < 2 * 3^p) : digit3 (4 * R) p = (4 * (R / 3^p) + 1) % 3
+L126 [theorem] theorem digit3_four_mul_of_mid2 (R p : Nat) (hlo : 2 * 3^p ≤ 4 * (R % 3^p)) (hhi : 4 * (R % 3^p) < 3 * 3^p) : digit3 (4 * R) p = (4 * (R / 3^p) + 2) % 3
+L151 [theorem] theorem row_pair_iff_band (K p : Nat) : (digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2) ↔ thirdWaveRow K p
+L187 [theorem] theorem thirdWave_iff_commonTwo (K : Nat) : thirdWave K ↔ CommonTwo K
+L196 [theorem] theorem fourPowerDirectExistence_iff_thirdWave : FourPowerDirectExistence ↔ ∀ K : Nat, 5 ≤ K → K ≠ 7 → thirdWave K
+L205 [theorem] theorem thirdWave_of_mod9_five_or_six (K : Nat) (hres : K % 9 = 5 ∨ K % 9 = 6) : thirdWave K
+L211 [theorem] theorem thirdWave_of_mod27_row_three (K : Nat) (hres : K % 27 = 14 ∨ K % 27 = 18 ∨ K % 27 = 19 ∨ K % 27 = 25) : thirdWave K
+=== GSTFourPowerThirdWaveMultiscaleBridge.lean lines=342 imports: GSTFourPowerMultiscaleRenormalization,GSTFourPowerAffineRenormalizedOrbit
+L17 [theorem] theorem scaleOrbit_zero_eq_affineOrbit (q : Nat) : scaleOrbit 0 q = affineOrbit q
+L26 [theorem] theorem scaleOrbit_one_eq_renormOrbit (q : Nat) : scaleOrbit 1 q = renormOrbit q
+L37 [theorem] theorem affineOrbit_three_mul_multiscale (q : Nat) : affineOrbit (3*q) = 3 * scaleOrbit 1 q
+L43 [theorem] theorem affineOrbit_three_mul_add_one_multiscale (q : Nat) : affineOrbit (3*q+1) = 1 + 12 * scaleOrbit 1 q
+L50 [theorem] theorem affineOrbit_three_mul_add_two_multiscale (q : Nat) : affineOrbit (3*q+2) = 5 + 48 * scaleOrbit 1 q
+L57 [theorem] theorem tail3_affineOrbit_three_mul_multiscale (q : Nat) : tail3 (affineOrbit (3*q)) = scaleOrbit 1 q
+L64 [theorem] theorem tail3_affineOrbit_three_mul_add_one_multiscale (q : Nat) : tail3 (affineOrbit (3*q+1)) = 4 * scaleOrbit 1 q
+L72 [theorem] theorem tail3_affineOrbit_three_mul_add_two_multiscale (q : Nat) : tail3 (affineOrbit (3*q+2)) = 16 * scaleOrbit 1 q + 1
+L79 [theorem] theorem noCommonTwo_three_mul_scale_iff (q : Nat) : (¬ CommonTwo (3*q)) ↔ BadChannel 0 (scaleOrbit 1 q)
+L85 [theorem] theorem noCommonTwo_three_mul_add_one_scale_iff (q : Nat) : (¬ CommonTwo (3*q+1)) ↔ BadChannel 1 (4 * scaleOrbit 1 q)
+L91 [theorem] theorem noCommonTwo_three_mul_add_two_scale_iff (q : Nat) : (¬ CommonTwo (3*q+2)) ↔ BadChannel 3 (16 * scaleOrbit 1 q + 1)
+L97 [def] def ThirdWaveNoCommonDescent : Prop
+L103 [def] def MultiscaleBranchBadDescent : Prop
+L116 [theorem] theorem thirdWaveNoCommonDescent_iff_multiscale : ThirdWaveNoCommonDescent ↔ MultiscaleBranchBadDescent
+L177 [theorem] theorem cubic_reference_transport (n h p e a : Nat) (hp : 1 ≤ p) (H : 4^n % 3^(p+1) = (4^h + e * 3^p) % 3^(p+1)) : 4^(3*n+a) % 3^(p+2) = (4^(3*h+a) + e * 3^(p+1)) % 3^(p+2)
+L303 [theorem] theorem cubic_cone_commonTwo (s b r : Nat) (hs : 1 ≤ s) (hb : b % 3 = 2) (hsmall : 4^(r+1) < 3^(s+1)) : CommonTwo (3^s * b + r)
+=== GSTFourPowerThirdWaveMultiscaleClosure.lean lines=107 imports: GSTFourPowerThirdWaveMultiscaleBridge
+L12 [theorem] private theorem commonTwo_5 : CommonTwo 5
+L15 [theorem] private theorem commonTwo_6 : CommonTwo 6
+L18 [theorem] private theorem commonTwo_8 : CommonTwo 8
+L21 [theorem] private theorem commonTwo_9 : CommonTwo 9
+L24 [theorem] private theorem commonTwo_10 : CommonTwo 10
+L27 [theorem] private theorem commonTwo_11 : CommonTwo 11
+L30 [theorem] private theorem commonTwo_12 : CommonTwo 12
+L33 [theorem] private theorem commonTwo_13 : CommonTwo 13
+L36 [theorem] private theorem commonTwo_14 : CommonTwo 14
+L39 [theorem] private theorem commonTwo_21 : CommonTwo 21
+L42 [theorem] private theorem commonTwo_22 : CommonTwo 22
+L45 [theorem] private theorem commonTwo_23 : CommonTwo 23
+L48 [theorem] private theorem commonTwo_small (K : Nat) (hK5 : 5 ≤ K) (hK15 : K < 15) (hK7 : K ≠ 7) : CommonTwo K
+L67 [theorem] theorem fourPowerDirectExistence_of_thirdWaveNoCommonDescent (hDesc : ThirdWaveNoCommonDescent) : FourPowerDirectExistence
+=== GSTGhostRayExclusion.lean lines=263 imports: Mathlib,GSTTowerFire,GSTDiagonalRead,GSTTheAct,GSTClimbInfiniteFamily
+L46 [def] def GhostRay (u : Nat) : Prop
+L56 [theorem] theorem c_eq_lteCoeff (n : Nat) : GSTTowerFire.c n = GSTCanonicalTailLTE.lteCoeff n
+L67 [theorem] theorem c_stable (v w : Nat) (hw : v ≤ w) : GSTTowerFire.c w % 3^(v+1) = GSTTowerFire.c v % 3^(v+1)
+L83 [theorem] theorem ghost_residue_shape (u : Nat) (hg : GhostRay u) : ∀ k : Nat, 3 ≤ k → 2 * ((GSTTowerFire.c (k-1) * u) % 3^k) + 9 = 2 * ((GSTTowerFire.c 1 * u) % 9) + 3^k
+L143 [theorem] theorem ghost_congruence (u : Nat) (hg : GhostRay u) (k : Nat) (hk : 3 ≤ k) : ∃ m : Nat, 2 * (GSTTowerFire.c (k-1) * u) + 9 = 2 * ((GSTTowerFire.c 1 * u) % 9) + 3^k * m
+L157 [theorem] theorem ghost_tower_lock (u : Nat) (hg : GhostRay u) (s : Nat) (hs : 2 ≤ s) : ∃ m : ℤ, (2*(u:ℤ) * ((4:ℤ)^(3^s) - 1) - (2*(((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 9) * (3:ℤ)^(s+1)) = (3:ℤ)^(2*s+2) * m
+L182 [theorem] theorem ghost_witness (u : Nat) (hg : GhostRay u) (s : Nat) (hs : 2 ≤ s) : ∃ m : ℤ, (2*(u:ℤ) * ((4:ℤ)^(3^s) - 1) - ((6*(((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27) * (3:ℤ)^s)) = (3:ℤ)^(2*s+2) * m
+L196 [theorem] theorem ghost_convergence (u : Nat) (hg : GhostRay u) : ∀ (k : Nat), ∃ S : Nat, ∀ s : Nat, S ≤ s → (3:ℤ)^k ∣ (2*(u:ℤ) * ((4:ℤ)^(3^s) - 1) - ((6*(((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 27) * (3:ℤ)^s))
+L210 [theorem] theorem ghost_head_unit (u : Nat) (h3 : ¬ 3 ∣ u) : ¬ 3 ∣ (GSTTowerFire.c 1 * u) % 9
+L230 [theorem] theorem exists_three_free_decomp : ∀ (fuel K : Nat), 1 ≤ K → K ≤ fuel → ∃ s u : Nat, K = 3^s * u ∧ ¬ 3 ∣ u
+=== GSTGraphV2BlockScratch.lean lines=91 imports: GSTGraphV2FluxScratch
+L30 [theorem] theorem gst_affine_block_step_exactV2S (B z T q k : Nat) : gstAffineMulCarryS B z T (q+k) = (gstAffineMulCarryS B z T q + B * ((T / 3^q) % 3^k)) / 3^k
+L60 [theorem] theorem gst_shared_information_block_echoV2S (A c D z T q k : Nat) (hD : D = 3^k) (hA : A = 1 + D*c) : let S
+=== GSTGraphV2CanonicalDescentOntology.lean lines=245 imports: GSTGraphV2DescentOntology,GSTPrefixOneSeedCore,GSTGraphV2PerfectPowerBlockProbe
+L23 [theorem] theorem canonicalEnergy_cut_decomposition (s n : Nat) : canonicalEnergy s n = 1 + 3^(s+2) * canonicalTail (s+1) n
+L32 [theorem] theorem canonical_right_energy_cut_decomposition (s n : Nat) : 4^(canonicalWidth s) * canonicalEnergy s n = (1 + 3^(s+1)) + 3^(s+2) * (prefixOffset s + 4^(3^s) * canonicalTail (s+1) n)
+L51 [theorem] theorem canonical_right_low_prefix_lt_cut (s : Nat) : 1 + 3^(s+1) < 3^(s+2)
+L60 [theorem] theorem canonical_right_low_prefix_seed_one (s : Nat) (hs : 1 ≤ s) : (4 * (1 + 3^(s+1))) / 3^(s+2) = 1
+L83 [theorem] theorem canonical_graph_childCarry_cut_zero (s n : Nat) (hs : 1 ≤ s) : (graph (canonicalEnergy s n) 0 (s+2)).seven.carry = 0
+L100 [theorem] theorem canonical_graph_childTail_cut_exact (s n : Nat) : (graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s+2)).childTail = canonicalTail (s+1) n
+L109 [theorem] theorem canonical_graph_right_descent_cut_exact (s n : Nat) : (graph (canonicalEnergy s n) (canonicalWidth s) (s+2)).seven.descent = prefixOffset s + 4^(3^s) * canonicalTail (s+1) n
+L126 [theorem] theorem canonical_graph_parentSeed_cut_one (s n : Nat) (hs : 1 ≤ s) : (graph (canonicalEnergy s n) (canonicalWidth s) (s+2)).seven.carry = 1
+L148 [theorem] theorem canonical_graph_parentOffset_cut_exact (s n : Nat) : (graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s+2)).parentOffset = prefixOffset s
+L179 [theorem] theorem canonical_graph_childResidue_cut_exact (s n : Nat) (hs : 1 ≤ s) : (graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s+2)).childResidue = 1 + 4 * prefixOffset s
+L201 [theorem] theorem canonical_graph_parentWord_cut_exact (s n : Nat) : (graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s+2)).parentWord (4^(canonicalWidth s)) = prefixOffset s + 4^(3^s) * canonicalTail (s+1) n
+L213 [theorem] theorem canonical_graphCoupledState_cut_packet (s n : Nat) (hs : 1 ≤ s) : let st
+=== GSTGraphV2CanonicalEscape.lean lines=485 imports: GSTGraphV2CanonicalRenormalization,GSTGraphV2InfiniteControllerBridge,GSTFinalPrefixOneStep6Infinite,GSTGraphV2CanonicalDescentOntology,GSTGraphV2HandwrittenAnchoredCocycle
+L27 [def] def canonicalChildTail (s n : Nat) : Nat
+L31 [def] def canonicalParentTail (s n : Nat) : Nat
+L35 [theorem] theorem canonical_child_energy_decomposition (s n : Nat) : 4^(3^(s+1) * n) = 1 + 3^(s+2) * canonicalChildTail s n
+L44 [theorem] theorem canonical_parent_energy_decomposition (s n : Nat) : 4^(3^s) * 4^(3^(s+1) * n) = (1 + 3^(s+1)) + 3^(s+2) * canonicalParentTail s n
+L63 [theorem] private theorem canonical_cut_gt_four (s : Nat) (hs : 1 ≤ s) : 4 < 3^(s+2)
+L71 [theorem] private theorem canonical_right_prefix_lt_cut (s : Nat) (hs : 1 ≤ s) : 1 + 3^(s+1) < 3^(s+2)
+L78 [theorem] private theorem canonical_right_prefix_seed_one (s : Nat) (hs : 1 ≤ s) : (4 * (1 + 3^(s+1))) / 3^(s+2) = 1
+L99 [theorem] theorem canonical_left_seed_adapter (s n q : Nat) (hs : 1 ≤ s) : HappyCell (graph (4^(3^(s+1) * n)) 0 (s+2+q)).seven.carry (graph (4^(3^(s+1) * n)) 0 (s+2+q)).seven.digit ↔ SeedHappy 0 0 (canonicalChildTail s n) q
+L123 [theorem] theorem canonical_right_seed_adapter (s n q : Nat) (hs : 1 ≤ s) : HappyCell (graph (4^(3^(s+1) * n)) (3^s) (s+2+q)).seven.carry (graph (4^(3^(s+1) * n)) (3^s) (s+2+q)).seven.digit ↔ SeedHappy 1 1 (canonicalParentTail s n) q
+L143 [theorem] theorem canonical_left_u_jump_adapter (s n j : Nat) (hs : 1 ≤ s) : gstUJumpExact (graph (4^(3^(s+1) * n)) 0 (s+2+j)).seven.carry (graph (4^(3^(s+1) * n)) 0 (s+2+j)).seven.digit = gstUJumpExact (GSTV2.affineCarry 0 (canonicalChildTail s n) j) (GSTV2.digit (canonicalChildTail s n) j)
+L165 [theorem] theorem canonical_right_u_jump_adapter (s n j : Nat) (hs : 1 ≤ s) : gstUJumpExact (graph (4^(3^(s+1) * n)) (3^s) (s+2+j)).seven.carry (graph (4^(3^(s+1) * n)) (3^s) (s+2+j)).seven.digit = gstUJumpExact (GSTV2.affineCarry 1 (canonicalParentTail s n) j) (GSTV2.digit (canonicalParentTail s n) j)
+L187 [theorem] theorem canonical_base_carry_zero (s n : Nat) (hs : 1 ≤ s) : (graph (4^(3^(s+1) * n)) 0 (s+2)).seven.carry = 0
+L206 [theorem] theorem canonical_latent_gate_packet (s n q : Nat) (hs : 1 ≤ s) (hChild : SeedHappy 0 0 (canonicalChildTail s n) q) (hRightBad : ∀ j, ¬ SeedHappy 1 1 (canonicalParentTail s n) j) : GSTV2.LatentGateTransfer (4^(3^s)) (graphCoupledState
+L226 [def] def canonicalCutOffset (r n K : Nat) : Nat
+L230 [theorem] theorem canonicalTail_cut_quotient_exact (r n K : Nat) : canonicalTail r n / 3^K = canonicalCutOffset r n K + 4^((n % 3^K) * 3^r) * canonicalTail (r+K) (n / 3^K)
+L265 [theorem] theorem canonical_controller_childTail_cut_exact (s n K : Nat) : let st
+L288 [theorem] theorem canonical_graph_u_cut_recoordinate_exact (s n K x p : Nat) : (graph (canonicalEnergy s n) x p).seven.carry = (graph (uTailEnergy (s+1) n K) (uPhaseShift (s+1) n K + x) p).seven.carry ∧ (graph (canonicalEnergy s n) x p).seven.digit = (graph (uTailEnergy (s+1) n K) (uPhaseShift (s+1) n K + x) p).seven.digit
+L303 [theorem] theorem canonical_terminal_graph_u_packet (s n K p : Nat) (hterm : n / 3^K = 0) : let P
+L334 [theorem] theorem terminal_unit_origin_neutral (p : Nat) (hp : 2 ≤ p) : (graph 1 0 p).seven.carry = 0 ∧ (graph 1 0 p).seven.digit = 0
+L352 [theorem] theorem canonical_child_residue_packet_nonzero (s n q : Nat) (hs : 1 ≤ s) (hChild : SeedHappy 0 0 (canonicalChildTail s n) q) (hRightBad : ∀ j, ¬ SeedHappy 1 1 (canonicalParentTail s n) j) : canonicalChildTail s n % 3^(q+1) ≠ 0
+L404 [theorem] theorem canonicalTail_pow_dvd_of_origin_pow_dvd (r n K : Nat) (hdiv : 3^K ∣ n) : 3^K ∣ canonicalTail r n
+L425 [theorem] theorem canonical_origin_prefix_nonzero_of_tail_prefix_nonzero (r n K : Nat) (htail : canonicalTail r n % 3^K ≠ 0) : n % 3^K ≠ 0
+L437 [theorem] theorem canonical_origin_packet_nonzero (s n q : Nat) (hs : 1 ≤ s) (hChild : SeedHappy 0 0 (canonicalChildTail s n) q) (hRightBad : ∀ j, ¬ SeedHappy 1 1 (canonicalParentTail s n) j) : n % 3^(q+1) ≠ 0
+L447 [theorem] private theorem index_le_three_pow (r : Nat) : r ≤ 3^r
+L457 [theorem] theorem nat_no_unbounded_ternary_support (n : Nat) : ¬ (∀ K : Nat, ∃ r : Nat, K ≤ r ∧ (n / 3^r) % 3 ≠ 0)
+=== GSTGraphV2CanonicalEscapeProbe.lean lines=129 imports: GSTGraphV2CanonicalInfiniteCycle,GSTGraphV2CanonicalDescentOntology,GSTGraphV2CanonicalRenormalization,GSTGraphV2CanonicalPhaseSteering,GSTGraphV2CanonicalSheetTranslation
+L30 [theorem] theorem canonical_bad_parent_forces_unbounded_origin_support_probe (s n q : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hChild : HappyCell (graph (canonicalEnergy s n) 0 (s+2+q)).seven.carry (graph (canonicalEnergy s n) 0 (s+2+q)).seven.digit) (hRightBad : ∀ j, ¬ HappyCell (graph (canonicalEnergy s n) (canonicalWidth s) (s+2+j)).seven.carry (graph (canonicalEnergy s n) (canonicalWidth s) (s+2+j)).seven.digit) :
+=== GSTGraphV2CanonicalInfiniteCycle.lean lines=204 imports: GSTGraphV2CanonicalSignedPrefixBridge,GSTInfiniteCoupledLedger
+L19 [def] def canonicalController (s n : Nat) : CoupledState
+L27 [theorem] theorem coupledOrbit_add_exact (A : Nat) (initial : CoupledState) (a b : Nat) : coupledOrbit A initial (a + b) = coupledOrbit A (coupledOrbit A initial a) b
+L40 [theorem] theorem coupledOrbit_cycle_all_turns (A : Nat) (initial : CoupledState) (a L : Nat) (hcycle : coupledOrbit A initial a = coupledOrbit A initial (a + L)) : ∀ m : Nat, coupledOrbit A initial (a + m * L) = coupledOrbit A initial a
+L64 [theorem] theorem canonical_controller_cycle_all_turns (s n a L : Nat) (hcycle : coupledOrbit (4^(canonicalWidth s)) (canonicalController s n) a = coupledOrbit (4^(canonicalWidth s)) (canonicalController s n) (a + L)) : ∀ m : Nat, coupledOrbit (4^(canonicalWidth s))
+L80 [theorem] theorem canonical_cycle_ledger_packet (s n a L : Nat) (hcycle : coupledOrbit (4^(canonicalWidth s)) (canonicalController s n) a = coupledOrbit (4^(canonicalWidth s)) (canonicalController s n) (a + L)) : ∀ m : Nat, let initial
+L109 [theorem] theorem canonical_graph_state_cycle_all_turns (s n a L : Nat) (hcycle : graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s + 2 + a) = graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s + 2 + (a + L))) : ∀ m : Nat,
+L138 [theorem] theorem canonical_graph_observables_cycle_all_turns (s n a L : Nat) (hcycle : graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s + 2 + a) = graphCoupledState (canonicalEnergy s n) (canonicalWidth s) (s + 2 + (a + L))) : ∀ m : Nat,
+=== GSTGraphV2CanonicalNWave.lean lines=133 imports: GSTGraphV2CanonicalEscape,GSTGraphV2CanonicalSheetTranslation,GSTGraphV2CanonicalPhaseWaveProbe
+L19 [def] def nWaveShift (s n K : Nat) : Nat
+L23 [def] def nWaveEnergy (s n K : Nat) : Nat
+L27 [theorem] theorem canonical_n_wave_physical (s n K x p : Nat) : (graph (canonicalEnergy s n) x p).seven.carry = (graph (nWaveEnergy s n K) (nWaveShift s n K + x) p).seven.carry ∧ (graph (canonicalEnergy s n) x p).seven.digit = (graph (nWaveEnergy s n K) (nWaveShift s n K + x) p).seven.digit
+L37 [theorem] theorem canonical_n_wave_happy_iff (s n K x p : Nat) : HappyCell (graph (canonicalEnergy s n) x p).seven.carry (graph (canonicalEnergy s n) x p).seven.digit ↔ HappyCell (graph (nWaveEnergy s n K) (nWaveShift s n K + x) p).seven.carry (graph (nWaveEnergy s n K) (nWaveShift s n K + x) p).seven.digit
+L50 [theorem] theorem canonical_n_wave_bad_trace_iff (s n K x b : Nat) : (∀ j, ¬ HappyCell (graph (canonicalEnergy s n) x (b+j)).seven.carry (graph (canonicalEnergy s n) x (b+j)).seven.digit) ↔ (∀ j, ¬ HappyCell (graph (nWaveEnergy s n K) (nWaveShift s n K + x) (b+j)).seven.carry (graph (nWaveEnergy s n K) (nWaveShift s n K + x) (b+j)).seven.digit)
+L66 [theorem] theorem canonical_n_wave_strip_packet_iff (s n K x b q : Nat) : (HappyCell (graph (canonicalEnergy s n) x (b+q)).seven.carry (graph (canonicalEnergy s n) x (b+q)).seven.digit ∧ ∀ j, ¬ HappyCell (graph (canonicalEnergy s n) (x + canonicalWidth s) (b+j)).seven.carry (graph (canonicalEnergy s n) (x + canonicalWidth s) (b+j)).seven.digit) ↔
+L96 [theorem] theorem canonical_n_wave_terminal_energy (s n K : Nat) (hK : n / 3^K = 0) : nWaveEnergy s n K = 1
+L104 [theorem] theorem canonical_n_wave_terminal_strip_packet_iff (s n K x b q : Nat) (hK : n / 3^K = 0) : (HappyCell (graph (canonicalEnergy s n) x (b+q)).seven.carry (graph (canonicalEnergy s n) x (b+q)).seven.digit ∧ ∀ j, ¬ HappyCell (graph (canonicalEnergy s n) (x + canonicalWidth s) (b+j)).seven.carry (graph (canonicalEnergy s n) (x + canonicalWidth s) (b+j)).seven.digit) ↔
+=== GSTGraphV2CanonicalPhaseSteering.lean lines=150 imports: GSTGraphV2CanonicalRenormalization,GSTGraphV2CanonicalDescentOntology
+L20 [theorem] theorem lteCoeff_mod9_seven_of_one_le : ∀ s : Nat, 1 ≤ s → lteCoeff s % 9 = 7
+L48 [theorem] theorem prefixOffset_mod3_two (s : Nat) (hs : 1 ≤ s) : prefixOffset s % 3 = 2
+L65 [theorem] theorem canonicalTail_mod3_origin (r n : Nat) : canonicalTail r n % 3 = n % 3
+L81 [theorem] theorem canonical_right_digit_cut_phase (s n : Nat) (hs : 1 ≤ s) : (graph (canonicalEnergy s n) (canonicalWidth s) (s+2)).seven.digit = (2 + n % 3) % 3
+L98 [theorem] theorem canonical_right_phase_zero_next_seed (s n : Nat) (hs : 1 ≤ s) (ha : n % 3 = 0) : (graph (canonicalEnergy s n) (canonicalWidth s) (s+3)).seven.carry = 3
+L113 [theorem] theorem canonical_right_phase_one_next_seed (s n : Nat) (hs : 1 ≤ s) (ha : n % 3 = 1) : (graph (canonicalEnergy s n) (canonicalWidth s) (s+3)).seven.carry = 0
+L128 [theorem] theorem canonical_right_phase_two_next_seed (s n : Nat) (hs : 1 ≤ s) (ha : n % 3 = 2) : (graph (canonicalEnergy s n) (canonicalWidth s) (s+3)).seven.carry = 1
+=== GSTGraphV2CanonicalPhaseWaveProbe.lean lines=190 imports: GSTGraphV2CanonicalPhaseSteering
+L17 [theorem] theorem canonicalTail_zero_exact (r : Nat) : canonicalTail r 0 = 0
+L26 [theorem] theorem canonicalTail_succ_exact (r n : Nat) : canonicalTail r (n+1) = canonicalTail r n + 4^(n * 3^r) * canonicalTail r 1
+L36 [theorem] theorem pow4_canonical_multiple_mod9_one (r n : Nat) (hr : 1 ≤ r) : 4^(n * 3^r) % 9 = 1
+L50 [theorem] theorem canonicalTail_mod9_linear (r n : Nat) (hr : 1 ≤ r) : canonicalTail r n % 9 = (7*n) % 9
+L68 [theorem] theorem lteCoeff_mod27_sixteen_of_two_le : ∀ r : Nat, 2 ≤ r → lteCoeff r % 27 = 16
+L102 [theorem] theorem prefixOffset_mod9_five (s : Nat) (hs : 2 ≤ s) : prefixOffset s % 9 = 5
+L121 [theorem] theorem canonical_parent_tail_mod9 (s n : Nat) (hs : 2 ≤ s) : (prefixOffset s + 4^(3^s) * canonicalTail (s+1) n) % 9 = (5 + 7*n) % 9
+L135 [theorem] theorem canonical_parent_mod9_three_happy (s n : Nat) (hs : 2 ≤ s) (hn : n % 9 = 3) : SeedHappy 1 1 (prefixOffset s + 4^(3^s) * canonicalTail (s+1) n) 1
+L153 [theorem] theorem canonical_parent_mod9_four_happy (s n : Nat) (hs : 2 ≤ s) (hn : n % 9 = 4) : SeedHappy 1 1 (prefixOffset s + 4^(3^s) * canonicalTail (s+1) n) 1
+L171 [theorem] theorem canonical_parent_bad_forbids_mod9_three_four (s n : Nat) (hs : 2 ≤ s) (hBad : ∀ j : Nat, ¬ SeedHappy 1 1 (prefixOffset s + 4^(3^s) * canonicalTail (s+1) n) j) : n % 9 ≠ 3 ∧ n % 9 ≠ 4
+=== GSTGraphV2CanonicalRenormalization.lean lines=263 imports: GSTGraphV2SeededPrefix,GSTPrefixOneSeedCore
+L13 [def] def phaseOffset (r a : Nat) : Nat
+L17 [theorem] theorem canonicalTail_block_recurrence (r a m : Nat) : canonicalTail r (a + 3*m) = canonicalTail r a + 3 * 4^(a * 3^r) * canonicalTail (r+1) m
+L86 [theorem] theorem canonicalTail_power_block_recurrence (r a m K : Nat) : canonicalTail r (a + 3^K * m) = canonicalTail r a + 3^K * 4^(a * 3^r) * canonicalTail (r+K) m
+L152 [theorem] theorem canonicalTail_zero_power_strip (r m K : Nat) : canonicalTail r (3^K * m) = 3^K * canonicalTail (r+K) m
+L164 [theorem] theorem canonicalTail_two_exact (r : Nat) : canonicalTail r 2 = 2 * canonicalTail r 1 + 3^(r+1) * canonicalTail r 1 * canonicalTail r 1
+L203 [theorem] theorem canonicalTail_mod_three (r a : Nat) (ha : a < 3) : canonicalTail r a % 3 = a
+L220 [theorem] theorem canonicalTail_three_adic_strip (r a m : Nat) (ha : a < 3) : canonicalTail r (a + 3*m) = a + 3 * (phaseOffset r a + 4^(a * 3^r) * canonicalTail (r+1) m)
+L234 [theorem] theorem canonicalTail_zero_strip (r m : Nat) : canonicalTail r (3*m) = 3 * canonicalTail (r+1) m
+L246 [theorem] theorem canonicalTail_one_strip (r m : Nat) : canonicalTail r (1 + 3*m) = 1 + 3 * (prefixOffset r + 4^(3^r) * canonicalTail (r+1) m)
+=== GSTGraphV2CanonicalSheetTranslation.lean lines=116 imports: GSTGraphV2CanonicalPhaseSteering
+L20 [theorem] theorem graph_energy_shift_physical (E k t p : Nat) : (graph (4^k * E) t p).seven.carry = (graph E (k+t) p).seven.carry ∧ (graph (4^k * E) t p).seven.space = (graph E (k+t) p).seven.space ∧ (graph (4^k * E) t p).seven.digit = (graph E (k+t) p).seven.digit ∧
+L41 [theorem] theorem graph_energy_shift_happy_iff (E k t p : Nat) : HappyCell (graph (4^k * E) t p).seven.carry (graph (4^k * E) t p).seven.digit ↔ HappyCell (graph E (k+t) p).seven.carry (graph E (k+t) p).seven.digit
+L54 [theorem] theorem canonicalEnergy_three_adic_translate (s a m : Nat) : canonicalEnergy s (a + 3*m) = 4^(a * 3^(s+1)) * canonicalEnergy (s+1) m
+L68 [theorem] theorem canonical_graph_three_adic_physical (s a m t p : Nat) : (graph (canonicalEnergy s (a+3*m)) t p).seven.carry = (graph (canonicalEnergy (s+1) m) (a*3^(s+1)+t) p).seven.carry ∧ (graph (canonicalEnergy s (a+3*m)) t p).seven.space = (graph (canonicalEnergy (s+1) m) (a*3^(s+1)+t) p).seven.space ∧ (graph (canonicalEnergy s (a+3*m)) t p).seven.digit = (graph (canonicalEnergy (s+1) m) (a*3^(s+1)+t) p).seven.digit ∧
+L85 [theorem] theorem canonical_graph_three_adic_happy_iff (s a m t p : Nat) : HappyCell (graph (canonicalEnergy s (a+3*m)) t p).seven.carry (graph (canonicalEnergy s (a+3*m)) t p).seven.digit ↔ HappyCell (graph (canonicalEnergy (s+1) m) (a*3^(s+1)+t) p).seven.carry (graph (canonicalEnergy (s+1) m) (a*3^(s+1)+t) p).seven.digit
+L98 [theorem] theorem canonical_graph_three_adic_bad_trace_iff (s a m t b : Nat) : (∀ j, ¬ HappyCell (graph (canonicalEnergy s (a+3*m)) t (b+j)).seven.carry (graph (canonicalEnergy s (a+3*m)) t (b+j)).seven.digit) ↔ (∀ j, ¬ HappyCell (graph (canonicalEnergy (s+1) m) (a*3^(s+1)+t) (b+j)).seven.carry (graph (canonicalEnergy (s+1) m) (a*3^(s+1)+t) (b+j)).seven.digit)
+=== GSTGraphV2CanonicalSignedPrefixBridge.lean lines=93 imports: GSTGraphV2CanonicalEscape,GSTGraphV2CanonicalTerminalExtinctionProbe
+L22 [theorem] theorem canonical_seeded_u_gap_positive (s n q : Nat) (hChild : SeedHappy 0 0 (canonicalChildTail s n) q) (hRightBad : ∀ j, ¬ SeedHappy 1 1 (canonicalParentTail s n) j) : 0 < Finset.sum (Finset.range (q+1)) (fun j => (((3^j : Nat) : Int)) * (gstUJumpExact
+L49 [theorem] theorem canonical_graph_u_gap_positive (s n q : Nat) (hs : 1 ≤ s) (hChild : SeedHappy 0 0 (canonicalChildTail s n) q) (hRightBad : ∀ j, ¬ SeedHappy 1 1 (canonicalParentTail s n) j) : 0 < Finset.sum (Finset.range (q+1)) (fun j => (((3^j : Nat) : Int)) * (gstUJumpExact
+L70 [theorem] theorem canonical_graph_u_potential_growth_positive (s n q : Nat) (hs : 1 ≤ s) (hChild : SeedHappy 0 0 (canonicalChildTail s n) q) (hRightBad : ∀ j, ¬ SeedHappy 1 1 (canonicalParentTail s n) j) : 0 < (((3^(q+1) : Nat) : Int)) * graphUPotential
+=== GSTGraphV2CanonicalTerminalExtinctionProbe.lean lines=344 imports: GSTGraphV2HandwrittenAnchoredCocycle,GSTInfiniteBadTransport
+L18 [theorem] theorem physical_happy_forces_negative_u_jump (E t p : Nat) (hH : HappyCell (graph E t p).seven.carry (graph E t p).seven.digit) : gstUJumpExact (graph E t p).seven.carry (graph E t p).seven.digit < 0
+L31 [theorem] theorem physical_bad_forces_nonnegative_u_jump (E t p : Nat) (hB : ¬ HappyCell (graph E t p).seven.carry (graph E t p).seven.digit) : 0 ≤ gstUJumpExact (graph E t p).seven.carry (graph E t p).seven.digit
+L46 [theorem] theorem canonical_width_u_derivative_positive (s n p : Nat) (hLeft : HappyCell (graph 1 (3^(s+1) * n) p).seven.carry (graph 1 (3^(s+1) * n) p).seven.digit) (hRight : ¬ HappyCell (graph 1 (3^(s+1) * n + 3^s) p).seven.carry (graph 1 (3^(s+1) * n + 3^s) p).seven.digit) :
+L64 [theorem] theorem seeded_weighted_u_jump_exact (D X K : Nat) : Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * gstUJumpExact (GSTV2.affineCarry D X j) (GSTV2.digit X j)) = (((3^K : Nat) : Int)) *
+L109 [theorem] theorem seeded_zero_weighted_u_prefix_negative_of_happy (X q : Nat) (hHappy : GSTV2.Happy (GSTV2.naturalCarry X q) (GSTV2.digit X q)) : Finset.sum (Finset.range (q+1)) (fun j => (((3^j : Nat) : Int)) * gstUJumpExact (GSTV2.affineCarry 0 X j)
+L182 [theorem] theorem affineCarry_one_lt_four (X j : Nat) : GSTV2.affineCarry 1 X j < 4
+L191 [theorem] theorem seeded_one_bad_weighted_u_prefix_nonnegative (X K : Nat) (hBad : GSTV2.SeededBadTrace 1 X) : 0 ≤ Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * gstUJumpExact (GSTV2.affineCarry 1 X j) (GSTV2.digit X j))
+L219 [theorem] theorem seeded_coupled_weighted_u_gap_positive (A child parent q : Nat) (hA : 0 < A) (hChild : GSTV2.Happy (GSTV2.naturalCarry child q) (GSTV2.digit child q)) (hParentBad : GSTV2.SeededBadTrace 1 parent) : 0 < Finset.sum (Finset.range (q+1)) (fun j => (((3^j : Nat) : Int)) *
+L269 [theorem] theorem carryWord_eq_zero_of_window_neutral (E p start : Nat) : ∀ N : Nat, (∀ j, j < N → (graph E (start+j) p).seven.carry = 0) → carryWord E p start N = 0
+L286 [theorem] theorem graph_u_potential_vacuum_baseline_of_window_neutral (E start N p : Nat) (hLeft : (graph E start p).seven.carry = 0) (hRight : (graph E (start+N) p).seven.carry = 0) (hWindow : ∀ j, j < N → (graph E (start+j) p).seven.carry = 0) : graphUPotential E start N p = 5 - (((4^N : Nat) : Int)) * 5
+L302 [theorem] theorem unit_graph_cell_neutral_of_pow_lt (t p : Nat) (hpow : 4^(t+1) < 3^p) : (graph 1 t p).seven.carry = 0 ∧ (graph 1 t p).seven.digit = 0
+=== GSTGraphV2CanonicalTransparentBridgeProbe.lean lines=25 imports: GSTGraphV2TransparentWidthThree
+L15 [theorem] theorem canonicalWidth_eq_three_mul (s : Nat) (hs : 1 ≤ s) : ∃ r : Nat, canonicalWidth s = 3 * 3^r
+=== GSTGraphV2CoupledUFlux.lean lines=173 imports: Mathlib
+L19 [structure] structure State where parentSeed : Nat parentOffset : Nat childCarry : Nat childTail : Nat deriving Repr
+L26 [def] def childDigit (st : State) : Nat
+L28 [def] def parentDigit (A : Nat) (st : State) : Nat
+L31 [def] def stepWith (nextCarry : Nat → Nat → Nat) (A : Nat) (st : State) : State
+L39 [def] def jumpWith (charge : Nat → Int) (nextCarry : Nat → Nat → Nat) (C d : Nat) : Int
+L44 [def] def parentJumpWith (charge : Nat → Int) (nextCarry : Nat → Nat → Nat) (A : Nat) (st : State) : Int
+L49 [def] def childJumpWith (charge : Nat → Int) (nextCarry : Nat → Nat → Nat) (st : State) : Int
+L54 [def] def potentialWith (charge : Nat → Int) (A : Nat) (st : State) : Int
+L58 [theorem] private theorem coupled_u_flux_algebra (A Z r e Z' Up Up' Uc Uc' : Int) (h : Z + A*r = e + 3*Z') : (3*Up' - Up - 24*e) - A*(3*Uc' - Uc - 24*r) = 3*(Up' - A*Uc' + 24*Z') - (Up - A*Uc + 24*Z)
+L66 [theorem] theorem coupled_u_flux_step_exact (charge : Nat → Int) (nextCarry : Nat → Nat → Nat) (A : Nat) (st : State) : parentJumpWith charge nextCarry A st - (A : Int) * childJumpWith charge nextCarry st = 3 * potentialWith charge A (stepWith nextCarry A st) - potentialWith charge A st
+L95 [def] def orbitWith (nextCarry : Nat → Nat → Nat) (A : Nat) (initial : State) : Nat → State | 0 => initial | K+1 => stepWith nextCarry A (orbitWith nextCarry A initial K) /-- Weighted Ω-form of Equation III, valid at every observation depth. -/ theorem coupled_u_flux_telescope_exact
+L102 [theorem] theorem coupled_u_flux_telescope_exact (charge : Nat → Int) (nextCarry : Nat → Nat → Nat) (A : Nat) (initial : State) (K : Nat) : Finset.sum (Finset.range K) (fun j => ((3^j : Nat) : Int) * (parentJumpWith charge nextCarry A (orbitWith nextCarry A initial j) - (A : Int) * childJumpWith charge nextCarry
+L128 [def] def gstStepCarryExact (C d : Nat) : Nat
+L130 [def] def gstUChargeExact (C : Nat) : Int
+L133 [def] def gstUJumpExact (C d : Nat) : Int
+L136 [theorem] theorem gst_u_jump_exact_table : gstUJumpExact 0 0 = 10 ∧ gstUJumpExact 0 1 = 16 ∧ gstUJumpExact 0 2 = -8 ∧ gstUJumpExact 1 0 = 0 ∧ gstUJumpExact 1 1 = 6 ∧ gstUJumpExact 1 2 = 0 ∧ gstUJumpExact 2 0 = 0 ∧
+L151 [theorem] theorem gst_coupled_u_flux_step_exact (A : Nat) (st : State) : parentJumpWith gstUChargeExact gstStepCarryExact A st - (A : Int) * childJumpWith gstUChargeExact gstStepCarryExact st = 3 * potentialWith gstUChargeExact A (stepWith gstStepCarryExact A st) - potentialWith gstUChargeExact A st
+L160 [theorem] theorem mixed_world_scale_exact (K : Nat) : 6^K = 2^K * 3^K
+=== GSTGraphV2CoupledUPhysicalBridge.lean lines=174 imports: GSTGraphV2CoupledUFlux
+L14 [structure] structure PhysicalState where core : State childResidue : Nat deriving Repr
+L20 [def] def PhysicalInvariant (A : Nat) (st : PhysicalState) : Prop
+L25 [def] def reducedChargeWith (charge : Nat → Int) (C : Nat) : Int
+L29 [theorem] theorem potential_shared_rewrite (charge : Nat → Int) (A : Nat) (st : PhysicalState) (hInv : PhysicalInvariant A st) : potentialWith charge A st.core = reducedChargeWith charge st.core.parentSeed - (A : Int) * reducedChargeWith charge st.core.childCarry + 6 * (st.childResidue : Int)
+L46 [def] def base4Digit (S i : Nat) : Nat
+L49 [theorem] theorem base4_prefix_value (S N : Nat) : Finset.sum (Finset.range N) (fun i => 4^i * base4Digit S i) = S % 4^N
+L62 [def] def horizontalFluxWith (charge : Nat → Int) (S i : Nat) : Int
+L67 [theorem] theorem horizontal_flux_telescope_raw (charge : Nat → Int) (S N : Nat) : Finset.sum (Finset.range N) (fun i => ((4^i : Nat) : Int) * horizontalFluxWith charge S i) = reducedChargeWith charge (base4Digit S 0) - ((4^N : Nat) : Int) * reducedChargeWith charge (base4Digit S N) + 6 * (Finset.sum (Finset.range N) (fun i => ((4^i : Nat) : Int) * (base4Digit S i : Int)))
+L86 [theorem] theorem horizontal_flux_telescope (charge : Nat → Int) (S N : Nat) : Finset.sum (Finset.range N) (fun i => ((4^i : Nat) : Int) * horizontalFluxWith charge S i) = reducedChargeWith charge (base4Digit S 0) - ((4^N : Nat) : Int) * reducedChargeWith charge (base4Digit S N) + 6 * ((S % 4^N : Nat) : Int)
+L109 [theorem] theorem coupled_potential_is_horizontal_base4_flux (charge : Nat → Int) (A N : Nat) (st : PhysicalState) (hA : A = 4^N) (hInv : PhysicalInvariant A st) (hResidue : st.childResidue < A) (hParent : st.core.parentSeed < 4) (hChild : st.core.childCarry < 4) : potentialWith charge A st.core =
+L151 [theorem] theorem gst_u_potential_is_horizontal_base4_flux (A N : Nat) (st : PhysicalState) (hA : A = 4^N) (hInv : PhysicalInvariant A st) (hResidue : st.childResidue < A) (hParent : st.core.parentSeed < 4) (hChild : st.core.childCarry < 4) : potentialWith gstUChargeExact A st.core =
+=== GSTGraphV2DescentOntology.lean lines=212 imports: GSTGraphV2InfiniteControllerBridge
+L28 [theorem] theorem graph_descent_vertical_exact (E t p : Nat) : (graph E t p).seven.descent = (graph E t p).seven.digit + 3 * (graph E t p).seven.nextDescent
+L39 [theorem] theorem graph_descent_horizontal_step_exact (E t p : Nat) : (graph E (t+1) p).seven.descent = (graph E t p).seven.carry + 4 * (graph E t p).seven.descent
+L67 [theorem] theorem graph_descent_horizontal_block_exact (E p start : Nat) : ∀ N : Nat, (graph E (start+N) p).seven.descent = carryWord E p start N + 4^N * (graph E start p).seven.descent
+L86 [theorem] theorem coupledInvariant_euclidean_decode (A : Nat) (st : CoupledState) (hA : 0 < A) (hInv : CoupledInvariant A st) : st.childCarry = (st.parentSeed + 4 * st.parentOffset) / A ∧ st.childResidue = (st.parentSeed + 4 * st.parentOffset) % A
+L102 [theorem] theorem coupledInvariant_sector_bounds (A : Nat) (st : CoupledState) (hInv : CoupledInvariant A st) : A * st.childCarry ≤ st.parentSeed + 4 * st.parentOffset ∧ st.parentSeed + 4 * st.parentOffset < A * (st.childCarry + 1)
+L119 [theorem] theorem child_happy_extreme_sector (A : Nat) (st : CoupledState) (hInv : CoupledInvariant A st) (hHappy : Happy st.childCarry (st.childTail % 3)) : ((st.childTail % 3 = 2) ∧ st.childCarry = 0 ∧ st.parentSeed + 4 * st.parentOffset < A) ∨ ((st.childTail % 3 = 2) ∧ st.childCarry = 3 ∧ 3 * A ≤ st.parentSeed + 4 * st.parentOffset ∧
+L148 [theorem] theorem graphCoupledState_childTail_eq_left_descent (E N p : Nat) : (graphCoupledState E N p).childTail = (graph E 0 p).seven.descent
+L157 [theorem] theorem graphCoupledState_parentOffset_descent_exact (E N p : Nat) : (graph E N p).seven.descent = (graphCoupledState E N p).parentOffset + 4^N * (graph E 0 p).seven.descent
+L167 [theorem] theorem graphCoupledState_parentWord_eq_right_descent (E N p : Nat) : (graphCoupledState E N p).parentWord (4^N) = (graph E N p).seven.descent
+L177 [theorem] theorem graphCoupledState_childResidue_descent_exact (E N p : Nat) : (graph E (N+1) p).seven.descent = (graphCoupledState E N p).childResidue + 4^N * (graph E 1 p).seven.descent
+L186 [theorem] theorem graphCoupledState_euclidean_decode (E N p : Nat) : (graphCoupledState E N p).childCarry = ((graphCoupledState E N p).parentSeed + 4 * (graphCoupledState E N p).parentOffset) / 4^N ∧ (graphCoupledState E N p).childResidue = ((graphCoupledState E N p).parentSeed + 4 * (graphCoupledState E N p).parentOffset) % 4^N
+=== GSTGraphV2FluxScratch.lean lines=176 imports: GSTGraphV2Scratch
+L28 [def] def gstCellMassV2S (C d : Nat) : Nat
+L30 [def] def gstCellOutputV2S (C d : Nat) : Nat
+L32 [def] def gstCellNextCarryV2S (C d : Nat) : Nat
+L35 [theorem] theorem gst_cell_mass_conservationV2S (C d : Nat) : gstCellMassV2S C d = gstCellOutputV2S C d + 3 * gstCellNextCarryV2S C d
+L43 [theorem] theorem gst_cell_survive_iff_massV2S (C d : Nat) (hC : C < 4) (hd : d < 3) : (d = 2 ∧ gstCellOutputV2S C d = 2) ↔ (gstCellMassV2S C d = 8 ∨ gstCellMassV2S C d = 11)
+L54 [theorem] theorem gst_cell_create_iff_massV2S (C d : Nat) (hC : C < 4) (hd : d < 3) : (d ≠ 2 ∧ gstCellOutputV2S C d = 2) ↔ (gstCellMassV2S C d = 2 ∨ gstCellMassV2S C d = 5)
+L65 [theorem] theorem gst_cell_destroy_iff_massV2S (C d : Nat) (hC : C < 4) (hd : d < 3) : (d = 2 ∧ gstCellOutputV2S C d ≠ 2) ↔ (gstCellMassV2S C d = 9 ∨ gstCellMassV2S C d = 10)
+L77 [theorem] theorem gst_parent_cell_mass_from_sharedV2S (S D Z r : Nat) (hD : D < 4) (hr : r < 3) (hS : S = D + 4*Z) : gstCellMassV2S D ((Z+r)%3) = (S + 4*r) % 12
+L100 [theorem] theorem gst_parent_survive_iff_shared_mass_sectorV2S (S D Z r : Nat) (hD : D < 4) (hr : r < 3) (hS : S = D + 4*Z) : (((Z+r)%3 = 2) ∧ (gstCellOutputV2S D ((Z+r)%3) = 2)) ↔ ((S + 4*r) % 12 = 8 ∨ (S + 4*r) % 12 = 11)
+L120 [theorem] theorem gst_local_rotate_mass_mod11V2S (C d : Nat) (hC : C < 4) (hd : d < 3) : let y
+L133 [def] def GSTBig2MassSpeciesV2S (M : Nat) : Prop
+L137 [theorem] theorem gst_child_happy_has_big2_mass_speciesV2S (C : Nat) (hC : C = 0 ∨ C = 3) : GSTBig2MassSpeciesV2S (gstCellMassV2S C 2)
+L144 [theorem] theorem gst_big2_species_rotate_closedV2S (C d : Nat) (hC : C < 4) (hd : d < 3) (hbig : GSTBig2MassSpeciesV2S (gstCellMassV2S C d)) : let y
+L158 [theorem] theorem gst_big2_species_hits_survive_within_fourV2S (C d : Nat) (hC : C < 4) (hd : d < 3) (hbig : GSTBig2MassSpeciesV2S (gstCellMassV2S C d)) : let x0
+=== GSTGraphV2FourPowerCanonicalParentObstruction.lean lines=55 imports: GSTGraphV2FourPowerResidueObstruction,GSTGraphV2CanonicalEscape,GSTGraphV2CanonicalPhaseWaveProbe,GSTGraphV2PerfectPowerAncestry
+L23 [theorem] theorem pure_power_right_edge_no_happy_to_parent_bad (s n : Nat) (hs : 1 ≤ s) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ HappyCell (graph 1 (3^(s+1) * n + 3^s) q).seven.carry (graph 1 (3^(s+1) * n + 3^s) q).seven.digit) : ∀ j : Nat, ¬ SeedHappy 1 1 (canonicalParentTail s n) j
+L41 [theorem] theorem pure_power_right_edge_bad_forbids_origin_mod9_three_four (s n : Nat) (hs : 2 ≤ s) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ HappyCell (graph 1 (3^(s+1) * n + 3^s) q).seven.carry (graph 1 (3^(s+1) * n + 3^s) q).seven.digit) : n % 9 ≠ 3 ∧ n % 9 ≠ 4
+=== GSTGraphV2FourPowerForcingBridge.lean lines=74 imports: GSTFourPowerOntologicalAdapter,GSTFourPowerDirectHappyBridge
+L17 [def] def FourPowerGraphForcing : Prop
+L24 [theorem] theorem direct_existence_to_graph_forcing (hDirect : FourPowerDirectExistence) : FourPowerGraphForcing
+L32 [theorem] theorem graph_forcing_to_creation_master (hGraph : FourPowerGraphForcing) : FourPowerCreationMaster
+L48 [theorem] theorem creation_master_to_graph_forcing (hMaster : FourPowerCreationMaster) : FourPowerGraphForcing
+L61 [theorem] theorem graph_forcing_iff_creation_master : FourPowerGraphForcing ↔ FourPowerCreationMaster
+=== GSTGraphV2FourPowerRelocation.lean lines=280 imports: GSTGraphV2NonlocalCascade,GSTGraphV2CanonicalEscape,GSTGraphV2CanonicalInfiniteCycle,GSTGraphV2CanonicalTerminalExtinctionProbe,GSTFinalPurePowerResidueTransplant
+L22 [def] def FourPowerHappyPropagation : Prop
+L31 [theorem] theorem graph_happy_iff_consecutive_digit_two (E t p : Nat) : HappyCell (graph E t p).seven.carry (graph E t p).seven.digit ↔ (graph E t p).seven.digit = 2 ∧ (graph E (t+1) p).seven.digit = 2
+L77 [theorem] theorem four_power_happy_iff_consecutive_digit_two (K p : Nat) : GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p) ↔ GSTCanonicalTailStateIso.digit3 (4^K) p = 2 ∧ GSTCanonicalTailStateIso.digit3 (4^(K+1)) p = 2
+L96 [def] def FourPowerCanonicalHappyTarget : Prop
+L104 [def] def FourPowerDigitOverlap : Prop
+L111 [theorem] theorem four_power_canonical_target_iff_digit_overlap : FourPowerCanonicalHappyTarget ↔ FourPowerDigitOverlap
+L122 [theorem] theorem four_power_digit_overlap_base_5 : ∃ p : Nat, 1 ≤ p ∧ GSTCanonicalTailStateIso.digit3 (4^5) p = 2 ∧ GSTCanonicalTailStateIso.digit3 (4^(5+1)) p = 2
+L131 [theorem] theorem four_power_digit_overlap_base_6 : ∃ p : Nat, 1 ≤ p ∧ GSTCanonicalTailStateIso.digit3 (4^6) p = 2 ∧ GSTCanonicalTailStateIso.digit3 (4^(6+1)) p = 2
+L140 [theorem] theorem four_power_digit_overlap_base_8 : ∃ p : Nat, 1 ≤ p ∧ GSTCanonicalTailStateIso.digit3 (4^8) p = 2 ∧ GSTCanonicalTailStateIso.digit3 (4^(8+1)) p = 2
+L151 [theorem] theorem four_power_exponent_trit_lift (p m a : Nat) (ha : a < 3) : GSTCanonicalSevenAxisBridge.digit3 (4^(m + a*3^p)) (p+1) = (GSTCanonicalSevenAxisBridge.digit3 (4^m) (p+1) + a) % 3
+L162 [def] def fourPowerSupportCutoff (K : Nat) : Nat
+L164 [theorem] private theorem index_le_three_pow_local (r : Nat) : r ≤ 3^r
+L175 [theorem] theorem four_power_support_cutoff_pow_lt (K : Nat) : 4^((K+1)+1) < 3^(fourPowerSupportCutoff K)
+L185 [theorem] theorem four_power_digit_zero_at_support_cutoff (K : Nat) : GSTCanonicalTailStateIso.digit3 (4^(K+1)) (fourPowerSupportCutoff K) = 0
+L198 [theorem] theorem four_power_graph_neutral_at_support_cutoff (K : Nat) : (graph 1 (K+1) (fourPowerSupportCutoff K)).seven.carry = 0 ∧ (graph 1 (K+1) (fourPowerSupportCutoff K)).seven.digit = 0
+L211 [theorem] theorem latent_vertical_future_packet (K p : Nat) (hNext : (graph 1 (K+1) (p+1)).seven.carry = 3) : let C : Nat → Nat
+L238 [theorem] theorem future_bad_of_no_relocated_happy (K p : Nat) (hNoRelocated : ¬ ∃ q : Nat, 1 ≤ q ∧ HappyCell (graph 1 (K+1) q).seven.carry (graph 1 (K+1) q).seven.digit) : ∀ r : Nat, ¬ HappyCell (graph 1 (K+1) (p+1+r)).seven.carry
+=== GSTGraphV2FourPowerRelocationClosure.lean lines=114 imports: GSTGraphV2FourPowerRelocation,GSTInfiniteFourPowerNavigation,GSTGraphV2FourPowerForcingBridge
+L20 [theorem] theorem four_power_happy_propagates : GSTGraphV2FourPowerRelocation.FourPowerHappyPropagation
+L30 [theorem] theorem four_power_happy_base_5 : ∃ p : Nat, 1 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^5) p) (GSTCanonicalTailStateIso.digit3 (4^5) p)
+L42 [theorem] theorem four_power_happy_base_6 : ∃ p : Nat, 1 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^6) p) (GSTCanonicalTailStateIso.digit3 (4^6) p)
+L54 [theorem] theorem four_power_happy_base_8 : ∃ p : Nat, 1 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^8) p) (GSTCanonicalTailStateIso.digit3 (4^8) p)
+L69 [theorem] theorem four_power_happy_all_from_eight (K : Nat) (hK : 8 ≤ K) : ∃ p : Nat, 1 ≤ p ∧ GSTCanonicalTailStateIso.HappyCell (GSTCanonicalTailStateIso.carry4 (4^K) p) (GSTCanonicalTailStateIso.digit3 (4^K) p)
+L83 [theorem] theorem four_power_graph_forcing : GSTGraphV2FourPowerForcingBridge.FourPowerGraphForcing
+L96 [theorem] theorem four_power_creation_master : GSTFourPowerOntologicalAdapter.FourPowerCreationMaster
+=== GSTGraphV2FourPowerResidueObstruction.lean lines=183 imports: GSTGraphV2FourPowerRelocation
+L14 [theorem] theorem digit3_eq_of_mod_next (R S p : Nat) (hmod : R % 3^(p+1) = S % 3^(p+1)) : digit3 R p = digit3 S p
+L44 [theorem] theorem pow4_digit_period (p K u : Nat) : digit3 (4^(K + 3^p*u)) p = digit3 (4^K) p
+L54 [theorem] theorem row_two_overlap_of_mod9_five_or_six (L : Nat) (hres : L % 9 = 5 ∨ L % 9 = 6) : digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2
+L93 [theorem] theorem row_two_overlap_iff_mod9_five_or_six (L : Nat) : (digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2) ↔ (L % 9 = 5 ∨ L % 9 = 6)
+L131 [theorem] theorem no_common_two_forbids_mod9_five_six (K : Nat) (hNo : ¬ ∃ p : Nat, 1 ≤ p ∧ digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2) : K % 9 ≠ 5 ∧ K % 9 ≠ 6
+L148 [theorem] theorem no_relocated_happy_forbids_mod9_five_six (K : Nat) (hNo : ¬ ∃ q : Nat, 1 ≤ q ∧ HappyCell (graph 1 (K+1) q).seven.carry (graph 1 (K+1) q).seven.digit) : (K+1) % 9 ≠ 5 ∧ (K+1) % 9 ≠ 6
+=== GSTGraphV2HandwrittenAnchoredCocycle.lean lines=269 imports: GSTGraphV2HandwrittenExponentialLTE,GSTGraphV2UnifiedVerticalTelescope
+L30 [def] def graphUPotential (E start N p : Nat) : Int
+L36 [theorem] theorem carryWord_append_exact (E p start P : Nat) : ∀ N : Nat, carryWord E p start (P+N) = 4^N * carryWord E p start P + carryWord E p (start+P) N
+L50 [theorem] theorem graph_u_potential_cocycle_exact (E start P N p : Nat) : graphUPotential E start (P+N) p = graphUPotential E (start+P) N p + (((4^N : Nat) : Int)) * graphUPotential E start P p
+L65 [theorem] theorem graph_u_equationIII_shifted_exact (E start N p : Nat) : gstUJumpExact (graph E (start+N) p).seven.carry (graph E (start+N) p).seven.digit - (((4^N : Nat) : Int)) * gstUJumpExact (graph E start p).seven.carry
+L102 [theorem] theorem graph_u_equationIII_shifted_telescope (E start N p K : Nat) : Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * (gstUJumpExact (graph E (start+N) (p+j)).seven.carry (graph E (start+N) (p+j)).seven.digit - (((4^N : Nat) : Int)) *
+L127 [theorem] theorem happy_iff_gst_u_jump_negative (C d : Nat) (hC : C < 4) (hd : d < 3) : HappyCell C d ↔ gstUJumpExact C d < 0
+L138 [theorem] theorem gst_u_jump_nonnegative_of_not_happy (C d : Nat) (hC : C < 4) (hd : d < 3) (hbad : ¬ HappyCell C d) : 0 ≤ gstUJumpExact C d
+L148 [theorem] theorem graph_u_derivative_positive_of_child_happy_right_bad (E start N p : Nat) (hChild : HappyCell (graph E start p).seven.carry (graph E start p).seven.digit) (hRight : ¬ HappyCell (graph E (start+N) p).seven.carry (graph E (start+N) p).seven.digit) : 0 < 3 * graphUPotential E start N (p+1) - graphUPotential E start N p
+L173 [theorem] theorem graph_u_jump_cocycle_exact (E start P N p : Nat) : (gstUJumpExact (graph E (start+(P+N)) p).seven.carry (graph E (start+(P+N)) p).seven.digit - (((4^(P+N) : Nat) : Int)) * gstUJumpExact (graph E start p).seven.carry
+L205 [theorem] theorem canonical_u_recoordinate_exact (s n q x p : Nat) : (graph (canonicalEnergy s n) x p).seven.carry = (graph (uTailEnergy (s+1) n (q+1)) (uPhaseShift (s+1) n (q+1) + x) p).seven.carry ∧ (graph (canonicalEnergy s n) x p).seven.digit = (graph (uTailEnergy (s+1) n (q+1)) (uPhaseShift (s+1) n (q+1) + x) p).seven.digit ∧
+L223 [theorem] theorem handwritten_u_anchored_cocycle_exact (s n q : Nat) (hs : 1 ≤ s) : let T
+=== GSTGraphV2HandwrittenExponentialCascade.lean lines=187 imports: GSTGraphV2HandwrittenOmegaUBlock
+L28 [def] def originPrefix (n K : Nat) : Nat
+L30 [def] def originSuffix (n K : Nat) : Nat
+L32 [def] def uPhaseShift (t n K : Nat) : Nat
+L34 [def] def uTailExponent (t n K : Nat) : Nat
+L36 [def] def uTailEnergy (t n K : Nat) : Nat
+L39 [theorem] theorem origin_block_split_exact (n K : Nat) : n = originPrefix n K + 3^K * originSuffix n K
+L46 [theorem] theorem u_exponent_block_split_exact (t n K : Nat) : 3^t * n = uPhaseShift t n K + uTailExponent t n K
+L62 [theorem] theorem perfect_power_u_block_exact (t n K : Nat) : 4^(3^t * n) = 4^(uPhaseShift t n K) * uTailEnergy t n K
+L69 [theorem] theorem u_absolute_energy_exact (t n K x : Nat) : 4^x * 4^(3^t * n) = 4^(uPhaseShift t n K + x) * uTailEnergy t n K
+L82 [theorem] theorem graph_u_block_observables_exact (t n K x p : Nat) : (graph (4^(3^t*n)) x p).seven.carry = (graph (uTailEnergy t n K) (uPhaseShift t n K + x) p).seven.carry ∧ (graph (4^(3^t*n)) x p).seven.digit = (graph (uTailEnergy t n K) (uPhaseShift t n K + x) p).seven.digit ∧ (graph (4^(3^t*n)) x p).seven.space = (graph (uTailEnergy t n K) (uPhaseShift t n K + x) p).seven.space ∧
+L109 [theorem] theorem graph_u_block_horizontal_axes_exact (t n K x p : Nat) : (graph (uTailEnergy t n K) (uPhaseShift t n K + x) p).seven.horizontal = uPhaseShift t n K + (graph (4^(3^t*n)) x p).seven.horizontal ∧ (graph (uTailEnergy t n K) (uPhaseShift t n K + x) p).seven.horizontalNext = uPhaseShift t n K + (graph (4^(3^t*n)) x p).seven.horizontalNext ∧ (graph (uTailEnergy t n K) (uPhaseShift t n K + x) p).seven.vertical = (grap
+L120 [def] def navigationNullspace (R p : Nat) : Nat
+L125 [theorem] theorem graph_navigation_nullspace_flux_exact (E x p : Nat) : 4 * ((4^x * E) % 3^p) = navigationNullspace (4^x * E) p + 3^p * (graph E x p).seven.carry
+L141 [theorem] theorem handwritten_exponential_navigation_flux_exact (t n K x p : Nat) : 4 * ((4^(uPhaseShift t n K + x) * uTailEnergy t n K) % 3^p) = navigationNullspace (4^(uPhaseShift t n K + x) * uTailEnergy t n K) p + 3^p * (graph (4^(3^t*n)) x p).seven.carry
+L155 [theorem] theorem nat_lt_three_pow_succ : ∀ n : Nat, n < 3^(n+1) | 0 => by decide | n+1 => by have ih
+L164 [theorem] theorem originSuffix_eventually_zero (n : Nat) : originSuffix n (n+1) = 0
+L171 [theorem] theorem uTailEnergy_eventually_one (t n : Nat) : uTailEnergy t n (n+1) = 1
+=== GSTGraphV2HandwrittenExponentialLTE.lean lines=185 imports: GSTGraphV2HandwrittenExponentialCascade
+L24 [def] def lteCoeff : Nat → Nat | 0 => 1 | r+1 => let c
+L31 [theorem] theorem pow4_three_power_lte_exact : ∀ r : Nat, 4^(3^r) = 1 + 3^(r+1) * lteCoeff r | 0 => by norm_num [lteCoeff] | r+1 => by have ih
+L60 [theorem] theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1 | 0 => by decide | r+1 => by have ih
+L74 [theorem] theorem pow4_scaled_mod_next (r u : Nat) : 4^(3^r * u) % 3^(r+1) = 1
+L88 [theorem] theorem pow4_scaled_mod_current (r u : Nat) (hr : 1 ≤ r) : 4^(3^r * u) % 3^r = 1
+L106 [theorem] theorem pow4_scaled_cut_carry_zero (r u : Nat) (hr : 2 ≤ r) : carry4 (4^(3^r * u)) r = 0
+L119 [theorem] theorem pow4_scaled_cut_digit_zero (r u : Nat) (hr : 2 ≤ r) : digit3 (4^(3^r * u)) r = 0
+L146 [theorem] theorem uTailEnergy_cut_neutral (t n K : Nat) (hcut : 2 ≤ t+K) : (graph (uTailEnergy t n K) 0 (t+K)).seven.carry = 0 ∧ (graph (uTailEnergy t n K) 0 (t+K)).seven.digit = 0 ∧ (graph (uTailEnergy t n K) 0 (t+K)).seven.space = .null
+L166 [theorem] theorem canonical_child_u_cut_neutral (s n q : Nat) (hs : 1 ≤ s) : (graph (uTailEnergy (s+1) n (q+1)) 0 (s+2+q)).seven.carry = 0 ∧ (graph (uTailEnergy (s+1) n (q+1)) 0 (s+2+q)).seven.digit = 0 ∧ (graph (uTailEnergy (s+1) n (q+1)) 0 (s+2+q)).seven.space = .null
+=== GSTGraphV2HandwrittenOmegaUBlock.lean lines=157 imports: GSTGraphV2PerfectPowerBlockProbe
+L23 [def] def originTrit (n : Nat) : Nat
+L25 [def] def originTail (n : Nat) : Nat
+L28 [theorem] theorem origin_split_exact (n : Nat) : n = originTrit n + 3 * originTail n
+L37 [theorem] theorem perfect_power_u_mul_div_exact (t n : Nat) : 4^(3^t * n) = 4^(3^t * originTrit n) * 4^(3^(t+1) * originTail n)
+L54 [def] def residualEnergy (s k m : Nat) : Nat
+L58 [def] def residualWidth (s : Nat) : Nat
+L61 [def] def residualChildExponent (s k m : Nat) : Nat
+L64 [def] def residualParentExponent (s k m : Nat) : Nat
+L68 [theorem] theorem residual_energy_u_mul_div_exact (s k m : Nat) : residualEnergy s k m = 4^(3^(s+k) * originTrit m) * 4^(3^(s+k+1) * originTail m)
+L76 [theorem] theorem residual_parent_energy_exact (s k m : Nat) : 4^(residualWidth s) * residualEnergy s k m = 4^(residualParentExponent s k m)
+L88 [theorem] theorem residual_parent_u_mul_div_exact (s k m : Nat) : 4^(residualParentExponent s k m) = (4^(3^s) * 4^(3^(s+k) * originTrit m)) * 4^(3^(s+k+1) * originTail m)
+L107 [theorem] theorem residual_parent_observables_exact (s k m p : Nat) : (graph (residualEnergy s k m) (residualWidth s) p).seven.carry = (graph 1 (residualParentExponent s k m) p).seven.carry ∧ (graph (residualEnergy s k m) (residualWidth s) p).seven.digit = (graph 1 (residualParentExponent s k m) p).seven.digit ∧ (graph (residualEnergy s k m) (residualWidth s) p).eventCode = (graph 1 (residualParentExponent s k m) p).eventCode 
+L135 [theorem] theorem residual_parent_happy_iff (s k m p : Nat) : HappyCell (graph (residualEnergy s k m) (residualWidth s) p).seven.carry (graph (residualEnergy s k m) (residualWidth s) p).seven.digit ↔ HappyCell (graph 1 (residualParentExponent s k m) p).seven.carry (graph 1 (residualParentExponent s k m) p).seven.digit
+=== GSTGraphV2InfiniteBigNDichotomyScratch.lean lines=211 imports: GSTGraphV2InfiniteControlScratch
+L17 [structure] structure GSTInfiniteBridgePathS (a d : Nat → Nat) : Prop where bit_lt_two : ∀ j, a j < 2 digit_lt_three : ∀ j, d j < 3 bridge_step : ∀ j, gstBinaryBridgeOutputS (a j) (d j) = d (j+1)
+L22 [def] def GSTFirstBig1AtS (d : Nat → Nat) (N : Nat) : Prop
+L25 [theorem] theorem gst_infinite_bridge_to_big1_clearS (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (hno1 : ∀ j, d j ≠ 1) : GSTBig1ClearInfinitePathS a d
+L33 [theorem] theorem gst_infinite_bigN_or_notBig1S (d : Nat → Nat) : (∃ N, d N = 1) ∨ (∀ j, d j ≠ 1)
+L42 [theorem] theorem gst_exists_first_big1S (d : Nat → Nat) (hex : ∃ N, d N = 1) : ∃ N, GSTFirstBig1AtS d N
+L55 [theorem] theorem gst_before_first_big1_all_big2S (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (h0 : d 0 ≠ 0) (N : Nat) (hN : 1 ≤ N) (hfirst : GSTFirstBig1AtS d N) : ∀ j, j < N → d j = 2
+L82 [theorem] theorem gst_before_first_big1_edges_surviveS (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (h0 : d 0 ≠ 0) (N : Nat) (hN : 1 ≤ N) (hfirst : GSTFirstBig1AtS d N) : ∀ j, j+1 < N → a j = 1 ∧ d j = 2 ∧
+L105 [theorem] theorem gst_first_big1_boundary_is_destroyS (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (h0 : d 0 ≠ 0) (N : Nat) (hN : 1 ≤ N) (hfirst : GSTFirstBig1AtS d N) : let j
+L134 [theorem] theorem gst_first_big1_survive_prefix_codeS (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (h0 : d 0 ≠ 0) (N : Nat) (hN : 1 ≤ N) (hfirst : GSTFirstBig1AtS d N) : gstBig1ProjectedPathCodeS a d (N-1) = 6^(N-1) - 1
+L161 [theorem] theorem gst_first_big1_exact_bigN_codeS (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (h0 : d 0 ≠ 0) (N : Nat) (hN : 1 ≤ N) (hfirst : GSTFirstBig1AtS d N) : gstBig1ProjectedPathCodeS a d N = 5 * 6^(N-1) - 1
+L182 [theorem] theorem gst_infinite_two_case_controlS (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (h0 : d 0 ≠ 0) : (∃ N, GSTFirstBig1AtS d N) ∨ GSTBig1ClearInfinitePathS a d
+L192 [theorem] theorem gst_infinite_two_case_quantitativeS (a d : Nat → Nat) (hpath : GSTInfiniteBridgePathS a d) (h0 : d 0 ≠ 0) : (∃ N, GSTFirstBig1AtS d N ∧ (1 ≤ N → gstBig1ProjectedPathCodeS a d N = 5 * 6^(N-1) - 1)) ∨ (GSTBig1ClearInfinitePathS a d ∧
+=== GSTGraphV2InfiniteControl.lean lines=260 imports: GSTCanonicalSevenAxisBridge,GSTU2DAtomicBridge
+L29 [structure] structure InfiniteCell where seven : GSTCanonicalSevenAxisBridge.Vertex eventCode : Nat uCharge : Int mixedCharge : Int crossingCharge : Int survive : Int deriving Repr
+L39 [def] def cell (E t p : Nat) : InfiniteCell
+L51 [def] def graph (E : Nat) : Nat → Nat → InfiniteCell
+L55 [theorem] theorem graph_cell_exact (E t p : Nat) : outDigit (graph E t p).seven.carry (graph E t p).seven.digit = (graph E (t+1) p).seven.digit ∧ nextCarry (graph E t p).seven.carry (graph E t p).seven.digit = (graph E t (p+1)).seven.carry
+L64 [theorem] theorem graph_carry_lt_four (E t p : Nat) : (graph E t p).seven.carry < 4
+L70 [theorem] theorem graph_digit_lt_three (E t p : Nat) : (graph E t p).seven.digit < 3
+L76 [theorem] theorem graph_happy_iff_event_eight (E t p : Nat) : HappyCell (graph E t p).seven.carry (graph E t p).seven.digit ↔ (graph E t p).eventCode = 8
+L83 [theorem] theorem graph_happy_iff_crossing_positive (E t p : Nat) : HappyCell (graph E t p).seven.carry (graph E t p).seven.digit ↔ 0 < (graph E t p).crossingCharge
+L92 [theorem] theorem graph_event_balance_exact (E t p : Nat) : (graph E t p).eventCode + 9 * nextCarry (graph E t p).seven.carry (graph E t p).seven.digit = 13 * (graph E t p).seven.digit + 3 * (graph E t p).seven.carry
+L104 [theorem] theorem graph_cross_rectangle_exact (E N K : Nat) : Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * reverseCrossCode (fun t => (graph E t p).seven.carry) (fun t => (graph E t p).seven.digit) N) = Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) *
+L136 [def] def seededCarry (seed tail q : Nat) : Nat
+L141 [theorem] theorem prefix_slice_quotient_exact (b P tail q : Nat) (hP : P < 3^b) : (P + 3^b * tail) / 3^(b+q) = tail / 3^q
+L150 [theorem] theorem prefix_slice_digit_exact (b P tail q : Nat) (hP : P < 3^b) : digit3 (P + 3^b * tail) (b+q) = digit3 tail q
+L159 [theorem] private theorem prefix_mod_exact (b P tail : Nat) (hP : P < 3^b) : (P + 3^b * tail) % 3^b = P
+L167 [theorem] private theorem prefix_deep_mod_exact (b P tail q : Nat) (hP : P < 3^b) : (P + 3^b * tail) % (3^b * 3^q) = P + 3^b * (tail % 3^q)
+L181 [theorem] theorem prefix_slice_carry_exact (b P tail q : Nat) (hP : P < 3^b) : carry4 (P + 3^b * tail) (b+q) = seededCarry ((4 * P) / 3^b) tail q
+L198 [theorem] theorem prefix_slice_seed_zero (b P tail q : Nat) (hP : P < 3^b) (hseed : 4 * P < 3^b) : carry4 (P + 3^b * tail) (b+q) = seededCarry 0 tail q
+L209 [theorem] theorem prefix_slice_seed_one (b P tail q : Nat) (hP : P < 3^b) (hlo : 3^b ≤ 4 * P) (hhi : 4 * P < 2 * 3^b) : carry4 (P + 3^b * tail) (b+q) = seededCarry 1 tail q
+L227 [theorem] theorem graph_prefix_slice_exact (E t b P tail q : Nat) (hE : 4^t * E = P + 3^b * tail) (hP : P < 3^b) : (graph E t (b+q)).seven.digit = digit3 tail q ∧ (graph E t (b+q)).seven.carry = seededCarry ((4 * P) / 3^b) tail q
+L246 [theorem] theorem graph_prefix_slice_happy_iff (E t b P tail q : Nat) (hE : 4^t * E = P + 3^b * tail) (hP : P < 3^b) : HappyCell (graph E t (b+q)).seven.carry (graph E t (b+q)).seven.digit ↔ digit3 tail q = 2 ∧
+=== GSTGraphV2InfiniteControlScratch.lean lines=574 imports: Mathlib
+L30 [def] def gstDigitS (R p : Nat) : Nat
+L32 [def] def gstCarryS (R p : Nat) : Nat
+L34 [def] def gstStepCarryS (C d : Nat) : Nat
+L36 [def] def gstAffineCarryS (D X p : Nat) : Nat
+L40 [theorem] theorem gstCarryS_forward_exact_all (R p : Nat) : gstCarryS R (p+1) = gstStepCarryS (gstCarryS R p) (gstDigitS R p)
+L55 [theorem] theorem gstAffineCarryS_forward_exact_all (D X p : Nat) : gstAffineCarryS D X (p+1) = gstStepCarryS (gstAffineCarryS D X p) (gstDigitS X p)
+L72 [theorem] theorem gstAffineCarryS_lt_four (D X p : Nat) (hD : D < 4) : gstAffineCarryS D X p < 4
+L86 [inductive] inductive GSTSpaceV2S
+L92 [def] def gstSpaceV2S (C : Nat) : GSTSpaceV2S
+L95 [structure] structure GSTSevenAxisVertexV2S where x : Nat xNext : Nat carry : Nat space : GSTSpaceV2S digit : Nat boundary : Nat descent : Nat nextDescent : Nat deriving Repr
+L106 [def] def gstSevenAxisVertexV2S (R N p : Nat) : GSTSevenAxisVertexV2S where x
+L117 [def] def gstGraphV2InfiniteOrbitS (R N : Nat) : Nat → GSTSevenAxisVertexV2S
+L120 [theorem] theorem gst_graph_v2_infinite_orbit_stepS (R N p : Nat) : (gstGraphV2InfiniteOrbitS R N (p+1)).carry = gstStepCarryS (gstGraphV2InfiniteOrbitS R N p).carry (gstGraphV2InfiniteOrbitS R N p).digit
+L131 [def] def gstBinaryBridgeOutputS (a d : Nat) : Nat
+L133 [def] def gstBinaryBridgeNextCarryS (a d : Nat) : Nat
+L135 [def] def gstBinaryBridgeMassS (a d : Nat) : Nat
+L137 [def] def gstBinaryBridgeEventS (a d : Nat) : Nat
+L142 [theorem] theorem gst_binary_bridge_event_seven_balanceS (a d : Nat) : gstBinaryBridgeEventS a d + 9 * gstBinaryBridgeNextCarryS a d = 7*d + 3*a
+L153 [theorem] theorem gst_binary_bridge_event_ne_sixS (a d : Nat) (ha : a < 2) (hd : d < 3) : gstBinaryBridgeEventS a d ≠ 6
+L163 [theorem] theorem gst_handwritten_event_pole_six_avoided_infiniteS (a d : Nat → Nat) (ha : ∀ j, a j < 2) (hd : ∀ j, d j < 3) : ∀ j, gstBinaryBridgeEventS (a j) (d j) ≠ 6
+L173 [structure] structure GSTBig1ClearInfinitePathS (a d : Nat → Nat) : Prop where bit_lt_two : ∀ j, a j < 2 digit_lt_three : ∀ j, d j < 3 information_ne_big1 : ∀ j, d j ≠ 1 bridge_step : ∀ j, gstBinaryBridgeOutputS (a j) (d j) = d (j+1)
+L180 [theorem] theorem gst_big1_clear_nonzero_bridge_forces_surviveS (a d : Nat) (ha : a < 2) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hout1 : gstBinaryBridgeOutputS a d ≠ 1) : a = 1 ∧ d = 2 ∧ gstBinaryBridgeOutputS a d = 2 ∧ gstBinaryBridgeMassS a d = 5 ∧ gstBinaryBridgeEventS a d = 8
+L195 [theorem] theorem gst_big1_clear_infinite_nonzero_forces_all_big2S (a d : Nat → Nat) (h : GSTBig1ClearInfinitePathS a d) (h0 : d 0 ≠ 0) : ∀ j, d j = 2
+L219 [theorem] theorem gst_big1_clear_infinite_edges_are_surviveS (a d : Nat → Nat) (h : GSTBig1ClearInfinitePathS a d) (h0 : d 0 ≠ 0) : ∀ j, a j = 1 ∧ d j = 2 ∧ gstBinaryBridgeOutputS (a j) (d j) = 2 ∧ gstBinaryBridgeMassS (a j) (d j) = 5 ∧
+L241 [theorem] theorem gst_big1_clear_infinite_every_window_chord35S (a d : Nat → Nat) (h : GSTBig1ClearInfinitePathS a d) (h0 : d 0 ≠ 0) : ∀ j, gstBinaryBridgeMassS (a j) (d j) + 6 * gstBinaryBridgeMassS (a (j+1)) (d (j+1)) = 35
+L253 [def] def gstBig1ProjectedPathCodeS (a d : Nat → Nat) (K : Nat) : Nat
+L260 [theorem] theorem gst_big1_clear_infinite_all_six_prefixes_maximalS (a d : Nat → Nat) (h : GSTBig1ClearInfinitePathS a d) (h0 : d 0 ≠ 0) : ∀ K, gstBig1ProjectedPathCodeS a d K = 6^K - 1
+L278 [def] def gstOmegaNaturalTransferS (t T i : Nat) : Nat
+L282 [theorem] theorem gst_omega_natural_transfer_prefixS (t T K : Nat) : Finset.sum (Finset.range K) (fun i => gstOmegaNaturalTransferS t T i) = 3^(t+1) * (T % 3^K)
+L302 [theorem] theorem gst_self_lt_three_pow_succS : ∀ N : Nat, N < 3^(N+1) | 0 => by decide | N+1 => by have ih : N < 3^(N+1)
+L314 [def] def GSTControlledInfiniteSumS (f : Nat → Nat) (total : Nat) : Prop
+L318 [theorem] theorem gst_omega_natural_transfer_infinite_controlS (t N : Nat) : GSTControlledInfiniteSumS (gstOmegaNaturalTransferS t N) (3^(t+1) * N)
+L332 [def] def gstOmegaPressureEnergyS (t N : Nat) : Nat
+L334 [theorem] theorem gst_handwritten_bigN_infinite_energy_controlS (t N : Nat) : GSTControlledInfiniteSumS (gstOmegaNaturalTransferS t N) (3^(t+1) * N) ∧ 1 + 3^(t+1) * N = gstOmegaPressureEnergyS t N
+L343 [def] def gstOriginRemainingUS (t n : Nat) : Nat
+L345 [def] def gstOriginConsumedPrefixUS (t n K : Nat) : Nat
+L350 [theorem] theorem gst_origin_prefix_remaining_U_conservationS (t n K : Nat) : gstOriginConsumedPrefixUS t n K * gstOriginRemainingUS (t+K) (n / 3^K) = gstOriginRemainingUS t n
+L373 [def] def GSTOriginInfiniteMulDivControlS (t n : Nat) : Prop
+L379 [theorem] theorem gst_origin_infinite_mul_div_controlS (t n : Nat) : GSTOriginInfiniteMulDivControlS t n
+L384 [structure] structure GSTOriginInfinityStateS where scale : Nat remainingOrigin : Nat consumedU : Nat remainingU : Nat deriving Repr
+L391 [def] def gstOriginInfinityStateS (t n K : Nat) : GSTOriginInfinityStateS where scale
+L397 [theorem] theorem gst_origin_infinity_state_energy_invariantS (t n K : Nat) : (gstOriginInfinityStateS t n K).consumedU * (gstOriginInfinityStateS t n K).remainingU = gstOriginRemainingUS t n
+L406 [def] def GSTHappyPairS (C d : Nat) : Prop
+L408 [def] def GSTBadPairS (C d : Nat) : Prop
+L410 [def] def gstHandwrittenUChargeS (C : Nat) : Nat
+L413 [theorem] theorem gst_bad_pair_iff_u_potential_nondecreaseS (C d : Nat) (hC : C < 4) (hd : d < 3) : GSTBadPairS C d ↔ 24*d + gstHandwrittenUChargeS C ≤ 3 * gstHandwrittenUChargeS (gstStepCarryS C d)
+L426 [theorem] theorem gst_prefix_residue_succ_exactS (X K : Nat) : X % 3^(K+1) = X % 3^K + 3^K * gstDigitS X K
+L433 [theorem] theorem gst_bad_prefix_u_potential_boundS (D X K : Nat) (hD : D < 4) (hbad : ∀ j, j < K → GSTBadPairS (gstAffineCarryS D X j) (gstDigitS X j)) : 24*(X % 3^K) + gstHandwrittenUChargeS D ≤ 3^K * gstHandwrittenUChargeS (gstAffineCarryS D X K)
+L474 [theorem] theorem gst_v2_infinite_bad_u_control_all_scalesS (D X : Nat) (hD : D < 4) (hbad : ∀ j, GSTBadPairS (gstAffineCarryS D X j) (gstDigitS X j)) : ∀ K, 24*(X % 3^K) + gstHandwrittenUChargeS D ≤ 3^K * gstHandwrittenUChargeS (gstAffineCarryS D X K)
+L486 [def] def gstMicroHighBitS (C : Nat) : Nat
+L488 [def] def gstMicroLowBitS (C : Nat) : Nat
+L490 [def] def gstFirstMicroMassS (C d : Nat) : Nat
+L492 [def] def gstFirstMicroOutputS (C d : Nat) : Nat
+L494 [def] def gstSecondMicroMassS (C d : Nat) : Nat
+L497 [def] def gstHandwrittenXCoordS (C d : Nat) : Nat
+L500 [def] def gstHandwrittenZOrientS (C d : Nat) : Int
+L503 [def] def gstHandwrittenUJumpS (C d : Nat) : Int
+L507 [theorem] theorem gst_handwritten_x_eq_six_iff_big2_orientationS (C d : Nat) (hC : C < 4) (hd : d < 3) : gstHandwrittenXCoordS C d = 6 ↔ (C = 0 ∧ d = 1) ∨ (C = 0 ∧ d = 2)
+L517 [theorem] theorem gst_handwritten_x6_negative_iff_exposedS (C d : Nat) (hC : C < 4) (hd : d < 3) (hx : gstHandwrittenXCoordS C d = 6) : gstHandwrittenUJumpS C d < 0 ↔ (C = 0 ∧ d = 2)
+L525 [theorem] theorem gst_handwritten_x6_infinite_orientation_controlS (C d : Nat → Nat) (hC : ∀ j, C j < 4) (hd : ∀ j, d j < 3) (hx : ∀ j, gstHandwrittenXCoordS (C j) (d j) = 6) : ∀ j, gstHandwrittenUJumpS (C j) (d j) < 0 ↔ (C j = 0 ∧ d j = 2)
+L539 [inductive] inductive GSTInformationRegimeS
+L545 [def] def GSTInformationRegimeControlledS : GSTInformationRegimeS → Prop | .bigN t N => GSTControlledInfiniteSumS (gstOmegaNaturalTransferS t N) (3^(t+1) * N) ∧ GSTOriginInfiniteMulDivControlS t N | .notBig1 a d _path _nonzero => (∀ j, a j = 1 ∧ d j = 2 ∧
+L559 [theorem] theorem gst_handwritten_two_regime_infinite_controlS (r : GSTInformationRegimeS) : GSTInformationRegimeControlledS r
+=== GSTGraphV2InfiniteControlSmoke.lean lines=22 imports: GSTGraphV2InfiniteControl

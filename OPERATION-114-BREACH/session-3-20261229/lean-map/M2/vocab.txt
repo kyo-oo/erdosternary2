@@ -1,0 +1,24 @@
+# SHARED VOCABULARY (exact definitions, source = ErdosTernary2.lean unless noted)
+- gstCarry (R p) : Nat := (4 * (R % 3^p)) / 3^p            [monolith L4766; gstCarryS L8991 identical]
+- gstDigit (R p) : Nat := R / 3^p % 3                        [L4769; gstDigitS L8993 identical]
+- gstWindow9 (R p) : Nat := R / 3^p % 9                      [L4772]
+- gstDescent (R p) : Nat := R / 3^p                          [L4775]
+- gstSpaceAt (R p) : GSTSpace := if gstCarry R p = 0 then .null else if gstCarry R p = 3 then .gstPlus else .altMinus   [L4778]
+- inductive GSTSpace where | gstPlus | altMinus | null   [L4759]  (GST+ = transient carry-3 state; ALT- = carries 1,2; NULL = carry-0 termination)
+- gstStepCarryS (C d) : Nat := (C + 4*d) / 3                 [L8995]
+- gstAffineMulCarryS (A z T p) : Nat := (z + A * (T % 3^p)) / 3^p   [L8997]
+- GSTBadPairS (C d) : Prop := ¬ (d = 2 ∧ (C = 0 ∨ C = 3))    [L9318]  ("Happy Gate" = digit 2 with carry 0 or 3)
+- gstNavigationConstant (s b) : Nat := 4^(3^s * b) / 3^(s+1)   [L5102]
+- GSTNavigationWitness (R) : Prop := ∃ j, gstDigit R j = 2 ∧ (gstSpaceAt R j = .gstPlus ∨ gstSpaceAt R j = .null)   [L5108]
+- GSTCanonicalOriginEnergyS (Q) : Prop := ∀ t n, 1 ≤ t → 4^(3^t*n) = 1 + 3^(t+1) * Q t n   [L8861]
+- structure GSTGraphNode (R N) : x, xNext, y, yPrime : GSTSpace, z, zPrime, nAxis : Nat × Nat ... [L4785]
+- structure GSTOmegaState : paradoxEnergy, descent, childCarry, childDigit, affineCarry, parentCarry, parentDigit, bridgeResidue, cascadeDepth : Nat  [L6844]
+- inductive GSTOmegaEvent | create | destroy | survive | neither   [L8023]
+- gstParadoxOrigin : Nat := 1; gstParadoxFuture (t T j) := 3^(t+1+j) * (T / 3^j); gstParadoxPast (t T j) := 3^(t+1) * (T % 3^j)  [L8274-8280]
+- gstInfiniteParadoxEnergy t T j = origin + future + past  (gst_infinite_paradox_energy_split L8282)
+- inductive GSTParadoxComponent | origin | future | past; .mirror swaps future/past, fixes origin  [L8287-8296]
+- gstParadoxTransfer (t T j) : Nat := 3^(t+1+j) * gstDigit T j;  future t T j = future t T (j+1) + transfer t T j  [L8319, L8322]
+- structure DimGraph (L3522); inductive GSTSpaceV2S (L12031); structure GSTSevenAxisVertexV2S (L12041); GSTGraphV2OverlayS (L12066)
+- monolith imports: GSTTactic, GSTPrefixOneU2DCollisionProof, Mathlib, Mathlib.Tactic.Linarith, Mathlib.Tactic.Ring, GSTPrefixOneOntologicalEscape, GSTGraphV2ProductionLaws, GSTGraphV2InfiniteControllerBridge, GSTGraphV2PerfectPowerBlockProbe, GSTU2DSharpCrossingBlock, GSTFinalPurePowerResidueTransplant, GSTFourPowerThirdWave
+- monolith set_option: maxRecDepth 10000000 / maxHeartbeats 100000000 (L139-145, 8020, 8479); 1000000/10000000 in each attached section
+- monolith: 18527 lines, 0 sorry, 0 native_decide, 0 axioms; 1027 decls (847 thm, 168 def, 6 structure, 4 inductive); lines 1-8577 original framework, 8578-18527 = 59 "BEGIN ATTACHED" module sections

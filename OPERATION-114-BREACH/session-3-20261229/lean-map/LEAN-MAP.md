@@ -1,0 +1,35 @@
+# LEAN MAP OF BRANCH astra/operation-114-session3 — status after the first mapping pass (Boss's order: repository mathematics only)
+
+1 187 Lean files on the branch. Four reports: M1-monolith.md, M2-root-A-G.md, M3-root-G-Z.md, M4-ker07-snapshot.md
+(each with a per-declaration index, exact statements, and 30–44 candidate compositions of the repository's own laws).
+
+| Part | Files | Lines | Read line by line | Machine-indexed only |
+|---|---|---|---|---|
+| ErdosTernary2.lean (monolith) | 1 | 18 527 | lines 1–10 000 | lines 10 001–18 527 |
+| GSTTactic, Main, modules/, ErdosTernary2/ | ~10 | — | first declarations only | rest |
+| root files, sorted 1–100 (M2) | 100 | 36 362 | 50 | 49 (GSTFourPower*, GSTGhostRayExclusion, GSTGraphV2*) |
+| root files, sorted 101–123 (annex, M3) | 23 | 6 964 | 0 | 23 |
+| root files, sorted 124–203 (M3) | 80 | 17 552 | 61 | 16 |
+| ker07-snapshot | 774 | 109 309 | 25 of 90 distinct contents | 65 |
+
+## Facts established by the mapping (exact, from the sources)
+- Monolith: 1 023 live declarations (844 theorems, 168 defs, 6 structures, 4 inductives, 1 class); 0 `axiom`; 0 `sorry`.
+  The target is the theorem `erdos_ternary_2_universal_of_tailF` with an input hypothesis `hTailF`; three large proof blocks,
+  including the former unconditional `erdos_ternary_2_even_universal`, are commented out and not live.
+- The single open hypothesis across the root files is `four_power_happy_climb` (every K ≥ 8 has a Happy cell on 4^K);
+  three files fail to compile because they apply a theorem without that argument.
+- Reduction chain as far as read: even exponents above 500 reduce to a Happy Gate on the Navigation Constant
+  `gstNavigationConstant s b = 4^(3^s·b)/3^(s+1)`; the residual lift would follow from `GSTResidualOmegaTermination`,
+  whose only proof is inside a quarantined comment; the open face is `GSTResidualBoundary`.
+- ker07-snapshot: 774 files, 91 distinct contents by theorem-name set, 99 theorem names that exist only in the snapshot;
+  all five copies of the monolith there are invalid UTF-8 from line 381; the seven headline theorems their headers
+  advertise are declared in none of the 774 files; `Solution.lean` relies on `erdos_ternary_2_universal`, declared nowhere.
+- `GSTResidualOmegaRevival.lean` declares an unconditional `the_act` and `full_erdos` but imports two files that do not
+  compile: that claim is not machine-checked on this branch.
+- GitHub build with Mathlib: 167 standalone files compile (none uses `sorry`), 20 have genuine errors, 16 are blocked.
+
+## Not done
+- The remaining lines/files in the table above; the 30–44 candidate compositions per report are CONJECTURED, none is proved.
+- No new GST-only Lean law has been written yet. The compile lane for them exists (`.github/workflows/operation-114-gst-new.yml`,
+  directory `OPERATION-114-BREACH/session-3-20261229/gst-new/`, helper `scripts/gst_compile.sh`) and is empty.
+- The 100+ seat runs under the repository-maths-only rule have not been made; four mapping seats ran in this pass.

@@ -1,0 +1,36 @@
+{
+ "n_names": 709,
+ "n_variant_names": 1,
+ "variants": {
+  "thm:gst_word_12102_synchronizesS": {
+   "f764da074d": {
+    "n": 15,
+    "files": [
+     "ker07-snapshot/branches/03_sol_oldest__phase-crossing-red-test/InformationBadTraceScratch.lean",
+     "ker07-snapshot/branches/09_sol_prior__physical-phase-crossing-implementation/InformationBadTraceScratch.lean",
+     "ker07-snapshot/branches/13_sol_current__5c579-big1-two-digit-surgery/InformationBadTraceScratch.lean",
+     "ker07-snapshot/branches/16_sol_latest__5c579-final-bigN-right-chord-atomic/InformationBadTraceScratch.lean",
+     "ker07-snapshot/branches/15_sol_new__physical-phase-crossing-surgery/InformationBadTraceScratch.lean",
+     "ker07-snapshot/branches/12_sol_present__one-error-chord-surgery/InformationBadTraceScratch.lean"
+    ],
+    "stmts": [
+     "theorem gst_word_12102_synchronizesS (C : Nat) (hC : C < 4) : (C = 0 \u2228 C = 3) \u2228 let C1"
+    ]
+   },
+   "69ec4b0030": {
+    "n": 15,
+    "files": [
+     "ker07-snapshot/branches/03_sol_oldest__phase-crossing-red-test/SynchronizerScratch.lean",
+     "ker07-snapshot/branches/09_sol_prior__physical-phase-crossing-implementation/SynchronizerScratch.lean",
+     "ker07-snapshot/branches/13_sol_current__5c579-big1-two-digit-surgery/SynchronizerScratch.lean",
+     "ker07-snapshot/branches/16_sol_latest__5c579-final-bigN-right-chord-atomic/SynchronizerScratch.lean",
+     "ker07-snapshot/branches/15_sol_new__physical-phase-crossing-surgery/SynchronizerScratch.lean",
+     "ker07-snapshot/branches/12_sol_present__one-error-chord-surgery/SynchronizerScratch.lean"
+    ],
+    "stmts": [
+     "theorem gst_word_12102_synchronizesS (C : Nat) (hC : C < 4) : gstSyncHappyS (gstSyncStepS (gstSyncStepS (gstSyncStepS (gstSyncStepS C 1) 2) 1) 0) 2"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,3047 @@
+=== FILE BadLanguageMagnitudeScratch.lean lines=143
+-- imports:
+23:import InformationBadTraceScratch
+-- set_option:
+25:set_option maxRecDepth 1000000
+26:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=6
+-- decls:
+38:def GSTNo22S (X : Nat) : Prop :=
+42:theorem gst_no22_of_seeded_badS
+51:theorem gst_no22_div_three_powS
+64:theorem gst_no22_low_pair_le_sevenS
+103:theorem gst_no22_nine_power_boundS
+135:theorem gst_seeded_bad_nine_power_boundS
+=== FILE CanonicalCausalityScratch.lean lines=90
+-- imports:
+15:import CanonicalPrefixScratch
+16:import InformationDescentScratch
+-- set_option:
+18:set_option maxRecDepth 1000000
+19:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=4
+-- decls:
+23:theorem gstDigitS_eq_prefix_residue_divS (R j : Nat) :
+36:theorem gst_state_eq_of_prefix_residueS
+57:theorem gst_canonical_state_from_origin_prefixS
+70:theorem gst_canonical_gate_from_origin_prefixS
+=== FILE CanonicalOriginCutIntersectionScratch.lean lines=208
+-- imports:
+1:import PrefixOneOriginPhaseRecursionScratch
+2:import InformationDescentScratch
+3:import GSTNavigationCore
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=14
+-- decls:
+10:theorem gst_navigation_constant_origin_energyS :
+16:theorem gst_canonical_origin_cut_carryS
+45:theorem gst_canonical_origin_cut_multiplier_mod3S
+53:theorem gst_navigation_constant_mod3_allS
+60:theorem gst_canonical_origin_cut_digitS
+87:theorem gst_canonical_origin_cut_witnessS
+117:theorem gst_canonical_bad_forbids_cut_shiftS
+136:theorem gst_prefix_one_navigation_cut_decompositionS
+147:theorem gst_level_one_navigation_unit_sevenS :
+154:theorem gst_level_one_prefix_one_cut_decompositionS
+164:theorem gst_level_one_prefix_one_cut_residueS
+175:theorem gst_level_one_prefix_one_cut_tailS
+192:theorem gst_level_one_prefix_one_cut_carryS
+201:theorem gst_level_one_prefix_one_cut_digit_oneS
+=== FILE CanonicalOriginModulusScratch.lean lines=105
+-- imports:
+1:import CanonicalPrefixScratch
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=6
+-- decls:
+7:theorem gst_canonical_origin_zeroS
+18:theorem gst_canonical_origin_addS
+50:theorem gst_canonical_origin_multiple_dvdS
+66:theorem gst_canonical_origin_modulusS
+89:theorem gst_canonical_Q_one_two_eq_455S
+98:theorem gst_canonical_origin_parity_mod455S
+=== FILE CanonicalPrefixScratch.lean lines=93
+-- imports:
+25:import PurePowerCarrierScratch
+-- set_option:
+27:set_option maxRecDepth 1000000
+28:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=3
+-- decls:
+33:theorem gst_canonical_prefix_recurrenceS
+69:theorem gst_canonical_prefix_mod_divS
+87:theorem gst_canonical_prefix_residueS
+=== FILE CarryWordScratch.lean lines=122
+-- imports:
+19:import Mathlib
+-- set_option:
+28:set_option maxRecDepth 1000000
+29:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=8
+-- decls:
+31:def gstStripQuotientS (r M j : Nat) : Nat :=
+34:def gstStripCarryS (r M j : Nat) : Nat :=
+38:theorem gst_strip_quotient_succS
+63:theorem gst_strip_carry_lt_fourS
+74:theorem gst_strip_quotient_succ_mod4S
+82:theorem gst_strip_quotient_succ_div4S
+96:theorem gst_strip_quotient_shift_divS
+114:theorem gst_strip_carry_is_information_digitS
+=== FILE ComparatorSmokeChallenge.lean lines=19
+-- imports:
+15:import Mathlib
+-- set_option:
+-- sorry=0 native_decide=0 axiom=0 decl=1
+-- decls:
+18:theorem comparator_smoke : (1 : Nat) = 1 := by
+=== FILE ComparatorSmokeSolution.lean lines=19
+-- imports:
+15:import Mathlib
+-- set_option:
+-- sorry=0 native_decide=0 axiom=0 decl=1
+-- decls:
+18:theorem comparator_smoke : (1 : Nat) = 1 := by
+=== FILE ErdosTernary2.lean lines=18527
+-- imports:
+31:import GSTTactic
+32:import GSTPrefixOneU2DCollisionProof
+33:import Mathlib
+34:import Mathlib.Tactic.Linarith
+35:import Mathlib.Tactic.Ring
+36:import GSTPrefixOneOntologicalEscape
+37:import GSTGraphV2ProductionLaws
+38:import GSTGraphV2InfiniteControllerBridge
+39:import GSTGraphV2PerfectPowerBlockProbe
+40:import GSTU2DSharpCrossingBlock
+41:import GSTFinalPurePowerResidueTransplant
+42:import GSTFourPowerThirdWave
+-- set_option:
+139:set_option maxRecDepth 10000000
+140:set_option maxHeartbeats 100000000
+144:set_option maxRecDepth 10000000
+145:set_option maxHeartbeats 100000000
+8020:set_option maxRecDepth 10000000
+8021:set_option maxHeartbeats 100000000
+8479:set_option maxRecDepth 10000000
+8480:set_option maxHeartbeats 100000000
+8580:set_option maxRecDepth 1000000
+8581:set_option maxHeartbeats 10000000
+8712:set_option maxRecDepth 1000000
+8713:set_option maxHeartbeats 10000000
+8857:set_option maxRecDepth 1000000
+8858:set_option maxHeartbeats 10000000
+8913:set_option maxRecDepth 1000000
+8914:set_option maxHeartbeats 10000000
+8988:set_option maxRecDepth 1000000
+8989:set_option maxHeartbeats 10000000
+9238:set_option maxRecDepth 1000000
+9239:set_option maxHeartbeats 10000000
+9314:set_option maxRecDepth 1000000
+9315:set_option maxHeartbeats 10000000
+9358:set_option maxRecDepth 1000000
+9359:set_option maxHeartbeats 10000000
+9536:set_option maxRecDepth 1000000
+9537:set_option maxHeartbeats 10000000
+9605:set_option maxRecDepth 1000000
+9606:set_option maxHeartbeats 10000000
+9725:set_option maxRecDepth 1000000
+9726:set_option maxHeartbeats 10000000
+9874:set_option maxRecDepth 1000000
+9875:set_option maxHeartbeats 10000000
+9995:set_option maxRecDepth 1000000
+9996:set_option maxHeartbeats 10000000
+10106:set_option maxRecDepth 1000000
+10107:set_option maxHeartbeats 10000000
+10339:set_option maxRecDepth 1000000
+10340:set_option maxHeartbeats 10000000
+10472:set_option maxRecDepth 1000000
+10473:set_option maxHeartbeats 10000000
+10684:set_option maxRecDepth 1000000
+10685:set_option maxHeartbeats 10000000
+10825:set_option maxRecDepth 1000000
+10826:set_option maxHeartbeats 10000000
+10957:set_option maxRecDepth 1000000
+10958:set_option maxHeartbeats 10000000
+11110:set_option maxRecDepth 1000000
+11111:set_option maxHeartbeats 10000000
+11301:set_option maxRecDepth 1000000
+11302:set_option maxHeartbeats 10000000
+11496:set_option maxRecDepth 1000000
+11497:set_option maxHeartbeats 10000000
+11752:set_option maxRecDepth 1000000
+11753:set_option maxHeartbeats 10000000
+11906:set_option maxRecDepth 1000000
+11907:set_option maxHeartbeats 10000000
+12011:set_option maxRecDepth 1000000
+12012:set_option maxHeartbeats 10000000
+12237:set_option maxRecDepth 1000000
+12238:set_option maxHeartbeats 10000000
+12374:set_option maxRecDepth 1000000
+12375:set_option maxHeartbeats 10000000
+12461:set_option maxRecDepth 1000000
+12462:set_option maxHeartbeats 10000000
+12559:set_option maxRecDepth 1000000
+12560:set_option maxHeartbeats 10000000
+12656:set_option maxRecDepth 1000000
+12657:set_option maxHeartbeats 10000000
+12778:set_option maxRecDepth 1000000
+12779:set_option maxHeartbeats 10000000
+12893:set_option maxRecDepth 1000000
+12894:set_option maxHeartbeats 10000000
+12996:set_option maxRecDepth 1000000
+12997:set_option maxHeartbeats 10000000
+13157:set_option maxRecDepth 1000000
+13158:set_option maxHeartbeats 10000000
+13233:set_option maxRecDepth 1000000
+13234:set_option maxHeartbeats 10000000
+13476:set_option maxRecDepth 1000000
+13477:set_option maxHeartbeats 10000000
+13606:set_option maxRecDepth 1000000
+13607:set_option maxHeartbeats 10000000
+13681:set_option maxRecDepth 1000000
+13682:set_option maxHeartbeats 10000000
+13796:set_option maxRecDepth 1000000
+13797:set_option maxHeartbeats 10000000
+13890:set_option maxRecDepth 1000000
+13891:set_option maxHeartbeats 10000000
+14012:set_option maxRecDepth 1000000
+14013:set_option maxHeartbeats 10000000
+14064:set_option maxRecDepth 1000000
+14065:set_option maxHeartbeats 10000000
+14176:set_option maxRecDepth 1000000
+14177:set_option maxHeartbeats 10000000
+14254:set_option maxRecDepth 1000000
+14255:set_option maxHeartbeats 10000000
+14453:set_option maxRecDepth 1000000
+14454:set_option maxHeartbeats 10000000
+14515:set_option maxRecDepth 1000000
+14516:set_option maxHeartbeats 10000000
+14653:set_option maxRecDepth 1000000
+14654:set_option maxHeartbeats 10000000
+14732:set_option maxRecDepth 1000000
+14733:set_option maxHeartbeats 10000000
+14957:set_option maxRecDepth 1000000
+14958:set_option maxHeartbeats 10000000
+15162:set_option maxRecDepth 1000000
+15163:set_option maxHeartbeats 10000000
+15308:set_option maxRecDepth 1000000
+15309:set_option maxHeartbeats 10000000
+15676:set_option maxRecDepth 1000000
+15677:set_option maxHeartbeats 10000000
+15765:set_option maxRecDepth 1000000
+15766:set_option maxHeartbeats 10000000
+15924:set_option maxRecDepth 1000000
+15925:set_option maxHeartbeats 10000000
+15981:set_option maxRecDepth 1000000
+15982:set_option maxHeartbeats 10000000
+16164:set_option maxRecDepth 1000000
+16165:set_option maxHeartbeats 10000000
+16364:set_option maxRecDepth 1000000
+16365:set_option maxHeartbeats 10000000
+16492:set_option maxRecDepth 1000000
+16493:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=2 axiom=2 decl=1027
+-- decls:
+148:def noTernaryTwo (n : Nat) : Bool :=
+158:def noTernaryTwoStruct : Nat → Nat → Bool
+165:theorem noTernaryTwo_eq_struct (n k : Nat) (hk : n + 1 ≤ k) :
+195:def hasTernaryTwo (n : Nat) : Bool :=
+205:def hasTernaryTwoStruct : Nat → Nat → Bool
+215:def hasD2AtPos (R p : Nat) : Bool :=
+219:def carryAtPos (R p : Nat) : Nat :=
+224:theorem carryAtPos_bound (R p : Nat) : carryAtPos R p < 4 := by
+233:theorem carryAtPos_one_mod3_0 (R : Nat) (h : R % 3 = 0) : carryAtPos R 1 = 0 := by
+238:theorem carryAtPos_one_mod3_1 (R : Nat) (h : R % 3 = 1) : carryAtPos R 1 = 1 := by
+243:theorem carryAtPos_one_mod3_2 (R : Nat) (h : R % 3 = 2) : carryAtPos R 1 = 2 := by
+248:theorem gst_decide_survival (R : Nat) (h : R % 3 = 2) :
+255:def c : Nat → Nat := fun j =>
+262:def powMod (b e m : Nat) : Nat :=
+267:theorem powMod_eq (b e m : Nat) (hm : 0 < m) : powMod b e m = b^e % m := by
+276:theorem mul_pow_local (a b n : Nat) : (a * b)^n = a^n * b^n := by
+281:theorem cubic_expansion (a : Nat) : (1 + a)^3 = 1 + 3*a + 3*a*a + a*a*a := by
+293:theorem c_recursion (s : Nat) (hs : 1 ≤ s) :
+302:theorem lte_cubic_step (s : Nat) (hs : 1 ≤ s) :
+371:theorem lte_identity (j : Nat) (hj : 1 ≤ j) :
+396:theorem pow3_mod9 (j : Nat) (hj : 2 ≤ j) : 3^j % 9 = 0 := by
+401:theorem mul_pow3_mod9 (j k : Nat) (hj : 2 ≤ j) : (3^j * k) % 9 = 0 := by
+404:theorem add_mod_drop2 (x a b m : Nat) (ha : a % m = 0) (hb : b % m = 0) :
+413:theorem c_mod9_all : ∀ k : Nat, c (k+1) % 9 = 7 := by
+424:theorem c_mod9 (j : Nat) (hj : 1 ≤ j) : c j % 9 = 7 := by
+428:theorem mod3_eq_mod9_mod3 (n : Nat) : n % 3 = (n % 9) % 3 := by
+435:theorem c_mod3 (j : Nat) (hj : 1 ≤ j) : c j % 3 = 1 := by
+439:theorem three_mul_three_pow (k : Nat) : 3 * 3^k = 3^(k+1) := by
+442:theorem add_mod_drop (a x m : Nat) (hx : x % m = 0) : (a + x) % m = a % m := by
+448:theorem binom_mod_sq_local (b x : Nat) : ∃ q : Nat, (1 + x)^b = 1 + b * x + x^2 * q := by
+461:theorem cascade_universal
+500:theorem cascade_universal_mod9 (s b : Nat) (hs : 1 ≤ s) (_hb : 1 ≤ b) (_hb3 : b % 3 ≠ 0) :
+544:theorem two_pow_even_mod3 (m : Nat) (hm : m % 2 = 0) : (2^m) % 3 = 1 := by
+553:theorem erdos_ternary_2_odd_universal :
+569:theorem mod_mod_mul (n a b : Nat) (_ha : 0 < a) : (n % (a * b)) % a = n % a :=
+572:theorem mul_add_div_lemma (k r d : Nat) (hpos : 0 < d) : (d * k + r) / d = k + r / d := by
+579:theorem div_mod_mul_lemma (n a b : Nat) (ha : 0 < a) (hb : 0 < b) :
+614:theorem three_pow_pos_lemma (k : Nat) : 0 < 3^k := by
+619:theorem hasTernaryTwo_zero_lemma : hasTernaryTwo 0 = false := by
+622:theorem one_pow_local (n : Nat) : (1 : Nat)^n = 1 := by
+627:theorem mod_has_two (k : Nat) :
+661:theorem has_two_imp_not_no_two (n : Nat) : hasTernaryTwo n = true → noTernaryTwo n = false := by
+675:theorem div_add_mod_subst (a : Nat) (ha : a % 3 = 2) : a = 3 * (a / 3) + 2 := by
+680:theorem four_pow_mod9_of_2 (a : Nat) (ha : a % 3 = 2) : (4^a) % 9 = 7 := by
+689:theorem four_pow_3b_mod27 (b : Nat) (hb : b % 3 = 2) : (4^(3*b)) % 27 = 19 := by
+697:theorem four_pow_mod27_of_7 (a : Nat) (ha : a % 9 = 7) : (4^a) % 27 = 22 := by
+704:theorem four_pow_3b_mod81_of_1 (b : Nat) (hb : b % 9 = 1) : (4^(3*b)) % 81 = 64 := by
+711:theorem seven_has_two : hasTernaryTwo 7 = true := by
+714:theorem nineteen_has_two : hasTernaryTwo 19 = true := by
+718:theorem twenty_two_has_two : hasTernaryTwo 22 = true := by
+722:theorem sixty_four_has_two : hasTernaryTwo 64 = true := by
+728:theorem even_case_a_mod3_2 (a : Nat) (ha : a % 3 = 2) : hasTernaryTwo (4^a) = true := by
+732:theorem even_case_a_0_div3_2 (a : Nat) (ha0 : a % 3 = 0) (ha23 : (a/3) % 3 = 2) :
+738:theorem even_case_a_7_mod9 (a : Nat) (ha : a % 9 = 7) : hasTernaryTwo (4^a) = true := by
+742:theorem even_case_a_0_div3_1_mod9 (a : Nat) (ha0 : a % 3 = 0) (ha19 : (a/3) % 9 = 1) :
+749:theorem exception_n0 : noTernaryTwo (2^0) = true := by
+753:theorem exception_n2 : noTernaryTwo (2^2) = true := by
+758:theorem exception_n8 : noTernaryTwo (2^8) = true := by
+767:theorem erdos_ternary_2_verified_9 : noTernaryTwo (2^9) = false := erdos_ternary_2_odd_universal 9 (by decide) (by decide : 9 % 2 = 1)
+768:theorem erdos_ternary_2_verified_10 : noTernaryTwo (2^10) = false := has_two_imp_not_no_two (4^5) (even_case_a_mod3_2 5 (by decide : 5 % 3 = 2))
+771:theorem erdos_ternary_2_odd (n : Nat) (hn : 9 ≤ n) (hnodd : n % 2 = 1) :
+774:theorem two_pow_even_eq_four (n : Nat) (hneven : n % 2 = 0) : 2^n = 4^(n/2) := by
+782:theorem erdos_ternary_2_even_mod3_2 (n : Nat) (_hn : 10 ≤ n) (hneven : n % 2 = 0)
+787:theorem erdos_ternary_2_even_6_mod9 (n : Nat) (_hn : 10 ≤ n) (hneven : n % 2 = 0)
+794:theorem erdos_ternary_2_even_7_mod9 (n : Nat) (_hn : 10 ≤ n) (hneven : n % 2 = 0)
+799:theorem erdos_ternary_2_even_3_mod27 (n : Nat) (_hn : 10 ≤ n) (hneven : n % 2 = 0)
+808:theorem erdos_ternary_2_conjecture_odd :
+812:theorem erdos_ternary_2_conjecture_even_mod3_2 :
+817:theorem erdos_ternary_2_conjecture_even_6_mod9 :
+822:theorem erdos_ternary_2_conjecture_even_7_mod9 :
+827:theorem erdos_ternary_2_conjecture_even_3_mod27 :
+832:theorem erdos_exception_n0 : noTernaryTwo (2^0) = true := exception_n0
+833:theorem erdos_exception_n2 : noTernaryTwo (2^2) = true := exception_n2
+834:theorem erdos_exception_n8 : noTernaryTwo (2^8) = true := exception_n8
+864:def d (j : Nat) : Nat :=
+868:theorem two_pow_pos (j : Nat) : 0 < 2^j := by
+873:theorem two_pow_factored (j : Nat) (hj : 1 <= j) : 2^j = 2 * 2^(j-1) := by
+879:theorem two_pow_ge2 (j : Nat) (hj : 1 <= j) : 2 <= 2^j := by
+886:theorem three_pow_odd (j : Nat) : 3^(2^j) % 2 = 1 := by
+891:theorem three_pow_sq (j : Nat) : (3^(2^j))^2 = 3^(2^(j+1)) := by
+896:theorem sq_sub_one (a : Nat) (ha : 1 <= a) : a^2 - 1 = (a - 1) * (a + 1) := by
+910:theorem three_pow_2j_pos (j : Nat) : 0 < 3^(2^j) := by
+915:theorem two_dvd_three_pow_2j_plus_1 (j : Nat) : 2 ∣ 3^(2^j) + 1 := by
+923:theorem two_pow_divides (j : Nat) (hj : 1 <= j) : 2^(j+2) ∣ (3^(2^j) - 1) := by
+944:theorem three_pow_2j_factored (j : Nat) (_hj : 1 <= j) :
+951:theorem three_pow_2j_minus_1_mod3 (j : Nat) (hj : 1 <= j) :
+967:theorem d_identity (j : Nat) (hj : 1 <= j) : 2^(j+2) * d j = 3^(2^j) - 1 := by
+977:theorem two_pow_2k_mod3 (k : Nat) : (2^(2*k)) % 3 = 1 := by
+984:theorem d_even_mod3 (j : Nat) (hj : 2 <= j) (heven : j % 2 = 0) : d j % 3 = 2 := by
+996:theorem bridge_sig_even (j : Nat) (hj : 2 <= j) (heven : j % 2 = 0) :
+1007:theorem two_pow_6_mod9 : (2^6) % 9 = 1 := by decide
+1009:theorem two_pow_6q_mod9 (q : Nat) : (2^(6*q)) % 9 = 1 := by
+1016:theorem two_pow_5_mod9 : (2^5) % 9 = 5 := by decide
+1018:theorem two_pow_j2_mod9_j_mod6_3 (j : Nat) (hj : j % 6 = 3) :
+1023:theorem three_pow_2j_mod9 (j : Nat) (hj : 1 <= j) : (3^(2^j)) % 9 = 0 := by
+1035:theorem three_pow_2j_minus_1_mod9 (j : Nat) (hj : 1 <= j) :
+1055:theorem d_mod9_j_mod6_3 (j : Nat) (hj : 3 <= j) (hmod : j % 6 = 3) :
+1078:theorem bridge_sig_j_mod6_3 (j : Nat) (hj : 3 <= j) (hmod : j % 6 = 3) :
+1102:def v2r (k : Nat) : Nat :=
+1108:def ternaryLog3 (n : Nat) : Nat :=
+1116:theorem v2r_mul_three_strong : ∀ (n c : Nat), c ≤ n → v2r (3 * c) = v2r c := by
+1139:theorem v2r_mul_three (c : Nat) : v2r (3 * c) = v2r c :=
+1142:theorem v2r_mul_three_pow (a c : Nat) : v2r (3^a * c) = v2r c := by
+1147:theorem ternaryLog3_lt_of_lt_pow (n k : Nat) (hn : 0 < n) (hk : n < 3^k) :
+1166:theorem noTernaryTwo_div (n : Nat) (hn : 0 < n) (hntt : noTernaryTwo n = true) (hmod : n % 3 ≠ 2) :
+1174:theorem three_pow_gt (k : Nat) : 3^(k+6) > 2^(k+9) := by
+1188:theorem three_pow_gt_two_pow (n : Nat) (hn : 9 ≤ n) : 3^(n - 3) > 2^n := by
+1193:theorem v2r_two_pow (n : Nat) : v2r (2^n) = n := by
+1204:theorem v2r_four_pow (a : Nat) : v2r (4^a) = 2 * a := by
+1213:def c_stable (k : Nat) : Nat := c (k + 1) % 3^k
+1215:def c_mod_3k (j k : Nat) : Nat :=
+1226:theorem c_stable_1 : c_stable 1 = 1 := by decide
+1227:theorem c_stable_2 : c_stable 2 = 7 := by decide
+1233:theorem c_stable_3 : c_stable 3 = 16 := by
+1264:theorem c_stable_4 : c_stable 4 = 16 := by
+1305:theorem c_stable_mod3 (k : Nat) (hk : 1 ≤ k) : c_stable k % 3 = 1 := by
+1308:theorem c_stable_mod9 (k : Nat) (hk : 2 ≤ k) : c_stable k % 9 = 7 := by
+1312:def hasTwoInFirstK (n k : Nat) : Bool :=
+1319:def hasTwoInFirstKStruct : Nat → Nat → Bool
+1323:theorem hasTwoInFirstKStruct_succ (n k : Nat) :
+1326:theorem hasTwoInFirstK_eq_struct : ∀ (k n : Nat), hasTwoInFirstK n k = hasTwoInFirstKStruct n k := by
+1337:theorem powMod_correct (b e m : Nat) (hm : 1 < m) : powMod b e m = (b^e) % m := by
+1622:theorem non_cantor_product_b_mod3_2 (b : Nat) (_hb : 2 ≤ b) (hb3 : b % 3 = 2) :
+1632:theorem non_cantor_product_b_mod9_1 (b : Nat) (_hb : 2 ≤ b) (hb9 : b % 9 = 1) :
+1649:theorem two_mul_three_pow_has_two (s : Nat) : hasTernaryTwo (2 * 3^s) = true := by
+1670:theorem seven_mul_three_pow_has_two (s : Nat) : hasTernaryTwo (7 * 3^s) = true := by
+1695:theorem one_plus_two_three_pow_has_two (p : Nat) :
+1719:theorem one_plus_seven_three_pow_has_two (p : Nat) :
+1744:theorem cascade_case_digit_two (s b : Nat) (hs : 2 ≤ s) (hb : 1 ≤ b)
+1781:theorem cascade_case_no_two_false (s b : Nat) (hs : 2 ≤ s) (hb : 1 ≤ b)
+1786:theorem cmod9_case_digit_two (s b : Nat) (hs : 2 ≤ s) (hb : 1 ≤ b)
+1837:theorem cmod9_case_no_two_false (s b : Nat) (hs : 2 ≤ s) (hb : 1 ≤ b)
+1842:theorem cubic_two_injection (n : Nat) (hn : n % 9 = 7) : n^3 % 27 = 19 := by
+1854:theorem digit_two_cubic_shift_p1 (n : Nat) (hn : n % 9 = 7) :
+1857:theorem digit_two_cubic_shift (p : Nat) (hp : 1 ≤ p) (R : Nat) (hR : R % 3 = 2) :
+1986:theorem erdos_ternary_2_proven (n : Nat) (hn : 9 ≤ n)
+2024:theorem erdos_ternary_2_assembled (n : Nat) (hn : 9 ≤ n)
+2058:def digitCount3 (n : Nat) : Nat :=
+2063:theorem pow_mul_rule (a b : Nat) : 3^a * 3^b = 3^(a+b) := by rw [← Nat.pow_add]
+2064:theorem pow_pow_rule (a b : Nat) : (3^a)^b = 3^(a*b) := by rw [← Nat.pow_mul]
+2065:theorem pow_mono (a b : Nat) (h : a < b) : 3^a < 3^b := by
+2074:theorem pow_le (a b : Nat) (h : a ≤ b) : 3^a ≤ 3^b := by
+2078:theorem digitCount3_zero : digitCount3 0 = 1 := by
+2080:theorem digitCount3_succ (n : Nat) (hn : 0 < n) : digitCount3 n = 1 + digitCount3 (n / 3) := by
+2082:theorem digitCount3_pos (n : Nat) (hn : 0 < n) : 1 ≤ digitCount3 n := by
+2084:theorem digitCount3_monotone : ∀ n m : Nat, n ≤ m → digitCount3 n ≤ digitCount3 m := by
+2111:theorem c_increasing (j : Nat) (hj : 1 ≤ j) : c j ≤ c (j+1) := by
+2120:theorem c3_ge_3pow9 : 3^9 ≤ c 3 := by
+2125:theorem c_j_ge_3pow9 (j : Nat) (hj : 3 ≤ j) : 3^9 ≤ c j := by
+2136:theorem c_j_ge_c3 (j : Nat) (hj : 3 ≤ j) : c 3 ≤ c j := by
+2427:theorem cubic_h_creation_lift (m p : Nat) (hp1 : 1 ≤ p)
+2537:def v3 (a : Nat) : Nat :=
+2546:theorem v3_zero_of_not_div3 (a : Nat) (ha : 0 < a) (h3 : a % 3 ≠ 0) :
+2550:theorem v3_succ_of_div3 (a : Nat) (ha : 0 < a) (h3 : a % 3 = 0) :
+2554:theorem v3_pos_of_not_div3 (n : Nat) (hn : 0 < n) (h3 : n % 3 ≠ 0) : v3 n = 0 :=
+2557:theorem pow_v3_dvd (n : Nat) (hn : 0 < n) : 3^(v3 n) ∣ n := by
+2573:theorem v3_maximal (n : Nat) (hn : 0 < n) : (n / 3^(v3 n)) % 3 ≠ 0 := by
+2586:theorem generalized_cascade_terminates (b : Nat) (hb1 : 1 < b) (hb3 : b % 3 = 1) :
+2611:theorem generalized_cascade_base_case (b : Nat) (hb1 : 1 < b) (hb3 : b % 3 = 1) :
+2645:theorem two_pow_ne_three_pow (a b : Nat) (ha : 1 ≤ a) : 2^a ≠ 3^b := by
+2666:theorem non_cantor_product_b_mod27_13 (b : Nat) (_hb : 2 ≤ b) (hb27 : b % 27 = 13) :
+2675:theorem non_cantor_product_b_mod27_25 (b : Nat) (_hb : 2 ≤ b) (hb27 : b % 27 = 25) :
+2684:theorem non_cantor_product_b_mod81_4 (b : Nat) (_hb : 2 ≤ b) (hb81 : b % 81 = 4) :
+2693:theorem non_cantor_product_b_mod81_49 (b : Nat) (_hb : 2 ≤ b) (hb81 : b % 81 = 49) :
+2703:theorem true_duality_theory :
+2727:theorem binom_first_order (X b : Nat) :
+2767:theorem digit_formula (s b k : Nat) (hs1 : 1 ≤ s) (hsk : k ≤ s) (_hk1 : 1 ≤ k) :
+2798:theorem c_tower_stabilizes (s k : Nat) (hsk : k + 1 ≤ s) :
+2833:theorem c_mod_eq_c_stable (s k : Nat) (hsk : k + 1 ≤ s) :
+2842:theorem has_two_at_position (p r : Nat) (hr : r < 3^p) :
+2896:theorem has_two_mul3 (m : Nat) : hasTernaryTwo (3 * m) = hasTernaryTwo m := by
+2908:theorem has_two_mul_3pow (p m : Nat) : hasTernaryTwo (3^p * m) = hasTernaryTwo m := by
+2914:theorem has_two_one_plus_3pow_mul (p m : Nat) (hp : 1 ≤ p) :
+2950:theorem has_two_lift_base (m p : Nat) (hp : 1 ≤ p) (hm2 : m % 3 = 2) :
+2965:theorem hasTwoInFirstK_imp_hasTernaryTwo (n k : Nat) (hn : n < 3^k)
+3007:theorem mod_check_K16 (a : Nat)
+3019:theorem mod_check_K12 (a : Nat)
+3031:theorem hasTwoInFirstK_pos (n k : Nat) (h : hasTwoInFirstK n k = true) :
+3061:theorem c_mod81_stable (k : Nat) (hk3 : 3 ≤ k) : c k % 81 = 16 := by
+3086:theorem c_mod243_stable (k : Nat) (hk4 : 4 ≤ k) : c k % 243 = 178 := by
+3110:theorem cascade_lift (s b k : Nat) (hsk : k + 1 ≤ s) (hk1 : 1 ≤ k)
+3200:theorem cascade_lift_no_two_false (s b k : Nat) (hsk : k + 1 ≤ s) (hk1 : 1 ≤ k)
+3205:theorem erdos_ternary_2_full (n : Nat) (hn : 9 ≤ n)
+3274:theorem true_duality_theory_full :
+3299:theorem bridge_crossing_explicit (b : Nat) (hb : 2 ≤ b) (_hb3 : b % 3 ≠ 0)
+3319:theorem bridge_crossing_base (a : Nat) (_ha : 5 ≤ a) (ha2 : a % 3 = 2) :
+3345:theorem four_pow_mod_six (a : Nat) (ha : 1 ≤ a) : 4^a % 6 = 4 := by
+3353:theorem parity_lemma (a : Nat) (ha : 1 ≤ a) : (4^a - 1) / 3 % 2 = 1 := by
+3386:def bridge_k_find (b : Nat) (k : Nat) : Nat :=
+3395:def bridge_k (b : Nat) : Nat := bridge_k_find b 1
+3405:theorem three_pow_ge_9 (p : Nat) (hp : 2 ≤ p) : 9 ≤ 3^p := by
+3410:theorem four_lt_three_pow (p : Nat) (hp : 2 <= p) : 4 < 3^p := by
+3414:theorem hasTernaryTwo_of_digit (n : Nat) (q : Nat) (h : n / 3^q % 3 = 2) :
+3432:theorem hasTernaryTwo_pos (n : Nat) (h : hasTernaryTwo n = true) :
+3449:theorem four_mul_preserves_digit (X p : Nat) (hp : 2 <= p) (hX_mod : X % 3^p = 1) :
+3474:theorem carry_manifold_survives (X p : Nat) (hp : 2 <= p) (hX_mod : X % 3^p = 1)
+3479:theorem carry_manifold_has_two (X p : Nat) (hp : 2 <= p) (hX_mod : X % 3^p = 1)
+3489:theorem modular_check_base (a : Nat) (ha : 5 ≤ a) (ha500 : a ≤ 500) :
+3522:structure DimGraph where
+3530:def mockThetaAtTangent (R p : Nat) : Nat :=
+3533:def dimGraph (a : Nat) : DimGraph :=
+3545:def gstDecide (a K : Nat) : Bool :=
+3548:theorem gstDecide_correct (a K : Nat) (hK : 1 ≤ K) (h : gstDecide a K = true) :
+3568:theorem four_pow_mod27 (m : Nat) : (4^m) % 27 = (4^(m % 9)) % 27 := by
+3585:theorem four_pow_mod9 (a : Nat) : (4^a) % 9 = (4^(a % 3)) % 9 := by
+3604:theorem four_pow_mod81 (m : Nat) : (4^m) % 81 = (4^(m % 27)) % 81 := by
+3621:theorem cubic_lift_mod81 (m : Nat)
+3677:theorem mul4_lift_a9_6 (a : Nat) (ha9 : a % 9 = 6) :
+3723:theorem mod_eq_one_of_sub_mod_zero (n m : Nat) (hn : 1 ≤ n) (hm_pos : 1 < m)
+3739:theorem mul4_lift_cascade (a : Nat) (ha : 5 ≤ a) (ha3 : a % 3 = 1)
+3779:theorem div_add_of_dvd (a b c : Nat) (hpos : 0 < a) (hdvd : a ∣ b) :
+3792:theorem four_mul_mod3_eq (n : Nat) : (4 * n) % 3 = n % 3 := by
+3795:theorem four_mul_d2_equation (X p : Nat) (hp : 1 ≤ p) (hX_div : X / 3^p % 3 = 2) :
+3816:theorem gst_duality_carry0 (R : Nat) (p : Nat) (hp1 : 1 ≤ p)
+3826:theorem gst_duality_carry1 (R : Nat) (p : Nat) (hp1 : 1 ≤ p)
+3880:theorem gst_duality (R : Nat) (hR_mod3 : R % 3 = 1) (hR_has : hasTernaryTwo R = true)
+3898:theorem h_creation_4pow_survive (k : Nat) (hk5 : 5 ≤ k)
+3958:theorem digit_identity (n p : Nat) :
+4033:theorem four_mul_mod_eq (R p : Nat) (hp : 1 ≤ p) :
+4059:theorem carry_four_mul_eq (R p : Nat) (hp : 1 ≤ p) :
+4068:theorem carry_four_mul_bound (R p : Nat) (hp : 1 ≤ p) :
+4091:theorem hCreationCheck_univ :
+4108:theorem hasTernaryTwo_first_pos (n : Nat) (h : hasTernaryTwo n = true) :
+4139:theorem three_pow_mod2 (q : Nat) : 3^q % 2 = 1 := by
+4146:theorem mod_bound_all_digits_le_one (n q : Nat)
+4207:theorem first_d2_carry_ne_2 (n q : Nat)
+4232:theorem first_d2_carry_lt_two (n q : Nat)
+4248:theorem four_mul_digit_equation (X p : Nat) (hp : 1 ≤ p) :
+4269:theorem carry_propagation (R p : Nat) (hp : 1 ≤ p) :
+4303:theorem carry_reset_after_d2 (R p : Nat) (hp : 1 ≤ p)
+4313:theorem carry_bound (R p : Nat) (hp : 1 ≤ p) :
+4326:theorem highest_d2_carry (R h : Nat) (hh : 1 ≤ h)
+4347:theorem bridge_carry_zero (k : Nat) (hk : 2 ≤ k) :
+4414:theorem carry_zero_exists_after (k : Nat) (hk : 2 ≤ k) (q : Nat) (hq : q < 2*k) :
+4426:theorem carry_state3_all_ones_imp_state2 (R : Nat) (p : Nat) (hp : 1 ≤ p) :
+4464:theorem carry_state2_all_ones_imp_state2 (R : Nat) (p : Nat) (hp : 1 ≤ p) :
+4501:theorem bridge_forces_non_one (R : Nat) (p N : Nat) (hp : 1 ≤ p) (hN : p < N)
+4520:theorem carry_state_after_zero (R p : Nat) (hp : 1 ≤ p)
+4533:theorem carry_state_after_two (R p : Nat) (hp : 1 ≤ p)
+4549:theorem carry_in_123 (R p : Nat) (hp : 1 ≤ p) (h_ne0 : (4 * (R % 3^p)) / 3^p ≠ 0) :
+4563:theorem carry_state1_all_ones_imp_state1 (R : Nat) (p : Nat) (hp : 1 ≤ p) :
+4595:theorem bridge_forces_non_one_state1 (R : Nat) (p N : Nat) (hp : 1 ≤ p) (hN : p < N)
+4612:theorem find_highest_d2 : ∀ (N R : Nat), 2 ≤ N → R < 3^N → R % 3 ≠ 2 → hasTernaryTwo R = true →
+4719:theorem div_sub_of_mul_dvd (a b c : Nat) (hbc : b * c <= a) (hc : 0 < c) :
+4735:theorem bridge_forces_non_one_state2 (R : Nat) (p N : Nat) (hp : 1 ≤ p) (hN : p < N)
+4759:inductive GSTSpace where
+4766:def gstCarry (R p : Nat) : Nat := (4 * (R % 3^p)) / 3^p
+4769:def gstDigit (R p : Nat) : Nat := R / 3^p % 3
+4772:def gstWindow9 (R p : Nat) : Nat := R / 3^p % 9
+4775:def gstDescent (R p : Nat) : Nat := R / 3^p
+4778:def gstSpaceAt (R p : Nat) : GSTSpace :=
+4785:structure GSTGraphNode (R N : Nat) where
+4801:def gstGraphNode (R N p : Nat) : GSTGraphNode R N where
+4818:def GSTForwardEdge {R N : Nat} (u v : GSTGraphNode R N) : Prop :=
+4822:def GSTGraphWitness (R N p : Nat) : Prop :=
+4828:theorem gstGoodSpace_carry_mod3_zero (R p : Nat)
+4839:theorem gstGraphWitness_to_carry_mod3 {R N p : Nat}
+4845:@[simp] theorem gstSpaceAt_of_carry_zero (R p : Nat)
+4849:@[simp] theorem gstSpaceAt_of_carry_three (R p : Nat)
+4853:theorem gstSpaceAt_of_carry_one_or_two (R p : Nat)
+4858:theorem gstGraphNode_forward (R N p : Nat) :
+4862:theorem gstDescent_forward_exact (R p : Nat) :
+4866:theorem gstDigit_eq_descent_mod (R p : Nat) :
+4871:def gstStepCarry (C d : Nat) : Nat := (C + 4 * d) / 3
+4874:def gstOutputDigit (C d : Nat) : Nat := (C + 4 * d) % 3
+4877:def gstStep (C d : Nat) : Nat × Nat :=
+4880:theorem gstCarry_forward_exact (R p : Nat) (hp : 1 ≤ p) :
+4884:theorem gstOutputDigit_forward_exact (R p : Nat) (hp : 1 ≤ p) :
+4889:theorem gstCarry_lt_four (R p : Nat) (hp : 1 ≤ p) : gstCarry R p < 4 := by
+4892:theorem gstDigit_lt_three (R p : Nat) : gstDigit R p < 3 := by
+4896:theorem gstDigit_mul_three_shift (R j : Nat) :
+4904:theorem gstCarry_mul_three_shift (R j : Nat) :
+4912:theorem gstSpace_mul_three_shift (R j : Nat) :
+4918:theorem gst_hCreation_exists_iff_pure (R : Nat) :
+4940:theorem gst_pure_lift_or_forced_cascade (R p : Nat) (hp : 1 ≤ p)
+4970:theorem gstStepCarry_table :
+4978:theorem gstStep_table :
+4988:theorem gstStepCarry_product_bounded (C d : Nat) (hC : C < 4) (hd : d < 3) :
+4996:def GSTBadPair (C d : Nat) : Prop :=
+5001:theorem gstBadPair_classifier (C d : Nat) (hC : C < 4) (hd : d < 3) :
+5009:theorem gstForward_from_null (R p : Nat) (hp : 1 ≤ p)
+5021:theorem gstForward_from_gstPlus (R p : Nat) (hp : 1 ≤ p)
+5033:theorem gstForward_from_altOne (R p : Nat) (hp : 1 ≤ p)
+5045:theorem gstForward_from_altTwo (R p : Nat) (hp : 1 ≤ p)
+5059:theorem gst_first_d2_navigation (R q : Nat) (hq : 1 ≤ q)
+5074:theorem gst_bridge_is_null (k : Nat) (hk : 2 ≤ k) :
+5079:theorem gstGraphNode_bridge_is_null (k : Nat) (hk : 2 ≤ k) :
+5083:theorem gstGraphNode_bridge_distance_decreases (R N p : Nat) (hp : p < N) :
+5088:theorem gstGraphWitness_of_null (R N p : Nat)
+5093:theorem gstGraphWitness_of_gstPlus (R N p : Nat)
+5102:def gstNavigationConstant (s b : Nat) : Nat :=
+5108:def GSTNavigationWitness (R : Nat) : Prop :=
+5114:theorem gstBadTrace_of_no_navigation_witness (R : Nat)
+5127:theorem gstNavigationWitness_iff_not_badTrace (R : Nat) :
+5146:theorem gstNavigationWitness_mul_three (R : Nat)
+5155:theorem gstNavigationWitness_of_digit_carry_zero (R j : Nat)
+5160:theorem gstNavigationWitness_of_digit_carry_three (R j : Nat)
+5167:theorem gst_navigation_origin (s b : Nat) (hs : 1 ≤ s) (hb : 1 ≤ b)
+5203:@[simp] theorem gstNavigationConstant_mod3 (s b : Nat) (hs : 1 ≤ s)
+5209:theorem gst_navigation_constant_b2_witness (s b : Nat) (hs : 1 ≤ s)
+5220:theorem gst_navigation_decomposition (s b : Nat) (hs : 1 ≤ s) :
+5251:theorem gst_orthogonal_origin_split (s b j : Nat) (hs : 1 ≤ s) :
+5275:theorem gst_orthogonal_origin_fingerprint (s b j : Nat) (hs : 1 ≤ s) :
+5294:theorem gst_orthogonal_badTrace_system (s b j : Nat) (hs : 1 ≤ s)
+5320:theorem gst_navigation_constant_b1_recurrence (s m : Nat) (hs : 1 ≤ s) :
+5358:theorem gst_generalized_navigation_algebra
+5378:theorem gst_navigation_constant_general_recurrence
+5408:theorem gst_affine_prefix_mod (c0 A T k j : Nat) (hj : j ≤ k) :
+5416:theorem gst_affine_prefix_carry (c0 A T k j : Nat) (hj : j ≤ k) :
+5420:theorem gst_affine_prefix_digit (c0 A T k j : Nat) (hj : j < k) :
+5429:theorem gst_affine_prefix_witness (c0 A T k j : Nat) (hj : j < k)
+5443:theorem gst_div_add_of_dvd (a b c0 : Nat) (hpos : 0 < a) (hdvd : a ∣ b) :
+5458:theorem gst_affine_cut_digit (c0 A T k : Nat) :
+5483:theorem gst_affine_cut_pure (c0 A T k r : Nat)
+5498:theorem gst_exact_residue_graph_transport (P T c0 k j : Nat)
+5532:theorem gst_badPair_descends_at_transportable_vertex (P T c0 k j : Nat)
+5544:theorem gst_shifted_residue_exact (c0 X T k q : Nat)
+5568:theorem gst_origin_block_graph_transport (P X T c0 k j : Nat)
+5583:theorem gst_navigation_affine_split (s k m : Nat) (hs : 1 ≤ s) :
+5600:theorem gst_affine_shift_digit_exact
+5611:theorem gst_affine_shift_carry_exact
+5628:theorem gst_navigation_affine_product_state
+5643:theorem gst_navigation_tail_congruent
+5665:theorem gst_navigation_block_graph_transport
+5686:theorem gst_navigation_badPair_descends_on_zero_block
+5703:theorem gst_navigation_witness_of_transportable_child
+5723:theorem gst_navigation_constant_cut_witness
+5744:theorem gst_navigation_constant_cut_k2_b1
+5765:theorem gst_navigation_constant_s1_k2_b2
+5775:theorem gst_navigation_constant_s1_cut_b2_large
+5798:theorem gst_navigation_constant_s3_k4_b1
+5806:theorem gst_navigation_constant_s3_k6_b2
+5815:theorem gst_navigation_constant_mul3 (s m : Nat) (hs : 1 ≤ s) :
+5839:theorem gst_navigation_constant_mul3_witness (s m : Nat) (hs : 1 ≤ s)
+5845:theorem gstNavigationConstant_one (s : Nat) (hs : 1 ≤ s) :
+5858:theorem gst_navigation_constant_one_witness (s : Nat) (hs : 4 ≤ s) :
+5871:theorem gst_navigation_constant_one_witness_s2 :
+5876:theorem gst_navigation_constant_one_witness_s3 :
+5880:theorem gst_navigation_constant_one_witness_all (s : Nat) (hs : 2 ≤ s) :
+5893:def GSTLargePrefixClosed (s k : Nat) : Prop :=
+5899:theorem gst_navigation_constant_large_prefix_witness
+5921:def GSTSmallShiftNavigationLift : Prop :=
+5930:theorem gst_navigation_witness_all_of_small_shift
+5964:def GSTOriginClosed (s k r : Nat) : Prop :=
+5974:def GSTResidualBoundary (s k r : Nat) : Prop :=
+5980:theorem gst_origin_not_closed_boundary
+5988:theorem gst_navigation_constant_origin_closed_witness
+6004:def GSTResidualNavigationLift : Prop :=
+6013:theorem gst_navigation_witness_all_of_residual
+6048:theorem gst_navigation_digit_shift (s b j : Nat) :
+6057:theorem gstCarry_forward_exact_all (R p : Nat) :
+6067:theorem gst_navigation_carry_shift (s b j : Nat) (hs : 1 ≤ s) (hb : 1 ≤ b)
+6083:theorem gst_navigation_space_shift (s b j : Nat) (hs : 1 ≤ s) (hb : 1 ≤ b)
+6092:theorem gst_navigation_position_universal (s b j : Nat) (hs : 1 ≤ s)
+6104:theorem gst_navigation_graph_lift (s b j : Nat) (hs : 1 ≤ s)
+6117:theorem gst_navigation_position_b2 (s b : Nat) (hs : 1 ≤ s) (hb : 1 ≤ b)
+6125:theorem gst_navigation_graph_b2 (s b : Nat) (hs : 1 ≤ s) (hb : 1 ≤ b)
+6153:theorem gst_oscillation_first_witness (R : Nat) (N : Nat)
+6166:theorem gst_oscillation_from_navigation (R : Nat) (N : Nat)
+6346:theorem all_ones_imp_c1_false (R : Nat) (start N : Nat) (hstart_lt : start < N)
+6357:theorem h_creation_cascade_lift (k s m : Nat) (hs : 2 ≤ s)
+6419:theorem gst_four_power_creation_certificate_inline (k : Nat) (hk5 : 5 ≤ k) (hk7 : k ≠ 7) :
+6700:theorem mul4_lift_gst_duality (a : Nat) (ha : 9 ≤ a)
+6716:theorem erdos_ternary_2_even_universal (a : Nat) (ha : 5 <= a) :
+6757:theorem c_stable_digit1_is_2 (k : Nat) (hk : 2 ≤ k) : c_stable k / 3 % 3 = 2 := by
+6777:def gstAffineMulCarry (A z T j : Nat) : Nat :=
+6780:theorem gst_residue_succ_exact (T j : Nat) :
+6795:theorem gst_affine_mul_digit_exact (A z T j : Nat) :
+6812:theorem gst_affine_mul_carry_forward (A z T j : Nat) :
+6827:def gstInfiniteParadoxEnergy (t T j : Nat) : Nat :=
+6830:theorem gst_infinite_paradox_energy_conservation (t T j : Nat) :
+6844:structure GSTOmegaState where
+6857:def gstOmegaStep (A : Nat) (w : GSTOmegaState) : GSTOmegaState where
+6870:def gstOmega (s k m j : Nat) : GSTOmegaState :=
+6890:theorem gst_omega_universal_equation (s k m j : Nat) :
+6917:theorem gst_omega_origin_exact (s k m j : Nat) (hs : 1 ≤ s) :
+6925:theorem gst_omega_parent_projection (s k m j : Nat) (hs : 1 ≤ s) :
+6939:def GSTOmegaGatePolynomial (w : GSTOmegaState) : Int :=
+6943:theorem gst_omega_gate_polynomial_zero_iff (w : GSTOmegaState) :
+6973:theorem gst_omega_gate_zero_closes_parent
+6997:def GSTOmegaDigitTwoSet (s k m : Nat) : Set Nat :=
+7001:def GSTOmegaNullSet (s k m : Nat) : Set Nat :=
+7005:def GSTOmegaPlusSet (s k m : Nat) : Set Nat :=
+7009:def GSTOmegaZeroSet (s k m : Nat) : Set Nat :=
+7013:def GSTOmegaBadSet (s k m : Nat) : Set Nat :=
+7018:theorem gst_omega_zeroSet_eq_subspaces (s k m : Nat) :
+7027:theorem gst_omega_badSet_eq_compl (s k m : Nat) :
+7035:def GSTOmegaInfiniteBadTrace (s k m : Nat) : Prop :=
+7040:theorem gst_omega_noInfiniteBadTrace_iff_zeroSet_nonempty (s k m : Nat) :
+7058:def GSTResidualOmegaTermination : Prop :=
+7066:theorem gst_residual_navigation_lift_of_omega_termination
+7076:theorem gst_omega_descent_succ (s k m j : Nat) :
+7084:theorem gst_omega_parentCarry_succ (s k m j : Nat) :
+7092:theorem gst_omega_paradoxEnergy_succ (s k m j : Nat) :
+7100:theorem gst_omega_descent_strict (s k m j : Nat)
+7108:theorem gst_omega_zero_of_transportable_child
+7138:theorem gst_omega_noInfiniteBadTrace_of_transportable_child
+7161:def GSTOmegaBadPrefix (s k m L : Nat) : Prop :=
+7166:def GSTOmegaBadPrefixSet (s k L : Nat) : Set Nat :=
+7170:theorem gst_omega_badPrefixSet_antitone (s k L₁ L₂ : Nat) (hL : L₁ ≤ L₂) :
+7179:theorem gst_omega_noInfiniteBadTrace_iff_finite_escape (s k m : Nat) :
+7195:def GSTNaturalExponentCone (t : Nat) : Set Nat :=
+7200:theorem gst_natural_exponent_mem_terminal_cone (m : Nat) :
+7205:theorem gst_natural_exponent_descent_terminates (m : Nat) :
+7211:theorem gst_omega_descent_terminates_at_child_value (s k m : Nat) :
+7220:def GSTOmegaChildZeroSet (s k m : Nat) : Set Nat :=
+7226:theorem gst_omega_childZeroSet_nonempty_of_navigation_witness
+7247:theorem gst_residual_origin_parameter_strict (k m : Nat)
+7256:theorem gst_residual_origin_descent_certificate
+7271:def GSTSeededAffineBadTrace (seed X : Nat) : Prop :=
+7276:theorem gst_omega_infiniteBadTrace_iff_seededAffine
+7304:theorem gst_omega_affine_tail_block_echo
+7314:def gstOmegaBlockIndex (s q r : Nat) : Nat := q * (s+1) + r
+7317:def GSTOmegaBadBlock (s k m q : Nat) : Prop :=
+7322:theorem gst_omega_infiniteBadTrace_blocks
+7330:theorem gst_omega_seededAffine_block_echo
+7351:theorem gst_omega_termination_s1
+7382:theorem gst_omega_termination_s3
+7411:theorem gst_omega_termination_stable
+7440:theorem gst_residual_omega_termination : GSTResidualOmegaTermination := by
+7456:theorem gst_residual_navigation_lift : GSTResidualNavigationLift :=
+7464:theorem gst_four_pow_lt_three_pow_twice (k : Nat) (hk : 1 ≤ k) :
+7489:theorem gst_digit_two_position_lt_twice (k p : Nat) (hk : 1 ≤ k)
+7499:theorem gst_graph_witness_of_navigation
+7511:theorem gst_graph_witness_four_pow_div_three
+7552:theorem erdos_ternary_2_even_universal (a : Nat) (ha : 5 ≤ a) :
+7595:def GSTPrefixOneNavigationLift : Prop :=
+7600:def GSTSeedOneAffineWitness (X : Nat) : Prop :=
+7604:theorem gst_prefix_one_product_state
+7613:theorem gst_prefix_one_navigation_of_seed_witness
+7629:def GSTPrefixOneBadReflection : Prop :=
+7636:def GSTPrefixOneSeedCore : Prop :=
+7642:theorem gst_prefix_one_seed_core_of_bad_reflection
+7659:theorem gst_prefix_one_navigation_lift_of_seed_core
+7666:theorem gst_prefix_one_navigation_lift_of_bad_reflection
+7672:theorem gst_seeded_affine_carry_semigroup
+7684:theorem gst_seeded_affine_digit_shift
+7690:theorem gst_seeded_affine_bad_shift
+7700:theorem gst_affine_tail_div_decomposition
+7721:theorem gst_null_two_regenerates
+7728:theorem gst_plus_two_propagates
+7736:theorem gst_child_carry_reindex_seeded
+7744:theorem gst_child_state_reindex_seeded
+7753:theorem gst_parent_state_reindex_seeded
+7763:theorem gst_child_gate_reindex_seeded
+7780:theorem gst_affine_block_memory
+7796:theorem gst_shared_information_carry_equation
+7819:theorem gst_affine_carry_lt_multiplier
+7838:theorem gst_gst_offsets_lt_multiplier
+7855:theorem gst_shared_information_null_low_quarter
+7868:theorem gst_shared_information_plus_high_quarter
+7883:theorem gstAffine_forward_exact_all (D X p : Nat) :
+7891:theorem gst_two_two_forces_happy_gate
+7907:theorem gst_navigation_constant_mul3_pow_witness
+7924:theorem gst_residual_navigation_lift_of_prefix_one
+7944:theorem gst_navigation_witness_all_of_prefix_one
+7951:theorem gst_full_power_navigation_of_constant
+7959:theorem gst_navigation_witness_four_pow_div_three_of_prefix_one
+8023:inductive GSTOmegaEvent
+8030:def gstOmegaParentOutputDigit (w : GSTOmegaState) : Nat :=
+8033:def gstOmegaEventOfState (w : GSTOmegaState) : GSTOmegaEvent :=
+8041:def gstOmegaEvent (s k m j : Nat) : GSTOmegaEvent :=
+8044:theorem gst_omega_event_survive_iff_raw (w : GSTOmegaState) :
+8066:def GSTOmegaEvent.mirror : GSTOmegaEvent → GSTOmegaEvent
+8072:def GSTOmegaEvent.Active : GSTOmegaEvent → Prop
+8078:theorem gst_omega_event_mirror_involutive :
+8083:theorem gst_omega_active_mirror_fixed_iff_survive (e : GSTOmegaEvent) :
+8087:theorem gst_omega_active_nonfixed_iff_create_or_destroy (e : GSTOmegaEvent) :
+8091:theorem gst_omega_prefix_one_parentCarry_lt_four
+8102:theorem gst_omega_prefix_one_survive_implies_gate
+8127:theorem gst_omega_prefix_one_gate_implies_survive
+8140:theorem gst_omega_prefix_one_survive_iff_gatePolynomial_zero
+8153:theorem gst_omega_prefix_one_active_fixed_iff_gate_zero
+8162:theorem gst_prefix_one_bad_implies_no_survive
+8176:def GSTOmegaMirrorFixedAt (s n j : Nat) : Prop :=
+8179:def GSTOmegaActiveAt (s n j : Nat) : Prop :=
+8182:def GSTOmegaFreeMirrorAt (s n j : Nat) : Prop :=
+8185:theorem gst_omega_freeMirror_iff_create_or_destroy (s n j : Nat) :
+8193:structure GSTPrefixOneOmegaData (s n : Nat) where
+8214:noncomputable def gst_prefix_one_omegaData
+8253:theorem gst_prefix_one_bad_implies_active_free
+8265:theorem gst_prefix_one_bad_active_is_create_or_destroy
+8274:def gstParadoxOrigin : Nat := 1
+8276:def gstParadoxFuture (t T j : Nat) : Nat :=
+8279:def gstParadoxPast (t T j : Nat) : Nat :=
+8282:theorem gst_infinite_paradox_energy_split (t T j : Nat) :
+8287:inductive GSTParadoxComponent
+8293:def GSTParadoxComponent.mirror : GSTParadoxComponent → GSTParadoxComponent
+8298:theorem gst_paradox_component_mirror_involutive :
+8303:theorem gst_paradox_component_fixed_iff_origin (x : GSTParadoxComponent) :
+8307:def gstParadoxComponentValue (t T j : Nat) : GSTParadoxComponent → Nat
+8312:theorem gst_paradox_energy_as_components (t T j : Nat) :
+8319:def gstParadoxTransfer (t T j : Nat) : Nat :=
+8322:theorem gst_paradox_future_transfer (t T j : Nat) :
+8348:theorem gst_paradox_past_transfer (t T j : Nat) :
+8359:theorem gst_paradox_transfer_exact (t T j : Nat) :
+8367:theorem gst_paradox_transfer_pos_of_digit_two
+8375:theorem gst_prefix_one_child_transfer_pos
+8385:def gstPrefixOneTail (s n : Nat) : Nat :=
+8390:theorem gst_prefix_one_parent_output_is_seeded_mirror_digit
+8403:theorem gst_prefix_one_survive_iff_shared_seeded_two
+8425:theorem gst_nat_lt_three_pow_succ (T : Nat) :
+8435:theorem gstDigit_eq_zero_above_nat_ceiling
+8447:theorem gst_prefix_one_no_child_gate_above_ceiling
+8461:theorem gst_prefix_one_child_gate_below_ceiling
+8484:def GSTCompleteBadTrace (R : Nat) : Prop :=
+8488:theorem gst_no_navigation_of_complete_bad
+8495:theorem gst_complete_bad_of_no_navigation
+8504:theorem gst_origin_digit0_bad_descends
+8519:theorem gst_origin_digit2_bad_impossible
+8531:theorem gst_origin_one_bad_impossible
+8541:theorem gst_origin_digit0_parameter_decreases
+8548:theorem gst_prefix_one_omega_bad_of_no_parent_navigation_inline
+8586:theorem gst_prefix_one_no_parent_navigation_of_omega_bad_atomic
+8650:theorem gstNavigationWitness_of_mul_three_atomic
+8674:theorem gstNavigationWitness_of_mul_three_pow_atomic
+8688:theorem gst_navigation_constant_mul3_pow_atomic
+8716:theorem origin_navigation_algebraS
+8733:theorem origin_digit_recurrenceS
+8745:theorem affine_origin_stepS
+8767:theorem affine_natural_origin_stepS
+8790:theorem natural_origin_div3_strictS (n : Nat) (hn : 0 < n) :
+8804:theorem gst_phase_one_exactS
+8815:theorem gst_phase_two_exactS
+8828:theorem gst_phase_wrap_exactS
+8848:theorem gst_phase_low_prefix_bandsS
+8861:def GSTCanonicalOriginEnergyS (Q : Nat → Nat → Nat) : Prop :=
+8867:theorem gst_pure_power_origin_splitS (t n : Nat) :
+8885:theorem gst_canonical_origin_energy_regeneratesS
+8897:theorem gst_canonical_origin_energy_zeroS
+8907:theorem gst_canonical_origin_strict_descentS
+8919:theorem gst_canonical_prefix_recurrenceS
+8955:theorem gst_canonical_prefix_mod_divS
+8973:theorem gst_canonical_prefix_residueS
+8991:def gstCarryS (R p : Nat) : Nat := (4 * (R % 3^p)) / 3^p
+8993:def gstDigitS (R p : Nat) : Nat := R / 3^p % 3
+8995:def gstStepCarryS (C d : Nat) : Nat := (C + 4*d) / 3
+8997:def gstAffineMulCarryS (A z T p : Nat) : Nat :=
+9001:theorem gstCarryS_forward_exact_all (R p : Nat) :
+9014:theorem gst_null_two_regeneratesS
+9021:theorem gst_plus_two_propagatesS
+9028:theorem gst_seeded_affine_carry_semigroupS
+9042:theorem gst_seeded_affine_digit_shiftS
+9049:theorem gst_child_carry_reindex_seededS
+9057:theorem gst_child_state_reindex_seededS
+9066:theorem gst_parent_state_reindex_seededS
+9075:theorem gst_child_gate_reindex_seededS
+9093:theorem gst_affine_block_memoryS
+9107:theorem gst_affine_tail_div_decompositionS
+9126:theorem gst_shared_information_carry_equationS
+9148:theorem gst_affine_carry_lt_multiplierS
+9167:theorem gst_gst_offsets_lt_multiplierS
+9184:theorem gst_shared_information_null_low_quarterS
+9197:theorem gst_shared_information_plus_high_quarterS
+9212:theorem gstAffineS_forward_exact_all (D X p : Nat) :
+9220:theorem gst_two_two_forces_happy_gateS
+9243:theorem gstDigitS_eq_prefix_residue_divS (R j : Nat) :
+9256:theorem gst_state_eq_of_prefix_residueS
+9277:theorem gst_canonical_state_from_origin_prefixS
+9290:theorem gst_canonical_gate_from_origin_prefixS
+9318:def GSTBadPairS (C d : Nat) : Prop :=
+9322:theorem gst_bad_trace_forbids_22S
+9336:theorem gst_word_12102_synchronizesS (C : Nat) (hC : C < 4) :
+9381:def gstHandwrittenUChargeS (C : Nat) : Nat :=
+9385:theorem gst_handwritten_u_charge_tableS :
+9401:theorem gst_bad_pair_iff_u_potential_nondecreaseS
+9414:def gstHandwrittenUJumpS (C d : Nat) : Int :=
+9419:theorem gst_handwritten_u_jump_tableS :
+9435:theorem gst_handwritten_u_jump_negative_iff_happyS
+9447:theorem gst_prefix_residue_succ_exactS (X K : Nat) :
+9458:theorem gst_bad_prefix_u_potential_boundS
+9506:theorem gst_complete_bad_u_potential_terminal_boundS
+9525:theorem gst_seed_one_complete_bad_u_boundS
+9555:def gstPrefixOneUPotentialTailS (s n : Nat) : Nat :=
+9561:theorem gst_prefix_one_omega_bad_to_u_seeded_badS
+9579:theorem gst_prefix_one_omega_bad_u_potential_boundS
+9593:theorem gst_prefix_one_omega_bad_u_terminal_boundS
+9617:theorem gst_canonical_origin_zeroS
+9628:theorem gst_canonical_origin_addS
+9660:theorem gst_canonical_origin_multiple_dvdS
+9680:theorem gst_canonical_origin_modulusS
+9699:theorem gst_canonical_Q_one_two_eq_455S
+9709:theorem gst_canonical_origin_parity_mod455S
+9729:theorem gst_information_low_coordinatesS
+9742:theorem gst_information_high_coordinatesS
+9755:def gstInformationCarryAtS (S i : Nat) : Nat :=
+9760:theorem gst_information_bottom_top_coordinatesS
+9782:theorem gst_information_word_boundS
+9801:theorem gst_information_gate_endpointS
+9823:theorem four_pow_succ_lt_three_pow_doubleS
+9849:theorem gst_information_bridge_boundS
+9864:theorem gst_information_bridge_nullS
+9879:theorem gst_shared_information_state_exactS
+9915:theorem gst_shared_information_state_forwardS
+9938:theorem gst_shared_information_bottom_coordinatesS
+9951:theorem gst_shared_information_top_coordinateS
+9974:theorem gst_parent_digit_from_informationS
+9999:def GSTSeededBadTraceS (seed R : Nat) : Prop :=
+10004:theorem gst_relative_affine_tail_divS
+10013:theorem gst_relative_affine_emitted_digitS
+10021:theorem gst_canonical_information_regeneratesS
+10064:theorem gst_seeded_bad_trace_regenerates_tailS
+10076:theorem gst_child_seed_after_regenerationS
+10083:theorem gst_parent_seed_after_regenerationS
+10091:theorem gst_null_gate_regenerates_seedS
+10098:theorem gst_plus_gate_regenerates_seedS
+10113:def GSTHardPrefixOneTailS
+10117:def GSTCanonicalBlockS (t : Nat) : Nat := 4^(3^t)
+10121:theorem gst_hard_tail_parent_navigationS
+10136:theorem gst_hard_tail_origin_one_recursionS
+10154:theorem gst_canonical_origin_two_repunitS
+10164:theorem gst_hard_tail_origin_two_recursionS
+10185:theorem gst_hard_tail_origin_one_mod3S
+10199:theorem gst_hard_tail_origin_two_mod3S
+10217:theorem gst_hard_tail_origin_one_div3S
+10236:theorem gst_hard_tail_origin_two_div3S
+10261:theorem gst_bad_hard_tail_origin_one_regeneratesS
+10283:theorem gst_bad_hard_tail_origin_two_regeneratesS
+10308:theorem gst_seed_one_fixed_of_parent_divisorS
+10318:theorem gst_hard_tail_odd_origin_binary_fixedS
+10354:theorem gst_navigation_constant_origin_energyS :
+10360:def gstCanonicalPrefixOffsetS (t : Nat) : Nat := c t / 3
+10363:theorem gst_navigation_constant_unit_prefixS
+10373:theorem gst_canonical_prefix_offset_mod3S
+10387:theorem gst_prefix_one_u_tail_eq_hard_tailS
+10395:theorem gst_residual_null_child_recurrenceS
+10419:theorem gst_residual_null_branch_reductionS
+10484:theorem gst_canonical_block_mod81_oneS
+10496:theorem gst_navigation_constant_four_mod243_stableS
+10530:def gstResidualNullTerminalS (s : Nat) : Nat :=
+10534:theorem gst_residual_null_terminal_mod27S
+10555:theorem gst_residual_null_terminal_happyS
+10582:theorem gst_residual_null_terminal_happy_s1S :
+10588:theorem gst_residual_null_terminal_happy_s2S :
+10594:theorem gst_residual_null_terminal_happy_s3S :
+10601:theorem gst_residual_null_terminal_happy_allS
+10619:theorem gst_residual_null_origin_one_terminal_eqS
+10653:theorem gst_residual_null_origin_one_bad_impossible_allS
+10668:theorem gst_residual_null_bad_forces_deeper_originS
+10694:theorem gst_canonical_block_unit_mod9S
+10710:theorem gst_canonical_block_unit_mod3S
+10726:theorem gst_canonical_Q4_mod9S
+10755:theorem gst_canonical_Q13_mod27S
+10789:theorem gst_canonical_mod27_13_residueS
+10805:theorem gst_residue19_is_null_gate2S
+10838:theorem gst_navigation_constant_four_mod27S
+10855:theorem gst_navigation_prefix_four_next_one_mod27S
+10897:theorem gst_residual_null_second_trit_one_impossibleS
+10941:theorem gst_residual_null_second_trit_zero_or_twoS
+10979:theorem gst_canonical_origin_cut_carryS
+11009:theorem gst_canonical_origin_cut_multiplier_mod3S
+11017:theorem gst_navigation_constant_mod3_allS
+11037:theorem gst_canonical_origin_cut_digitS
+11065:theorem gst_canonical_origin_cut_witnessS
+11096:theorem gst_canonical_bad_forbids_cut_shiftS
+11127:theorem gst_prefix_one_pure_power_axisS
+11138:theorem gst_prefix_one_pure_power_axis_powS
+11152:theorem gst_prefix_one_pure_two_axisS
+11171:theorem gst_canonical_prefix_one_recurrenceS
+11183:theorem gst_canonical_prefix_one_energy_squareS
+11204:theorem gst_prefixed_tail_digitS
+11217:theorem gst_prefixed_tail_carryS
+11236:theorem gst_child_energy_stateS
+11257:theorem gst_parent_forced_prefix_seedS
+11281:theorem gst_parent_energy_stateS
+11315:theorem gst_child_gate_embeds_phase_zero_energyS
+11339:theorem gst_phase_two_energy_boundary_gateS
+11380:theorem gst_three_phase_energy_orbitS
+11403:def gstOmegaPressureEnergyS (t T : Nat) : Nat :=
+11406:def gstOmegaPressureTransferS (t T j : Nat) : Nat :=
+11410:theorem gst_omega_pressure_energy_splitS
+11433:theorem gst_omega_pressure_transfer_le_energyS
+11449:theorem gst_three_pow_succ_gt_pressureS (m : Nat) :
+11461:theorem gst_omega_pressure_two_above_energyS
+11481:theorem gst_omega_pressure_no_unbounded_twoS
+11506:def gstOmegaNaturalTransferS (t T i : Nat) : Nat :=
+11509:theorem gst_omega_natural_transfer_prefixS
+11526:theorem gst_omega_natural_transfer_totalS
+11534:theorem gst_omega_natural_transfer_is_energyS
+11541:theorem gst_handwritten_navigation_omega_budgetS
+11552:theorem gst_handwritten_prefix_one_omega_budgetS
+11562:theorem gst_omega_natural_transfer_pos_of_big2S
+11570:theorem gst_omega_natural_transfer_zero_above_ceilingS
+11581:theorem gst_handwritten_child_gate_packet_and_energyS
+11596:def gstOmegaNaturalFutureS (t T i : Nat) : Nat :=
+11599:def gstOmegaNaturalPastS (t T i : Nat) : Nat :=
+11602:theorem gst_omega_natural_energy_splitS
+11609:theorem gst_omega_natural_future_transferS
+11630:theorem gst_omega_natural_past_transferS
+11645:theorem gst_omega_natural_simultaneous_transferS
+11656:def gstOriginNaturalTritS (n t : Nat) : Nat := n / 3^t % 3
+11658:theorem gst_origin_phase_prefixS
+11675:theorem gst_origin_phase_totalS
+11683:theorem gst_origin_phase_reconstructs_energyS
+11697:def gstOriginRemainingUS (t n : Nat) : Nat := 4^(3^t * n)
+11699:def gstOriginConsumedPhaseS (t n : Nat) : Nat :=
+11702:def gstOriginMultiplierStepS (M t n : Nat) : Nat :=
+11706:theorem gst_origin_simultaneous_mul_divS
+11716:def gstOriginConsumedPrefixUS (t n K : Nat) : Nat :=
+11721:theorem gst_origin_prefix_remaining_U_conservationS
+11743:theorem gst_origin_total_U_absorbedS
+11769:theorem gst_canonical_natural_origin_recurrenceS
+11789:theorem gst_omega_past_is_origin_prefixS
+11800:theorem gst_omega_past_origin_power_fingerprintS
+11856:theorem gst_canonical_information_U_commuting_stepS
+11893:theorem gst_handwritten_two_axis_same_energyS
+11917:theorem gst_retained_offset_u_state_stepS
+11988:theorem gst_retained_offset_origin_strictS
+11994:theorem gst_residual_null_retained_state_shapeS
+12031:inductive GSTSpaceV2S
+12037:def gstSpaceV2S (C : Nat) : GSTSpaceV2S :=
+12041:structure GSTSevenAxisVertexV2S where
+12054:def gstSevenAxisVertexV2S (R N p : Nat) : GSTSevenAxisVertexV2S where
+12066:structure GSTGraphV2OverlayS where
+12076:def GSTParentHappyResidue12S (S r : Nat) : Prop :=
+12084:theorem gst_parent_happy_iff_shared_residue12S
+12104:theorem gst_parent_bad_iff_avoids_shared_residue12S
+12115:theorem gst_parent_bad_at_child_two_residue12S
+12132:theorem gst_phase_micro_output01S
+12140:theorem gst_phase_micro_output12S
+12150:theorem gst_phase_micro_output20S
+12160:theorem gst_phase_micro_output_energyS
+12168:theorem gst_seeded_output_digit_exactS
+12176:theorem gst_seeded_happy_iff_common_twoS
+12199:theorem gst_seeded_bad_iff_no_common_twoS
+12216:def gstLocalRotateS (x : Nat × Nat) : Nat × Nat :=
+12222:theorem gst_local_rotate_fiveS
+12247:def gstPrefixedModulusS (B q : Nat) : Nat := B * 3^q
+12250:theorem gst_prefixed_residue_exactS
+12278:theorem gst_prefixed_residue_stepS
+12288:theorem gst_prefixed_digit_two_iff_residue_jumpS
+12321:theorem gst_prefixed_common_two_iff_double_residue_jumpS
+12336:def GSTDoubleJumpS (B E q : Nat) : Prop :=
+12344:theorem gst_phase0_common_two_iff_double_jumpS
+12359:theorem gst_phase1_common_two_iff_double_jumpS
+12387:theorem gst_pow4_mod3_oneS (m : Nat) : 4^m % 3 = 1 := by
+12393:theorem gst_pow4_exponent_lift_one_digitS
+12415:theorem gst_pow4_exponent_lift_two_digitS
+12432:theorem gst_pow4_exponent_trit_lift_digitS
+12464:def gstStripQuotientS (r M j : Nat) : Nat :=
+12467:def gstStripCarryS (r M j : Nat) : Nat :=
+12471:theorem gst_strip_quotient_succS
+12496:theorem gst_strip_carry_lt_fourS
+12507:theorem gst_strip_quotient_succ_mod4S
+12515:theorem gst_strip_quotient_succ_div4S
+12529:theorem gst_strip_quotient_shift_divS
+12547:theorem gst_strip_carry_is_information_digitS
+12564:theorem gst_shared_information_is_carry_wordS
+12669:def GSTNo22S (X : Nat) : Prop :=
+12673:theorem gst_no22_of_seeded_badS
+12682:theorem gst_no22_div_three_powS
+12695:theorem gst_no22_low_pair_le_sevenS
+12734:theorem gst_no22_nine_power_boundS
+12766:theorem gst_seeded_bad_nine_power_boundS
+12788:def GSTHighBadTraceS (R cut : Nat) : Prop :=
+12793:theorem gst_child_bad_iff_energy_high_badS
+12812:theorem gst_parent_bad_iff_energy_high_badS
+12833:theorem gst_information_descent_iff_high_tail_transferS
+12855:theorem gst_pure_power_strip_input_residueS
+12896:def gstWideCarryS (B R p : Nat) : Nat :=
+12899:def gstWideDigitS (R p : Nat) : Nat :=
+12903:theorem gst_wide_carry_forward_exactS
+12919:theorem gst_wide_quotient_decompositionS
+12939:theorem gst_wide_output_digit_exactS
+12962:theorem gst_strip_conservation_exactS
+12978:theorem gst_power_four_strip_conservationS
+12988:theorem gst_wide_carry_is_carry_wordS
+13005:def gstCellMassV2S (C d : Nat) : Nat := C + 4*d
+13007:def gstCellOutputV2S (C d : Nat) : Nat := (C + 4*d) % 3
+13009:def gstCellNextCarryV2S (C d : Nat) : Nat := (C + 4*d) / 3
+13012:theorem gst_cell_mass_conservationV2S (C d : Nat) :
+13020:theorem gst_cell_survive_iff_massV2S
+13031:theorem gst_cell_create_iff_massV2S
+13042:theorem gst_cell_destroy_iff_massV2S
+13054:theorem gst_parent_cell_mass_from_sharedV2S
+13077:theorem gst_parent_survive_iff_shared_mass_sectorV2S
+13097:theorem gst_local_rotate_mass_mod11V2S
+13110:def GSTBig2MassSpeciesV2S (M : Nat) : Prop :=
+13114:theorem gst_child_happy_has_big2_mass_speciesV2S
+13121:theorem gst_big2_species_rotate_closedV2S
+13135:theorem gst_big2_species_hits_survive_within_fourV2S
+13168:theorem gst_affine_block_step_exactV2S
+13198:theorem gst_shared_information_block_echoV2S
+13243:def gstResidueTowerModulusS (D q : Nat) : Nat := 3*D*3^q
+13246:theorem gst_residue_tower_stepS
+13257:theorem gst_pure_power_residue_tower_exactS
+13269:theorem gst_residue_tower_modulus_canonicalS
+13282:theorem gst_residue_strip_carry_is_exact_power_carryS
+13304:theorem gst_residue_strip_quotient_is_exact_power_wide_carryS
+13315:theorem gst_shared_state_is_pure_power_residue_stripS
+13336:theorem gst_shared_state_is_exact_power_rectangleS
+13367:theorem gst_exact_power_rectangle_is_shared_carrierS
+13384:theorem gst_exact_power_block_channel_echoS
+13419:theorem gst_exact_power_rectangle_conservationS
+13435:theorem gst_pure_power_parent_bad_forbids_residue_sectorS
+13500:theorem gst_seeded_shared_information_equationS
+13519:theorem gst_phase01_shared_informationS
+13535:theorem gst_phase12_shared_informationS
+13557:theorem gst_phase20_shared_informationS
+13579:theorem gst_phase_cycle_offsets_insideS
+13611:theorem gst_seeded_bad_trace_suffixS
+13623:theorem gst_seeded_gate_localizesS
+13648:theorem gst_relative_affine_suffixS
+13656:theorem gst_shared_gate_localizationS
+13686:theorem gst_shared_information_horizontal_coordinateS
+13719:theorem gst_shared_information_left_endpointS
+13760:theorem gst_shared_information_right_endpointS
+13800:def gstOutputDigitS (C d : Nat) : Nat :=
+13809:theorem gst_shared_word_regenerates_exactS
+13835:theorem gst_relative_parent_bad_regeneratesS
+13861:theorem gst_localized_gate_forcing_stepS
+13896:theorem gst_shared_high_regenerates_exactS
+13921:theorem gst_shared_high_remainder_ltS
+13944:theorem gst_shared_two_endpoint_regeneratesS
+13967:theorem gst_coupled_bad_information_regeneratesS
+13994:theorem gst_child_gate_high_realisationS
+14016:def ternaryOriginDigitS (n k : Nat) : Nat :=
+14021:def InfiniteTernarySupportS (n : Nat) : Prop :=
+14026:theorem three_pow_succ_gt_selfS (n : Nat) :
+14037:theorem ternary_origin_eventually_zeroS
+14048:theorem natural_not_infinite_ternary_supportS (n : Nat) :
+14056:theorem finite_origin_contradictionS
+14068:def GSTSeededHappyS (D X j : Nat) : Prop :=
+14074:theorem gst_exists_last_seeded_gate_belowS
+14105:theorem gst_digit_zero_above_self_ceilingS
+14117:theorem gst_no_seeded_gate_above_self_ceilingS
+14127:theorem gst_exists_global_last_seeded_gateS
+14149:theorem gst_suffix_after_last_gate_is_badS
+14191:theorem gst_canonical_two_boundary_trapS
+14266:def gstBinaryBridgeOutputS (a d : Nat) : Nat :=
+14270:def gstBinaryBridgeNextCarryS (a d : Nat) : Nat :=
+14274:def gstBinaryBridgeMassS (a d : Nat) : Nat :=
+14278:def gstBinaryBridgeEventS (a d : Nat) : Nat :=
+14282:theorem gst_binary_bridge_exactS (a d : Nat) :
+14297:theorem gst_binary_bridge_event_seven_balanceS (a d : Nat) :
+14309:theorem gst_binary_bridge_event_six_valuesS
+14326:theorem gst_binary_bridge_event_ne_sixS
+14333:theorem gst_binary_bridge_create_iff_event7S
+14345:theorem gst_binary_bridge_destroy_iff_event5S
+14357:theorem gst_binary_bridge_survive_iff_event8S
+14369:theorem gst_binary_bridge_phase1_hidden_pairS :
+14375:theorem gst_binary_bridge_null_survive_pairS :
+14381:theorem gst_binary_bridge_plus_survive_pairS :
+14388:def gstBinaryBlockOutputS (B C d : Nat) : Nat :=
+14391:def gstBinaryBlockNextCarryS (B C d : Nat) : Nat :=
+14394:def gstBinaryBlockEventS (B C d : Nat) : Nat :=
+14399:theorem gst_binary_block_event_balanceS (B C d : Nat) :
+14415:theorem gst_self_lt_three_powS : ∀ N : Nat, 1 ≤ N → N < 3^N
+14428:theorem gst_navigation_self_horizon_zeroS
+14435:theorem gst_navigation_self_digit_zeroS
+14444:theorem gst_omega_transfer_at_navigation_horizon_zeroS
+14464:def gstSixUniversePrefixS (i : Nat) : Nat :=
+14468:theorem gst_six_universe_prefix_succS (i : Nat) :
+14476:theorem gst_six_universe_prefix_closedS (i : Nat) :
+14488:theorem gst_six_universe_prefix_oneS :
+14493:theorem gst_six_square_boundary_factorS :
+14498:theorem gst_event_factor_thirteen_from_six_sevenS :
+14504:theorem gst_handwritten_kernel_normalizes_at_thirteenS :
+14509:theorem gst_first_binary_quotient_factorizationS :
+14534:def gstMicroRotate6S (m : Nat) : Nat := m / 3 + 2*(m % 3)
+14536:def gstHandwrittenKernelDenomS (m : Nat) : Nat := 6 - m
+14539:theorem gst_micro_rotate6_tableS :
+14549:theorem gst_micro_rotate6_fixed_iffS
+14557:theorem gst_micro_rotate6_nonzero_fixedS
+14566:theorem gst_micro_rotate6_four_cycleS :
+14572:theorem gst_handwritten_kernel_active_denomsS :
+14579:theorem gst_handwritten_kernel_create_destroy_doubleS :
+14585:theorem gst_handwritten_kernel_destroy_create_halfS :
+14591:theorem gst_handwritten_kernel_survive_fixedS :
+14600:theorem gst_handwritten_kernel_cycle_telescopesS :
+14612:def gstMicroHighBitS (C : Nat) : Nat := C / 2
+14613:def gstMicroLowBitS (C : Nat) : Nat := C % 2
+14616:def gstFirstMicroMassS (C d : Nat) : Nat := gstMicroHighBitS C + 2*d
+14619:def gstFirstMicroOutputS (C d : Nat) : Nat := gstFirstMicroMassS C d % 3
+14622:def gstSecondMicroMassS (C d : Nat) : Nat :=
+14626:theorem gst_micro_big2_orientation_tableS :
+14634:theorem gst_phase_one_micro_kernel_factor_twoS :
+14640:theorem gst_phase_two_micro_kernel_factor_halfS :
+14646:theorem gst_plus_survive_micro_kernel_fixedS :
+14665:def gstPhysicalMicroPairS (R p : Nat) : Nat × Nat :=
+14671:theorem gst_carryS_lt_four_allS (R p : Nat) :
+14678:theorem gst_digitS_lt_three_allS (R p : Nat) :
+14689:theorem gst_micro_pair_happy_iffS
+14703:theorem gst_physical_micro_pair_happy_iffS
+14717:theorem gst_physical_bad_forbids_happy_micro_pairsS
+14764:theorem gst_big1_clear_nonzero_bridge_forces_surviveS
+14780:def GSTBig1ClearBridgePathS
+14789:theorem gst_big1_clear_path_nonzero_forces_all_big2S
+14816:theorem gst_big1_clear_path_edges_are_surviveS
+14838:def gstBig1ProjectedPathCodeS
+14845:theorem gst_big1_projected_path_code_eq_six_pow_sub_oneS
+14875:def gstSecondMicroOutputS (C d : Nat) : Nat :=
+14881:theorem gst_two_layer_big2_information_path_tableS :
+14890:theorem gst_big1_projector_two_layer_forces_plus_surviveS
+14911:theorem gst_big1_projector_two_layer_is_physical_gst_plus_gateS
+14925:theorem gst_big1_projector_two_layer_chord_35S
+14938:theorem gst_aligned_36_max_mass_is_same_chord_35S :
+14944:def gstWorldProjectionCoefficientS (K : Nat) : Nat := K - 1
+14946:theorem gst_big1_projected_path_equals_world_projection_coefficientS
+14990:def GSTPhysicalTwoDigitBig1ClearS (R p : Nat) : Prop :=
+14998:theorem gst_second_micro_output_eq_x4_outputS
+15017:theorem gst_physical_two_digit_chord_forces_gst_plusS
+15042:theorem gst_physical_two_digit_chord_event_88S
+15057:theorem gst_physical_two_digit_chord_35S
+15074:theorem gst_happy_big2_two_digit_clear_iff_plusS
+15090:theorem gst_happy_big2_two_digit_not_clear_is_nullS
+15122:theorem gst_happy_big2_right_chord_dichotomyS
+15183:theorem gst_seed_zero_affine_carry_eq_physicalS
+15189:theorem gst_seed_zero_happy_is_physical_big2S
+15197:theorem gst_happy_big2_next_carry_two_or_threeS
+15223:theorem gst_last_child_gate_right_chordS
+15274:theorem gst_last_child_gate_next_seed_iff_clearS
+15323:def GSTCanonicalPhysicalCrossingS
+15330:def GSTCanonicalTwoBoundaryTrapS (A z T : Nat) : Prop :=
+15345:theorem gst_canonical_phase0_energy_shape_surgeryS
+15359:theorem gst_canonical_phase1_energy_shape_surgeryS
+15378:theorem gst_canonical_crossing_failure_traps_surgeryS
+15459:axiom for the GST wave. -/
+15460:def GSTCanonicalPhysicalTrapS
+15484:theorem gst_canonical_trap_is_physical_surgeryS
+15565:def GSTCanonicalLocalRightChordS (T q : Nat) : Prop :=
+15592:def GSTCanonicalCrossingFailureCertificateS
+15605:theorem gst_canonical_crossing_failure_certificate_surgeryS
+15696:theorem gst_prefixed_one_digit_shiftS
+15705:theorem gst_prefixed_one_carry_shiftS
+15715:theorem gst_prefixed_one_happy_iff_seed_oneS
+15727:theorem gst_prefixed_one_not_happy_zeroS
+15741:theorem gst_terminal_seed_one_gate_of_prefixed_oneS
+15792:theorem gst_prefix_one_residual_origin_trit_exactS
+15801:theorem gst_prefix_one_bad_forbids_origin_trit_shift_at_cutS
+15901:theorem gst_prefix_one_bad_good_big2_prefix_forces_origin_nonzeroS
+15941:def GSTCanonicalResidualInfiniteSupportBridgeS : Prop :=
+15952:theorem gst_residual_prefix_one_no_bad_of_infinite_support_bridgeS
+15965:theorem gst_residual_prefix_one_u_bad_contradiction_of_bridgeS
+16005:def GSTScopedTwoDigitBig1ClearS (C d : Nat) : Prop :=
+16012:theorem gst_scoped_two_digit_happy_gate_right_chordS
+16037:theorem gst_scoped_right_chord_is_36_state_35S
+16053:theorem gst_scoped_child_gate_forces_plus_and_postseed_threeS
+16079:theorem gst_scoped_child_gate_right_chord_high_quarterS
+16108:theorem gst_scoped_last_gate_two_boundary_plus_trapS
+16192:def GSTLocalTwoDigitRightChordS (T q : Nat) : Prop :=
+16219:theorem gst_local_two_digit_right_chord_of_gateS
+16228:def GSTCanonicalRightChordTrapS (A z T : Nat) : Prop :=
+16247:axiom is inserted. -/
+16248:theorem gst_canonical_right_chord_trapS
+16320:theorem gst_canonical_right_chord_trap_forgetS
+16331:theorem gst_canonical_right_chord_trap_is_physicalS
+16347:theorem gst_canonical_right_chord_seed_classificationS
+16388:def gstMicroTwoIndicatorS (d : Nat) : Int := if d = 2 then 1 else 0
+16390:def gstMicroEventOutputS (a d : Nat) : Nat := (a + 2*d) % 3
+16392:def gstMicroEventCarryS (a d : Nat) : Nat := (a + 2*d) / 3
+16394:def gstMicroEventSymbolS (a d : Nat) : Nat :=
+16398:def gstMicroBig2ActiveS (a d : Nat) : Prop :=
+16402:def gstMicroBig2FluxS (a d : Nat) : Int :=
+16408:def gstMicroKernelTwiceS (a d : Nat) : Int :=
+16415:theorem gst_micro_event_symbol_tableS :
+16425:theorem gst_micro_event_symbol_ne_sixS
+16435:theorem gst_micro_kernel_twice_active_tableS :
+16445:theorem gst_micro_kernel_resolvent_exactS
+16461:theorem gst_micro_big2_flux_exactS (a d : Nat) :
+16471:theorem gst_micro_big2_flux_telescopesS
+16482:theorem gst_micro_kernel_twice_decomposeS (a d : Nat) :
+16505:def gstBinaryEventWordValueS (R Y : Nat) : Nat := R + 3*Y
+16508:theorem gst_binary_seeded_event_valueS (a R : Nat) :
+16516:theorem gst_binary_two_layer_event_chargeS
+16528:def gstBinarySpaceChargeS (D : Nat) : Nat :=
+16531:theorem gst_binary_space_charge_four_valuesS
+16542:theorem gst_binary_space_charge_ne_twoS
+16550:theorem gst_binary_good_space_charge_endpointsS
+16560:theorem gst_seeded_x4_event_chargeS
+16572:theorem gst_seeded_x4_binary_layers_exactS
+16581:private theorem gst_binary_midpoint_ltS
+16601:theorem gst_shared_x4_binary_factorS
+16681:private theorem gst_last_gate_high_binary_bitS
+16692:theorem gst_shared_x4_binary_factor_last_gate_high_bitS
+16719:theorem gst_bigN_seed3_endpoint_forces_non_one_inline
+16736:theorem gst_prefix_one_bigN_future_zero_inline
+16758:theorem gst_step6_terminal_packet_kernel
+16860:theorem gst_navigation_witness_of_standalone_navigation
+16875:theorem gst_prefix_one_ontological_escape_of_master_inline
+16886:theorem gst_prefix_one_navigation_lift_of_master_inline
+16894:theorem gst_four_power_creation_master_inline
+16904:theorem gst_prefix_one_navigation_lift
+16914:def GSTPowerTwoWave (a : Nat) : Prop :=
+16921:def GSTTwoWaveBadTrace (R : Nat) : Prop :=
+16928:theorem gst_twoWave_badTrace_of_no_navigation
+16937:theorem gst_four_pow_adjacent (a : Nat) (ha : 1 ≤ a) :
+16949:theorem gst_power_two_wave_large
+16963:theorem erdos_ternary_2_even_universal
+17003:theorem erdos_ternary_2_even_universal_omega
+17017:theorem erdos_ternary_2_unconditional_except_shadow (n : Nat) (hn : 9 ≤ n)
+17043:theorem four_power_omega_shadow_wave_of_tail
+17076:theorem four_power_omega_shadow_wave_of_tail2
+17126:theorem four_power_omega_shadow_wave_of_tail3
+17264:theorem four_power_omega_shadow_wave_of_tail4
+17470:theorem four_power_omega_shadow_wave_of_tail5
+17782:theorem four_power_omega_shadow_wave_of_tailE
+18040:theorem four_power_omega_shadow_wave_closed_of_tail5
+18047:theorem four_power_omega_shadow_wave_closed_iff_tail5 :
+18061:theorem four_power_omega_shadow_wave_closed_of_tailE
+18068:theorem four_power_omega_shadow_wave_closed_iff_tailE :
+18085:theorem four_power_omega_shadow_wave_closed_of_tail3
+18096:theorem four_power_omega_shadow_wave_closed_iff_tail3 :
+18109:theorem four_power_omega_shadow_wave_closed_of_tail4
+18116:theorem four_power_omega_shadow_wave_closed_iff_tail4 :
+18142:theorem four_power_omega_shadow_wave_of_tailF
+18222:theorem four_power_omega_shadow_wave_closed_of_tailF
+18230:theorem four_power_omega_shadow_wave_closed_iff_tailF :
+18243:theorem erdos_ternary_2_universal_shadow
+18261:theorem erdos_ternary_2_universal_closed
+18271:theorem erdos_ternary_2_universal_tail
+18282:theorem erdos_ternary_2_universal_tail2
+18292:theorem erdos_ternary_2_universal_tail3
+18302:theorem erdos_ternary_2_universal_tail4
+18312:theorem erdos_ternary_2_universal_tail5
+18324:theorem erdos_ternary_2_universal_tailE
+18344:theorem erdos_ternary_2_universal_of_tailF
+18354:theorem no_two_false_digit_witness (n : Nat) (h : noTernaryTwo n = false) :
+18389:theorem and its terminal content.  The campaign closes here. -/
+18394:theorem omega_shadow_kill_all_of_closed
+18402:theorem erdos_even_conjecture_of_kill_all
+18412:theorem omega_shadow_kill_all_of_even_conjecture
+18425:theorem erdos_even_conjecture_iff_tailF :
+18443:theorem erdos_ternary_2_universal_of_even_conjecture
+18452:theorem erdos_even_conjecture_of_tailF
+18466:theorem infinite_controller_ternary_two_chokehold
+18480:theorem infinite_controller_chokehold_of_universal
+=== FILE GPT56Step6SignClosure.lean lines=108
+-- imports:
+1:import GSTFinalPrefixOneStep6Boundary
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=3
+-- decls:
+19:private def signC (s n : Nat) : Nat → Nat → Nat :=
+22:private def signD (s n : Nat) : Nat → Nat → Nat :=
+26:theorem step6_sign_closure
+=== FILE GST2DMixedEmergence.lean lines=242
+-- imports:
+1:import Mathlib
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=25
+-- decls:
+9:def microOutput (a d : Nat) : Nat := (a + 2*d) % 3
+11:def highBit (C : Nat) : Nat := C / 2
+12:def lowBit (C : Nat) : Nat := C % 2
+14:def midDigit (C d : Nat) : Nat := microOutput (highBit C) d
+16:def finalMicroDigit (C d : Nat) : Nat :=
+20:def outDigit (C d : Nat) : Nat := (C + 4*d) % 3
+23:def nextCarry (C d : Nat) : Nat := (C + 4*d) / 3
+26:def uCharge (C : Nat) : Int :=
+30:def uJump (C d : Nat) : Int :=
+34:def twoI (d : Nat) : Int := if d = 2 then 1 else 0
+37:def microSevenKernel (a d : Nat) : Int :=
+42:def sevenKernel (C d : Nat) : Int :=
+49:def surviveI (C d : Nat) : Int :=
+54:def carryPotential (C : Nat) : Int :=
+59:def infoPotential (d : Nat) : Int :=
+63:def mixedDensity (C d : Nat) : Int :=
+67:theorem finalMicroDigit_eq_outDigit
+79:theorem sevenKernel_micro_telescope
+93:theorem infoPotential_physical_table
+104:theorem uJump_divergence
+127:theorem mixed_cell_emergence
+145:theorem happy_chord_dichotomy
+158:theorem horizontal_diff_telescope (f : Nat → Int) (N : Nat) :
+168:theorem mixed_row_emergence
+201:theorem mixed_rectangle_emergence
+=== FILE GSTBladeWave.lean lines=264
+-- imports:
+1:import Mathlib
+2:import GSTTheActConstruction
+-- set_option:
+51:set_option maxHeartbeats 400000
+-- sorry=0 native_decide=0 axiom=0 decl=12
+-- decls:
+56:theorem digit3_mod_pow (R j : Nat) :
+72:theorem digit3_congr {R₁ R₂ j : Nat}
+83:theorem dust_root_mod243 (m : Nat) :
+105:theorem digit_two_of_dust_root (m : Nat) :
+119:theorem digit_three_of_dust_root (m : Nat) :
+134:theorem digit_four_of_dust_root (m : Nat) :
+148:theorem cube_dvd_three (x k : Nat) (hx : 3^(k+1) ∣ x) :
+164:theorem pow3_tower_dvd (x a n : Nat) (hx : 3^(a+1) ∣ x) :
+184:theorem one_add_pow_dvd (y t k : Nat) (hy : 3^k ∣ y) :
+213:theorem four_pow_three_pow_dvd (a n : Nat) :
+223:theorem wave_mod (a n core t : Nat) :
+252:theorem wave_digit_periodic (a n core t : Nat) :
+=== FILE GSTCanonicalBoundaryRigidity.lean lines=242
+-- imports:
+1:import GSTFinalPurePowerResidueTransplant
+2:import GSTGraphV2PerfectPowerBlockProbe
+3:import GSTGraphV2HandwrittenExponentialLTE
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=14
+-- decls:
+19:theorem mul_mod_reduce_right (a b M : Nat) :
+29:theorem carryWord_eq_stripQuotient
+57:def canonicalPrefixOffsetV2 (s : Nat) : Nat := lteCoeff s / 3
+59:theorem lteCoeff_prefix_one_exact (s : Nat) :
+67:theorem canonical_block_prefix_exact (s : Nat) :
+79:theorem canonical_low_block_lt_cut (s : Nat) :
+89:theorem canonical_four_low_block_div_cut
+110:theorem canonicalEnergy_mod_production_cut (s n : Nat) :
+117:theorem canonical_right_residue_exact
+145:theorem canonical_left_carry_zero
+160:theorem canonical_right_carry_one
+172:theorem canonical_parent_offset_exact
+188:theorem canonical_child_residue_exact
+223:theorem canonical_boundary_packet_exact
+=== FILE GSTCanonicalCarryDynamics.lean lines=31
+-- imports:
+1:import GSTCanonicalTailStateIso
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+11:theorem carry4_lt_four (R p : Nat) : carry4 R p < 4 := by
+18:theorem carry4_forward_exact (R p : Nat) :
+=== FILE GSTCanonicalEnergyControl.lean lines=219
+-- imports:
+1:import GSTHandwrittenBigNSignedKernel
+2:import GSTCanonicalFirstGateControl
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=3
+-- decls:
+24:theorem gpt56_prefix_one_live_bigN_full_energy_packet
+60:theorem gpt56_prefix_one_live_short_bigN_energy_packet
+129:theorem gpt56_prefix_one_live_exact_chord_energy_packet
+=== FILE GSTCanonicalFirstGateControl.lean lines=217
+-- imports:
+1:import GSTHandwrittenChildFirstBig1
+2:import GSTGraphV2InfiniteControlScratch
+3:import GSTGraphV2InfiniteBigNDichotomyScratch
+4:import GSTGraphV2PhysicalSignedKernelTelescopeScratch
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=4
+-- decls:
+22:theorem gpt56_mul_ternary_quotient_split
+42:theorem gpt56_first_navigation_gate_u_control
+94:theorem gpt56_first_navigation_gate_exact_binary_chord
+199:theorem gpt56_first_navigation_gate_short_big1
+=== FILE GSTCanonicalFirstGateStandalone.lean lines=197
+-- imports:
+1:import GSTGraphV2InfiniteControlScratch
+2:import GSTGraphV2InfiniteBigNDichotomyScratch
+3:import GSTGraphV2PhysicalSignedKernelTelescopeScratch
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=3
+-- decls:
+20:theorem gpt56_mul_ternary_quotient_split_standalone
+39:theorem gpt56_first_seedzero_gate_u_control
+86:theorem gpt56_first_seedzero_gate_exact_binary_chord
+=== FILE GSTCanonicalSevenAxisBridge.lean lines=147
+-- imports:
+1:import GSTU2DExactCrossingCharge
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=15
+-- decls:
+12:inductive Space
+18:def spaceOfCarry (C : Nat) : Space :=
+22:def digit3 (R p : Nat) : Nat := R / 3^p % 3
+25:def carry4 (R p : Nat) : Nat := (4 * (R % 3^p)) / 3^p
+29:structure Vertex where
+41:def vertex (E t p : Nat) : Vertex where
+52:theorem carry4_forward_exact (R p : Nat) :
+67:theorem digit3_mul_four_exact (R p : Nat) :
+85:theorem canonical_cell_exact (E t p : Nat) :
+99:theorem vertex_carry_lt_four (E t p : Nat) : (vertex E t p).carry < 4 := by
+106:theorem vertex_digit_lt_three (E t p : Nat) : (vertex E t p).digit < 3 := by
+112:def event (C d : Nat) : Nat := d + 3 * outDigit C d
+116:theorem event_balance_exact (C d : Nat) :
+123:theorem happy_iff_event_eight
+134:theorem canonical_happy_iff_event_eight (E t p : Nat) :
+=== FILE GSTCanonicalTailEscapeAudit.lean lines=13
+-- imports:
+1:import GSTPrefixOneLegacyCorollaries
+-- set_option:
+-- sorry=0 native_decide=0 axiom=0 decl=0
+-- decls:
+=== FILE GSTCanonicalTailLTE.lean lines=70
+-- imports:
+1:import Mathlib
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=4
+-- decls:
+9:def lteCoeff : Nat → Nat
+16:theorem pow4_three_power_lte_exact : ∀ r : Nat,
+44:theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1
+58:theorem pow4_scaled_mod_next (r u : Nat) :
+=== FILE GSTCanonicalTailStateIso.lean lines=116
+-- imports:
+1:import Mathlib
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=13
+-- decls:
+9:def digit3 (N p : Nat) : Nat := (N / 3^p) % 3
+12:def carry4 (N p : Nat) : Nat := (4 * (N % 3^p)) / 3^p
+15:def HappyCell (C d : Nat) : Prop := d = 2 ∧ (C = 0 ∨ C = 3)
+18:def Navigation (N : Nat) : Prop :=
+22:theorem prefix_slice_quotient_exact
+31:theorem prefix_slice_digit_exact
+38:private theorem prefix_mod_exact
+44:private theorem prefix_deep_mod_exact
+58:theorem prefix_slice_carry_seed_zero
+75:theorem prefix_slice_happy_iff
+88:theorem one_prefix_bounds
+97:theorem canonical_tail_state_isomorphism
+107:theorem canonical_tail_happy_iff
+=== FILE GSTClimbInfiniteFamily.lean lines=1151
+-- imports:
+1:import Mathlib
+2:import GSTTheAct
+3:import GSTDiagonalRead
+4:import GSTFourPowerHappyProvider
+5:import GSTCanonicalTailLTE
+6:import GSTCanonicalTailStateIso
+7:import GSTFourPowerDirectAdditionCarry
+-- set_option:
+9:set_option maxRecDepth 1000000
+10:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=62
+-- decls:
+70:theorem pair_law (K v u : Nat) (hv : 1 ≤ v) (hK : K = 3^v * u) :
+96:def wave3_deep_member (K : Nat) : Prop :=
+103:theorem climb_member_of_wave3_deep (K : Nat) (h : wave3_deep_member K) :
+114:theorem member_eighteen : wave3_deep_member 18 :=
+119:theorem climb_witness_eighteen :
+124:theorem pow_ge_self : ∀ k : Nat, k ≤ 3^k := by
+135:theorem wave3_deep_unbounded : ∀ N : Nat, ∃ K : Nat, N ≤ K ∧ wave3_deep_member K := by
+149:theorem prefaced_window_law (v u r j : Nat) (hr : r < 3^v) (hj : j ≤ v) :
+184:theorem prefaced_window_full (v u r j : Nat) (hr : r < 3^v) (hj : j ≤ v) :
+203:theorem prefaced_window_sliced (v u r j : Nat)
+215:theorem every_row_is_read (K p : Nat) (hp : 1 ≤ p) :
+233:theorem digit3_one_of_mod9 (A u : Nat) (hA : A % 9 = 1) :
+243:theorem digit3_one_of_preface (q A u : Nat) (hq : q % 9 = 0) (hA : A % 9 = 1) :
+254:theorem dust_row_two (w : Nat) : digit3 (4^(3*w+1)) 2 = w % 3 := by
+266:theorem dust_row_three (w : Nat) : digit3 (4^(3*w+1)) 3 = (w/3) % 3 := by
+276:theorem dust_row_four_one (u : Nat) : digit3 (4^(9*u+1)) 4 = (u/3) % 3 := by
+286:theorem dust_row_four_four (u : Nat) : digit3 (4^(9*u+4)) 4 = (u/3) % 3 := by
+297:theorem dust_fire_row_two (K : Nat) (hK : K % 9 = 7) :
+307:theorem dust_fire_row_three (K : Nat)
+319:theorem dust_fire_row_four (K : Nat)
+356:theorem no22_of_digit_two (K p : Nat) (h : digit3 (4^K) p = 2) :
+364:theorem no22_of_cascade (K : Nat)
+390:def CantorianPower (K : Nat) : Prop :=
+394:theorem pow4_mod3 (K : Nat) : 4^K % 3 = 1 := by
+405:theorem noTernaryTwo_of_forall_digit (n : Nat)
+428:theorem cantorian_no_two (K : Nat) (h : CantorianPower K) :
+439:theorem the_act_iff_no_cantorian :
+460:theorem hTailF_of_no_cantorian
+466:theorem cantorian_zero : CantorianPower 0 := by
+478:theorem cantorian_one : CantorianPower 1 := by
+495:theorem cantorian_four : CantorianPower 4 := by
+515:theorem not_cantorian_two : ¬ CantorianPower 2 := by
+520:theorem not_cantorian_three : ¬ CantorianPower 3 := by
+525:theorem not_cantorian_five : ¬ CantorianPower 5 := by
+530:theorem not_cantorian_six : ¬ CantorianPower 6 := by
+535:theorem not_cantorian_seven : ¬ CantorianPower 7 := by
+542:theorem cantorian_survivors_below_eight :
+558:theorem the_completed_read_receipt :
+639:theorem omegaCutWord_one (a : Nat) :
+651:theorem digit3_eq_mod_slice (X p : Nat) :
+675:theorem digit3_of_top_third (X p : Nat)
+692:theorem digit3_of_mid_range (X p : Nat)
+705:def NeverFiringTower (core : Nat) : Prop :=
+710:theorem hwin_of_never_firing {core : Nat} (h : NeverFiringTower core) :
+724:theorem hdust_of_never_firing {core : Nat} (h : NeverFiringTower core) :
+752:theorem never_firing_diagonal_all_ones {core : Nat}
+765:theorem mod_slice_up (X j : Nat) :
+780:theorem mul_congr_mod (a b c m : Nat) (h : a % m = b % m) :
+794:theorem add_congr_mod (a b c m : Nat) (h : a % m = b % m) :
+812:theorem never_firing_level5_pin {core : Nat}
+882:theorem pin_of_113 {core : Nat} (h : (113 * core + 7) % 243 = 0) :
+894:theorem pin_of_113' {core : Nat} (h : (113 * core + 1) % 243 = 0) :
+904:theorem lteCoeff_one : GSTCanonicalTailLTE.lteCoeff 1 = 7 := by decide
+907:theorem lteCoeff_four_mod : GSTCanonicalTailLTE.lteCoeff 4 % 243 = 178 := by
+911:theorem four_pow_174_mod : (4:Nat)^174 % 729 = 496 := by decide
+915:theorem four_pow_129_mod : (4:Nat)^129 % 2187 = 1495 := by decide
+922:theorem never_firing_fire_front {core : Nat} (h : NeverFiringTower core)
+929:theorem never_firing_fire_frozen {core : Nat} (h : NeverFiringTower core)
+947:theorem never_firing_fire_deepA {core : Nat} (h : NeverFiringTower core)
+1019:theorem never_firing_fire_deepB {core : Nat} (h : NeverFiringTower core)
+1090:theorem tower_dust_empty (core : Nat) (hfree : ¬ 3 ∣ core) :
+1117:theorem the_tower_dust_is_empty_receipt :
+=== FILE GSTClimbTruthValue.lean lines=190
+-- imports:
+1:import Mathlib
+2:import GSTInfiniteFourPowerNavigation
+3:import GSTTailFProof
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=13
+-- decls:
+57:theorem climb_implies_erdos
+63:theorem no22_four_pow_five : noTernaryTwo (4^5) = false := by
+68:theorem no22_four_pow_six : noTernaryTwo (4^6) = false := by
+73:theorem no22_four_pow_seven : noTernaryTwo (4^7) = false := by
+78:theorem two_pow_two_mul (K : Nat) : 2^(2*K) = 4^K := by
+87:theorem erdos_ternary_full_of_climb
+110:theorem no_happy_row_at_seven :
+127:theorem climb_strictly_stronger_than_digit_two :
+135:theorem climb_witness_eight :
+140:theorem climb_witness_nine :
+145:theorem climb_witness_ten :
+152:theorem the_floor_is_exact :
+164:theorem the_climbs_truth_value :
+=== FILE GSTDiagonalRead.lean lines=459
+-- imports:
+1:import Mathlib
+2:import GSTCanonicalTailLTE
+3:import GSTCanonicalTailStateIso
+4:import GSTTheAct
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=26
+-- decls:
+56:theorem binom_two_term (x u : Nat) :
+69:theorem add_mod_of_dvd (a b m : Nat) (hdvd : m ∣ b) :
+78:theorem div_pow_add (q r p : Nat) :
+87:theorem digit3_mod_congr (R R' p : Nat)
+102:theorem pow_cut_dvd (v j c s : Nat) (hj : j ≤ v) :
+118:theorem diagonal_window_law (v u j : Nat) (hj : j ≤ v) :
+152:theorem window_subsumes_front (u : Nat) :
+161:theorem lteCoeff_succ_mod (v : Nat) :
+174:theorem mod_dvd_modeq (a b m n : Nat) (hmn : m ∣ n) (h : a % n = b % n) :
+181:theorem lteCoeff_stable (v w : Nat) (hw : v ≤ w) :
+205:theorem lteCoeff_mod9 (v : Nat) (hv : 1 ≤ v) :
+215:theorem lteCoeff_mod27 (v : Nat) (hv : 2 ≤ v) :
+225:theorem lteCoeff_mod81 (v : Nat) (hv : 3 ≤ v) :
+239:theorem window_fire_level1 (v : Nat) (hv : 1 ≤ v) (u : Nat) (hu : u % 9 = 1) :
+253:theorem window_fire_level2 (v : Nat) (hv : 2 ≤ v) (u : Nat)
+272:theorem window_fire_level3 (v : Nat) (hv : 3 ≤ v) (u : Nat)
+298:theorem fire_nine_row_four : digit3 (4^9) 4 = 2 := by
+306:theorem fire_108_row_seven : digit3 (4^108) 7 = 2 := by
+313:theorem no22_four_pow_108 : noTernaryTwo (4^108) = false :=
+321:theorem valuation_decomp (K : Nat) :
+344:def WindowCleanDust (K : Nat) : Prop :=
+352:theorem every_exponent_fires (K : Nat) (hK : 8 ≤ K) :
+379:theorem no22_of_not_dust (K : Nat) (hK : 8 ≤ K) (h : ¬ WindowCleanDust K) :
+388:theorem the_act_of_dust_empty
+396:theorem hTailF_of_dust_empty
+409:theorem the_diagonal_read_receipt :
+=== FILE GSTExponentLiftScratch.lean lines=97
+-- imports:
+19:import InformationDescentScratch
+-- set_option:
+21:set_option maxRecDepth 1000000
+22:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=4
+-- decls:
+34:theorem gst_pow4_mod3_oneS (m : Nat) : 4^m % 3 = 1 := by
+40:theorem gst_pow4_exponent_lift_one_digitS
+62:theorem gst_pow4_exponent_lift_two_digitS
+79:theorem gst_pow4_exponent_trit_lift_digitS
+=== FILE GSTFinalPrefixOneDirectU2DCollision.lean lines=223
+-- imports:
+1:import GSTU2DSharpCrossingBlock
+2:import GSTGraphV2InfiniteControllerBridge
+3:import GSTPerfectPowerTailNavigation
+4:import GSTGraphV2HandwrittenOmegaUBlock
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=10
+-- decls:
+20:private def collisionC (s n : Nat) : Nat → Nat → Nat :=
+23:private def collisionD (s n : Nat) : Nat → Nat → Nat :=
+28:def directChild (s n : Nat) : Nat := canonicalTail (s+1) n
+30:theorem residualWidth_pos_of_s_pos
+38:theorem child_navigation_to_left_happy
+75:theorem residual_base_carry_zero
+109:theorem collision_rectangle_exact
+137:theorem canonical_right_bad_forces_weighted_cross_nonpositive
+177:theorem canonical_perfect_power_block_collision_direct
+204:theorem canonical_right_bad_forces_no_child_navigation
+=== FILE GSTFinalPrefixOneStep6Boundary.lean lines=177
+-- imports:
+1:import GSTU2DSharpCrossingBlock
+2:import GSTGraphV2InfiniteControllerBridge
+3:import GSTPerfectPowerTailNavigation
+4:import GSTGraphV2HandwrittenOmegaUBlock
+5:import GSTFinalPrefixOneStep6Infinite
+-- set_option:
+7:set_option maxRecDepth 1000000
+8:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=10
+-- decls:
+22:private def step6C (s n : Nat) : Nat → Nat → Nat :=
+25:private def step6D (s n : Nat) : Nat → Nat → Nat :=
+30:theorem weightedCrossPrefix_eq_sum
+46:theorem canonical_rectangle_boundary_exact
+71:def rightBoundaryGamma (C d : Nat) : Int := crossDensity C d
+75:theorem rightBoundaryGamma_nonpositive_of_not_happy
+82:theorem right_boundary_weighted_sum_nonpositive
+104:theorem canonical_step6_cells
+123:theorem canonical_controller_boundary_identification
+154:theorem canonical_right_bad_forces_weighted_cross_nonpositive
+=== FILE GSTFinalPrefixOneStep6Infinite.lean lines=286
+-- imports:
+1:import GSTGraphV2InfiniteControllerBridge
+2:import GSTPerfectPowerTailNavigation
+3:import GSTGraphV2HandwrittenOmegaUBlock
+4:import GSTU2DSharpCrossingBlock
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=18
+-- decls:
+20:private def infE (s n : Nat) : Nat := residualEnergy s 1 n
+21:private def infN (s : Nat) : Nat := residualWidth s
+22:private def infB (s : Nat) : Nat := s + 2
+25:theorem infinite_base_carry_zero
+59:theorem canonical_infinite_bad_control
+73:theorem canonical_infinite_ledger
+82:theorem canonical_controller_graph_all_depth
+91:theorem canonical_past_future_synchronized_all_depth
+102:theorem cross_mixed_survive_cancel
+116:def controllerDigitPotential (d : Nat) : Int :=
+120:def controllerCarryPotential (C : Nat) : Int :=
+126:theorem cross_mixed_controller_divergence
+140:def reverseMixedCode (C d : Nat → Nat) : Nat → Int
+145:def reverseInfoCode (d : Nat → Nat) : Nat → Int
+150:def reverseControllerCarryCode (C : Nat → Nat) : Nat → Int
+158:theorem reverse_cross_mixed_controller_exact
+202:def weightedMixedPrefix
+213:theorem weighted_cross_mixed_controller_exact
+=== FILE GSTFinalPurePowerResidueTransplant.lean lines=361
+-- imports:
+1:import GSTGraphV2InfiniteControl
+2:import GSTGraphV2HandwrittenExponentialLTE
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=26
+-- decls:
+25:def stripQuotient (r M j : Nat) : Nat :=
+28:def stripCarry (r M j : Nat) : Nat :=
+31:theorem stripQuotient_succ
+55:theorem stripCarry_lt_four
+65:theorem stripQuotient_succ_mod4
+72:theorem stripQuotient_succ_div4
+85:theorem stripQuotient_shift_div
+101:theorem stripCarry_is_information_digit
+112:def wideCarry (B R p : Nat) : Nat :=
+115:def wideDigit (R p : Nat) : Nat :=
+118:theorem wideCarry_forward_exact
+133:theorem wideQuotient_decomposition
+150:theorem wideOutputDigit_exact
+172:theorem stripConservation_exact
+188:theorem pow4_mod3_one (m : Nat) : 4^m % 3 = 1 := by
+192:theorem pow4_exponent_lift_one_digit
+211:theorem pow4_exponent_lift_two_digit
+227:theorem pow4_exponent_trit_lift_digit
+249:def residueTowerModulus (D q : Nat) : Nat := 3*D*3^q
+251:theorem residueTower_step
+260:theorem purePowerStripInputResidue
+290:theorem purePowerResidueTower_exact
+300:theorem residueTowerModulus_canonical
+310:theorem residueStripCarry_is_exact_power_carry
+330:theorem residueStripQuotient_is_exact_power_wideCarry
+339:theorem exactPowerRectangle_conservation
+=== FILE GSTFinalResidualBinaryBoundaryBridge.lean lines=125
+-- imports:
+1:import GSTFinalResidualEarliestGateBridge
+2:import GSTGraphV2ProductionLaws
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=5
+-- decls:
+16:theorem binary_column_even_is_graph_digit
+31:theorem graph_happy_iff_binary_big2_chord
+68:theorem level_one_right_bad_iff_no_binary_6_8
+78:theorem prefixed_binary_column_digit_exact
+95:theorem prefixed_first_big1_transfer_le_three
+=== FILE GSTFinalResidualChildConnector.lean lines=69
+-- imports:
+1:import GSTGraphV2ProductionLaws
+2:import GSTNavigationCore
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=1
+-- decls:
+18:theorem residual_child_witness_to_left_happy
+=== FILE GSTFinalResidualCollision.lean lines=176
+-- imports:
+1:import GSTFinalResidualBinaryBoundaryBridge
+2:import GSTGraphV2ProductionLaws
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+20:theorem physical_binary_path (R p : Nat) :
+37:theorem residual_level_one_origin_one_collision
+=== FILE GSTFinalResidualCompositorProbe.lean lines=415
+-- imports:
+1:import GSTGraphV2ProductionLaws
+2:import GSTU2DSharpCrossingBlock
+3:import GSTGraphV2PerfectPowerBlockProbe
+4:import GSTGraphV2InfiniteControllerBridge
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=9
+-- decls:
+27:theorem uTailEnergy_below_cut_neutral
+102:def transplantedGraphPhaseWindow (E t b K : Nat) : Int :=
+108:theorem transplanted_graph_phase_window_positive_of_happy
+123:theorem transplanted_graph_phase_window_nonpositive_of_bad
+149:theorem transplanted_digit3_add_shift (R b q : Nat) :
+155:theorem transplanted_graph_digit_window_exact (E t b K : Nat) :
+166:theorem transplanted_graph_phase_window_exact (E t b K : Nat) :
+196:theorem transplanted_graph_phase_digit_window_boundary_exact
+228:theorem residual_level_one_origin_one_probe
+=== FILE GSTFinalResidualConnector.lean lines=150
+-- imports:
+1:import ErdosTernary2
+2:import GSTGraphV2ProductionLaws
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+16:theorem residual_child_witness_to_left_happy
+77:theorem residual_bad_trace_to_right_bad
+=== FILE GSTFinalResidualEarliestGateBridge.lean lines=143
+-- imports:
+1:import GSTGraphV2InfiniteControllerBridge
+2:import GSTCanonicalFirstGateStandalone
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+17:theorem graph_exposed_tail_first_seedzero_control
+80:theorem graph_exposed_tail_first_seedzero_chord
+=== FILE GSTFinalResidualInfiniteLedgerProbe.lean lines=182
+-- imports:
+1:import GSTGraphV2ProductionLaws
+2:import GSTGraphV2InfiniteControllerBridge
+3:import GSTFinalResidualEarliestGateBridge
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+19:theorem residual_level_one_origin_one_tail_mod_three
+102:theorem residual_level_one_origin_one_infinite_ledger
+=== FILE GSTFinalResidualOntologicalClosure.lean lines=303
+-- imports:
+1:import GSTGraphV2ProductionLaws
+2:import GSTU2DSharpCrossingBlock
+3:import GSTGraphV2PerfectPowerBlockProbe
+4:import GSTGraphV2InfiniteControllerBridge
+5:import GSTGraphV2PhysicalSignedKernelTelescopeScratch
+6:import GSTCanonicalFirstGateStandalone
+-- set_option:
+8:set_option maxRecDepth 1000000
+9:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=3
+-- decls:
+27:theorem weightedRectanglePrefix83_eq_sum
+39:theorem weightedCrossPrefix_eq_sum
+55:theorem residual_level_one_origin_one_ontological
+=== FILE GSTFourPowerAffineBadState.lean lines=133
+-- imports:
+1:import GSTFourPowerDirectExistence
+2:import GSTFourPowerAffineExponentPeel
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=7
+-- decls:
+15:def PairCommonTwo (x y : Nat) : Prop :=
+19:theorem commonTwo_iff_affineCommonTwo (K : Nat) :
+24:theorem noCommonTwo_iff_noAffineCommonTwo (K : Nat) :
+30:theorem affineCommonTwo_three_mul_iff (q : Nat) :
+57:theorem affineCommonTwo_three_mul_add_one_iff (q : Nat) :
+84:theorem peel_zero_next_eq_state3 (q : Nat) :
+91:theorem affineCommonTwo_three_mul_add_two_iff (q : Nat) :
+=== FILE GSTFourPowerAffineChannelAutomaton.lean lines=211
+-- imports:
+1:import GSTFourPowerAffineBadState
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=19
+-- decls:
+12:def lowDigit (x : Nat) : Nat := x % 3
+15:def tail3 (x : Nat) : Nat := x / 3
+18:def channelOut (c a : Nat) : Nat := (4*a + c) % 3
+21:def channelNext (c a : Nat) : Nat := (4*a + c) / 3
+24:def lowSuccess (c x : Nat) : Prop :=
+28:def BadChannel (c x : Nat) : Prop :=
+31:lemma lowDigit_lt_three (x : Nat) : lowDigit x < 3 := by
+35:theorem split_three (x : Nat) :
+42:theorem split_channel (c x : Nat) :
+61:theorem digit3_succ_tail (x j : Nat) :
+76:theorem digit3_succ_channel (c x j : Nat) :
+99:@[simp] theorem digit3_zero_source (x : Nat) :
+104:@[simp] theorem digit3_zero_channel (c x : Nat) :
+111:theorem pairCommonTwo_channel_iff (c x : Nat) :
+149:theorem badChannel_iff (c x : Nat) :
+158:theorem badChannel_zero_iff (x : Nat) :
+168:theorem badChannel_one_iff (x : Nat) :
+179:theorem badChannel_two_iff (x : Nat) :
+190:theorem badChannel_three_iff (x : Nat) :
+=== FILE GSTFourPowerAffineClassifierBridge.lean lines=93
+-- imports:
+1:import GSTFourPowerAffineChannelAutomaton
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=8
+-- decls:
+15:theorem affineOrbit_mod_three (K : Nat) :
+25:theorem commonTwo_iff_channel_one (K : Nat) :
+35:theorem noCommonTwo_iff_badChannel_one (K : Nat) :
+42:theorem lowDigit_affineOrbit (K : Nat) :
+49:theorem noCommonTwo_low_trit_branch (K : Nat) :
+58:theorem noCommonTwo_mod_three_zero
+67:theorem noCommonTwo_mod_three_one
+77:theorem noCommonTwo_mod_three_two
+=== FILE GSTFourPowerAffineExponentPeel.lean lines=120
+-- imports:
+1:import GSTFourPowerAffineOrbit
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=15
+-- decls:
+12:def peel0 (x : Nat) : Nat := x + 3*x^2 + 3*x^3
+15:def peel1 (x : Nat) : Nat := 4*x + 12*x^2 + 12*x^3
+18:def peel2 (x : Nat) : Nat := 1 + 16*x + 48*x^2 + 48*x^3
+21:theorem affineOrbit_three_mul (q : Nat) :
+37:theorem affineOrbit_three_mul_add_one (q : Nat) :
+45:theorem affineOrbit_three_mul_add_two (q : Nat) :
+54:theorem digit_peel_zero (q j : Nat) :
+65:theorem digit_peel_one (q j : Nat) :
+76:theorem digit_peel_two (q j : Nat) :
+86:theorem affineOrbit_low_trit_zero (q : Nat) :
+92:theorem affineOrbit_low_trit_one (q : Nat) :
+98:theorem affineOrbit_low_trit_two (q : Nat) :
+104:theorem peel1_eq_four_peel0 (x : Nat) : peel1 x = 4 * peel0 x := by
+109:theorem peel2_eq_four_peel1_add_one (x : Nat) :
+115:theorem peel0_affine_succ (x : Nat) :
+=== FILE GSTFourPowerAffineOrbit.lean lines=74
+-- imports:
+1:import GSTFourPowerDirectResidue
+2:import GSTCanonicalTailStateIso
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=8
+-- decls:
+12:def affineOrbit : Nat → Nat
+16:@[simp] theorem affineOrbit_zero : affineOrbit 0 = 0 := rfl
+18:@[simp] theorem affineOrbit_succ (K : Nat) :
+22:theorem four_pow_eq_one_plus_three_affineOrbit (K : Nat) :
+32:theorem four_pow_digit_affine_shift (K q : Nat) :
+41:def AffineCommonTwo (K : Nat) : Prop :=
+47:theorem power_common_two_iff_affine (K : Nat) :
+70:theorem affineOrbit_forward (K : Nat) :
+=== FILE GSTFourPowerAffinePeelClassifier.lean lines=112
+-- imports:
+1:import GSTFourPowerAffineClassifierBridge
+2:import GSTFourPowerAffineExponentPeel
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=12
+-- decls:
+17:theorem tail3_affineOrbit_three_mul (q : Nat) :
+24:theorem tail3_affineOrbit_three_mul_add_one (q : Nat) :
+31:theorem tail3_affineOrbit_three_mul_add_two (q : Nat) :
+38:theorem noCommonTwo_three_mul_iff (q : Nat) :
+45:theorem noCommonTwo_three_mul_add_one_iff (q : Nat) :
+54:theorem noCommonTwo_three_mul_add_two_iff (q : Nat) :
+63:theorem peel0_mod_three (x : Nat) : peel0 x % 3 = x % 3 := by
+67:theorem peel1_mod_three (x : Nat) : peel1 x % 3 = x % 3 := by
+72:theorem peel2_mod_three (x : Nat) : peel2 x % 3 = (x + 1) % 3 := by
+78:theorem lowDigit_peel0_affineOrbit (q : Nat) :
+84:theorem lowDigit_peel1_affineOrbit (q : Nat) :
+90:theorem lowDigit_peel2_affineOrbit (q : Nat) :
+=== FILE GSTFourPowerAffinePrefixIsometry.lean lines=113
+-- imports:
+1:import GSTFourPowerExactExponentPeriod
+2:import GSTFourPowerAffineOrbit
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=5
+-- decls:
+12:private theorem three_pow_succ_gt_one (p : Nat) : 1 < 3^(p+1) := by
+19:theorem pow4_modeq_iff_exponent_modeq (p a b : Nat) :
+64:theorem pow4_residue_eq_iff_exponent_residue_eq (p a b : Nat) :
+73:theorem affineOrbit_modeq_iff_exponent_modeq (p a b : Nat) :
+99:theorem affineOrbit_residue_eq_iff_exponent_residue_eq (p a b : Nat) :
+=== FILE GSTFourPowerAffineRenormalizedOrbit.lean lines=74
+-- imports:
+1:import GSTFourPowerAffinePeelClassifier
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=9
+-- decls:
+16:def renormOrbit (q : Nat) : Nat := peel0 (affineOrbit q)
+19:theorem affineOrbit_three_mul_eq_three_renorm (q : Nat) :
+24:theorem peel1_eq_four_renorm (q : Nat) :
+29:theorem peel2_eq_sixteen_renorm_add_one (q : Nat) :
+36:theorem renormOrbit_succ (q : Nat) :
+44:theorem noCommonTwo_three_mul_renorm_iff (q : Nat) :
+49:theorem noCommonTwo_three_mul_add_one_renorm_iff (q : Nat) :
+54:theorem noCommonTwo_three_mul_add_two_renorm_iff (q : Nat) :
+61:theorem renorm_chain_closes (q : Nat) :
+=== FILE GSTFourPowerAffineTwoTritClassifier.lean lines=74
+-- imports:
+1:import GSTFourPowerAffinePeelClassifier
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=5
+-- decls:
+18:theorem noCommonTwo_three_mul_second_iff (q : Nat) :
+27:theorem noCommonTwo_three_mul_add_one_second_iff (q : Nat) :
+37:theorem noCommonTwo_three_mul_add_two_second_iff (q : Nat) :
+46:theorem commonTwo_three_mul_of_q_mod_three_two
+54:theorem commonTwo_three_mul_add_two_of_q_mod_three_one
+=== FILE GSTFourPowerDirectAdditionCarry.lean lines=194
+-- imports:
+1:import GSTFourPowerDirectResidue
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=16
+-- decls:
+11:def directCarry4 (R p : Nat) : Nat :=
+16:def binaryCarry (R p : Nat) : Nat :=
+20:theorem digit3_lt_three (R p : Nat) : digit3 R p < 3 := by
+25:theorem directCarry4_lt_four (R p : Nat) : directCarry4 R p < 4 := by
+33:theorem directCarry4_forward_exact_all (R p : Nat) :
+48:theorem carry_step_between_digit_and_succ
+55:theorem directCarry4_eq_prev_digit_add_binary
+69:theorem binaryCarry_lt_two
+82:theorem four_mul_div_decomposition (R p : Nat) :
+97:theorem digit3_four_mul (R p : Nat) :
+104:theorem digit3_four_mul_binary
+114:theorem two_shift_eq_two_iff_forbidden_edges
+122:theorem common_two_row_iff_forbidden_edges
+147:theorem binary_step_arithmetic
+154:theorem binaryCarry_forward_exact
+169:theorem pow4_binary_initial_state (K : Nat) :
+=== FILE GSTFourPowerDirectChat2Application.lean lines=209
+-- imports:
+1:import GSTFourPowerAffineTwoTritClassifier
+2:import GSTFourPowerDirectFailedRelocationState
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=13
+-- decls:
+27:theorem chat2_commonTwo_iff_affine_channel_one (K : Nat) :
+33:theorem chat2_noCommonTwo_iff_bad_channel_one (K : Nat) :
+39:theorem chat2_first_trit_counterexample_split (K : Nat) :
+48:theorem chat2_commonTwo_of_mod9_six (K : Nat) (hK : K % 9 = 6) :
+66:theorem chat2_commonTwo_of_mod9_five (K : Nat) (hK : K % 9 = 5) :
+83:theorem chat2_commonTwo_of_mod9_five_or_six
+93:theorem chat2_counterexample_obstruction_bundle
+112:theorem chat2_bad_affine_channel_one_obstruction_bundle
+126:theorem chat2_no_bad_affine_channel_one_of_mod9_five_or_six
+136:theorem chat2_failed_relocation_exposes_physical_state
+151:theorem chat2_fourPowerDirectExistence_from_no_counterexample
+160:theorem chat2_fourPowerDirectExistence_iff_no_bad_affine_channel_one :
+174:theorem chat2_noCounterexampleClosure_iff_no_bad_affine_channel_one :
+=== FILE GSTFourPowerDirectCreationMaster.lean lines=60
+-- imports:
+1:import GSTFourPowerOntologicalAdapter
+2:import GSTFourPowerDirectExistence
+3:import GSTFourPowerDirectAdditionCarry
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+20:theorem commonTwo_to_creation_certificate
+50:theorem directExistence_to_creation_master
+=== FILE GSTFourPowerDirectExistence.lean lines=150
+-- imports:
+1:import GSTFourPowerDirectResidue
+2:import GSTFourPowerDirectResidue27
+3:import GSTFourPowerDirectResidue81
+4:import GSTFourPowerExponentTritObstruction
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=13
+-- decls:
+19:def CommonTwo (K : Nat) : Prop :=
+26:def FourPowerDirectExistence : Prop :=
+31:theorem commonTwo_has_source_two
+39:theorem commonTwo_has_target_two
+47:theorem commonTwo_of_mod9_five_or_six
+55:theorem noCommonTwo_excludes_mod9_five_six
+62:theorem commonTwo_of_mod27_row_three
+71:theorem noCommonTwo_excludes_mod27_row_three
+77:theorem commonTwo_of_mod81_row_four
+84:theorem noCommonTwo_excludes_mod81_row_four
+95:theorem noCommonTwo_exponent_trit_law
+106:theorem noCommonTwo_all_exponent_trit_laws
+119:theorem directExistence_implies_source_two
+=== FILE GSTFourPowerDirectExistenceFromHappy.lean lines=170
+-- imports:
+1:import GSTFourPowerDirectExistence
+2:import GSTFourPowerExactExponentPeriod
+3:import GSTFourPowerDirectAdditionCarry
+4:import GSTFourPowerDirectNo22
+5:import GSTFourPowerNo22Magnitude
+6:import GSTFourPowerAffinePeelClassifier
+7:import GSTFourPowerDirectFailedRelocationState
+8:import GSTFourPowerDirectHappyBridge
+9:import GSTFourPowerDirectCreationMaster
+10:import GSTInfiniteFourPowerNavigation
+-- set_option:
+12:set_option maxRecDepth 1000000
+13:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=6
+-- decls:
+34:structure DirectBadDossier (K : Nat) : Prop where
+64:theorem noCommonTwo_builds_direct_bad_dossier
+96:theorem happy_row_to_commonTwo
+127:theorem fourPowerDirectExistence_closed
+143:theorem creation_certificate_inline_direct
+153:theorem fourPowerCreationMaster_direct
+=== FILE GSTFourPowerDirectExistenceNoAxiom.lean lines=92
+-- imports:
+1:import GSTFourPowerDirectExistence
+2:import GSTFourPowerDirectAdditionCarry
+3:import GSTCanonicalTailStateIso
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 20000000
+-- sorry=1 native_decide=0 axiom=0 decl=4
+-- decls:
+33:theorem happyCell_to_commonTwo
+57:theorem commonTwo_five : CommonTwo 5 := by
+62:theorem commonTwo_six : CommonTwo 6 := by
+69:theorem fourPowerDirectExistence_from_physical_happy_ge_three
+=== FILE GSTFourPowerDirectExistenceProviderPipeline.lean lines=231
+-- imports:
+1:import GSTFourPowerDirectExistenceNoAxiom
+2:import GSTFourPowerDirectCreationMaster
+3:import GSTFourPowerOntologicalAdapter
+4:import GSTFourPowerDirectChat2Application
+5:import GSTFourPowerHappyProvider
+-- set_option:
+7:set_option maxRecDepth 1000000
+8:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=19
+-- decls:
+43:def FourPowerHappyGeThreeProvider : Prop :=
+53:def FourPowerCommonTwoGeThreeProvider : Prop :=
+60:def FourPowerDirectNoCounterexampleClosure : Prop :=
+65:def FourPowerDirectNoBadAffineChannelOne : Prop :=
+70:theorem fourPowerHappyGeThreeProvider_from_commonTwoGeThree
+80:theorem fourPowerDirectExistence_noAxiom_from_provider
+87:theorem fourPowerDirectExistence_noAxiom_from_commonTwoGeThree
+96:theorem fourPowerDirectExistence_noAxiom_from_chat2_closure
+102:theorem fourPowerDirectExistence_noAxiom_from_no_bad_affine_channel_one
+109:theorem chat2_counterexample_closure_iff_no_bad_affine_channel_one :
+116:theorem chat2_counterexample_obstruction_from_pipeline
+130:theorem fourPowerCreationMaster_noAxiom_from_provider
+139:theorem fourPowerCreationMaster_noAxiom_from_commonTwoGeThree
+147:theorem fourPowerCreationMaster_noAxiom_from_chat2_closure
+155:theorem fourPowerCreationMaster_noAxiom_from_no_bad_affine_channel_one
+163:theorem fourPowerCreationCertificate_noAxiom_from_provider
+172:theorem fourPowerCreationCertificate_noAxiom_from_commonTwoGeThree
+180:theorem fourPowerCreationCertificate_noAxiom_from_chat2_closure
+189:theorem fourPowerCreationCertificate_noAxiom_from_no_bad_affine_channel_one
+=== FILE GSTFourPowerDirectFailedRelocationState.lean lines=214
+-- imports:
+1:import GSTFourPowerDirectExistence
+2:import GSTFourPowerDirectNo22
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=7
+-- decls:
+25:theorem failed_relocation_forces_post_witness_state
+59:theorem failed_relocation_forces_equal_non_two_row
+92:theorem commonTwo_failed_relocation_has_carry_three_row
+107:theorem commonTwo_failed_relocation_has_equal_non_two_row
+122:theorem carry_three_non_two_state_forces_next_binary_one
+142:theorem carry_three_non_two_state_next_carry
+163:theorem commonTwo_failed_relocation_two_step_physical_state
+=== FILE GSTFourPowerDirectHappyBridge.lean lines=156
+-- imports:
+1:import GSTFourPowerDirectExistence
+2:import GSTFourPowerDirectAdditionCarry
+3:import GSTCanonicalTailStateIso
+4:import GSTFourPowerAffineTwoTritClassifier
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=8
+-- decls:
+20:theorem commonTwo_to_physical_happy_row
+45:theorem affine_zero_two_to_physical_happy
+56:theorem affine_two_one_to_physical_happy
+68:theorem affine_zero_two_forces_relocated_physical_happy
+80:theorem affine_two_one_forces_relocated_physical_happy
+92:theorem directExistence_to_physical_happy_forcing
+108:theorem directExistence_forces_relocated_physical_happy
+126:theorem four_power_happy_propagates
+=== FILE GSTFourPowerDirectNo22.lean lines=109
+-- imports:
+1:import GSTFourPowerDirectAdditionCarry
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=5
+-- decls:
+13:theorem next_binary_zero_after_two_iff
+21:theorem source_two_forces_next_binary_one_of_no_common
+50:theorem no_common_forbids_source_22
+68:theorem no_common_pow4_forbids_positive_22
+86:theorem no_common_pow4_forbids_all_22
+=== FILE GSTFourPowerDirectResidue.lean lines=285
+-- imports:
+1:import Mathlib
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=14
+-- decls:
+9:def digit3 (R p : Nat) : Nat := R / 3^p % 3
+14:def lteCoeff : Nat → Nat
+21:theorem pow4_three_power_lte_exact : ∀ r : Nat,
+50:theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1
+64:theorem pow4_scaled_mod_next (r u : Nat) :
+77:theorem digit3_eq_of_mod_next
+106:theorem pow4_digit_period
+115:theorem pow4_mod3_one (m : Nat) : 4^m % 3 = 1 := by
+120:theorem pow4_exponent_lift_one_digit
+139:theorem pow4_exponent_lift_two_digit
+156:theorem pow4_exponent_trit_lift_digit
+177:theorem row_two_overlap_of_mod9_five_or_six
+215:theorem row_two_overlap_iff_mod9_five_or_six
+251:theorem no_common_two_forbids_mod9_five_six
+=== FILE GSTFourPowerDirectResidue27.lean lines=120
+-- imports:
+1:import GSTFourPowerDirectResidue
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+14:theorem row_three_overlap_of_mod27_classes
+90:theorem no_common_two_forbids_mod27_classes
+=== FILE GSTFourPowerDirectResidue81.lean lines=84
+-- imports:
+1:import GSTFourPowerDirectResidue
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=4
+-- decls:
+13:def RowFourClass (r : Nat) : Prop :=
+19:theorem row_four_overlap_of_mod81_residue
+45:theorem row_four_overlap_of_mod81_classes
+66:theorem no_common_two_forbids_mod81_classes
+=== FILE GSTFourPowerDirectTransplantProbe.lean lines=66
+-- imports:
+1:import GSTFourPowerDirectExistenceNoAxiom
+2:import GSTFourPowerDirectCreationMaster
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=4
+-- decls:
+26:abbrev HappyGeThreeProvider : Prop :=
+33:theorem directExistence_from_isolated_noaxiom
+43:theorem creationMaster_from_isolated_noaxiom
+52:theorem creationCertificate_from_isolated_noaxiom
+=== FILE GSTFourPowerExactExponentPeriod.lean lines=88
+-- imports:
+1:import GSTFourPowerDirectResidue
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+10:private theorem three_pow_succ_gt_one (p : Nat) : 1 < 3^(p+1) := by
+17:theorem pow4_mod_one_iff_three_pow_dvd : ∀ p n : Nat,
+=== FILE GSTFourPowerExponentTritObstruction.lean lines=213
+-- imports:
+1:import GSTFourPowerDirectResidue
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=10
+-- decls:
+11:def exponentPrefix (K p : Nat) : Nat := K % 3^p
+14:def exponentTrit (K p : Nat) : Nat := K / 3^p % 3
+18:theorem exponent_prefix_trit_decomposition (K p : Nat) :
+38:theorem pow4_shared_trit_pair
+70:theorem pow4_pair_from_exponent_trit (K p : Nat) :
+101:theorem shifted_pair_eq_two_iff
+111:theorem row_common_two_iff_prefix_killing_trit (K p : Nat) :
+134:theorem pow4_digit_from_exponent_trit (K p : Nat) :
+143:theorem equal_prefix_pair_has_killing_trit
+180:theorem no_common_two_exponent_trit_obstruction
+=== FILE GSTFourPowerHappyProvider.lean lines=238
+-- imports:
+1:import GSTFourPowerDirectExistence
+2:import GSTFourPowerDirectHappyBridge
+3:import GSTFourPowerDirectResidue
+4:import GSTFourPowerDirectResidue27
+5:import GSTFourPowerDirectResidue81
+6:import GSTFourPowerExponentTritObstruction
+7:import GSTFourPowerAffineTwoTritClassifier
+8:import GSTFourPowerAffinePeelClassifier
+9:import GSTFourPowerDirectFailedRelocationState
+10:import GSTFourPowerDirectChat2Application
+-- set_option:
+12:set_option maxRecDepth 1000000
+13:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=15
+-- decls:
+21:def CommonTwoGeThree (K : Nat) : Prop :=
+29:def PrefixHitGeThree (K : Nat) : Prop :=
+42:theorem commonTwoAt_ge_three_to_physical_happy
+79:theorem commonTwoGeThree_to_physical_happy_ge_three
+89:theorem row_three_commonTwoGeThree_of_mod27_classes
+97:theorem row_four_commonTwoGeThree_of_mod81_classes
+105:theorem commonTwoGeThree_of_prefix_killing_trit
+123:theorem commonTwoGeThree_of_prefixHitGeThree
+132:theorem no_commonTwoGeThree_exponent_trit_obstruction
+147:theorem happy_ge_three_of_mod27_row_three
+158:theorem happy_ge_three_of_mod81_row_four
+168:theorem happy_ge_three_of_prefixHitGeThree
+180:theorem four_power_happy_ge_three_from_commonTwoGeThree
+192:theorem four_power_happy_ge_three_from_prefixHitGeThree
+203:def FourPowerHappyGeThreeFromMonolith : Prop :=
+=== FILE GSTFourPowerMultiscaleRenormalization.lean lines=107
+-- imports:
+1:import GSTFourPowerDirectResidue
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=8
+-- decls:
+15:def scaleOrbit (m : Nat) : Nat → Nat
+20:theorem scaleOrbit_exact (m : Nat) : ∀ q : Nat,
+40:theorem scaleOrbit_mod_three (m : Nat) : ∀ q : Nat,
+51:theorem scaleOrbit_three_mul (m q : Nat) :
+77:theorem scaleOrbit_zero_succ (q : Nat) :
+83:theorem scaleOrbit_one_succ (q : Nat) :
+88:theorem scaleOrbit_one_point (m : Nat) :
+94:theorem coarse_power_factorization (m q : Nat) :
+=== FILE GSTFourPowerNo22Magnitude.lean lines=108
+-- imports:
+1:import GSTFourPowerDirectResidue
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=5
+-- decls:
+11:def No22Ternary (X : Nat) : Prop :=
+16:theorem digit3_div_three_pow_shift (X q j : Nat) :
+21:theorem no22_div_three_pow
+34:theorem no22_low_pair_le_seven
+66:theorem no22_nine_power_bound
+=== FILE GSTFourPowerOntologicalAdapter.lean lines=58
+-- imports:
+1:import GSTCanonicalCarryDynamics
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=4
+-- decls:
+12:def CreationCertificate (R : Nat) : Prop :=
+20:def FourPowerCreationMaster : Prop :=
+25:theorem creation_certificate_to_navigation
+52:theorem gst_four_power_ontological_navigation_of_master
+=== FILE GSTFourPowerThirdWave.lean lines=221
+-- imports:
+1:import GSTFourPowerDirectExistence
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=12
+-- decls:
+59:def prefixBand (K p : Nat) : Prop :=
+63:def thirdWaveRow (K p : Nat) : Prop :=
+67:def thirdWave (K : Nat) : Prop :=
+74:theorem digit3_four_mul_of_lt (R p : Nat)
+88:theorem digit3_four_mul_of_ge (R p : Nat)
+107:theorem digit3_four_mul_of_mid1 (R p : Nat)
+126:theorem digit3_four_mul_of_mid2 (R p : Nat)
+151:theorem row_pair_iff_band (K p : Nat) :
+187:theorem thirdWave_iff_commonTwo (K : Nat) :
+196:theorem fourPowerDirectExistence_iff_thirdWave :
+205:theorem thirdWave_of_mod9_five_or_six (K : Nat)
+211:theorem thirdWave_of_mod27_row_three (K : Nat)
+=== FILE GSTFourPowerThirdWaveMultiscaleBridge.lean lines=342
+-- imports:
+1:import GSTFourPowerMultiscaleRenormalization
+2:import GSTFourPowerAffineRenormalizedOrbit
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 100000000
+-- sorry=0 native_decide=0 axiom=0 decl=16
+-- decls:
+17:theorem scaleOrbit_zero_eq_affineOrbit (q : Nat) :
+26:theorem scaleOrbit_one_eq_renormOrbit (q : Nat) :
+37:theorem affineOrbit_three_mul_multiscale (q : Nat) :
+43:theorem affineOrbit_three_mul_add_one_multiscale (q : Nat) :
+50:theorem affineOrbit_three_mul_add_two_multiscale (q : Nat) :
+57:theorem tail3_affineOrbit_three_mul_multiscale (q : Nat) :
+64:theorem tail3_affineOrbit_three_mul_add_one_multiscale (q : Nat) :
+72:theorem tail3_affineOrbit_three_mul_add_two_multiscale (q : Nat) :
+79:theorem noCommonTwo_three_mul_scale_iff (q : Nat) :
+85:theorem noCommonTwo_three_mul_add_one_scale_iff (q : Nat) :
+91:theorem noCommonTwo_three_mul_add_two_scale_iff (q : Nat) :
+97:def ThirdWaveNoCommonDescent : Prop :=
+103:def MultiscaleBranchBadDescent : Prop :=
+116:theorem thirdWaveNoCommonDescent_iff_multiscale :
+177:theorem cubic_reference_transport
+303:theorem cubic_cone_commonTwo
+=== FILE GSTFourPowerThirdWaveMultiscaleClosure.lean lines=107
+-- imports:
+1:import GSTFourPowerThirdWaveMultiscaleBridge
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 100000000
+-- sorry=0 native_decide=0 axiom=0 decl=14
+-- decls:
+12:private theorem commonTwo_5 : CommonTwo 5 := by
+15:private theorem commonTwo_6 : CommonTwo 6 := by
+18:private theorem commonTwo_8 : CommonTwo 8 := by
+21:private theorem commonTwo_9 : CommonTwo 9 := by
+24:private theorem commonTwo_10 : CommonTwo 10 := by
+27:private theorem commonTwo_11 : CommonTwo 11 := by
+30:private theorem commonTwo_12 : CommonTwo 12 := by
+33:private theorem commonTwo_13 : CommonTwo 13 := by
+36:private theorem commonTwo_14 : CommonTwo 14 := by
+39:private theorem commonTwo_21 : CommonTwo 21 := by
+42:private theorem commonTwo_22 : CommonTwo 22 := by
+45:private theorem commonTwo_23 : CommonTwo 23 := by
+48:private theorem commonTwo_small
+67:theorem fourPowerDirectExistence_of_thirdWaveNoCommonDescent
+=== FILE GSTGhostRayExclusion.lean lines=263
+-- imports:
+1:import Mathlib
+2:import GSTTowerFire
+3:import GSTDiagonalRead
+4:import GSTTheAct
+5:import GSTClimbInfiniteFamily
+-- set_option:
+7:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=10
+-- decls:
+46:def GhostRay (u : Nat) : Prop :=
+56:theorem c_eq_lteCoeff (n : Nat) :
+67:theorem c_stable (v w : Nat) (hw : v ≤ w) :
+83:theorem ghost_residue_shape (u : Nat) (hg : GhostRay u) :
+143:theorem ghost_congruence (u : Nat) (hg : GhostRay u) (k : Nat) (hk : 3 ≤ k) :
+157:theorem ghost_tower_lock (u : Nat) (hg : GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+182:theorem ghost_witness (u : Nat) (hg : GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+196:theorem ghost_convergence (u : Nat) (hg : GhostRay u) :
+210:theorem ghost_head_unit (u : Nat) (h3 : ¬ 3 ∣ u) :
+230:theorem exists_three_free_decomp :
+=== FILE GSTGraphV2BlockScratch.lean lines=91
+-- imports:
+17:import GSTGraphV2FluxScratch
+-- set_option:
+19:set_option maxRecDepth 1000000
+20:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+30:theorem gst_affine_block_step_exactV2S
+60:theorem gst_shared_information_block_echoV2S
+=== FILE GSTGraphV2CanonicalDescentOntology.lean lines=245
+-- imports:
+1:import GSTGraphV2DescentOntology
+2:import GSTPrefixOneSeedCore
+3:import GSTGraphV2PerfectPowerBlockProbe
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=12
+-- decls:
+23:theorem canonicalEnergy_cut_decomposition (s n : Nat) :
+32:theorem canonical_right_energy_cut_decomposition (s n : Nat) :
+51:theorem canonical_right_low_prefix_lt_cut
+60:theorem canonical_right_low_prefix_seed_one
+83:theorem canonical_graph_childCarry_cut_zero
+100:theorem canonical_graph_childTail_cut_exact
+109:theorem canonical_graph_right_descent_cut_exact
+126:theorem canonical_graph_parentSeed_cut_one
+148:theorem canonical_graph_parentOffset_cut_exact
+179:theorem canonical_graph_childResidue_cut_exact
+201:theorem canonical_graph_parentWord_cut_exact
+213:theorem canonical_graphCoupledState_cut_packet
+=== FILE GSTGraphV2CanonicalEscape.lean lines=485
+-- imports:
+1:import GSTGraphV2CanonicalRenormalization
+2:import GSTGraphV2InfiniteControllerBridge
+3:import GSTFinalPrefixOneStep6Infinite
+4:import GSTGraphV2CanonicalDescentOntology
+5:import GSTGraphV2HandwrittenAnchoredCocycle
+-- set_option:
+7:set_option maxRecDepth 1000000
+8:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=25
+-- decls:
+27:def canonicalChildTail (s n : Nat) : Nat :=
+31:def canonicalParentTail (s n : Nat) : Nat :=
+35:theorem canonical_child_energy_decomposition
+44:theorem canonical_parent_energy_decomposition
+63:private theorem canonical_cut_gt_four
+71:private theorem canonical_right_prefix_lt_cut
+78:private theorem canonical_right_prefix_seed_one
+99:theorem canonical_left_seed_adapter
+123:theorem canonical_right_seed_adapter
+143:theorem canonical_left_u_jump_adapter
+165:theorem canonical_right_u_jump_adapter
+187:theorem canonical_base_carry_zero
+206:theorem canonical_latent_gate_packet
+226:def canonicalCutOffset (r n K : Nat) : Nat :=
+230:theorem canonicalTail_cut_quotient_exact
+265:theorem canonical_controller_childTail_cut_exact
+288:theorem canonical_graph_u_cut_recoordinate_exact
+303:theorem canonical_terminal_graph_u_packet
+334:theorem terminal_unit_origin_neutral
+352:theorem canonical_child_residue_packet_nonzero
+404:theorem canonicalTail_pow_dvd_of_origin_pow_dvd
+425:theorem canonical_origin_prefix_nonzero_of_tail_prefix_nonzero
+437:theorem canonical_origin_packet_nonzero
+447:private theorem index_le_three_pow (r : Nat) :
+457:theorem nat_no_unbounded_ternary_support
+=== FILE GSTGraphV2CanonicalEscapeProbe.lean lines=129
+-- imports:
+1:import GSTGraphV2CanonicalInfiniteCycle
+2:import GSTGraphV2CanonicalDescentOntology
+3:import GSTGraphV2CanonicalRenormalization
+4:import GSTGraphV2CanonicalPhaseSteering
+5:import GSTGraphV2CanonicalSheetTranslation
+-- set_option:
+7:set_option maxRecDepth 1000000
+8:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=1
+-- decls:
+30:theorem canonical_bad_parent_forces_unbounded_origin_support_probe
+=== FILE GSTGraphV2CanonicalInfiniteCycle.lean lines=204
+-- imports:
+1:import GSTGraphV2CanonicalSignedPrefixBridge
+2:import GSTInfiniteCoupledLedger
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=7
+-- decls:
+19:def canonicalController (s n : Nat) : CoupledState :=
+27:theorem coupledOrbit_add_exact
+40:theorem coupledOrbit_cycle_all_turns
+64:theorem canonical_controller_cycle_all_turns
+80:theorem canonical_cycle_ledger_packet
+109:theorem canonical_graph_state_cycle_all_turns
+138:theorem canonical_graph_observables_cycle_all_turns
+=== FILE GSTGraphV2CanonicalNWave.lean lines=133
+-- imports:
+1:import GSTGraphV2CanonicalEscape
+2:import GSTGraphV2CanonicalSheetTranslation
+3:import GSTGraphV2CanonicalPhaseWaveProbe
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=8
+-- decls:
+19:def nWaveShift (s n K : Nat) : Nat :=
+23:def nWaveEnergy (s n K : Nat) : Nat :=
+27:theorem canonical_n_wave_physical
+37:theorem canonical_n_wave_happy_iff
+50:theorem canonical_n_wave_bad_trace_iff
+66:theorem canonical_n_wave_strip_packet_iff
+96:theorem canonical_n_wave_terminal_energy
+104:theorem canonical_n_wave_terminal_strip_packet_iff
+=== FILE GSTGraphV2CanonicalPhaseSteering.lean lines=150
+-- imports:
+1:import GSTGraphV2CanonicalRenormalization
+2:import GSTGraphV2CanonicalDescentOntology
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=7
+-- decls:
+20:theorem lteCoeff_mod9_seven_of_one_le : ∀ s : Nat, 1 ≤ s →
+48:theorem prefixOffset_mod3_two
+65:theorem canonicalTail_mod3_origin
+81:theorem canonical_right_digit_cut_phase
+98:theorem canonical_right_phase_zero_next_seed
+113:theorem canonical_right_phase_one_next_seed
+128:theorem canonical_right_phase_two_next_seed
+=== FILE GSTGraphV2CanonicalPhaseWaveProbe.lean lines=190
+-- imports:
+1:import GSTGraphV2CanonicalPhaseSteering
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=10
+-- decls:
+17:theorem canonicalTail_zero_exact (r : Nat) :
+26:theorem canonicalTail_succ_exact (r n : Nat) :
+36:theorem pow4_canonical_multiple_mod9_one
+50:theorem canonicalTail_mod9_linear
+68:theorem lteCoeff_mod27_sixteen_of_two_le : ∀ r : Nat, 2 ≤ r →
+102:theorem prefixOffset_mod9_five
+121:theorem canonical_parent_tail_mod9
+135:theorem canonical_parent_mod9_three_happy
+153:theorem canonical_parent_mod9_four_happy
+171:theorem canonical_parent_bad_forbids_mod9_three_four
+=== FILE GSTGraphV2CanonicalRenormalization.lean lines=263
+-- imports:
+1:import GSTGraphV2SeededPrefix
+2:import GSTPrefixOneSeedCore
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=9
+-- decls:
+13:def phaseOffset (r a : Nat) : Nat :=
+17:theorem canonicalTail_block_recurrence
+86:theorem canonicalTail_power_block_recurrence
+152:theorem canonicalTail_zero_power_strip
+164:theorem canonicalTail_two_exact (r : Nat) :
+203:theorem canonicalTail_mod_three
+220:theorem canonicalTail_three_adic_strip
+234:theorem canonicalTail_zero_strip
+246:theorem canonicalTail_one_strip
+=== FILE GSTGraphV2CanonicalSheetTranslation.lean lines=116
+-- imports:
+1:import GSTGraphV2CanonicalPhaseSteering
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=6
+-- decls:
+20:theorem graph_energy_shift_physical
+41:theorem graph_energy_shift_happy_iff
+54:theorem canonicalEnergy_three_adic_translate
+68:theorem canonical_graph_three_adic_physical
+85:theorem canonical_graph_three_adic_happy_iff
+98:theorem canonical_graph_three_adic_bad_trace_iff
+=== FILE GSTGraphV2CanonicalSignedPrefixBridge.lean lines=93
+-- imports:
+1:import GSTGraphV2CanonicalEscape
+2:import GSTGraphV2CanonicalTerminalExtinctionProbe
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=3
+-- decls:
+22:theorem canonical_seeded_u_gap_positive
+49:theorem canonical_graph_u_gap_positive
+70:theorem canonical_graph_u_potential_growth_positive
+=== FILE GSTGraphV2CanonicalTerminalExtinctionProbe.lean lines=344
+-- imports:
+1:import GSTGraphV2HandwrittenAnchoredCocycle
+2:import GSTInfiniteBadTransport
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=11
+-- decls:
+18:theorem physical_happy_forces_negative_u_jump
+31:theorem physical_bad_forces_nonnegative_u_jump
+46:theorem canonical_width_u_derivative_positive
+64:theorem seeded_weighted_u_jump_exact
+109:theorem seeded_zero_weighted_u_prefix_negative_of_happy
+182:theorem affineCarry_one_lt_four
+191:theorem seeded_one_bad_weighted_u_prefix_nonnegative
+219:theorem seeded_coupled_weighted_u_gap_positive
+269:theorem carryWord_eq_zero_of_window_neutral
+286:theorem graph_u_potential_vacuum_baseline_of_window_neutral
+302:theorem unit_graph_cell_neutral_of_pow_lt
+=== FILE GSTGraphV2CanonicalTransparentBridgeProbe.lean lines=25
+-- imports:
+1:import GSTGraphV2TransparentWidthThree
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=1
+-- decls:
+15:theorem canonicalWidth_eq_three_mul
+=== FILE GSTGraphV2CoupledUFlux.lean lines=173
+-- imports:
+1:import Mathlib
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=18
+-- decls:
+19:structure State where
+26:def childDigit (st : State) : Nat := st.childTail % 3
+28:def parentDigit (A : Nat) (st : State) : Nat :=
+31:def stepWith (nextCarry : Nat → Nat → Nat) (A : Nat) (st : State) : State :=
+39:def jumpWith
+44:def parentJumpWith
+49:def childJumpWith
+54:def potentialWith (charge : Nat → Int) (A : Nat) (st : State) : Int :=
+58:private theorem coupled_u_flux_algebra
+66:theorem coupled_u_flux_step_exact
+95:def orbitWith
+102:theorem coupled_u_flux_telescope_exact
+128:def gstStepCarryExact (C d : Nat) : Nat := (C + 4*d) / 3
+130:def gstUChargeExact (C : Nat) : Int :=
+133:def gstUJumpExact (C d : Nat) : Int :=
+136:theorem gst_u_jump_exact_table :
+151:theorem gst_coupled_u_flux_step_exact (A : Nat) (st : State) :
+160:theorem mixed_world_scale_exact (K : Nat) :
+=== FILE GSTGraphV2CoupledUPhysicalBridge.lean lines=174
+-- imports:
+1:import GSTGraphV2CoupledUFlux
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=11
+-- decls:
+14:structure PhysicalState where
+20:def PhysicalInvariant (A : Nat) (st : PhysicalState) : Prop :=
+25:def reducedChargeWith (charge : Nat → Int) (C : Nat) : Int :=
+29:theorem potential_shared_rewrite
+46:def base4Digit (S i : Nat) : Nat := S / 4^i % 4
+49:theorem base4_prefix_value (S N : Nat) :
+62:def horizontalFluxWith (charge : Nat → Int) (S i : Nat) : Int :=
+67:theorem horizontal_flux_telescope_raw
+86:theorem horizontal_flux_telescope
+109:theorem coupled_potential_is_horizontal_base4_flux
+151:theorem gst_u_potential_is_horizontal_base4_flux
+=== FILE GSTGraphV2DescentOntology.lean lines=212
+-- imports:
+1:import GSTGraphV2InfiniteControllerBridge
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=11
+-- decls:
+28:theorem graph_descent_vertical_exact (E t p : Nat) :
+39:theorem graph_descent_horizontal_step_exact (E t p : Nat) :
+67:theorem graph_descent_horizontal_block_exact
+86:theorem coupledInvariant_euclidean_decode
+102:theorem coupledInvariant_sector_bounds
+119:theorem child_happy_extreme_sector
+148:theorem graphCoupledState_childTail_eq_left_descent
+157:theorem graphCoupledState_parentOffset_descent_exact
+167:theorem graphCoupledState_parentWord_eq_right_descent
+177:theorem graphCoupledState_childResidue_descent_exact
+186:theorem graphCoupledState_euclidean_decode
+=== FILE GSTGraphV2FluxScratch.lean lines=176
+-- imports:
+17:import GSTGraphV2Scratch
+-- set_option:
+19:set_option maxRecDepth 1000000
+20:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=14
+-- decls:
+28:def gstCellMassV2S (C d : Nat) : Nat := C + 4*d
+30:def gstCellOutputV2S (C d : Nat) : Nat := (C + 4*d) % 3
+32:def gstCellNextCarryV2S (C d : Nat) : Nat := (C + 4*d) / 3
+35:theorem gst_cell_mass_conservationV2S (C d : Nat) :
+43:theorem gst_cell_survive_iff_massV2S
+54:theorem gst_cell_create_iff_massV2S
+65:theorem gst_cell_destroy_iff_massV2S
+77:theorem gst_parent_cell_mass_from_sharedV2S
+100:theorem gst_parent_survive_iff_shared_mass_sectorV2S
+120:theorem gst_local_rotate_mass_mod11V2S
+133:def GSTBig2MassSpeciesV2S (M : Nat) : Prop :=
+137:theorem gst_child_happy_has_big2_mass_speciesV2S
+144:theorem gst_big2_species_rotate_closedV2S
+158:theorem gst_big2_species_hits_survive_within_fourV2S
+=== FILE GSTGraphV2FourPowerCanonicalParentObstruction.lean lines=55
+-- imports:
+1:import GSTGraphV2FourPowerResidueObstruction
+2:import GSTGraphV2CanonicalEscape
+3:import GSTGraphV2CanonicalPhaseWaveProbe
+4:import GSTGraphV2PerfectPowerAncestry
+-- set_option:
+6:set_option maxRecDepth 1000000
+7:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=2
+-- decls:
+23:theorem pure_power_right_edge_no_happy_to_parent_bad
+41:theorem pure_power_right_edge_bad_forbids_origin_mod9_three_four
+=== FILE GSTGraphV2FourPowerForcingBridge.lean lines=74
+-- imports:
+1:import GSTFourPowerOntologicalAdapter
+2:import GSTFourPowerDirectHappyBridge
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=5
+-- decls:
+17:def FourPowerGraphForcing : Prop :=
+24:theorem direct_existence_to_graph_forcing
+32:theorem graph_forcing_to_creation_master
+48:theorem creation_master_to_graph_forcing
+61:theorem graph_forcing_iff_creation_master :
+=== FILE GSTGraphV2FourPowerRelocation.lean lines=280
+-- imports:
+1:import GSTGraphV2NonlocalCascade
+2:import GSTGraphV2CanonicalEscape
+3:import GSTGraphV2CanonicalInfiniteCycle
+4:import GSTGraphV2CanonicalTerminalExtinctionProbe
+5:import GSTFinalPurePowerResidueTransplant
+-- set_option:
+7:set_option maxRecDepth 1000000
+8:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=17
+-- decls:
+22:def FourPowerHappyPropagation : Prop :=
+31:theorem graph_happy_iff_consecutive_digit_two
+77:theorem four_power_happy_iff_consecutive_digit_two
+96:def FourPowerCanonicalHappyTarget : Prop :=
+104:def FourPowerDigitOverlap : Prop :=
+111:theorem four_power_canonical_target_iff_digit_overlap :
+122:theorem four_power_digit_overlap_base_5 :
+131:theorem four_power_digit_overlap_base_6 :
+140:theorem four_power_digit_overlap_base_8 :
+151:theorem four_power_exponent_trit_lift
+162:def fourPowerSupportCutoff (K : Nat) : Nat := 4^(K+2) + 1
+164:private theorem index_le_three_pow_local (r : Nat) :
+175:theorem four_power_support_cutoff_pow_lt
+185:theorem four_power_digit_zero_at_support_cutoff
+198:theorem four_power_graph_neutral_at_support_cutoff
+211:theorem latent_vertical_future_packet
+238:theorem future_bad_of_no_relocated_happy
+=== FILE GSTGraphV2FourPowerRelocationClosure.lean lines=114
+-- imports:
+1:import GSTGraphV2FourPowerRelocation
+2:import GSTInfiniteFourPowerNavigation
+3:import GSTGraphV2FourPowerForcingBridge
+-- set_option:
+5:set_option maxRecDepth 1000000
+6:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=7
+-- decls:
+20:theorem four_power_happy_propagates :
+30:theorem four_power_happy_base_5 :
+42:theorem four_power_happy_base_6 :
+54:theorem four_power_happy_base_8 :
+69:theorem four_power_happy_all_from_eight
+83:theorem four_power_graph_forcing :
+96:theorem four_power_creation_master :
+=== FILE GSTGraphV2FourPowerResidueObstruction.lean lines=183
+-- imports:
+1:import GSTGraphV2FourPowerRelocation
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 20000000
+-- sorry=0 native_decide=0 axiom=0 decl=6
+-- decls:
+14:theorem digit3_eq_of_mod_next
+44:theorem pow4_digit_period
+54:theorem row_two_overlap_of_mod9_five_or_six
+93:theorem row_two_overlap_iff_mod9_five_or_six
+131:theorem no_common_two_forbids_mod9_five_six
+148:theorem no_relocated_happy_forbids_mod9_five_six
+=== FILE GSTGraphV2HandwrittenAnchoredCocycle.lean lines=269
+-- imports:
+1:import GSTGraphV2HandwrittenExponentialLTE
+2:import GSTGraphV2UnifiedVerticalTelescope
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=11
+-- decls:
+30:def graphUPotential (E start N p : Nat) : Int :=
+36:theorem carryWord_append_exact
+50:theorem graph_u_potential_cocycle_exact
+65:theorem graph_u_equationIII_shifted_exact
+102:theorem graph_u_equationIII_shifted_telescope
+127:theorem happy_iff_gst_u_jump_negative
+138:theorem gst_u_jump_nonnegative_of_not_happy
+148:theorem graph_u_derivative_positive_of_child_happy_right_bad
+173:theorem graph_u_jump_cocycle_exact
+205:theorem canonical_u_recoordinate_exact
+223:theorem handwritten_u_anchored_cocycle_exact
+=== FILE GSTGraphV2HandwrittenExponentialCascade.lean lines=187
+-- imports:
+1:import GSTGraphV2HandwrittenOmegaUBlock
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=17
+-- decls:
+28:def originPrefix (n K : Nat) : Nat := n % 3^K
+30:def originSuffix (n K : Nat) : Nat := n / 3^K
+32:def uPhaseShift (t n K : Nat) : Nat := 3^t * originPrefix n K
+34:def uTailExponent (t n K : Nat) : Nat := 3^(t+K) * originSuffix n K
+36:def uTailEnergy (t n K : Nat) : Nat := 4^(uTailExponent t n K)
+39:theorem origin_block_split_exact (n K : Nat) :
+46:theorem u_exponent_block_split_exact (t n K : Nat) :
+62:theorem perfect_power_u_block_exact (t n K : Nat) :
+69:theorem u_absolute_energy_exact (t n K x : Nat) :
+82:theorem graph_u_block_observables_exact
+109:theorem graph_u_block_horizontal_axes_exact
+120:def navigationNullspace (R p : Nat) : Nat :=
+125:theorem graph_navigation_nullspace_flux_exact
+141:theorem handwritten_exponential_navigation_flux_exact
+155:theorem nat_lt_three_pow_succ : ∀ n : Nat, n < 3^(n+1)
+164:theorem originSuffix_eventually_zero (n : Nat) :
+171:theorem uTailEnergy_eventually_one (t n : Nat) :
+=== FILE GSTGraphV2HandwrittenExponentialLTE.lean lines=185
+-- imports:
+1:import GSTGraphV2HandwrittenExponentialCascade
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=9
+-- decls:
+24:def lteCoeff : Nat → Nat
+31:theorem pow4_three_power_lte_exact : ∀ r : Nat,
+60:theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1
+74:theorem pow4_scaled_mod_next (r u : Nat) :
+88:theorem pow4_scaled_mod_current (r u : Nat) (hr : 1 ≤ r) :
+106:theorem pow4_scaled_cut_carry_zero
+119:theorem pow4_scaled_cut_digit_zero
+146:theorem uTailEnergy_cut_neutral
+166:theorem canonical_child_u_cut_neutral
+=== FILE GSTGraphV2HandwrittenOmegaUBlock.lean lines=157
+-- imports:
+1:import GSTGraphV2PerfectPowerBlockProbe
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=13
+-- decls:
+23:def originTrit (n : Nat) : Nat := n % 3
+25:def originTail (n : Nat) : Nat := n / 3
+28:theorem origin_split_exact (n : Nat) :
+37:theorem perfect_power_u_mul_div_exact (t n : Nat) :
+54:def residualEnergy (s k m : Nat) : Nat :=
+58:def residualWidth (s : Nat) : Nat := 3^s
+61:def residualChildExponent (s k m : Nat) : Nat := 3^(s+k) * m
+64:def residualParentExponent (s k m : Nat) : Nat :=
+68:theorem residual_energy_u_mul_div_exact (s k m : Nat) :
+76:theorem residual_parent_energy_exact (s k m : Nat) :
+88:theorem residual_parent_u_mul_div_exact (s k m : Nat) :
+107:theorem residual_parent_observables_exact
+135:theorem residual_parent_happy_iff
+=== FILE GSTGraphV2InfiniteBigNDichotomyScratch.lean lines=211
+-- imports:
+1:import GSTGraphV2InfiniteControlScratch
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=12
+-- decls:
+17:structure GSTInfiniteBridgePathS (a d : Nat → Nat) : Prop where
+22:def GSTFirstBig1AtS (d : Nat → Nat) (N : Nat) : Prop :=
+25:theorem gst_infinite_bridge_to_big1_clearS
+33:theorem gst_infinite_bigN_or_notBig1S
+42:theorem gst_exists_first_big1S
+55:theorem gst_before_first_big1_all_big2S
+82:theorem gst_before_first_big1_edges_surviveS
+105:theorem gst_first_big1_boundary_is_destroyS
+134:theorem gst_first_big1_survive_prefix_codeS
+161:theorem gst_first_big1_exact_bigN_codeS
+182:theorem gst_infinite_two_case_controlS
+192:theorem gst_infinite_two_case_quantitativeS
+=== FILE GSTGraphV2InfiniteControl.lean lines=260
+-- imports:
+1:import GSTCanonicalSevenAxisBridge
+2:import GSTU2DAtomicBridge
+-- set_option:
+4:set_option maxRecDepth 1000000
+5:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=20
+-- decls:
+29:structure InfiniteCell where
+39:def cell (E t p : Nat) : InfiniteCell :=
+51:def graph (E : Nat) : Nat → Nat → InfiniteCell :=
+55:theorem graph_cell_exact (E t p : Nat) :
+64:theorem graph_carry_lt_four (E t p : Nat) :
+70:theorem graph_digit_lt_three (E t p : Nat) :
+76:theorem graph_happy_iff_event_eight (E t p : Nat) :
+83:theorem graph_happy_iff_crossing_positive (E t p : Nat) :
+92:theorem graph_event_balance_exact (E t p : Nat) :
+104:theorem graph_cross_rectangle_exact (E N K : Nat) :
+136:def seededCarry (seed tail q : Nat) : Nat :=
+141:theorem prefix_slice_quotient_exact
+150:theorem prefix_slice_digit_exact
+159:private theorem prefix_mod_exact
+167:private theorem prefix_deep_mod_exact
+181:theorem prefix_slice_carry_exact
+198:theorem prefix_slice_seed_zero
+209:theorem prefix_slice_seed_one
+227:theorem graph_prefix_slice_exact
+246:theorem graph_prefix_slice_happy_iff
+=== FILE GSTGraphV2InfiniteControlScratch.lean lines=574
+-- imports:
+1:import Mathlib
+-- set_option:
+3:set_option maxRecDepth 1000000
+4:set_option maxHeartbeats 10000000
+-- sorry=0 native_decide=0 axiom=0 decl=63
+-- decls:
+30:def gstDigitS (R p : Nat) : Nat := R / 3^p % 3
+32:def gstCarryS (R p : Nat) : Nat := (4 * (R % 3^p)) / 3^p
+34:def gstStepCarryS (C d : Nat) : Nat := (C + 4*d) / 3
+36:def gstAffineCarryS (D X p : Nat) : Nat :=
+40:theorem gstCarryS_forward_exact_all (R p : Nat) :
+55:theorem gstAffineCarryS_forward_exact_all (D X p : Nat) :
+72:theorem gstAffineCarryS_lt_four
+86:inductive GSTSpaceV2S
+92:def gstSpaceV2S (C : Nat) : GSTSpaceV2S :=
+95:structure GSTSevenAxisVertexV2S where
+106:def gstSevenAxisVertexV2S (R N p : Nat) : GSTSevenAxisVertexV2S where
+117:def gstGraphV2InfiniteOrbitS (R N : Nat) : Nat → GSTSevenAxisVertexV2S :=
+120:theorem gst_graph_v2_infinite_orbit_stepS
+131:def gstBinaryBridgeOutputS (a d : Nat) : Nat := (a + 2*d) % 3
+133:def gstBinaryBridgeNextCarryS (a d : Nat) : Nat := (a + 2*d) / 3
+135:def gstBinaryBridgeMassS (a d : Nat) : Nat := a + 2*d
+137:def gstBinaryBridgeEventS (a d : Nat) : Nat :=
+142:theorem gst_binary_bridge_event_seven_balanceS (a d : Nat) :
+153:theorem gst_binary_bridge_event_ne_sixS
+163:theorem gst_handwritten_event_pole_six_avoided_infiniteS
+173:structure GSTBig1ClearInfinitePathS (a d : Nat → Nat) : Prop where
+180:theorem gst_big1_clear_nonzero_bridge_forces_surviveS
+195:theorem gst_big1_clear_infinite_nonzero_forces_all_big2S
+219:theorem gst_big1_clear_infinite_edges_are_surviveS
+241:theorem gst_big1_clear_infinite_every_window_chord35S
+253:def gstBig1ProjectedPathCodeS
+260:theorem gst_big1_clear_infinite_all_six_prefixes_maximalS
+278:def gstOmegaNaturalTransferS (t T i : Nat) : Nat :=
+282:theorem gst_omega_natural_transfer_prefixS
+302:theorem gst_self_lt_three_pow_succS : ∀ N : Nat, N < 3^(N+1)
+314:def GSTControlledInfiniteSumS (f : Nat → Nat) (total : Nat) : Prop :=
+318:theorem gst_omega_natural_transfer_infinite_controlS
+332:def gstOmegaPressureEnergyS (t N : Nat) : Nat := 1 + 3^(t+1) * N
+334:theorem gst_handwritten_bigN_infinite_energy_controlS
+343:def gstOriginRemainingUS (t n : Nat) : Nat := 4^(3^t * n)
+345:def gstOriginConsumedPrefixUS (t n K : Nat) : Nat :=
+350:theorem gst_origin_prefix_remaining_U_conservationS
+373:def GSTOriginInfiniteMulDivControlS (t n : Nat) : Prop :=
+379:theorem gst_origin_infinite_mul_div_controlS
+384:structure GSTOriginInfinityStateS where
+391:def gstOriginInfinityStateS (t n K : Nat) : GSTOriginInfinityStateS where
+397:theorem gst_origin_infinity_state_energy_invariantS
+406:def GSTHappyPairS (C d : Nat) : Prop := d = 2 ∧ (C = 0 ∨ C = 3)
+408:def GSTBadPairS (C d : Nat) : Prop := ¬ GSTHappyPairS C d
+410:def gstHandwrittenUChargeS (C : Nat) : Nat :=
+413:theorem gst_bad_pair_iff_u_potential_nondecreaseS
+426:theorem gst_prefix_residue_succ_exactS (X K : Nat) :
+433:theorem gst_bad_prefix_u_potential_boundS
+474:theorem gst_v2_infinite_bad_u_control_all_scalesS
+486:def gstMicroHighBitS (C : Nat) : Nat := C / 2
+488:def gstMicroLowBitS (C : Nat) : Nat := C % 2
+490:def gstFirstMicroMassS (C d : Nat) : Nat := gstMicroHighBitS C + 2*d
+492:def gstFirstMicroOutputS (C d : Nat) : Nat := gstFirstMicroMassS C d % 3
+494:def gstSecondMicroMassS (C d : Nat) : Nat :=
+497:def gstHandwrittenXCoordS (C d : Nat) : Nat :=
+500:def gstHandwrittenZOrientS (C d : Nat) : Int :=
+503:def gstHandwrittenUJumpS (C d : Nat) : Int :=
+507:theorem gst_handwritten_x_eq_six_iff_big2_orientationS
+517:theorem gst_handwritten_x6_negative_iff_exposedS
+525:theorem gst_handwritten_x6_infinite_orientation_controlS
+539:inductive GSTInformationRegimeS
+545:def GSTInformationRegimeControlledS : GSTInformationRegimeS → Prop
+559:theorem gst_handwritten_two_regime_infinite_controlS
+=== FILE GSTGraphV2InfiniteControlSmoke.lean lines=22
+-- imports:
+1:import GSTGraphV2InfiniteControl
+-- set_option:
+-- sorry=0 native_decide=0 axiom=0 decl=0
+-- decls:

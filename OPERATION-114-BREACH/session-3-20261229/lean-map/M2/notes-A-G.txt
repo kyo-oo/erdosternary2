@@ -1,0 +1,412 @@
+## BadLanguageMagnitudeScratch.lean (143 lines) PASS | import InformationBadTraceScratch | set_option maxRecDepth 1000000, maxHeartbeats 10000000
+- GSTNo22S (X) : Prop := ∀ j, ¬ (gstDigitS X j = 2 ∧ gstDigitS X (j+1) = 2)   [def L38]
+- gst_no22_of_seeded_badS (D X) (hD : D < 4) (hbad : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 D X j) (gstDigitS X j)) : GSTNo22S X   [L42]
+- gst_no22_div_three_powS (X q) (hno : GSTNo22S X) : GSTNo22S (X / 3^q)   [L51]
+- gst_no22_low_pair_le_sevenS (X) (hno : GSTNo22S X) : X % 9 ≤ 7   [L64]
+- gst_no22_nine_power_boundS (X m) (hX : X < 9^m) (hno : GSTNo22S X) : 8 * X ≤ 7 * (9^m - 1)   [L103]  extremal word 21 21 ... 21, limit 7/8
+- gst_seeded_bad_nine_power_boundS (D X m) (hD : D<4) (hbad) (hX : X < 9^m) : 8 * X ≤ 7 * (9^m - 1)   [L135]
+## CanonicalCausalityScratch.lean (90) PASS | import CanonicalPrefixScratch, InformationDescentScratch | set_option same
+- gstDigitS_eq_prefix_residue_divS (R j) : gstDigitS R j = (R % 3^(j+1)) / 3^j   [L23]
+- gst_state_eq_of_prefix_residueS (R S j) (hres : R % 3^(j+1) = S % 3^(j+1)) : gstDigitS R j = gstDigitS S j ∧ gstCarryS R j = gstCarryS S j   [L36]
+- gst_canonical_state_from_origin_prefixS (Q) (hQ : GSTCanonicalOriginEnergyS Q) (t n j) (ht : 1 ≤ t) : let a := n % 3^(j+1); gstDigitS (Q t n) j = gstDigitS (Q t a) j ∧ gstCarryS (Q t n) j = gstCarryS (Q t a) j   [L57]
+- gst_canonical_gate_from_origin_prefixS (Q) (hQ) (t n j) (ht : 1 ≤ t) (hgate : gstDigitS (Q t n) j = 2 ∧ (gstCarryS (Q t n) j = 0 ∨ gstCarryS (Q t n) j = 3)) : let a := n % 3^(j+1); gstDigitS (Q t a) j = 2 ∧ (gstCarryS (Q t a) j = 0 ∨ gstCarryS (Q t a) j = 3)   [L70]  "Happy Gate"
+## ComparatorSmokeChallenge.lean (19) FAIL (line 20:0: error: unterminated comment) | import Mathlib | theorem comparator_smoke : (1:Nat) = 1 := by rfl  [L18] (header comment uses /- on each line => unterminated)
+## ComparatorSmokeSolution.lean (19) FAIL (same) | import Mathlib | theorem comparator_smoke : (1:Nat) = 1 := by rfl [L18]
+## CanonicalOriginCutIntersectionScratch.lean (208) PASS | import PrefixOneOriginPhaseRecursionScratch, InformationDescentScratch, GSTNavigationCore | set_option same
+- gst_navigation_constant_origin_energyS : GSTCanonicalOriginEnergyS gstNavigationConstant [L10]
+- gst_canonical_origin_cut_carryS (s a k m) (hs : 1 ≤ s) : gstCarryS (gstNavigationConstant s (a + 3^k*m)) k = gstCarryS (gstNavigationConstant s a) k [L16]
+- gst_canonical_origin_cut_multiplier_mod3S (s a) : 4^(3^s*a) % 3 = 1 [L45]
+- gst_navigation_constant_mod3_allS (s m) (hs : 1 ≤ s) : gstNavigationConstant s m % 3 = m % 3 [L53]
+- gst_canonical_origin_cut_digitS (s a k m) (hs : 1 ≤ s) : gstDigitS (gstNavigationConstant s (a + 3^k*m)) k = (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 [L60]
+- gst_canonical_origin_cut_witnessS (s a k m) (hs : 1 ≤ s) (hcarry : gstCarryS (gstNavigationConstant s a) k = 0 ∨ = 3) (hdigit : (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 = 2) : GSTNavigationWitness (gstNavigationConstant s (a + 3^k*m)) [L87]
+- gst_canonical_bad_forbids_cut_shiftS ... (hno : ¬ GSTNavigationWitness (gstNavigationConstant s (a + 3^k*m))) (hcarry) : (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 ≠ 2 [L117]
+- gst_prefix_one_navigation_cut_decompositionS (s k m) (hs : 1 ≤ s) : gstNavigationConstant s (1 + 3^k*m) = gstNavigationConstant s 1 + 3^k * 4^(3^s) * gstNavigationConstant (s+k) m [L136]
+- gst_level_one_navigation_unit_sevenS : gstNavigationConstant 1 1 = 7 [L147]
+- gst_level_one_prefix_one_cut_decompositionS (k m) : gstNavigationConstant 1 (1 + 3^k*m) = 7 + 3^k * 64 * gstNavigationConstant (1+k) m [L154]
+- gst_level_one_prefix_one_cut_residueS (k m) (hk : 2 ≤ k) : gstNavigationConstant 1 (1 + 3^k*m) % 3^k = 7 [L164]
+- gst_level_one_prefix_one_cut_tailS (k m) (hk : 2 ≤ k) : gstNavigationConstant 1 (1 + 3^k*m) / 3^k = 64 * gstNavigationConstant (1+k) m [L175]
+- gst_level_one_prefix_one_cut_carryS (k m) (hk : 2 ≤ k) : gstCarryS (gstNavigationConstant 1 (1 + 3^k*m)) k = 28 / 3^k [L192]
+- gst_level_one_prefix_one_cut_digit_oneS (k m) (hk : 2 ≤ k) (hm1 : m % 3 = 1) : gstDigitS (gstNavigationConstant 1 (1 + 3^k*m)) k = 1 [L201]
+## CanonicalOriginModulusScratch.lean (105) PASS | import CanonicalPrefixScratch | set_option same
+- gst_canonical_origin_zeroS (Q) (hQ : GSTCanonicalOriginEnergyS Q) (t) (ht : 1 ≤ t) : Q t 0 = 0 [L7]
+- gst_canonical_origin_addS (Q) (hQ) (t a b) (ht : 1 ≤ t) : Q t (a+b) = Q t a + 4^(3^t*a) * Q t b [L18]
+- gst_canonical_origin_multiple_dvdS (Q) (hQ) (t m q) (ht : 1 ≤ t) : Q t m ∣ Q t (q*m) [L50]
+- gst_canonical_origin_modulusS (Q) (hQ) (t b m) (ht : 1 ≤ t) : Q t b % Q t m = Q t (b % m) % Q t m [L66]
+- gst_canonical_Q_one_two_eq_455S (Q) (hQ) : Q 1 2 = 455 [L89]
+- gst_canonical_origin_parity_mod455S (Q) (hQ) (b) : Q 1 b % 455 = Q 1 (b % 2) % 455 [L98]
+## CanonicalPrefixScratch.lean (93) PASS | import PurePowerCarrierScratch | set_option same
+- gst_canonical_prefix_recurrenceS (Q) (hQ : GSTCanonicalOriginEnergyS Q) (t a q m) (ht : 1 ≤ t) : Q t (a + 3^q*m) = Q t a + 3^q * 4^(3^t*a) * Q (t+q) m [L33]
+- gst_canonical_prefix_mod_divS (Q) (hQ) (t n q) (ht : 1 ≤ t) : Q t n = Q t (n % 3^q) + 3^q * 4^(3^t * (n % 3^q)) * Q (t+q) (n / 3^q) [L69]
+- gst_canonical_prefix_residueS (Q) (hQ) (t n q) (ht : 1 ≤ t) : Q t n % 3^q = Q t (n % 3^q) % 3^q [L87]
+## CarryWordScratch.lean (122) PASS | import Mathlib | set_option same
+- gstStripQuotientS (r M j) : Nat := (4^j * r) / M [L31]
+- gstStripCarryS (r M j) : Nat := (4 * ((4^j * r) % M)) / M [L34]
+- gst_strip_quotient_succS (r M j) (hM : 0 < M) : gstStripQuotientS r M (j+1) = 4 * gstStripQuotientS r M j + gstStripCarryS r M j [L38]
+- gst_strip_carry_lt_fourS (r M j) (hM : 0 < M) : gstStripCarryS r M j < 4 [L63]
+- gst_strip_quotient_succ_mod4S (r M j) (hM) : gstStripQuotientS r M (j+1) % 4 = gstStripCarryS r M j [L74]
+- gst_strip_quotient_succ_div4S (r M j) (hM) : gstStripQuotientS r M (j+1) / 4 = gstStripQuotientS r M j [L82]
+- gst_strip_quotient_shift_divS (r M i k) (hM) : gstStripQuotientS r M (i+k) / 4^k = gstStripQuotientS r M i [L96]
+- gst_strip_carry_is_information_digitS (r M i k) (hM) : gstStripQuotientS r M (i+k+1) / 4^k % 4 = gstStripCarryS r M i [L114]
+## ErdosTernary2.lean (18527) PASS (built target; see vocab.txt / monolith-statements.txt) | 12 imports | maxRecDepth 1e6..1e7, maxHeartbeats 1e7..1e8
+- headline: erdos_ternary_2_odd_universal : ∀ n, 9 ≤ n → n % 2 = 1 → noTernaryTwo (2^n) = false  [L553]
+- erdos_ternary_2_proven (n) (hn : 9 ≤ n) (hcase : n % 2 = 1 ∨ (n % 2 = 0 ∧ ((n/2) % 3 = 2 ∨ (n/2) % 9 = 6 ∨ (n/2) % 9 = 7 ∨ (n/2) % 27 = 3))) : noTernaryTwo (2^n) = false [L1986]
+- erdos_ternary_2_full (n) (hn : 9 ≤ n) (hcase : ... ∨ (∃ s b, 2 ≤ s ∧ n/2 = 3^s*b ∧ b % 3 = 2) ∨ (∃ s b, 2 ≤ s ∧ n/2 = 3^s*b ∧ b % 9 = 1) ∨ ...) : noTernaryTwo (2^n) = false [L3205]  (CONDITIONAL on hcase)
+## GPT56Step6SignClosure.lean (108) FAIL (line 103:2: error: omega could not prove the goal) | import GSTFinalPrefixOneStep6Boundary | maxRecDepth 1e6, maxHeartbeats 2e7
+- private signC (s n) := fun t p => (graph (residualEnergy s 1 n) t (s+2+p)).seven.carry ; private signD ... .seven.digit [L19,L22]
+- step6_sign_closure (s n q) (hs : 1 ≤ s) (hn : 1 ≤ n) (hRightBad : ∀ j, ¬ HappyCell (graph (residualEnergy s 1 n) (residualWidth s) (s+2+j)).seven.carry (..).seven.digit) : weightedCrossPrefix (signC s n) (signD s n) (residualWidth s) (q+1) ≤ 0 [L26]
+## GSTCanonicalCarryDynamics.lean (31) PASS | import GSTCanonicalTailStateIso | same opts | namespace GSTCanonicalCarryDynamics
+- carry4_lt_four (R p) : carry4 R p < 4 [L11]
+- carry4_forward_exact (R p) : carry4 R (p+1) = (carry4 R p + 4 * digit3 R p) / 3 [L18]
+## GSTCanonicalTailEscapeAudit.lean (13) PASS | import GSTPrefixOneLegacyCorollaries | 0 declarations; 11 `#print axioms` audit lines (canonical_tail_happy_iff, canonical_tail_projection, creation_certificate_to_navigation, gst_four_power_ontological_navigation_of_master, gst_prefix_one_ontological_escape_of_master, navigation_prefixed_one_iff_seed_one, canonical_prefix_recurrence, gst_prefix_one_seed_one_parent_of_master, gst_prefix_one_navigation_lift_of_master, gst_prefix_one_atomic_collision_of_master, gst_prefix_one_information_bad_descends_of_master)
+## GST2DMixedEmergence.lean (242) PASS | namespace GST2DMixedEmergence | (header L1-21 see file)
+- nextCarry (C d) := (C + 4*d) / 3 [L23]; uCharge C := if C = 0 then 5 else if C = 3 then 21 else 15 [L26]
+- uJump (C d) : Int := 3 * uCharge (nextCarry C d) - uCharge C - 24*d [L30]; twoI d := if d = 2 then 1 else 0 [L34]
+- microSevenKernel (a d) := 14*(twoI (microOutput a d) - twoI d) + 7*(twoI d * twoI (microOutput a d)) [L37]
+- sevenKernel (C d) := microSevenKernel (highBit C) d + microSevenKernel (lowBit C) (midDigit C d) [L42]
+- surviveI (C d) := twoI d * twoI (midDigit C d) + twoI (midDigit C d) * twoI (finalMicroDigit C d) [L49]
+- carryPotential C : Int := if C = 0 then -5 else if C = 1 then -7 else if C = 2 then 1 else 3 [L54]
+- infoPotential d : Int := 112 * twoI d - 56*d  (0 on BIG0/BIG2, -56 on BIG1) [L59]
+- mixedDensity (C d) := 8 * sevenKernel C d + 7 * uJump C d [L63]
+- finalMicroDigit_eq_outDigit (C d) (hC : C < 4) (hd : d < 3) : finalMicroDigit C d = outDigit C d [L67]
+- sevenKernel_micro_telescope (C d) (hC) (hd) : sevenKernel C d = 14*(twoI (outDigit C d) - twoI d) + 7 * surviveI C d [L79]
+- infoPotential_physical_table (d) (hd : d < 3) : (d = 0 ∧ infoPotential d = 0) ∨ (d = 1 ∧ = -56) ∨ (d = 2 ∧ = 0) [L93]
+- uJump_divergence (C d) (hC) (hd) : uJump C d = 8*(d - outDigit C d) + carryPotential C - 3 * carryPotential (nextCarry C d) [L104]
+- mixed_cell_emergence (C d) (hC) (hd) : mixedDensity C d = infoPotential (outDigit C d) - infoPotential d + 7*carryPotential C - 21*carryPotential (nextCarry C d) + 56 * surviveI C d [L127]
+- happy_chord_dichotomy (C) (hC : C = 0 ∨ C = 3) : (C = 0 ∧ midDigit C 2 = 1 ∧ finalMicroDigit C 2 = 2 ∧ surviveI C 2 = 0) ∨ (C = 3 ∧ midDigit C 2 = 2 ∧ finalMicroDigit C 2 = 2 ∧ surviveI C 2 = 2) [L145]
+- horizontal_diff_telescope (f : Nat → Int) (N) : ∑ t<N (f (t+1) - f t) = f N - f 0 [L158]
+- mixed_row_emergence (C Cnext d : Nat → Nat) (N) (hcell : ∀ t, t < N → C t < 4 ∧ d t < 3 ∧ outDigit (C t) (d t) = d (t+1) ∧ nextCarry (C t) (d t) = Cnext t) : ∑ mixedDensity (C t) (d t) = infoPotential (d N) - infoPotential (d 0) + 7*(∑ carryPotential (C t) - 3 ∑ carryPotential (Cnext t)) + 56 ∑ surviveI (C t) (d t) [L168]
+- mixed_rectangle_emergence (C d : Nat → Nat → Nat) (N K) (hcell : ∀ t p, t < N → p < K → C t p < 4 ∧ d t p < 3 ∧ outDigit (C t p) (d t p) = d (t+1) p ∧ nextCarry (C t p) (d t p) = C t (p+1)) : ∑_p 3^p ∑_t mixedDensity (C t p) (d t p) = ∑_p 3^p (infoPotential (d N p) - infoPotential (d 0 p)) + 7*(∑ carryPotential (C t 0) - 3^K ∑ carryPotential (C t K)) + 56 ∑_p 3^p ∑_t surviveI [L201]
+## GSTBladeWave.lean (264) PASS | import Mathlib, GSTTheActConstruction | set_option maxHeartbeats 400000 | namespace GSTBladeWave, open GSTCanonicalSevenAxisBridge (digit3)
+- digit3_mod_pow (R j) : digit3 R j = (R % 3^(j+1)) / 3^j % 3 [L56]
+- digit3_congr (R₁ R₂ j) (h : R₁ % 3^(j+1) = R₂ % 3^(j+1)) : digit3 R₁ j = digit3 R₂ j [L72]
+- dust_root_mod243 (m) : 4^(1+3*m) % 243 = (4 + 252*m + 324*m.choose 2) % 243 [L83]
+- digit_two_of_dust_root (m) : digit3 (4^(1+3*m)) 2 = m % 3 [L105]
+- digit_three_of_dust_root (m) : digit3 (4^(1+3*m)) 3 = (m / 3) % 3 [L119]
+- digit_four_of_dust_root (m) : digit3 (4^(1+3*m)) 4 = ((m / 9) % 3 + m.choose 2) % 3 [L134]
+- cube_dvd_three (x k) (hx : 3^(k+1) ∣ x) : 3^(k+2) ∣ (1+x)^3 - 1 [L148]
+- pow3_tower_dvd (x a n) (hx : 3^(a+1) ∣ x) : 3^(a+n+1) ∣ (1+x)^(3^n) - 1 [L164]
+- one_add_pow_dvd (y t k) (hy : 3^k ∣ y) : 3^k ∣ (1+y)^t - 1 [L184]
+- four_pow_three_pow_dvd (a n) : 3^(a+n+1) ∣ 4^(3^(a+n)) - 1 [L213]
+- wave_mod (a n core t) : 4^(3^a * (core + 3^n * t)) % 3^(a+n+1) = 4^(3^a * core) % 3^(a+n+1) [L223]
+- wave_digit_periodic (a n core t) : digit3 (4^(3^a * (core + 3^n * t))) (a+n) = digit3 (4^(3^a * core)) (a+n) [L252]
+## GSTCanonicalBoundaryRigidity.lean (242) PASS | import GSTFinalPurePowerResidueTransplant, GSTGraphV2PerfectPowerBlockProbe, GSTGraphV2HandwrittenExponentialLTE | opts 1e6/1e7 | namespace GSTCanonicalBoundaryRigidity
+- mul_mod_reduce_right (a b M) : (a*b) % M = (a * (b % M)) % M [L19]
+- carryWord_eq_stripQuotient (E p start N) : carryWord E p start N = stripQuotient ((4^start * E) % 3^p) (3^p) N [L29]
+- canonicalPrefixOffsetV2 (s) : Nat := lteCoeff s / 3 [L57]
+- lteCoeff_prefix_one_exact (s) : lteCoeff s = 1 + 3 * canonicalPrefixOffsetV2 s [L59]
+- canonical_block_prefix_exact (s) : 4^(3^s) = 1 + 3^(s+1) + 3^(s+2) * canonicalPrefixOffsetV2 s [L67]
+- canonical_low_block_lt_cut (s) : 1 + 3^(s+1) < 3^(s+2) [L79]
+- canonical_four_low_block_div_cut (s) (hs : 1 ≤ s) : (4 * (1 + 3^(s+1))) / 3^(s+2) = 1 [L89]
+- canonicalEnergy_mod_production_cut (s n) : canonicalEnergy s n % 3^(s+2) = 1 [L110]
+- canonical_right_residue_exact (s n) : (4^(canonicalWidth s) * canonicalEnergy s n) % 3^(s+2) = 1 + 3^(s+1) [L117]
+- canonical_left_carry_zero (s n) (hs : 1 ≤ s) : (graph (canonicalEnergy s n) 0 (s+2)).seven.carry = 0 [L145]
+- canonical_right_carry_one (s n) (hs : 1 ≤ s) : (graph (canonicalEnergy s n) (canonicalWidth s) (s+2)).seven.carry = 1 [L160]
+- canonical_parent_offset_exact (s n) : carryWord (canonicalEnergy s n) (s+2) 0 (canonicalWidth s) = canonicalPrefixOffsetV2 s [L172]
+- canonical_child_residue_exact (s n) (hs : 1 ≤ s) : carryWord (canonicalEnergy s n) (s+2) 1 (canonicalWidth s) = 1 + 4 * canonicalPrefixOffsetV2 s [L188]
+- canonical_boundary_packet_exact (s n) (hs : 1 ≤ s) : right carry = 1 ∧ parent offset = cPOV2 s ∧ child residue = 1 + 4*cPOV2 s ∧ left carry = 0 [L223]
+## GSTCanonicalEnergyControl.lean (219) UNRESOLVED (imports a file with errors) | namespace? (see header) | three "packet" theorems
+- gpt56_prefix_one_live_bigN_full_energy_packet (s n) (hs : 1 ≤ s) (hn : 1 ≤ n) (hchild : GSTNavigationWitness (gstNavigationConstant (s+1) n)) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : let T := gstNavigationConstant (s+1) n; let A := 4^(3^s); let X := c s / 3 + A*T; (∃ q N, gstDigit T q = 2 ∧ (gstCarry T q = 0 ∨ gstCarry T q = 3) ∧ 1 ≤ N ∧ GSTInformationEqualsBigNS (fun r => GSTPhysicalKernel.binaryColumnDigit T q r) N ∧ gstBig1ProjectedPathCodeS (binaryColumnCarry..) (binaryColumnDigit..) N = 5 * ∑_{j<N-1} 2^j*3^j + 4*(2^(N-1)*3^(N-1)) ∧ ∑_{r<N} signedKernelTwice (binaryColumnCarry T q r) (binaryColumnDigit T q r) = 7 * (N - 3) ∧ GSTSeededAffineBadTrace 1 X) ∧ 4^(3^(s+1)*n) = 1 + 3^(s+2) * T [L24]
+- gpt56_prefix_one_live_short_bigN_energy_packet (same hyps) : ∃ q N, ... (N = 1 ∨ N = 3) ∧ 1 ≤ N ∧ GSTInformationEqualsBigNS .. N ∧ N ≤ 2 * 3^s ∧ path code = ... ∧ kernel = 7*(N-3) ∧ GSTSeededAffineBadTrace 1 X ∧ energy [L60]
+- gpt56_prefix_one_live_exact_chord_energy_packet (same hyps) : ∃ q, ((digit T q = 2 ∧ carry T q = 0 ∧ GSTFirstBig1AtS d 1 ∧ pathCode 1 = 4 ∧ kernel ∑_{r<1} = -14) ∨ (digit = 2 ∧ carry = 3 ∧ GSTFirstBig1AtS d 3 ∧ pathCode 3 = 179 ∧ kernel ∑_{r<3} = 0)) ∧ GSTSeededAffineBadTrace 1 X ∧ energy [L129]
+## GSTCanonicalFirstGateControl.lean (217) FAIL (line 43:22: error: Function expected at) | import GSTHandwrittenChildFirstBig1, GSTGraphV2InfiniteControlScratch, GSTGraphV2InfiniteBigNDichotomyScratch, GSTGraphV2PhysicalSignedKernelTelescopeScratch | opts 1e6/1e7 | open GSTInfiniteV2
+- gpt56_mul_ternary_quotient_split (k R p) : (k * R) / 3^p = (k * (R % 3^p)) / 3^p + k * (R / 3^p) [L22]
+- gpt56_first_navigation_gate_u_control (R) (hnav : GSTNavigationWitness R) : ∃ q, gstDigit R q = 2 ∧ (gstCarry R q = 0 ∨ gstCarry R q = 3) ∧ (∀ j, j < q → GSTBadPairS (gstAffineCarryS 0 R j) (gstDigitS R j)) ∧ (gstCarry R q = 3 → 8 * (R % 3^q) < 7 * 3^q) [L42]  (error: GSTNavigationWitness is monolith-only)
+- gpt56_first_navigation_gate_exact_binary_chord (R) (hnav) : ∃ q, (digit = 2 ∧ carry = 0 ∧ GSTFirstBig1AtS (fun r => binaryColumnDigit R q r) 1) ∨ (digit = 2 ∧ carry = 3 ∧ GSTFirstBig1AtS .. 3) [L94]
+- gpt56_first_navigation_gate_short_big1 (R) (hnav) : ∃ q N, digit = 2 ∧ (carry = 0 ∨ carry = 3) ∧ (N = 1 ∨ N = 3) ∧ GSTFirstBig1AtS (binaryColumnDigit R q ·) N [L199]
+## GSTCanonicalFirstGateStandalone.lean (197) PASS | import GSTGraphV2InfiniteControlScratch, GSTGraphV2InfiniteBigNDichotomyScratch, GSTGraphV2PhysicalSignedKernelTelescopeScratch | opts 1e6/1e7 | open GSTInfiniteV2
+- gpt56_mul_ternary_quotient_split_standalone (k R p) : (k * R) / 3^p = (k * (R % 3^p)) / 3^p + k * (R / 3^p) [L20]
+- gpt56_first_seedzero_gate_u_control (R) (hex : ∃ j, gstDigitS R j = 2 ∧ (gstCarryS R j = 0 ∨ gstCarryS R j = 3)) : ∃ q, gstDigitS R q = 2 ∧ (gstCarryS R q = 0 ∨ = 3) ∧ (∀ j, j < q → GSTBadPairS (gstAffineCarryS 0 R j) (gstDigitS R j)) ∧ (gstCarryS R q = 3 → 8 * (R % 3^q) < 7 * 3^q) [L39]
+- gpt56_first_seedzero_gate_exact_binary_chord (R) (hex) : ∃ q, (digit = 2 ∧ carry = 0 ∧ GSTFirstBig1AtS (binaryColumnDigit R q ·) 1) ∨ (digit = 2 ∧ carry = 3 ∧ GSTFirstBig1AtS .. 3) [L86]
+## GSTCanonicalSevenAxisBridge.lean (147) PASS | import GSTU2DExactCrossingCharge | opts 1e6/1e7 | namespace GSTCanonicalSevenAxisBridge; open GST2DMixedEmergence, GSTU2DEventTransport
+- inductive Space | null | altMinus | gstPlus [L12]; spaceOfCarry C := if C = 0 then .null else if C = 3 then .gstPlus else .altMinus [L18]
+- digit3 (R p) := R / 3^p % 3 [L22]; carry4 (R p) := (4 * (R % 3^p)) / 3^p [L25]
+- structure Vertex : horizontal, horizontalNext, vertical, carry : Nat, space : Space, digit, descent, nextDescent : Nat [L29]
+- vertex (E t p) : Vertex := { horizontal := t, horizontalNext := t+1, vertical := p, carry := carry4 (4^t * E) p, space := spaceOfCarry (..), digit := digit3 (4^t * E) p, descent := (4^t*E)/3^p, nextDescent := (4^t*E)/3^(p+1) } [L41]
+- carry4_forward_exact (R p) : carry4 R (p+1) = nextCarry (carry4 R p) (digit3 R p) [L52]
+- digit3_mul_four_exact (R p) : digit3 (4 * R) p = outDigit (carry4 R p) (digit3 R p) [L67]
+- canonical_cell_exact (E t p) : outDigit (vertex E t p).carry (vertex E t p).digit = (vertex E (t+1) p).digit ∧ nextCarry (vertex E t p).carry (vertex E t p).digit = (vertex E t (p+1)).carry [L85]
+- vertex_carry_lt_four (E t p) : (vertex E t p).carry < 4 [L99]; vertex_digit_lt_three (E t p) : (vertex E t p).digit < 3 [L106]
+- event (C d) : Nat := d + 3 * outDigit C d  (0..8; event 8 = 2→2) [L112]
+- event_balance_exact (C d) : event C d + 9 * nextCarry C d = 13 * d + 3 * C [L116]
+- happy_iff_event_eight (C d) (hC : C < 4) (hd : d < 3) : HappyCell C d ↔ event C d = 8 [L123]
+- canonical_happy_iff_event_eight (E t p) : HappyCell (vertex E t p).carry (vertex E t p).digit ↔ event (..).carry (..).digit = 8 [L134]
+## GSTCanonicalTailLTE.lean (70) PASS | import Mathlib | opts 1e6/1e7 | namespace GSTCanonicalTailLTE
+- lteCoeff : Nat → Nat | 0 => 1 | r+1 => let c := lteCoeff r; c + 3^(r+1) * c^2 + 3^(2*r+1) * c^3 [L9]
+- pow4_three_power_lte_exact (r) : 4^(3^r) = 1 + 3^(r+1) * lteCoeff r [L16]
+- lteCoeff_mod3_one (r) : lteCoeff r % 3 = 1 [L44]
+- pow4_scaled_mod_next (r u) : 4^(3^r * u) % 3^(r+1) = 1 [L58]
+## GSTCanonicalTailStateIso.lean (116) PASS | import Mathlib | opts 1e6/1e7 | namespace GSTCanonicalTailStateIso
+- digit3 (N p) := (N / 3^p) % 3 [L9]; carry4 (N p) := (4 * (N % 3^p)) / 3^p [L12]
+- HappyCell (C d) : Prop := d = 2 ∧ (C = 0 ∨ C = 3) [L15]
+- Navigation (N) : Prop := ∃ p, HappyCell (carry4 N p) (digit3 N p) [L18]
+- prefix_slice_quotient_exact (b P tail q) (hP : P < 3^b) : (P + 3^b * tail) / 3^(b+q) = tail / 3^q [L22]
+- prefix_slice_digit_exact (b P tail q) (hP) : digit3 (P + 3^b * tail) (b+q) = digit3 tail q [L31]
+- private prefix_mod_exact (b P tail) (hP) : (P + 3^b * tail) % 3^b = P [L38]
+- private prefix_deep_mod_exact (b P tail q) (hP) : (P + 3^b * tail) % (3^b * 3^q) = P + 3^b * (tail % 3^q) [L44]
+- prefix_slice_carry_seed_zero (b P tail q) (hP : P < 3^b) (hseed : 4 * P < 3^b) : carry4 (P + 3^b * tail) (b+q) = carry4 tail q [L58]
+- prefix_slice_happy_iff (b P tail q) (hP) (hseed) : HappyCell (carry4 (P + 3^b*tail) (b+q)) (digit3 .. (b+q)) ↔ HappyCell (carry4 tail q) (digit3 tail q) [L75]
+- one_prefix_bounds (b) (hb : 2 ≤ b) : 1 < 3^b ∧ 4 < 3^b [L88]
+- canonical_tail_state_isomorphism (b Q j) (hb : 2 ≤ b) : digit3 (1 + 3^b * Q) (b+j) = digit3 Q j ∧ carry4 (1 + 3^b * Q) (b+j) = carry4 Q j [L97]
+- canonical_tail_happy_iff (b Q j) (hb : 2 ≤ b) : HappyCell (carry4 (1 + 3^b*Q) (b+j)) (digit3 ..) ↔ HappyCell (carry4 Q j) (digit3 Q j) [L107]
+## GSTClimbTruthValue.lean (190) PASS | import Mathlib, GSTInfiniteFourPowerNavigation, GSTTailFProof | opts 1e6/2e7 | namespace GSTClimbTruthValue; open GSTCanonicalSevenAxisBridge (digit3 carry4), GSTU2DEventTransport (HappyCell)
+- climb_implies_erdos (hClimb : GSTInfiniteFourPowerNavigation.four_power_happy_climb) : ∀ K, 8 ≤ K → noTernaryTwo (4^K) = false [L57]  (via erdos_even_conjecture_iff_tailF.mpr (GSTTailFProof.hTailF hClimb))
+- no22_four_pow_five/six/seven : noTernaryTwo (4^5/4^6/4^7) = false [L63,68,73] (decide)
+- two_pow_two_mul (K) : 2^(2*K) = 4^K [L78]
+- erdos_ternary_full_of_climb (hClimb) : ∀ n, 9 ≤ n → noTernaryTwo (2^n) = false [L87]  (THE CONDITIONALITY CERTIFICATE: climb => full Erdős ternary statement)
+- no_happy_row_at_seven : ¬ ∃ p, 3 ≤ p ∧ HappyCell (carry4 (4^7) p) (digit3 (4^7) p) [L110]
+- climb_strictly_stronger_than_digit_two : noTernaryTwo (4^7) = false ∧ ¬ ∃ p, 3 ≤ p ∧ HappyCell .. [L127]
+- climb_witness_eight/nine/ten : ∃ p, 3 ≤ p ∧ HappyCell (carry4 (4^8/9/10) p) (digit3 .. p)  (p = 4 carry 0; p = 7 carry 3; p = 10 carry 3) [L135,140,145]
+- the_floor_is_exact [L152]; the_climbs_truth_value (4-fold conjunction) [L164]
+- KEY: four_power_happy_climb : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4^K) p) (digit3 (4^K) p)   [GSTInfiniteFourPowerNavigation.lean L141, module]; hTailF (hClimb) : four_power_omega_shadow_wave_tailF [GSTTailFProof.lean L216]
+## GSTExponentLiftScratch.lean (97) PASS | import InformationDescentScratch | opts 1e6/1e7
+- gst_pow4_mod3_oneS (m) : 4^m % 3 = 1 [L34]
+- gst_pow4_exponent_lift_one_digitS (p m c) (hA : 4^(3^p) = 1 + 3^(p+1)*c) (hc : c % 3 = 1) : gstDigitS (4^(m + 3^p)) (p+1) = (gstDigitS (4^m) (p+1) + 1) % 3 [L40]  (odometer law)
+- gst_pow4_exponent_lift_two_digitS (same hyps) : gstDigitS (4^(m + 2*3^p)) (p+1) = (gstDigitS (4^m) (p+1) + 2) % 3 [L62]
+- gst_pow4_exponent_trit_lift_digitS (p m c a) (ha : a < 3) (hA) (hc) : gstDigitS (4^(m + a*3^p)) (p+1) = (gstDigitS (4^m) (p+1) + a) % 3 [L79]
+## GSTDiagonalRead.lean (459) PASS | (imports see header) | namespace GSTDiagonalRead; open GSTCanonicalSevenAxisBridge (digit3)
+- binom_two_term (x u) : ∃ s, (1+x)^u = 1 + u*x + x*x*s [L56]
+- add_mod_of_dvd (a b m) (hdvd : m ∣ b) : (a + b) % m = a % m [L69]
+- div_pow_add (q r p) : (3^p * 3 * q + r) / 3^p = 3*q + r / 3^p [L78]
+- digit3_mod_congr (R R' p) (h : R % 3^(p+1) = R' % 3^(p+1)) : digit3 R p = digit3 R' p [L87]
+- pow_cut_dvd (v j c s) (hj : j ≤ v) : 3^(v+2+j) ∣ (3^(v+1)*c) * (3^(v+1)*c) * s [L102]
+- **diagonal_window_law (v u j) (hj : j ≤ v) : digit3 (4^(3^v * u)) (v + 1 + j) = digit3 (u * lteCoeff v) j** [L118]  (WINDOW LAW)
+- window_subsumes_front (u) : digit3 (4^(3^0 * u)) (0+1+0) = u % 3 [L152]
+- lteCoeff_succ_mod (v) : lteCoeff (v+1) % 3^(v+1) = lteCoeff v % 3^(v+1) [L161]
+- mod_dvd_modeq (a b m n) (hmn : m ∣ n) (h : a % n = b % n) : a % m = b % m [L174]
+- **lteCoeff_stable (v w) (hw : v ≤ w) : lteCoeff w % 3^(v+1) = lteCoeff v % 3^(v+1)** [L181]  (FROZEN DIAGONAL)
+- lteCoeff_mod9 (v) (hv : 1 ≤ v) : lteCoeff v % 9 = 7 [L205]; lteCoeff_mod27 (v) (hv : 2 ≤ v) : lteCoeff v % 27 = 16 [L215]; lteCoeff_mod81 (v) (hv : 3 ≤ v) : lteCoeff v % 81 = 16 [L225]
+- window_fire_level1 (v) (hv : 1 ≤ v) (u) (hu : u % 9 = 1) : digit3 (4^(3^v * u)) (v+2) = 2 [L239]
+- window_fire_level2 (v) (hv : 2 ≤ v) (u) (hu : u % 27 = 13 ∨ u % 27 = 25) : digit3 (4^(3^v*u)) (v+3) = 2 [L253]
+- window_fire_level3 (v) (hv : 3 ≤ v) (u) (hu : u % 81 ∈ {4,34,49,70}) : digit3 (4^(3^v*u)) (v+4) = 2 [L272]
+- fire_nine_row_four : digit3 (4^9) 4 = 2 [L298]; fire_108_row_seven : digit3 (4^108) 7 = 2 [L306]; no22_four_pow_108 : noTernaryTwo (4^108) = false [L313]
+- valuation_decomp (K) : 0 < K → ∃ v u, K = 3^v * u ∧ u % 3 ≠ 0 [L321]
+- **WindowCleanDust (K) : Prop := ∃ v u, K = 3^v * u ∧ u % 3 = 1 ∧ ∀ j ≤ v, digit3 (u * lteCoeff v) j ≠ 2** [L344]  (THE RESIDUAL)
+- **every_exponent_fires (K) (hK : 8 ≤ K) : (∃ p, digit3 (4^K) p = 2) ∨ WindowCleanDust K** [L352]  (TRIAGE; uses GSTTheAct.front_law v u for u % 3 = 2)
+- no22_of_not_dust (K) (hK : 8 ≤ K) (h : ¬ WindowCleanDust K) : noTernaryTwo (4^K) = false [L379]
+- the_act_of_dust_empty (h : ∀ K, 8 ≤ K → ¬ WindowCleanDust K) : GSTTheAct.the_act [L388]
+- hTailF_of_dust_empty (h : ∀ K, 8 ≤ K → ¬ WindowCleanDust K) : GSTGraphV2OmegaWaveLaw.four_power_omega_shadow_wave_tailF [L396]
+- the_diagonal_read_receipt (10-fold conjunction) [L409]
+## GSTClimbInfiniteFamily.lean (1151) PASS | import Mathlib, GSTTheAct, GSTDiagonalRead, GSTFourPowerHappyProvider, GSTCanonicalTailLTE, GSTCanonicalTailStateIso, GSTFourPowerDirectAdditionCarry | opts 1e6/2e7 | namespace GSTClimbInfiniteFamily
+- pair_law (K v u) (hv : 1 ≤ v) (hK : K = 3^v * u) : digit3 (4^K) (v+1) = u % 3 ∧ digit3 (4^(K+1)) (v+1) = u % 3 [L70]
+- wave3_deep_member (K) : Prop := ∃ v u, 2 ≤ v ∧ K = 3^v * u ∧ u % 3 = 2 [L96]
+- climb_member_of_wave3_deep (K) (h : wave3_deep_member K) : ∃ p, 3 ≤ p ∧ HappyCell (carry4 (4^K) p) (digit3 (4^K) p) [L103]  (INFINITE CLIMB FAMILY)
+- member_eighteen : wave3_deep_member 18 [L114]; climb_witness_eighteen [L119]; pow_ge_self (k) : k ≤ 3^k [L124]; wave3_deep_unbounded (N) : ∃ K, N ≤ K ∧ wave3_deep_member K [L135]
+- **prefaced_window_law (v u r j) (hr : r < 3^v) (hj : j ≤ v) : digit3 (4^(3^v*u + r)) (v+1+j) = digit3 (4^r + 3^(v+1) * (4^r * lteCoeff v * u)) (v+1+j)** [L149]
+- **prefaced_window_full (v u r j) (hr) (hj) : digit3 (4^(3^v*u + r)) (v+1+j) = digit3 (4^r / 3^(v+1) + 4^r * lteCoeff v * u) j** [L184]
+- prefaced_window_sliced (v u r j) (hr) (hr4 : 4^r < 3^(v+1)) (hj) : digit3 (4^(3^v*u+r)) (v+1+j) = digit3 (4^r * lteCoeff v * u) j [L203]
+- **every_row_is_read (K p) (hp : 1 ≤ p) : digit3 (4^K) p = digit3 (4^(K % 3^(p-1)) + 3^p * (4^(K % 3^(p-1)) * lteCoeff (p-1) * (K / 3^(p-1)))) p** [L215]
+- digit3_one_of_mod9 (A u) (hA : A % 9 = 1) : digit3 (A*u) 1 = (u/3) % 3 [L233]; digit3_one_of_preface (q A u) (hq : q % 9 = 0) (hA) : digit3 (q + A*u) 1 = (u/3) % 3 [L243]
+- dust_row_two (w) : digit3 (4^(3*w+1)) 2 = w % 3 [L254]; dust_row_three (w) : digit3 (4^(3*w+1)) 3 = (w/3) % 3 [L266]
+- dust_row_four_one (u) : digit3 (4^(9*u+1)) 4 = (u/3) % 3 [L276]; dust_row_four_four (u) : digit3 (4^(9*u+4)) 4 = (u/3) % 3 [L286]  (lteCoeff 1 = 7, lteCoeff 2 = 9709)
+- dust_fire_row_two (K) (hK : K % 9 = 7) : digit3 (4^K) 2 = 2 [L297]; dust_fire_row_three (K) (hK : K % 27 ∈ {19,22,25}) : digit3 (4^K) 3 = 2 [L307]; dust_fire_row_four (K) (hK : K % 81 ∈ {55,58,64,67,73,76}) : digit3 (4^K) 4 = 2 [L319]
+- no22_of_digit_two (K p) (h : digit3 (4^K) p = 2) : noTernaryTwo (4^K) = false [L356]
+- no22_of_cascade (K) (h : K % 9 = 7 ∨ K % 27 ∈ {19,22,25} ∨ K % 81 ∈ {55,58,64,67,73,76}) : noTernaryTwo (4^K) = false [L364]
+- **CantorianPower (K) : Prop := ∀ p, 1 ≤ p → digit3 (4^K) p ≠ 2** [L390]  (THE CORE)
+- pow4_mod3 (K) : 4^K % 3 = 1 [L394]; noTernaryTwo_of_forall_digit (n) (h : ∀ p, n / 3^p % 3 ≠ 2) : noTernaryTwo n = true [L405]; cantorian_no_two (K) (h) : noTernaryTwo (4^K) = true [L428]
+- **the_act_iff_no_cantorian : GSTTheAct.the_act ↔ ¬ ∃ K, 8 ≤ K ∧ CantorianPower K** [L439]
+- hTailF_of_no_cantorian (h : ¬ ∃ K, 8 ≤ K ∧ CantorianPower K) : GSTGraphV2OmegaWaveLaw.four_power_omega_shadow_wave_tailF [L460]
+- cantorian_zero/one/four : CantorianPower 0/1/4 [L466,478,495]; not_cantorian_two/three/five/six/seven [L515-535]; cantorian_survivors_below_eight [L542]
+- the_completed_read_receipt (11-fold) [L558]
+- omegaCutWord_one (a) : GSTGraphV2OmegaWaveLaw.omegaCutWord a 1 = lteCoeff a [L639]
+- digit3_eq_mod_slice (X p) : digit3 X p = (X % 3^(p+1)) / 3^p [L651]; digit3_of_top_third (X p) (h : 2*3^p ≤ X % 3^(p+1)) : digit3 X p = 2 [L675]; digit3_of_mid_range (X p) (h1 : 3^p ≤ _) (h2 : _ < 2*3^p) : digit3 X p = 1 [L692]
+- **NeverFiringTower (core) : Prop := ∀ S p, digit3 (4^(3^S * core)) (S + 1 + p) ≠ 2** [L705]
+- hwin_of_never_firing (h) : ∀ s, 1 ≤ s → (omegaCutWord s core) % 3^(s+2) < 2 * 3^(s+1) [L710]  (uses GSTTailFFourthDimension.tower_observation_digit_two)
+- hdust_of_never_firing (h) : ∀ k, 3 ≤ k → (omegaCutWord (k-1) 1 * core) % 3^k < 2 * 3^(k-1) [L724]
+- never_firing_diagonal_all_ones (hfree : core % 3 = 1 ∨ 2) (h) : ∀ j, 2 ≤ j → digit3 (omegaCutWord j 1 * core) j = 1 [L752]  (uses GSTTailFFourthDimension.omega_dust_shape_middle_third)
+- mod_slice_up (X j) : X % 3^(j+1) = X % 3^j + 3^j * digit3 X j [L765]; mul_congr_mod (a b c m) (h : a % m = b % m) : (a*c) % m = (b*c) % m [L780]; add_congr_mod [L794]
+- never_firing_level5_pin (hfree) (h) : (2 * lteCoeff 4 * core + 9) % 243 = 2 * (core % 3) + 6 * digit3 (7 * core) 1 [L812]  (SIX POINTS 2,4,8,10,14,16)
+- pin_of_113 (h : (113 * core + 7) % 243 = 0) : core % 243 = 58 [L882]; pin_of_113' (h : (113*core+1) % 243 = 0) : core % 243 = 43 [L894]  (43*113 + 1 = 20*243)
+- lteCoeff_one : lteCoeff 1 = 7 [L904]; lteCoeff_four_mod : lteCoeff 4 % 243 = 178 [L907]; four_pow_174_mod : 4^174 % 729 = 496 [L911]; four_pow_129_mod : 4^129 % 2187 = 1495 [L915]
+- never_firing_fire_front (h) (h2 : core % 3 = 2) : False [L922]; never_firing_fire_frozen (h) (h1 : core % 9 = 1) : False [L929]; never_firing_fire_deepA (h) (h4 : core % 9 = 4) : False [L947]; never_firing_fire_deepB (h) (h7 : core % 9 = 7) : False [L1019]
+- **tower_dust_empty (core) (hfree : ¬ 3 ∣ core) : ¬ NeverFiringTower core** [L1090]; the_tower_dust_is_empty_receipt [L1117]
+## GSTFinalPrefixOneDirectU2DCollision.lean (223) FAIL (line 173:2: error: omega could not prove the goal) | import GSTU2DSharpCrossingBlock, GSTGraphV2InfiniteControllerBridge, GSTPerfectPowerTailNavigation, GSTGraphV2HandwrittenOmegaUBlock | opts 1e6/2e7 | namespace same
+- private collisionC/collisionD (s n) := graph (residualEnergy s 1 n) t (s+2+p) .seven.carry / .digit [L20,23]
+- directChild (s n) : Nat := canonicalTail (s+1) n [L28]  (= gstNavigationConstant (s+1) n)
+- residualWidth_pos_of_s_pos (s) (hs : 1 ≤ s) : 1 ≤ residualWidth s [L30]
+- child_navigation_to_left_happy (s n) (hs) (hchild : GSTCanonicalTailStateIso.Navigation (directChild s n)) : ∃ q, HappyCell (graph (residualEnergy s 1 n) 0 (s+2+q)).seven.carry (..).digit [L38]
+- residual_base_carry_zero (s n) (hs) : (graph (residualEnergy s 1 n) 0 (s+2)).seven.carry = 0 [L75]
+- collision_rectangle_exact (s n K) : ∑_p 3^p reverseCrossCode (collisionC · p) (collisionD · p) (residualWidth s) = ∑_p 3^p (digitPotential (D N p) - 4^N * digitPotential (D 0 p) + 84 * reverseSurviveCode ..) + reverseCarryCode (C · 0) N - 3^K * reverseCarryCode (C · K) N [L109]
+- canonical_right_bad_forces_weighted_cross_nonpositive (s n q) (hs) (hn) (hRightBad : ∀ j, ¬ HappyCell (graph E N (s+2+j)).seven.carry (..).digit) : weightedCrossPrefix (collisionC s n) (collisionD s n) (residualWidth s) (q+1) ≤ 0 [L137]  <-- FAILS (omega L173)
+- canonical_perfect_power_block_collision_direct (s n) (hs) (hn) (hchild : Navigation (directChild s n)) (hRightBad) : False [L177]  (depends on the failing lemma)
+- canonical_right_bad_forces_no_child_navigation (s n) (hs) (hn) (hRightBad) : ¬ Navigation (directChild s n) [L204]
+## GSTFinalPrefixOneStep6Boundary.lean (177) PASS | import GSTU2DSharpCrossingBlock, GSTGraphV2InfiniteControllerBridge, GSTPerfectPowerTailNavigation, GSTGraphV2HandwrittenOmegaUBlock, GSTFinalPrefixOneStep6Infinite | opts 1e6/2e7
+- private step6C/step6D [L22,25]
+- weightedCrossPrefix_eq_sum (C d : Nat → Nat → Nat) (N) (K) : weightedCrossPrefix C d N K = ∑_{p<K} 3^p * reverseCrossCode (fun t => C t p) (fun t => d t p) N [L30]
+- canonical_rectangle_boundary_exact (s n K) : weightedCrossPrefix (step6C s n) (step6D s n) (residualWidth s) K = ∑_p 3^p (digitPotential .. - 4^N digitPotential .. + 84 reverseSurviveCode ..) + reverseCarryCode .. - 3^K reverseCarryCode .. [L46]
+- rightBoundaryGamma (C d) : Int := crossDensity C d [L71]
+- rightBoundaryGamma_nonpositive_of_not_happy (C d) (hC : C < 4) (hd : d < 3) (hbad : ¬ HappyCell C d) : rightBoundaryGamma C d ≤ 0 [L75]
+- right_boundary_weighted_sum_nonpositive (s n K) (hRightBad) : ∑_{p<K} 3^p * rightBoundaryGamma (step6C s n N p) (step6D s n N p) ≤ 0 [L82]
+- canonical_step6_cells (s n K) : ∀ t p, t < N → p < K → C < 4 ∧ d < 3 ∧ outDigit C d = d(t+1) p ∧ nextCarry C d = C t (p+1) [L104]
+- canonical_controller_boundary_identification (s n K) (hs) (hn) (hRightBad) : 2 * weightedCrossPrefix - 3 * weightedMixedPrefix = ∑_p 3^p (controllerDigitPotential .. - 4^N controllerDigitPotential .. - 9 reverseInfoCode ..) + reverseControllerCarryCode .. - 3^K reverseControllerCarryCode .. [L123]
+- canonical_right_bad_forces_weighted_cross_nonpositive (s n q) (hs) (hn) (hRightBad) : ∑_{p<q+1} 3^p * rightBoundaryGamma .. ≤ 0 [L154]  (finite right-boundary sign only; PASSES)
+## GSTFinalPrefixOneStep6Infinite.lean (286) PASS | import GSTGraphV2InfiniteControllerBridge, GSTPerfectPowerTailNavigation, GSTGraphV2HandwrittenOmegaUBlock, GSTU2DSharpCrossingBlock | opts 1e6/2e7
+- private infE s n := residualEnergy s 1 n; infN s := residualWidth s; infB s := s+2 [L20-22]
+- infinite_base_carry_zero (s n) (hs : 1 ≤ s) : (graph (infE s n) 0 (infB s)).seven.carry = 0 [L25]
+- canonical_infinite_bad_control (s n) (hs) (hRightBad) : GSTV2.InfiniteBadCoupledControl (4^(infN s)) (graphCoupledState (infE s n) (infN s) (infB s)) [L59]
+- canonical_infinite_ledger (s n) : GSTV2.InfiniteCoupledLedger (4^(infN s)) (graphCoupledState ..) [L73]
+- canonical_controller_graph_all_depth (s n) (K) : GSTV2.coupledOrbit (4^(infN s)) (graphCoupledState ..) K = graphCoupledState (infE s n) (infN s) (infB s + K) [L82]
+- canonical_past_future_synchronized_all_depth (s n) (K) : initial.parentPast (4^N) K + 3^K * (orbit K).childResidue = initial.childResidue + 4^N * initial.childPast K [L91]
+- cross_mixed_survive_cancel (C d) (hC : C < 4) (hd : d < 3) : 2 * crossDensity C d - 3 * mixedDensity C d = 2*(digitPotential (outDigit C d) - 4 * digitPotential d + carryPotentialX C - 3 * carryPotentialX (nextCarry C d)) - 3*(infoPotential (outDigit C d) - infoPotential d + 7 * carryPotential C - 21 * carryPotential (nextCarry C d)) [L102]
+- controllerDigitPotential d : Int := 2 * digitPotential d - 3 * infoPotential d [L116]; controllerCarryPotential C := 2 * carryPotentialX C - 21 * carryPotential C [L120]
+- cross_mixed_controller_divergence (C d) (hC) (hd) : 2 * crossDensity C d - 3 * mixedDensity C d = controllerDigitPotential (outDigit C d) - 4 * controllerDigitPotential d + controllerCarryPotential C - 3 * controllerCarryPotential (nextCarry C d) - 9 * infoPotential d [L126]
+- reverseMixedCode (C d) 0 = 0 | N+1 => 4 * rev N + mixedDensity (C N) (d N) [L140]; reverseInfoCode [L145]; reverseControllerCarryCode [L150]
+- reverse_cross_mixed_controller_exact (C Cnext d) (N) (hbounds) : 2 * reverseCrossCode C d N - 3 * reverseMixedCode C d N = controllerDigitPotential (d N) - 4^N * controllerDigitPotential (d 0) + reverseControllerCarryCode C N - 3 * reverseControllerCarryCode Cnext N - 9 * reverseInfoCode d N [L158]
+- weightedMixedPrefix (C d) (N) : Nat → Int | 0 => 0 | K+1 => .. + 3^K * reverseMixedCode (fun t => C t K) (fun t => d t K) N [L202]
+- weighted_cross_mixed_controller_exact (C d) (N) (K) (hcell) : 2 * weightedCrossPrefix C d N K - 3 * weightedMixedPrefix C d N K = ∑_p 3^p (controllerDigitPotential (d N p) - 4^N * controllerDigitPotential (d 0 p) - 9 * reverseInfoCode (fun t => d t p) N) + reverseControllerCarryCode (fun t => C t 0) N - 3^K * reverseControllerCarryCode (fun t => C t K) N [L213]
+## GSTFinalPurePowerResidueTransplant.lean (361) PASS | import GSTGraphV2InfiniteControl, GSTGraphV2HandwrittenExponentialLTE | opts 1e6/1e7 | namespace GSTFinalPurePowerResidueTransplant  (transplant of CarryWord/ExponentLift/PurePowerResidue stack)
+- stripQuotient (r M j) := (4^j * r) / M [L25]; stripCarry (r M j) := (4 * ((4^j * r) % M)) / M [L28]
+- stripQuotient_succ, stripCarry_lt_four, stripQuotient_succ_mod4, stripQuotient_succ_div4, stripQuotient_shift_div, stripCarry_is_information_digit [L31-108] (same statements as CarryWordScratch with gst* prefix removed)
+- wideCarry (B R p) := (B * (R % 3^p)) / 3^p [L112]; wideDigit (R p) := R / 3^p % 3 [L115]
+- wideCarry_forward_exact (B R p) : wideCarry B R (p+1) = (wideCarry B R p + B * wideDigit R p) / 3 [L118]
+- wideQuotient_decomposition (B R p) : (B*R) / 3^p = wideCarry B R p + B * (R / 3^p) [L133]
+- wideOutputDigit_exact (B R p) : wideDigit (B*R) p = (wideCarry B R p + B * wideDigit R p) % 3 [L150]
+- **stripConservation_exact (B R p) : B * wideDigit R p + wideCarry B R p = wideDigit (B*R) p + 3 * wideCarry B R (p+1)** [L172]
+- pow4_mod3_one, pow4_exponent_lift_one_digit, pow4_exponent_lift_two_digit, pow4_exponent_trit_lift_digit [L188-245] (= ExponentLiftScratch)
+- residueTowerModulus (D q) := 3*D*3^q [L249]; residueTower_step (D T q) : 1 + 3*D*(T % 3^(q+1)) = (1 + 3*D*(T % 3^q)) + residueTowerModulus D q * digit3 T q [L251]
+- purePowerStripInputResidue (D T E K q) (hD : 1 ≤ D) (hE : E = 1 + 3*D*T) (hPow : E = 4^K) : 4^K % (3*D*3^q) = 1 + 3*D*(T % 3^q) [L260]
+- purePowerResidueTower_exact (same) : 4^K % residueTowerModulus D q = 1 + 3*D*(T % 3^q) [L290]
+- residueTowerModulus_canonical (s q) : residueTowerModulus (3^(s+1)) q = 3^(s+2+q) [L300]
+- residueStripCarry_is_exact_power_carry (s K q i) : stripCarry (4^K % residueTowerModulus (3^(s+1)) q) (..) i = carry4 (4^(K+i)) (s+2+q) [L310]
+- residueStripQuotient_is_exact_power_wideCarry (s K q width) [L330]
+- exactPowerRectangle_conservation (s N K q) : 4^(N+1) * digit3 (4^K) (s+2+q) + wideCarry (4^(N+1)) (4^K) (s+2+q) = digit3 (4^(K+N+1)) (s+2+q) + 3 * wideCarry (4^(N+1)) (4^K) ((s+2+q)+1) [L339]
+## GSTFinalResidualBinaryBoundaryBridge.lean (125) PASS | import GSTFinalResidualEarliestGateBridge, GSTGraphV2ProductionLaws | opts 1e6/1e7
+- binary_column_even_is_graph_digit (E t p) : GSTPhysicalKernel.binaryColumnDigit E p (2*t) = (graph E t p).seven.digit [L16]
+- **graph_happy_iff_binary_big2_chord (E t p) : HappyCell (graph E t p).seven.carry (..).digit ↔ binaryColumnDigit E p (2*t) = 2 ∧ binaryColumnDigit E p (2*(t+1)) = 2** [L31]
+- level_one_right_bad_iff_no_binary_6_8 (E p) : (¬ HappyCell (graph E 3 p)..) ↔ ¬ (binaryColumnDigit E p 6 = 2 ∧ binaryColumnDigit E p 8 = 2) [L68]
+- prefixed_binary_column_digit_exact (T b q r) (hsmall : 2^r < 3^b) : binaryColumnDigit (1 + 3^b*T) (b+q) r = binaryColumnDigit T q r [L78]
+- prefixed_first_big1_transfer_le_three (T b q N) (hb : 3 ≤ b) (hN : N ≤ 3) (hfirst : GSTFirstBig1AtS (binaryColumnDigit T q ·) N) : GSTFirstBig1AtS (binaryColumnDigit (1 + 3^b*T) (b+q) ·) N [L95]
+## GSTFinalResidualChildConnector.lean (69) FAIL (line 63:9: error: Unknown identifier `digit3`) | import GSTGraphV2ProductionLaws, GSTNavigationCore | opts 1e6/1e7
+- residual_child_witness_to_left_happy (s k m) (hs : 1 ≤ s) (hk : 1 ≤ k) (hchild : GSTNavigationWitness (gstNavigationConstant (s+k) m)) : ∃ j, HappyCell (graph (residualEnergy s k m) 0 (s+k+1+j)).seven.carry (..).digit [L18]  (uses monolith GSTNavigationWitness; digit3 unopened)
+## GSTFinalResidualCollision.lean (176) FAIL (line 128:4: error: omega could not prove the goal) | import GSTFinalResidualBinaryBoundaryBridge, GSTGraphV2ProductionLaws | opts 1e6/1e7
+- physical_binary_path (R p) : GSTInfiniteBridgePathS (fun r => binaryColumnCarry R p r) (fun r => binaryColumnDigit R p r) [L20]
+- residual_level_one_origin_one_collision (k m q) (hk : 1 ≤ k) (hm : 1 ≤ m) (hm1 : m % 3 = 1) (hChild : HappyCell (graph (residualEnergy 1 k m) 0 (k+2+q))..) (hRightBad : ∀ j, ¬ HappyCell (graph (residualEnergy 1 k m) 3 (k+2+j))..) : False [L37]  <-- FAILS at L128/L173 (omega after trace_state; needs first-BIG1 + survive + destroy => 6→8 chord)
+## GSTFinalResidualCompositorProbe.lean (415) FAIL (line 414:2: error: omega could not prove the goal) | import GSTGraphV2ProductionLaws, GSTU2DSharpCrossingBlock, GSTGraphV2PerfectPowerBlockProbe, GSTGraphV2InfiniteControllerBridge | opts 1e6/1e7
+- uTailEnergy_below_cut_neutral (t n K p) (hp2 : 2 ≤ p) (hp : p ≤ t+K) : (graph (uTailEnergy t n K) 0 p).seven.carry = 0 ∧ .digit = 0 ∧ .space = .null [L27]
+- transplantedGraphPhaseWindow (E t b K) : Int := weightedPhaseColumnPrefix (fun j => (graph E t (b+j)).seven.carry) (fun j => (graph E t (b+j)).seven.digit) K [L102]
+- transplanted_graph_phase_window_positive_of_happy (E t b q) (hHappy : HappyCell (graph E t (b+q))..) : 0 < transplantedGraphPhaseWindow E t b (q+1) [L108]
+- transplanted_graph_phase_window_nonpositive_of_bad (E t b K) (hBad : ∀ j, j < K → ¬ HappyCell ..) : transplantedGraphPhaseWindow E t b K ≤ 0 [L123]
+- transplanted_digit3_add_shift (R b q) : digit3 R (b+q) = digit3 (R / 3^b) q [L149]
+- transplanted_graph_digit_window_exact (E t b K) : ∑_{j<K} 3^j * digit(graph E t (b+j)) = ((4^t * E) / 3^b) % 3^K [L155]
+- transplanted_graph_phase_window_exact (E t b K) : window = ∑_j 3^j (phaseDigitPotential (d (t+1)) - phaseDigitPotential (d t)) + phaseCarryPotential (c t b) - 3^K * phaseCarryPotential (c t (b+K)) + ∑_j 3^j * surviveI [L166]
+- transplanted_graph_phase_digit_window_boundary_exact (E t b K) : ∑_j 3^j (phaseDigitPotential diff) = ((4^(t+1)*E)/3^b % 3^K) - ((4^t*E)/3^b % 3^K) [L196]
+- residual_level_one_origin_one_probe (k m q) (hk) (hm) (hm1 : m % 3 = 1) (hChild : HappyCell (graph (residualEnergy 1 k m) 0 (k+2+q))..) (hRightBad : ∀ j, ¬ HappyCell (graph (residualEnergy 1 k m) 3 (k+2+j))..) : False [L228]  <-- FAILS L414 (same collision shape)
+## GSTFinalResidualConnector.lean (150) FAIL (line 71:6: error: omega could not prove the goal) | import ErdosTernary2, GSTGraphV2ProductionLaws | opts 1e6/1e7
+- residual_child_witness_to_left_happy (s k m) (hs) (hk) (hchild : GSTNavigationWitness (gstNavigationConstant (s+k) m)) : ∃ j, HappyCell (graph (residualEnergy s k m) 0 (s+k+1+j)).seven.carry (..).digit [L16]  (FAILS in carry-0 branch L71)
+- residual_bad_trace_to_right_bad (s k m) (hs) (hk) (hbad : GSTOmegaInfiniteBadTrace s k m) : ∀ j, ¬ HappyCell (graph (residualEnergy s k m) (residualWidth s) (s+k+1+j)).. [L77]  (GSTOmegaInfiniteBadTrace => bad right boundary; uses gst_omega_gate_polynomial_zero_iff, gst_omega_parent_projection)
+## GSTFinalResidualEarliestGateBridge.lean (143) PASS | import GSTGraphV2InfiniteControllerBridge, GSTCanonicalFirstGateStandalone | opts 1e6/1e7
+- graph_exposed_tail_first_seedzero_control (E N b q) (hBaseCarryZero : (graph E 0 b).seven.carry = 0) (hChild : HappyCell (graph E 0 (b+q))..) : let T := E / 3^b; ∃ q0, gstDigitS T q0 = 2 ∧ (gstCarryS T q0 = 0 ∨ = 3) ∧ (∀ j < q0, GSTBadPairS (gstAffineCarryS 0 T j) (gstDigitS T j)) ∧ (gstCarryS T q0 = 3 → 8 * (T % 3^q0) < 7 * 3^q0) [L17]
+- graph_exposed_tail_first_seedzero_chord (E N b q) (hBaseCarryZero) (hChild) : let T := E / 3^b; ∃ q0, (digit T q0 = 2 ∧ carry T q0 = 0 ∧ GSTFirstBig1AtS (binaryColumnDigit T q0 ·) 1) ∨ (digit = 2 ∧ carry = 3 ∧ GSTFirstBig1AtS .. 3) [L80]
+## GSTFinalResidualInfiniteLedgerProbe.lean (182) FAIL (line 181:2: error: omega could not prove the goal) | import GSTGraphV2ProductionLaws, GSTGraphV2InfiniteControllerBridge, GSTFinalResidualEarliestGateBridge | opts 1e6/2e7
+- residual_level_one_origin_one_tail_mod_three (k m) (hm1 : m % 3 = 1) : (residualEnergy 1 k m / 3^(k+2)) % 3 = 1 [L19]
+- residual_level_one_origin_one_infinite_ledger (k m q) (hk) (hm) (hm1) (hChild) (hRightBad) : False [L102]  <-- FAILS L181 (same collision shape; E = A * P with A = 4^(3^(k+1)) = 1 + D*c, P = 4^(3^(k+2)*(m/3)))
+## GSTFinalResidualOntologicalClosure.lean (303) FAIL (line 301:2: error: omega could not prove the goal) | import GSTGraphV2ProductionLaws, GSTU2DSharpCrossingBlock, GSTGraphV2PerfectPowerBlockProbe, GSTGraphV2InfiniteControllerBridge, GSTGraphV2PhysicalSignedKernelTelescopeScratch, GSTCanonicalFirstGateStandalone | opts 1e6/2e7
+- weightedRectanglePrefix83_eq_sum (C d) (N K) [L27]; weightedCrossPrefix_eq_sum (C d) (N K) [L39]
+- residual_level_one_origin_one_ontological (k m q) (hk) (hm) (hm1) (hChild) (hRightBad) : False [L55]  <-- FAILS L301 (same collision shape)
+- NOTE (pattern): ALL hard-residual collision theorems in GSTFinalResidual{Collision,CompositorProbe,InfiniteLedgerProbe,OntologicalClosure} + GSTFinalPrefixOneDirectU2DCollision + GPT56Step6SignClosure end with `trace_state; omega` on a state where left Happy gate (positive weighted prefix) and all-bad right boundary (nonpositive) must contradict via an exact rectangle identity; none closes.
+## GSTFourPowerAffineBadState.lean (133) PASS | import GSTFourPowerDirectExistence, GSTFourPowerAffineExponentPeel | opts 1e6/2e7 | opens GSTFourPowerDirectResidue, DirectExistence, AffineOrbit, AffineExponentPeel
+- PairCommonTwo (x y) : Prop := ∃ j, digit3 x j = 2 ∧ digit3 y j = 2 [L15]
+- commonTwo_iff_affineCommonTwo (K) : CommonTwo K ↔ AffineCommonTwo K [L19]; noCommonTwo_iff_noAffineCommonTwo [L24]
+- affineCommonTwo_three_mul_iff (q) : AffineCommonTwo (3*q) ↔ PairCommonTwo (peel0 (affineOrbit q)) (peel1 (affineOrbit q)) [L30]
+- affineCommonTwo_three_mul_add_one_iff (q) : AffineCommonTwo (3*q+1) ↔ PairCommonTwo (peel1 (affineOrbit q)) (peel2 (affineOrbit q)) [L57]
+- peel_zero_next_eq_state3 (q) : peel0 (affineOrbit (q+1)) = 4 * peel2 (affineOrbit q) + 3 [L84]
+- affineCommonTwo_three_mul_add_two_iff (q) : AffineCommonTwo (3*q+2) ↔ PairCommonTwo (peel2 (affineOrbit q)) (4 * peel2 (affineOrbit q) + 3) [L91]
+## GSTFourPowerAffineChannelAutomaton.lean (211) PASS | import GSTFourPowerAffineBadState | opts 1e6/2e7
+- lowDigit x := x % 3 [L12]; tail3 x := x / 3 [L15]; channelOut c a := (4*a + c) % 3 [L18]; channelNext c a := (4*a + c) / 3 [L21]
+- lowSuccess (c x) : Prop := lowDigit x = 2 ∧ channelOut c (lowDigit x) = 2 [L24]
+- **BadChannel (c x) : Prop := ¬ PairCommonTwo x (4*x + c)** [L28]
+- lemma lowDigit_lt_three [L31]; split_three (x) : x = lowDigit x + 3 * tail3 x [L35]; split_channel (c x) : 4*x + c = channelOut c (lowDigit x) + 3 * (4 * tail3 x + channelNext c (lowDigit x)) [L42]
+- digit3_succ_tail (x j) : digit3 x (j+1) = digit3 (tail3 x) j [L61]; digit3_succ_channel (c x j) : digit3 (4*x+c) (j+1) = digit3 (4 * tail3 x + channelNext c (lowDigit x)) j [L76]
+- @[simp] digit3_zero_source, digit3_zero_channel [L99,104]
+- **pairCommonTwo_channel_iff (c x) : PairCommonTwo x (4*x+c) ↔ lowSuccess c x ∨ PairCommonTwo (tail3 x) (4 * tail3 x + channelNext c (lowDigit x))** [L111]
+- badChannel_iff (c x) : BadChannel c x ↔ ¬ lowSuccess c x ∧ BadChannel (channelNext c (lowDigit x)) (tail3 x) [L149]
+- badChannel_zero_iff (x) : BadChannel 0 x ↔ (lowDigit x = 0 ∧ BadChannel 0 (tail3 x)) ∨ (lowDigit x = 1 ∧ BadChannel 1 (tail3 x)) [L158]
+- badChannel_one_iff (x) : BadChannel 1 x ↔ (0 ∧ →0) ∨ (1 ∧ →1) ∨ (2 ∧ →3) [L168]
+- badChannel_two_iff (x) : BadChannel 2 x ↔ (0 ∧ →0) ∨ (1 ∧ →2) ∨ (2 ∧ →3) [L179]
+- badChannel_three_iff (x) : BadChannel 3 x ↔ (0 ∧ →1) ∨ (1 ∧ →2) [L190]   (FOUR-STATE BAD AUTOMATON: states 0,1,2,3; trit 2 dies in states 0,3)
+## GSTFourPowerAffineClassifierBridge.lean (93) PASS | import GSTFourPowerAffineChannelAutomaton | opts 1e6/2e7
+- affineOrbit_mod_three (K) : affineOrbit K % 3 = K % 3 [L15]
+- commonTwo_iff_channel_one (K) : CommonTwo K ↔ PairCommonTwo (affineOrbit K) (4 * affineOrbit K + 1) [L25]
+- **noCommonTwo_iff_badChannel_one (K) : (¬ CommonTwo K) ↔ BadChannel 1 (affineOrbit K)** [L35]
+- lowDigit_affineOrbit (K) : lowDigit (affineOrbit K) = K % 3 [L42]
+- noCommonTwo_low_trit_branch (K) : (¬ CommonTwo K) ↔ (K % 3 = 0 ∧ BadChannel 0 (tail3 (affineOrbit K))) ∨ (K % 3 = 1 ∧ BadChannel 1 (tail3 (affineOrbit K))) ∨ (K % 3 = 2 ∧ BadChannel 3 (tail3 (affineOrbit K))) [L49]
+- noCommonTwo_mod_three_zero/one/two [L58,67,77]
+## GSTFourPowerAffineExponentPeel.lean (120) PASS | import GSTFourPowerAffineOrbit | opts 1e6/2e7
+- peel0 x := x + 3*x^2 + 3*x^3 [L12]; peel1 x := 4*x + 12*x^2 + 12*x^3 [L15]; peel2 x := 1 + 16*x + 48*x^2 + 48*x^3 [L18]
+- affineOrbit_three_mul (q) : affineOrbit (3*q) = 3 * peel0 (affineOrbit q) [L21]
+- affineOrbit_three_mul_add_one (q) : affineOrbit (3*q+1) = 1 + 3 * peel1 (affineOrbit q) [L37]
+- affineOrbit_three_mul_add_two (q) : affineOrbit (3*q+2) = 2 + 3 * peel2 (affineOrbit q) [L45]
+- digit_peel_zero (q j) : digit3 (affineOrbit (3*q)) (j+1) = digit3 (peel0 (affineOrbit q)) j [L54]; digit_peel_one [L65]; digit_peel_two [L76]
+- affineOrbit_low_trit_zero/one/two (q) : digit3 (affineOrbit (3*q+r)) 0 = r [L86,92,98]
+- peel1_eq_four_peel0 (x) : peel1 x = 4 * peel0 x [L104]; peel2_eq_four_peel1_add_one (x) : peel2 x = 4 * peel1 x + 1 [L109]; peel0_affine_succ (x) : peel0 (4*x+1) = 4 * peel2 x + 3 [L115]
+## GSTFourPowerAffineOrbit.lean (74) PASS | import GSTFourPowerDirectResidue, GSTCanonicalTailStateIso | opts 1e6/2e7
+- **affineOrbit : Nat → Nat | 0 => 0 | K+1 => 4 * affineOrbit K + 1** [L12]  (= (4^K - 1)/3)
+- four_pow_eq_one_plus_three_affineOrbit (K) : 4^K = 1 + 3 * affineOrbit K [L22]
+- **four_pow_digit_affine_shift (K q) : digit3 (4^K) (q+1) = digit3 (affineOrbit K) q** [L32]
+- **AffineCommonTwo (K) : Prop := ∃ q, digit3 (affineOrbit K) q = 2 ∧ digit3 (affineOrbit (K+1)) q = 2** [L41]
+- power_common_two_iff_affine (K) : (∃ p, 1 ≤ p ∧ digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2) ↔ AffineCommonTwo K [L47]
+- affineOrbit_forward (K) : affineOrbit (K+1) = 4 * affineOrbit K + 1 [L70]
+## GSTFourPowerAffinePrefixIsometry.lean (113) FAIL (line 28:6: error: Type mismatch: After simplification, term) | import GSTFourPowerExactExponentPeriod, GSTFourPowerAffineOrbit | opts 1e6/2e7
+- pow4_modeq_iff_exponent_modeq (p a b) : 4^a ≡ 4^b [MOD 3^(p+1)] ↔ a ≡ b [MOD 3^p] [L19]  <-- FAILS L28 (uses pow4_mod_one_iff_three_pow_dvd)
+- pow4_residue_eq_iff_exponent_residue_eq (p a b) : 4^a % 3^(p+1) = 4^b % 3^(p+1) ↔ a % 3^p = b % 3^p [L64]
+- **affineOrbit_modeq_iff_exponent_modeq (p a b) : affineOrbit a ≡ affineOrbit b [MOD 3^p] ↔ a ≡ b [MOD 3^p]** [L73]  ("star-crusher prefix isometry"; UNVERIFIED)
+- affineOrbit_residue_eq_iff_exponent_residue_eq (p a b) : affineOrbit a % 3^p = affineOrbit b % 3^p ↔ a % 3^p = b % 3^p [L99]
+## GSTFourPowerAffineRenormalizedOrbit.lean (74) PASS | import GSTFourPowerAffinePeelClassifier | opts 1e6/2e7
+- renormOrbit (q) : Nat := peel0 (affineOrbit q) [L16]  (= (4^(3q)-1)/9)
+- affineOrbit_three_mul_eq_three_renorm (q) : affineOrbit (3*q) = 3 * renormOrbit q [L19]
+- peel1_eq_four_renorm (q) : peel1 (affineOrbit q) = 4 * renormOrbit q [L24]; peel2_eq_sixteen_renorm_add_one (q) : peel2 (affineOrbit q) = 16 * renormOrbit q + 1 [L29]
+- **renormOrbit_succ (q) : renormOrbit (q+1) = 64 * renormOrbit q + 7** [L36]
+- noCommonTwo_three_mul_renorm_iff (q) : (¬ CommonTwo (3*q)) ↔ BadChannel 0 (renormOrbit q) [L44]
+- noCommonTwo_three_mul_add_one_renorm_iff (q) : (¬ CommonTwo (3*q+1)) ↔ BadChannel 1 (4 * renormOrbit q) [L49]
+- noCommonTwo_three_mul_add_two_renorm_iff (q) : (¬ CommonTwo (3*q+2)) ↔ BadChannel 3 (16 * renormOrbit q + 1) [L54]
+- renorm_chain_closes (q) : 4 * (16 * renormOrbit q + 1) + 3 = renormOrbit (q+1) [L61]  (chain Y → 4Y → 16Y+1 → 64Y+7)
+## GSTFourPowerAffineTwoTritClassifier.lean (74) PASS | import GSTFourPowerAffinePeelClassifier | opts 1e6/2e7
+- noCommonTwo_three_mul_second_iff (q) : (¬ CommonTwo (3*q)) ↔ (q % 3 = 0 ∧ BadChannel 0 (tail3 (peel0 (affineOrbit q)))) ∨ (q % 3 = 1 ∧ BadChannel 1 (..)) [L18]
+- noCommonTwo_three_mul_add_one_second_iff (q) : ... ∨ (q % 3 = 2 ∧ BadChannel 3 (tail3 (peel1 (affineOrbit q)))) [L27]
+- noCommonTwo_three_mul_add_two_second_iff (q) : (¬ CommonTwo (3*q+2)) ↔ ((q+1) % 3 = 0 ∧ BadChannel 1 (tail3 (peel2 ..))) ∨ ((q+1) % 3 = 1 ∧ BadChannel 2 (..)) [L37]
+- commonTwo_three_mul_of_q_mod_three_two (q) (hq : q % 3 = 2) : CommonTwo (3*q) [L46]  (K ≡ 6 mod 9 killed structurally)
+- commonTwo_three_mul_add_two_of_q_mod_three_one (q) (hq : q % 3 = 1) : CommonTwo (3*q+2) [L54]  (K ≡ 5 mod 9 killed)
+## GSTFourPowerAffinePeelClassifier.lean (112) PASS | import GSTFourPowerAffineClassifierBridge, GSTFourPowerAffineExponentPeel | opts 1e6/2e7
+- tail3_affineOrbit_three_mul (q) : tail3 (affineOrbit (3*q)) = peel0 (affineOrbit q) [L17]; _add_one → peel1 [L24]; _add_two → peel2 [L31]
+- noCommonTwo_three_mul_iff (q) : (¬ CommonTwo (3*q)) ↔ BadChannel 0 (peel0 (affineOrbit q)) [L38]; _add_one_iff ↔ BadChannel 1 (peel1 ..) [L45]; _add_two_iff ↔ BadChannel 3 (peel2 ..) [L54]
+- peel0_mod_three (x) : peel0 x % 3 = x % 3 [L63]; peel1_mod_three [L67]; peel2_mod_three (x) : peel2 x % 3 = (x+1) % 3 [L72]
+- lowDigit_peel0_affineOrbit (q) : lowDigit (peel0 (affineOrbit q)) = q % 3 [L78]; peel1 [L84]; lowDigit_peel2_affineOrbit (q) : .. = (q+1) % 3 [L90]
+## GSTFourPowerDirectAdditionCarry.lean (194) PASS | import GSTFourPowerDirectResidue | opts 1e6/2e7
+- directCarry4 (R p) := (4 * (R % 3^p)) / 3^p [L11]; binaryCarry (R p) := directCarry4 R p - digit3 R (p-1) [L16]
+- digit3_lt_three [L20]; directCarry4_lt_four (R p) : directCarry4 R p < 4 [L25]
+- directCarry4_forward_exact_all (R p) : directCarry4 R (p+1) = (directCarry4 R p + 4 * digit3 R p) / 3 [L33]
+- carry_step_between_digit_and_succ (c d) (hc : c < 4) (hd : d < 3) : d ≤ (c + 4*d)/3 ∧ (c + 4*d)/3 ≤ d+1 [L48]
+- directCarry4_eq_prev_digit_add_binary (R p) (hp : 1 ≤ p) : directCarry4 R p = digit3 R (p-1) + binaryCarry R p [L55]; binaryCarry_lt_two (R p) (hp : 1 ≤ p) : binaryCarry R p < 2 [L69]
+- four_mul_div_decomposition (R p) : (4*R) / 3^p = directCarry4 R p + 4 * (R / 3^p) [L82]
+- **digit3_four_mul (R p) : digit3 (4*R) p = (digit3 R p + directCarry4 R p) % 3** [L97]
+- digit3_four_mul_binary (R p) (hp : 1 ≤ p) : digit3 (4*R) p = (digit3 R p + digit3 R (p-1) + binaryCarry R p) % 3 [L104]
+- two_shift_eq_two_iff_forbidden_edges (prev bit) (hprev : prev < 3) (hbit : bit < 2) : (2 + prev + bit) % 3 = 2 ↔ ((prev = 0 ∧ bit = 0) ∨ (prev = 2 ∧ bit = 1)) [L114]
+- **common_two_row_iff_forbidden_edges (R p) (hp : 1 ≤ p) : (digit3 R p = 2 ∧ digit3 (4*R) p = 2) ↔ (digit3 R p = 2 ∧ ((digit3 R (p-1) = 0 ∧ binaryCarry R p = 0) ∨ (digit3 R (p-1) = 2 ∧ binaryCarry R p = 1)))** [L122]
+- binary_step_arithmetic (d prev bit) [L147]; binaryCarry_forward_exact (R p) (hp : 1 ≤ p) : binaryCarry R (p+1) = (digit3 R p + digit3 R (p-1) + binaryCarry R p) / 3 [L154]
+- pow4_binary_initial_state (K) : digit3 (4^K) 0 = 1 ∧ binaryCarry (4^K) 1 = 0 [L169]
+## GSTFourPowerDirectChat2Application.lean (209) PASS | import GSTFourPowerAffineTwoTritClassifier, GSTFourPowerDirectFailedRelocationState | opts 1e6/2e7
+- chat2_commonTwo_iff_affine_channel_one (K) [L27]; chat2_noCommonTwo_iff_bad_channel_one (K) : (¬ CommonTwo K) ↔ BadChannel 1 (affineOrbit K) [L33]; chat2_first_trit_counterexample_split (K) [L39]
+- chat2_commonTwo_of_mod9_six (K) (hK : K % 9 = 6) : CommonTwo K [L48]; chat2_commonTwo_of_mod9_five (K) (hK : K % 9 = 5) : CommonTwo K [L66]; _five_or_six [L83]
+- chat2_counterexample_obstruction_bundle (K) (hNo : ¬ CommonTwo K) : (K % 9 ≠ 5 ∧ ≠ 6) ∧ (K % 27 ∉ {14,18,19,25}) ∧ (¬ RowFourClass (K % 81)) ∧ (∀ p, digit3 (4^(exponentPrefix K p)) (p+1) = digit3 (4^((exponentPrefix K p)+1)) (p+1) → exponentTrit K p ≠ 2 - digit3 (4^(exponentPrefix K p)) (p+1)) [L93]
+- chat2_bad_affine_channel_one_obstruction_bundle (K) (hBad : BadChannel 1 (affineOrbit K)) : same [L112]
+- chat2_no_bad_affine_channel_one_of_mod9_five_or_six [L126]
+- chat2_failed_relocation_exposes_physical_state (K) (hCommon : CommonTwo K) (hNoNext : ¬ CommonTwo (K+1)) : ∃ q, 2 ≤ q ∧ directCarry4 (4^(K+1)) q = 3 ∧ digit3 (4^(K+1)) q = digit3 (4^(K+2)) q ∧ digit3 (4^(K+1)) q < 2 ∧ binaryCarry (4^(K+1)) (q+1) = 1 ∧ (directCarry4 (4^(K+1)) (q+1) = 1 ∨ = 2) [L136]
+- chat2_fourPowerDirectExistence_from_no_counterexample (hClosed : ∀ K, 5 ≤ K → K ≠ 7 → ¬¬ CommonTwo K) : FourPowerDirectExistence [L151]
+- **chat2_fourPowerDirectExistence_iff_no_bad_affine_channel_one : FourPowerDirectExistence ↔ ∀ K, 5 ≤ K → K ≠ 7 → ¬ BadChannel 1 (affineOrbit K)** [L160]
+- chat2_noCounterexampleClosure_iff_no_bad_affine_channel_one [L174]
+## GSTFourPowerDirectCreationMaster.lean (60) PASS | import GSTFourPowerOntologicalAdapter, GSTFourPowerDirectExistence, GSTFourPowerDirectAdditionCarry | opts 1e6/2e7
+- commonTwo_to_creation_certificate (K) (h : CommonTwo K) : CreationCertificate (4^K) [L20]  (carry (2+c) % 3 = 2 => c % 3 = 0 => c = 0 ∨ c = 3)
+- directExistence_to_creation_master (hDirect : FourPowerDirectExistence) : FourPowerCreationMaster [L50]  (∀ K, 5 ≤ K → K ≠ 7 → CreationCertificate (4^K))
+## GSTFourPowerDirectExistence.lean (150) PASS | import GSTFourPowerDirectResidue, GSTFourPowerDirectResidue27, GSTFourPowerDirectResidue81, GSTFourPowerExponentTritObstruction | opts 1e6/2e7
+- **CommonTwo (K) : Prop := ∃ p, 1 ≤ p ∧ digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2** [L19]
+- **FourPowerDirectExistence : Prop := ∀ K, 5 ≤ K → K ≠ 7 → CommonTwo K** [L26]
+- commonTwo_has_source_two (K) (h) : ∃ p, 1 ≤ p ∧ digit3 (4^K) p = 2 [L31]; commonTwo_has_target_two [L39]
+- commonTwo_of_mod9_five_or_six (K) (hres : K % 9 = 5 ∨ 6) : CommonTwo K (row 2) [L47]; noCommonTwo_excludes_mod9_five_six [L55]
+- commonTwo_of_mod27_row_three (K) (hres : K % 27 ∈ {14,18,19,25}) : CommonTwo K (row 3) [L62]; noCommonTwo_excludes_mod27_row_three [L71]
+- commonTwo_of_mod81_row_four (K) (hres : RowFourClass (K % 81)) : CommonTwo K (row 4; 14 classes) [L77]; noCommonTwo_excludes_mod81_row_four [L84]
+- noCommonTwo_exponent_trit_law (K p) (hNo : ¬ CommonTwo K) (heq : digit3 (4^(exponentPrefix K p)) (p+1) = digit3 (4^((exponentPrefix K p)+1)) (p+1)) : exponentTrit K p ≠ 2 - digit3 (4^(exponentPrefix K p)) (p+1) [L95]; noCommonTwo_all_exponent_trit_laws [L106]
+- directExistence_implies_source_two (h : FourPowerDirectExistence) (K) (hK : 5 ≤ K) (h7 : K ≠ 7) : ∃ p, 1 ≤ p ∧ digit3 (4^K) p = 2 [L119]
+## GSTFourPowerDirectExistenceNoAxiom.lean (92) PASS | import GSTFourPowerDirectExistence, GSTFourPowerDirectAdditionCarry, GSTCanonicalTailStateIso | opts 1e6/2e7
+- happyCell_to_commonTwo (K p) (hp : 1 ≤ p) (hHappy : HappyCell (carry4 (4^K) p) (digit3 (4^K) p)) : CommonTwo K [L33]
+- commonTwo_five : CommonTwo 5 [L57]; commonTwo_six : CommonTwo 6 [L62]
+- **fourPowerDirectExistence_from_physical_happy_ge_three (happy_ge_three : ∀ K, 8 ≤ K → ∃ p, 3 ≤ p ∧ HappyCell (carry4 (4^K) p) (digit3 (4^K) p)) : FourPowerDirectExistence** [L69]  (= the climb implies DirectExistence)
+- header note (possibly stale): GSTInfiniteFourPowerNavigation "fails to build and contains sorryAx" — CHECKED on this branch: file exists, 209 lines, 0 sorry.

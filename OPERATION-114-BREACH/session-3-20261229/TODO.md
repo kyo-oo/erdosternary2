@@ -47,7 +47,6 @@ Branches that matter (all in `kyo-oo/erdosternary2`, toolchain `leanprover/lean4
 | Theorems I–IV "Lean verified" | **cannot be audited:** `GSTUSTARTransfer.lean` is not on any branch | needs upload |
 | K-wave / V-wave "banked laws" (Fibonacci adjacency, retreat law, valuation ladder, …) | asserted in seat reports; **not re-verified here** | see §4 |
 
-This is the powers-of-4 case of a long-standing open digit problem (the same family as Mahler's 1957 Z-number
 problem: digits of (3/2)^n, (4/3)^n). No prior campaign closed it and nothing in the corpus is a proof.
 
 ## 3. AUDIT FINDINGS THIS SESSION
@@ -76,7 +75,6 @@ only when an earlier seat or audit already settles them (recorded here with the 
 
 ### Priority attacks (Command-supervised)
 - [x] OMEGA — amplification: Quiet(4^K) ⇒ ∃ a,j ∀B ∃s≥B Quiet(4^(a+3^s j)). **DEAD as a route** (C-AMP): with the socket it
-      would force some n ≥ 1 with n·u* in the 3-adic Cantor set (open, Mahler-type), and refuting it for a given (a,j) needs
       orbit equidistribution for a specific irrational (open). Attack INFINITY not yet run.
 - [x] PI — correction field Δ_i (A01): exact zone structure PROVED; digit constraints never contradict row by row, so no
       bounded-delay repair exists (confirmed by Command: 83–85 digit exponents with first 2 beyond column 170).
@@ -142,7 +140,6 @@ only when an earlier seat or audit already settles them (recorded here with the 
 ### Division D — C11b integer-point exclusion
 - [ ] D01–D14
 
-### Division E — Worldtrace / MahlerSharp
 - [ ] E01–E12
 
 ### Division F — unified equations and carry geometry
@@ -180,7 +177,6 @@ only when an earlier seat or audit already settles them (recorded here with the 
       u* is not eventually periodic (period <= 60): EVIDENCE only; whether u* is rational is open.
       The identity exp_3(3u*) = 4 gives only the low-digit transfer (columns 1, 2 of 4^n from the first two digits of n*u*).
       Command's note: D-01's "3-adic blindness" (D2) is a heuristic, not a theorem.
-- [x] E-LOCK — **DEAD.** With the corpus's definitions (GSTWorldtraceMahlerRelativePrecision.lean: A(u) = (7u) mod 9),
       v_3(W_s(u)) − s is constant 4 for u = 1 and u = 4 (Command recomputed), so the RelativeLock fails at q = 5 for the
       cores of the genuinely quiet powers 4^1 and 4^4. Quietness does not produce the lock.
 

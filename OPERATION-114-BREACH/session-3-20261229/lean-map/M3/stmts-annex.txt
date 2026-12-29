@@ -1,0 +1,542 @@
+
+#### FILE GSTGraphV2InfiniteControllerBridge.lean
+L17 def graphCoupledState :: def graphCoupledState (E N p : Nat) : GSTV2.CoupledState
+L26 theorem coupled_state_eq_of_fields :: private theorem coupled_state_eq_of_fields (a b : GSTV2.CoupledState) (hParentSeed : a.parentSeed = b.parentSeed) (hParentOffset : a.parentOffset = b.parentOffset) (hChildResidue : a.childResidue = b.childResidue) (hChildCarry : a.childCarry = b.childCarry) (hChildTail : a.childTail = b.childTail) : a = b
+L39 theorem graphCoupledState_childDigit_exact :: theorem graphCoupledState_childDigit_exact (E N p : Nat) : (graphCoupledState E N p).childTail % 3 = (graph E 0 p).seven.digit
+L48 theorem graphCoupledState_parentDigit_exact :: theorem graphCoupledState_parentDigit_exact (E N p : Nat) : ((graphCoupledState E N p).parentOffset + 4^N * ((graphCoupledState E N p).childTail % 3)) % 3 = (graph E N p).seven.digit
+L57 theorem graphCoupledState_invariant :: theorem graphCoupledState_invariant (E N p : Nat) : GSTV2.CoupledInvariant (4^N) (graphCoupledState E N p)
+L70 theorem graphCoupledState_step_exact :: theorem graphCoupledState_step_exact (E N p : Nat) : GSTV2.coupledStep (4^N) (graphCoupledState E N p) = graphCoupledState E N (p+1)
+L114 theorem graphCoupledOrbit_exact :: theorem graphCoupledOrbit_exact (E N b : Nat) : ∀ K, GSTV2.coupledOrbit (4^N) (graphCoupledState E N b) K = graphCoupledState E N (b+K)
+L127 theorem graph_right_bad_to_seededBadTrace :: theorem graph_right_bad_to_seededBadTrace (E N b : Nat) (hRightBad : ∀ j, ¬ GSTU2DEventTransport.HappyCell (graph E N (b+j)).seven.carry (graph E N (b+j)).seven.digit) : GSTV2.SeededBadTrace (graphCoupledState E N b).parentSeed ((graphCoupledState E N b).parentWord (4^N))
+L170 theorem graph_infinite_bad_control :: theorem graph_infinite_bad_control (E N b : Nat) (hChildCarryZero : (graph E 0 b).seven.carry = 0) (hRightBad : ∀ j, ¬ GSTU2DEventTransport.HappyCell (graph E N (b+j)).seven.carry (graph E N (b+j)).seven.digit) : GSTV2.InfiniteBadCoupledControl (4^N) (graphCoupledState E N b)
+L187 theorem graph_child_happy_to_controller :: theorem graph_child_happy_to_controller (E N b q : Nat) (hChild : GSTU2DEventTransport.HappyCell (graph E 0 (b+q)).seven.carry (graph E 0 (b+q)).seven.digit) : GSTV2.Happy (GSTV2.coupledOrbit (4^N) (graphCoupledState E N b) q).childCarry ((GSTV2.coupledOrbit (4^N) (graphCoupledState E N b) q).childTail % 3)
+L205 theorem graph_child_happy_latent_transfer :: theorem graph_child_happy_latent_transfer (E N b q : Nat) (hChildCarryZero : (graph E 0 b).seven.carry = 0) (hRightBad : ∀ j, ¬ GSTU2DEventTransport.HappyCell (graph E N (b+j)).seven.carry (graph E N (b+j)).seven.digit) (hChild : GSTU2DEventTransport.HappyCell (graph E 0 (b+q)).seven.carry (graph E 0 (b+q)).seven.digit) : GSTV2.LatentGateTransfer (4^N) (graphCoupledState E N b) q
+
+#### FILE GSTGraphV2NonEuclidean.lean
+L28 inductive Space :: inductive Space   | null   | altMinus   | gstPlus   deriving Repr, DecidableEq
+    DOC: /-- The three and only three GST spaces. -/
+L35 def spaceOfCarry :: def spaceOfCarry (C : Nat) : Space
+    DOC: /-- Exact space realization of the y-axis carry. -/
+L41 structure SevenAxes :: structure SevenAxes where   x : Nat   xPrime : Nat   y : Nat   yPrime : Space   z : Nat   zPrime : Nat   nAxis : Nat × Nat   deriving Repr
+L53 structure Overlay :: structure Overlay where   sharedCarrier : Nat   affineQuotient : Nat   highRemainder : Nat   phase : Nat   paradoxEnergy : Nat   deriving Repr
+L62 structure Vertex :: structure Vertex where   axes : SevenAxes   overlay : Overlay   deriving Repr
+    DOC: /-- A fully decorated vertex of the ambient non-Euclidean GST Graph V2. -/
+L69 def axes :: def axes (R N p : Nat) : SevenAxes
+L82 structure Graph :: structure Graph where   energy : Nat   horizon : Nat   overlayAt : Nat → Overlay
+L88 def vertex :: def vertex (G : Graph) (p : Nat) : Vertex
+    DOC: /-- Vertex evaluation in the ambient graph. -/
+L95 def ForwardEdge :: def ForwardEdge (u v : SevenAxes) : Prop
+    DOC: /-- The genuine forward relation is the x -> x' relation. -/
+L99 def WitnessAt :: def WitnessAt (a : SevenAxes) : Prop
+    DOC: /-- A GST witness is digit two realized in one of the two good spaces. -/
+L104 def bareGraph :: def bareGraph (R N : Nat) : Graph
+L115 def physicalProjection :: def physicalProjection (E N t p : Nat) : SevenAxes
+L120 structure PhysicalProjection :: structure PhysicalProjection where   sourceEnergy : Nat   x4Phase : Nat   ternaryDepth : Nat   horizon : Nat   ambient : SevenAxes   sheetCell : GSTGraphV2InfiniteControl.InfiniteCell   deriving Repr
+L130 def projectPhysicalCell :: def projectPhysicalCell (E N t p : Nat) : PhysicalProjection
+    DOC: /-- Embed one old arithmetic-sheet cell into the true ambient GST graph. -/
+L141 structure ForwardPath :: structure ForwardPath where   energy : Nat   horizon : Nat   start : Nat   length : Nat   node : Nat → SevenAxes
+    DOC: /-- A finite forward path in the true graph. -/
+L149 def forwardPath :: def forwardPath (R N start L : Nat) : ForwardPath
+    DOC: /-- Canonical finite forward observation of the seven-axis graph. -/
+
+#### FILE GSTGraphV2NonEuclideanLaws.lean
+L13 theorem xPrime_exact :: theorem xPrime_exact (R N p : Nat) : (axes R N p).xPrime = (axes R N (p+1)).x
+    DOC: /-- x' is exactly the next forward non-dimensional coordinate. -/
+L18 theorem forward_edge_exact :: theorem forward_edge_exact (R N p : Nat) : ForwardEdge (axes R N p) (axes R N (p+1))
+    DOC: /-- Every canonical pair of consecutive vertices is a true forward edge. -/
+L23 theorem boundary_strict :: theorem boundary_strict (R N p : Nat) (hp : p < N) : (axes R N (p+1)).zPrime < (axes R N p).zPrime
+    DOC: /-- The z' boundary coordinate strictly decreases on every live forward edge. -/
+L31 theorem nAxis_forward_exact :: theorem nAxis_forward_exact (R N p : Nat) : (axes R N p).nAxis.2 = (axes R N p).nAxis.1 / 3
+L37 theorem nAxis_glues_exact :: theorem nAxis_glues_exact (R N p : Nat) : (axes R N p).nAxis.2 = (axes R N (p+1)).nAxis.1
+    DOC: /-- The n' component of one vertex is literally the n component of the next. -/
+L43 theorem null_big2_regenerates_alt :: theorem null_big2_regenerates_alt (R N p : Nat) (hnull : (axes R N p).yPrime = .null) (hbig2 : (axes R N p).z = 2) : (axes R N (p+1)).y = 2 ∧ (axes R N (p+1)).yPrime = .altMinus
+L64 theorem gstPlus_big2_propagates :: theorem gstPlus_big2_propagates (R N p : Nat) (hplus : (axes R N p).yPrime = .gstPlus) (hbig2 : (axes R N p).z = 2) : (axes R N (p+1)).y = 3 ∧ (axes R N (p+1)).yPrime = .gstPlus
+    DOC: /-- GST+ BIG2 stays GST+ on the next forward edge. -/
+L86 theorem physical_projection_y_exact :: theorem physical_projection_y_exact (E N t p : Nat) : (physicalProjection E N t p).y = (GSTGraphV2InfiniteControl.graph E t p).seven.carry
+L93 theorem physical_projection_z_exact :: theorem physical_projection_z_exact (E N t p : Nat) : (physicalProjection E N t p).z = (GSTGraphV2InfiniteControl.graph E t p).seven.digit
+L99 theorem physical_projection_space_exact :: theorem physical_projection_space_exact (E N t p : Nat) : (physicalProjection E N t p).yPrime = match (GSTGraphV2InfiniteControl.graph E t p).seven.space with | GSTCanonicalSevenAxisBridge.Space.null => .null | GSTCanonicalSevenAxisBridge.Space.altMinus => .altMinus | GSTCanonicalSevenAxisBridge.Space.gstPlus => .gstPlus
+    DOC: /-- The arithmetic sheet's space classifier embeds faithfully into y'. -/
+L121 theorem physical_happy_iff_ambient_witness :: theorem physical_happy_iff_ambient_witness (E N t p : Nat) : GSTU2DEventTransport.HappyCell (GSTGraphV2InfiniteControl.graph E t p).seven.carry (GSTGraphV2InfiniteControl.graph E t p).seven.digit ↔ WitnessAt (physicalProjection E N t p)
+
+#### FILE GSTGraphV2NonlocalCascade.lean
+L17 theorem graph_happy_lifts_or_latent :: theorem graph_happy_lifts_or_latent (E t p : Nat) (hHappy : HappyCell (graph E t p).seven.carry (graph E t p).seven.digit) : HappyCell (graph E (t+1) p).seven.carry (graph E (t+1) p).seven.digit ∨ ((graph E (t+1) p).seven.digit = 2 ∧ ((graph E (t+1) p).seven.carry = 1 ∨ (graph E (t+1) p).seven.carry = 2) ∧ (graph E (t+1) (p+1)).seven.carry = 3)
+L62 theorem four_power_happy_lifts_or_latent :: theorem four_power_happy_lifts_or_latent (K p : Nat) (hHappy : HappyCell (graph 1 K p).seven.carry (graph 1 K p).seven.digit) : HappyCell (graph 1 (K+1) p).seven.carry (graph 1 (K+1) p).seven.digit ∨ ((graph 1 (K+1) p).seven.digit = 2 ∧ ((graph 1 (K+1) p).seven.carry = 1 ∨ (graph 1 (K+1) p).seven.carry = 2) ∧ (graph 1 (K+1) (p+1)).seven.carry = 3)
+
+#### FILE GSTGraphV2OmegaWaveLaw.lean
+L53 theorem of :: theorem of the repository covered.  One level higher, the cut word satisfies `W ≡ 7 * core (mod 9)` for `a ≥ 1`, giving digit two at row `a+2` for every core congruent to `1, 5, 6 (mod 9)` — the second infinite family.  The tower coefficients stabilize: `lteCoeff a` is constant modulo `3^L` for every `a ≥ L-1`, the arithmetic form of the controller's "observation depth is arbitrary".  The **why** is delivered twice: arithmetically — the mean factor `lteCoeff ≡ 1 (mod 3)` preserves the exponent's first nonzero trit through the transfusion, so the creation digit cannot be destroyed by climbing — and ontologically — the Ω transfusion conserves all seven axes of the Graph-V2 vertex (`residual_parent_observables_exact`), a Happy gate re-encodes into latent carry rather than annihilating (`graph_child_happy_latent_transfer`), and an all-bad unit sheet generates the full infinite bad coupled controller (`graph_infinite_bad_control`) which is then punctured by its own LTE cut: the controller forbids exactly what the cut provides. -/  /-! ## §1 The genuine new operator: the Ω-wave transfusion  The operator acts on a seeded information word `(D, X)`.  In one action it  * consumes the least ternary trit of `X` into the x4 seed (the handwritten-U multiply: the seed advances by the exact carry law `(D + 4·trit)/3`), and * divides the remaining origin by three (the handwritten-U divide).  It is the local, nameable form of the simultaneous U action that the handwritten omega equations perform on perfect powers. -/  /-- **THE NEW OPERATOR ΩW** — one omega wave-climb transfusion step on a seeded information word: the origin trit is consumed into the x4 seed while the remaining origin is divided by three. -/ def omegaWaveStep (D X : Nat) : Nat × Nat
+L88 def omegaWaveStep :: def omegaWaveStep (D X : Nat) : Nat × Nat
+L94 theorem omegaWaveStep_u_divide :: theorem omegaWaveStep_u_divide (D X : Nat) : X = originTrit X + 3 * (omegaWaveStep D X).2
+L101 theorem omegaWaveStep_u_multiply :: theorem omegaWaveStep_u_multiply (D X : Nat) : D + 4 * originTrit X = 3 * (omegaWaveStep D X).1 + ((D + 4 * originTrit X) % 3)
+L109 theorem omegaWaveStep_mass :: theorem omegaWaveStep_mass (D X : Nat) : 3 * (omegaWaveStep D X).1 ≤ D + 4 * originTrit X ∧ D + 4 * originTrit X < 3 * ((omegaWaveStep D X).1 + 1)
+L119 theorem omegaWaveStep_worldtrace :: theorem omegaWaveStep_worldtrace (R p : Nat) : (omegaWaveStep (carry4 R p) (R / 3^p)).1 = carry4 R (p+1)
+L124 theorem omegaWaveStep_tail :: theorem omegaWaveStep_tail (R p : Nat) : (omegaWaveStep (carry4 R p) (R / 3^p)).2 = R / 3^(p+1)
+    DOC: /-- The transfusion tail descends the ternary ladder exactly one rung. -/
+L133 def omegaGeoSum :: def omegaGeoSum (a core : Nat) : Nat
+L138 def omegaCutWord :: def omegaCutWord (a core : Nat) : Nat
+L145 theorem omega_cut_factor :: theorem omega_cut_factor (a core : Nat) : 4^(3^a * core) = 1 + 3^(a+1) * omegaCutWord a core
+L168 theorem omega_geo_term_mod3 :: theorem omega_geo_term_mod3 (a j : Nat) : ((4^(3^a))^j) % 3 = 1
+    DOC: /-- Every term of the geometric mean is one modulo three. -/
+L173 theorem omega_geo_mod3 :: theorem omega_geo_mod3 (a core : Nat) : omegaGeoSum a core % 3 = core % 3
+    DOC: /-- The geometric mean is the core mass modulo three. -/
+L187 theorem omega_cut_digit :: theorem omega_cut_digit (a core : Nat) : digit3 (4^(3^a * core)) (a+1) = core % 3
+L205 theorem omega_cut_prefix_one :: theorem omega_cut_prefix_one (a core : Nat) : 4^(3^a * core) % 3^(a+1) = 1
+    DOC: /-- The prefix of the power at the cut row is exactly one. -/
+L211 theorem omega_cut_carry_zero :: theorem omega_cut_carry_zero (a core : Nat) (ha : 1 ≤ a) : carry4 (4^(3^a * core)) (a+1) = 0
+L228 theorem omega_cut_happy_gate :: theorem omega_cut_happy_gate (a core : Nat) (ha : 1 ≤ a) (hcore : core % 3 = 2) : HappyCell (carry4 (4^(3^a * core)) (a+1)) (digit3 (4^(3^a * core)) (a+1))
+L240 theorem omega_lteCoeff_mod9 :: theorem omega_lteCoeff_mod9 (a : Nat) (ha : 1 ≤ a) : lteCoeff a % 9 = 7
+    DOC: /-- The LTE mean is constant modulo nine from sheet level one onward. -/
+L276 theorem omega_base_mod9 :: theorem omega_base_mod9 (a : Nat) (ha : 1 ≤ a) : (4^(3^a)) % 9 = 1
+L290 theorem omega_geo_mod9 :: theorem omega_geo_mod9 (a core : Nat) (ha : 1 ≤ a) : omegaGeoSum a core % 9 = core % 9
+L306 theorem omega_cut_word_mod9 :: theorem omega_cut_word_mod9 (a core : Nat) (ha : 1 ≤ a) : omegaCutWord a core % 9 = (7 * core) % 9
+L318 theorem omega_level2_digit :: theorem omega_level2_digit (a core : Nat) : digit3 (4^(3^a * core)) (a+2) = (omegaCutWord a core % 9) / 3
+L335 theorem omega_level2_digit_two :: theorem omega_level2_digit_two (a core : Nat) (ha : 1 ≤ a) (hcore : core % 9 = 1 ∨ core % 9 = 5 ∨ core % 9 = 6) : digit3 (4^(3^a * core)) (a+2) = 2
+L351 theorem omega_lteCoeff_mod_step :: theorem omega_lteCoeff_mod_step (a L : Nat) (ha : L ≤ a + 1) : lteCoeff (a+1) % 3^L = lteCoeff a % 3^L
+L395 theorem omega_lteCoeff_stable :: theorem omega_lteCoeff_stable (L d : Nat) : lteCoeff ((L-1) + d) % 3^L = lteCoeff (L-1) % 3^L
+L409 theorem omega_unit_sheet :: theorem omega_unit_sheet (K p : Nat) : (graph 1 K p).seven.carry = carry4 (4^K) p ∧ (graph 1 K p).seven.digit = digit3 (4^K) p
+L417 theorem omega_all_bad_to_controller :: theorem omega_all_bad_to_controller (K : Nat) (hbad : ∀ p : Nat, 3 ≤ p → ¬ HappyCell (carry4 (4^K) p) (digit3 (4^K) p)) : GSTV2.InfiniteBadCoupledControl (4^K) (graphCoupledState 1 K 3)
+L435 theorem omega_puncture :: theorem omega_puncture (a core : Nat) (ha : 2 ≤ a) (hcore : core % 3 = 2) : ¬ (∀ p : Nat, 3 ≤ p → ¬ HappyCell (carry4 (4^(3^a * core)) p) (digit3 (4^(3^a * core)) p))
+L452 theorem omega_why_theorem :: theorem omega_why_theorem (K : Nat) (hK : ∃ a core : Nat, 2 ≤ a ∧ core % 3 = 2 ∧ K = 3^a * core) (hbad : ∀ p : Nat, 3 ≤ p → ¬ HappyCell (carry4 (4^K) p) (digit3 (4^K) p)) : GSTV2.InfiniteBadCoupledControl (4^K) (graphCoupledState 1 K 3) ∧ False
+L465 def omegaClassTwo :: def omegaClassTwo (K : Nat) : Prop
+L470 def omegaClassLevelTwo :: def omegaClassLevelTwo (K : Nat) : Prop
+L477 theorem omega_wave_existence_class_two :: theorem omega_wave_existence_class_two (K : Nat) (hK : omegaClassTwo K) : ∃ p : Nat, 2 ≤ p ∧ HappyCell (carry4 (4^K) p) (digit3 (4^K) p)
+L487 theorem omega_wave_climb_class_two :: theorem omega_wave_climb_class_two (K : Nat) (hK : ∃ a core : Nat, 2 ≤ a ∧ core % 3 = 2 ∧ K = 3^a * core) : ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4^K) p) (digit3 (4^K) p)
+L497 theorem omega_wave_digit_two_class_level_two :: theorem omega_wave_digit_two_class_level_two (K : Nat) (hK : omegaClassLevelTwo K) : ∃ p : Nat, 3 ≤ p ∧ digit3 (4^K) p = 2
+L508 theorem omega_cut_certificate :: theorem omega_cut_certificate (a core : Nat) (ha : 1 ≤ a) (hcore : core % 3 = 2) : ∃ p : Nat, 1 ≤ p ∧ (4^(3^a * core)) / 3^p % 3 = 2 ∧ ((4 * ((4^(3^a * core)) % 3^p)) / 3^p % 3 = 0 ∨ ((4 * ((4^(3^a * core)) % 3^p)) / 3^p % 3 = 1 ∧ (4^(3^a * core)) / 3^(p+1) % 3 = 2))
+L567 theorem omega_digit_row_two_of_mod_27 :: theorem omega_digit_row_two_of_mod_27 (R : Nat) (hR : R % 27 = 22) : digit3 R 2 = 2
+L582 theorem omega_row2_digit_two :: theorem omega_row2_digit_two (K : Nat) (hK : K % 9 = 7) : digit3 (4^K) 2 = 2
+L598 theorem omega_three_free_decomposition :: theorem omega_three_free_decomposition (K : Nat) : 0 < K → ∃ s core : Nat, K = 3^s * core ∧ ¬ 3 ∣ core
+L617 def omegaShadow :: def omegaShadow (K : Nat) : Prop
+L625 def four_power_omega_shadow_wave :: def four_power_omega_shadow_wave : Prop
+L631 theorem omega_digit_two_cases :: theorem omega_digit_two_cases (K : Nat) (hK : 8 ≤ K) : omegaShadow K ∨ ∃ p : Nat, digit3 (4^K) p = 2
+L659 theorem omega_digit_two_of_not_shadow :: theorem omega_digit_two_of_not_shadow (K : Nat) (hK : 8 ≤ K) (hNS : ¬ omegaShadow K) : ∃ p : Nat, digit3 (4^K) p = 2
+L666 theorem omega_digit_two_coverage :: theorem omega_digit_two_coverage (hShadow : four_power_omega_shadow_wave) (K : Nat) (hK : 8 ≤ K) : ∃ p : Nat, digit3 (4^K) p = 2
+L675 theorem omega_lteCoeff_mod27 :: theorem omega_lteCoeff_mod27 (a : Nat) (ha : 2 ≤ a) : lteCoeff a % 27 = 16
+L686 theorem omega_base_mod27 :: theorem omega_base_mod27 : ∀ a : Nat, 2 ≤ a → (4^(3^a)) % 27 = 1
+L702 theorem omega_geo_mod27 :: theorem omega_geo_mod27 (a core : Nat) (ha : 2 ≤ a) : omegaGeoSum a core % 27 = core % 27
+L718 theorem omega_cut_word_mod27 :: theorem omega_cut_word_mod27 (a core : Nat) (ha : 2 ≤ a) : omegaCutWord a core % 27 = (16 * core) % 27
+L727 theorem omega_level3_digit :: theorem omega_level3_digit (a core : Nat) : digit3 (4^(3^a * core)) (a+3) = (omegaCutWord a core % 27) / 9
+L746 theorem omega_level3_digit_two :: theorem omega_level3_digit_two (a core : Nat) (ha : 2 ≤ a) (hcore : core % 27 = 13 ∨ core % 27 = 25) : digit3 (4^(3^a * core)) (a+3) = 2
+L771 theorem omega_mul_mod_absorb :: theorem omega_mul_mod_absorb (M k x : Nat) : (k * (x % M)) % M = (k * x) % M
+L782 theorem omega_sum_mod_lift :: theorem omega_sum_mod_lift (M k a y : Nat) : (a % M + y + k * (a % M)) % M = (a + y + k * a) % M
+L792 theorem omega_half_of_mod3 :: theorem omega_half_of_mod3 (A : Nat) (hA : A % 3 = 0) (hE : 2 * (A / 2) = A) : (A / 2) % 3 = 0
+    DOC: /-- Halving preserves vanishing modulo three. -/
+L800 theorem omega_cut_word_full :: theorem omega_cut_word_full (s core : Nat) : omegaCutWord s core % 3^(s+2) = (lteCoeff s * core + 3^(s+1) * lteCoeff s * lteCoeff s * (core * (core - 1) / 2)) % 3^(s+2)
+L858 theorem omega_cut_word_mod_pow2 :: theorem omega_cut_word_mod_pow2 (s core : Nat) (hcore : core % 3 = 1) : omegaCutWord s core % 3^(s+2) = (lteCoeff s * core) % 3^(s+2)
+L901 theorem digit3_window :: theorem digit3_window (X j : Nat) : (X / 3^j) % 3 = (X % 3^(j+1)) / 3^j
+L931 theorem omega_sheet_digit :: theorem omega_sheet_digit (s core : Nat) (hcore : core % 3 = 1) : digit3 (4^(3^s * core)) (2*s+2) = ((lteCoeff s * core) % 3^(s+2)) / 3^(s+1)
+L953 theorem omega_sheet_gate_digit_two :: theorem omega_sheet_gate_digit_two (s core : Nat) (hcore : core % 3 = 1) (hgate : 2 * 3^(s+1) ≤ (omegaCutWord s core) % 3^(s+2)) : digit3 (4^(3^s * core)) (2*s+2) = 2
+L976 theorem omega_lteCoeff_mod81 :: theorem omega_lteCoeff_mod81 (a : Nat) (ha : 3 ≤ a) : lteCoeff a % 81 = 16
+L987 theorem omega_base_mod81 :: theorem omega_base_mod81 : ∀ a : Nat, 3 ≤ a → (4^(3^a)) % 81 = 1
+L1003 theorem omega_geo_mod81 :: theorem omega_geo_mod81 (a core : Nat) (ha : 3 ≤ a) : omegaGeoSum a core % 81 = core % 81
+L1019 theorem omega_cut_word_mod81 :: theorem omega_cut_word_mod81 (a core : Nat) (ha : 3 ≤ a) : omegaCutWord a core % 81 = (16 * core) % 81
+L1028 theorem omega_level4_digit :: theorem omega_level4_digit (a core : Nat) : digit3 (4^(3^a * core)) (a+4) = (omegaCutWord a core % 81) / 27
+L1047 theorem omega_level4_digit_two :: theorem omega_level4_digit_two (a core : Nat) (ha : 3 ≤ a) (hgate : 54 ≤ (16 * core) % 81) : digit3 (4^(3^a * core)) (a+4) = 2
+L1075 theorem omega_binom_two_mul :: theorem omega_binom_two_mul (core : Nat) : 2 * (core * (core - 1) / 2) = core * (core - 1)
+L1090 theorem omega_half_mod9_of_mod9_three :: theorem omega_half_mod9_of_mod9_three (P : Nat) (hP : P % 9 = 3) (hE : 2 * (P / 2) = P) : (P / 2) % 9 = 6
+L1100 theorem omega_half_mod9_of_mod9_six :: theorem omega_half_mod9_of_mod9_six (P : Nat) (hP : P % 9 = 6) (hE : 2 * (P / 2) = P) : (P / 2) % 9 = 3
+L1111 theorem omega_binom_mod9_four :: theorem omega_binom_mod9_four (core : Nat) (hcore : core % 9 = 4) : (core * (core - 1) / 2) % 9 = 6
+L1124 theorem omega_binom_mod9_seven :: theorem omega_binom_mod9_seven (core : Nat) (hcore : core % 9 = 7) : (core * (core - 1) / 2) % 9 = 3
+L1135 theorem omega_mul_mod9_six :: theorem omega_mul_mod9_six (X Y : Nat) (hX : X % 3 = 1) (hY : Y % 9 = 6) : (X * Y) % 9 = 6
+    DOC: /-- A unit times a six-window number: the product is six modulo nine. -/
+L1146 theorem omega_mul_mod9_three :: theorem omega_mul_mod9_three (X Y : Nat) (hX : X % 3 = 1) (hY : Y % 9 = 3) : (X * Y) % 9 = 3
+    DOC: /-- A unit times a three-window number: the product is three modulo nine. -/
+L1158 theorem omega_powmul_mod_cubed :: theorem omega_powmul_mod_cubed (s X : Nat) : (3^(s+1) * X) % 3^(s+3) = (3^(s+1) * (X % 9)) % 3^(s+3)
+L1178 theorem omega_cut_word_full3 :: theorem omega_cut_word_full3 (s core : Nat) (hs : 1 ≤ s) : omegaCutWord s core % 3^(s+3) = (lteCoeff s * core + 3^(s+1) * lteCoeff s * lteCoeff s * (core * (core - 1) / 2)) % 3^(s+3)
+L1237 theorem omega_sheet2_digit :: theorem omega_sheet2_digit (s core : Nat) : digit3 (4^(3^s * core)) (2*s+3) = ((omegaCutWord s core) % 3^(s+3)) / 3^(s+2)
+L1258 theorem omega_sheet2_gate_four :: theorem omega_sheet2_gate_four (s core : Nat) (hs : 1 ≤ s) (hcore : core % 9 = 4) (hq : (lteCoeff s * core) % 3^(s+3) < 3^(s+2)) : digit3 (4^(3^s * core)) (2*s+3) = 2
+L1307 theorem omega_sheet2_gate_seven :: theorem omega_sheet2_gate_seven (s core : Nat) (hs : 1 ≤ s) (hcore : core % 9 = 7) (hq : 3^(s+2) ≤ (lteCoeff s * core) % 3^(s+3)) (hq2 : (lteCoeff s * core) % 3^(s+3) < 2 * 3^(s+2)) : digit3 (4^(3^s * core)) (2*s+3) = 2
+L1365 theorem omega_expcycle_period81 :: theorem omega_expcycle_period81 (j : Nat) : ((4^27)^j) % 81 = 1
+    DOC: /-- The base's period modulo eighty-one: the order of four is twenty-seven. -/
+L1374 theorem omega_expcycle_period243 :: theorem omega_expcycle_period243 (j : Nat) : ((4^81)^j) % 243 = 1
+L1393 theorem omega_expcycle_row3_digit_two :: theorem omega_expcycle_row3_digit_two (K : Nat) (hK : K % 27 = 19 ∨ K % 27 = 22) : digit3 (4^K) 3 = 2
+L1424 theorem omega_expcycle_row4_digit_two_one :: theorem omega_expcycle_row4_digit_two_one (K : Nat) (hK : K % 81 = 55 ∨ K % 81 = 64 ∨ K % 81 = 73) : digit3 (4^K) 4 = 2
+L1480 theorem omega_expcycle_row4_digit_two_four :: theorem omega_expcycle_row4_digit_two_four (K : Nat) (hK : K % 81 = 58 ∨ K % 81 = 67 ∨ K % 81 = 76) : digit3 (4^K) 4 = 2
+L1548 theorem omega_lteCoeff_mod243 :: theorem omega_lteCoeff_mod243 (a : Nat) (ha : 4 ≤ a) : lteCoeff a % 243 = 178
+L1559 theorem omega_base_mod243 :: theorem omega_base_mod243 : ∀ a : Nat, 4 ≤ a → (4^(3^a)) % 243 = 1
+L1575 theorem omega_geo_mod243 :: theorem omega_geo_mod243 (a core : Nat) (ha : 4 ≤ a) : omegaGeoSum a core % 243 = core % 243
+L1591 theorem omega_cut_word_mod243 :: theorem omega_cut_word_mod243 (a core : Nat) (ha : 4 ≤ a) : omegaCutWord a core % 243 = (178 * core) % 243
+L1599 theorem omega_level5_digit :: theorem omega_level5_digit (a core : Nat) : digit3 (4^(3^a * core)) (a+5) = (omegaCutWord a core % 243) / 81
+L1618 theorem omega_level5_digit_two :: theorem omega_level5_digit_two (a core : Nat) (ha : 4 ≤ a) (hgate : 162 ≤ (178 * core) % 243) : digit3 (4^(3^a * core)) (a+5) = 2
+L1627 theorem omega_lteCoeff_mod729 :: theorem omega_lteCoeff_mod729 (a : Nat) (ha : 5 ≤ a) : lteCoeff a % 729 = 664
+L1638 theorem omega_base_mod729 :: theorem omega_base_mod729 : ∀ a : Nat, 5 ≤ a → (4^(3^a)) % 729 = 1
+L1654 theorem omega_geo_mod729 :: theorem omega_geo_mod729 (a core : Nat) (ha : 5 ≤ a) : omegaGeoSum a core % 729 = core % 729
+L1670 theorem omega_cut_word_mod729 :: theorem omega_cut_word_mod729 (a core : Nat) (ha : 5 ≤ a) : omegaCutWord a core % 729 = (664 * core) % 729
+L1678 theorem omega_level6_digit :: theorem omega_level6_digit (a core : Nat) : digit3 (4^(3^a * core)) (a+6) = (omegaCutWord a core % 729) / 243
+L1697 theorem omega_level6_digit_two :: theorem omega_level6_digit_two (a core : Nat) (ha : 5 ≤ a) (hgate : 486 ≤ (664 * core) % 729) : digit3 (4^(3^a * core)) (a+6) = 2
+L1706 theorem omega_expcycle_period729 :: theorem omega_expcycle_period729 (j : Nat) : ((4^243)^j) % 729 = 1
+L1726 theorem omega_expcycle_row5_digit_two_one :: theorem omega_expcycle_row5_digit_two_one (K : Nat) (hK : K % 243 = 91 ∨ K % 243 = 118 ∨ K % 243 = 163 ∨ K % 243 = 190) : digit3 (4^K) 5 = 2
+L1797 theorem omega_expcycle_row5_digit_two_four :: theorem omega_expcycle_row5_digit_two_four (K : Nat) (hK : K % 243 = 85 ∨ K % 243 = 112 ∨ K % 243 = 175 ∨ K % 243 = 202) : digit3 (4^K) 5 = 2
+L1865 theorem omega_four_pow_243_mod_2187 :: theorem omega_four_pow_243_mod_2187 : (4^243) % 2187 = 730
+L1878 theorem omega_four_pow_729_mod_2187 :: theorem omega_four_pow_729_mod_2187 : (4^729) % 2187 = 1
+L1890 theorem omega_expcycle_period2187 :: theorem omega_expcycle_period2187 (j : Nat) : ((4^729)^j) % 2187 = 1
+L1898 theorem omega_lteCoeff_mod2187 :: theorem omega_lteCoeff_mod2187 (a : Nat) (ha : 6 ≤ a) : lteCoeff a % 2187 = 664
+L1909 theorem omega_base_mod2187 :: theorem omega_base_mod2187 : ∀ a : Nat, 6 ≤ a → (4^(3^a)) % 2187 = 1
+L1927 theorem omega_geo_mod2187 :: theorem omega_geo_mod2187 (a core : Nat) (ha : 6 ≤ a) : omegaGeoSum a core % 2187 = core % 2187
+L1943 theorem omega_cut_word_mod2187 :: theorem omega_cut_word_mod2187 (a core : Nat) (ha : 6 ≤ a) : omegaCutWord a core % 2187 = (664 * core) % 2187
+L1952 theorem omega_level7_digit :: theorem omega_level7_digit (a core : Nat) : digit3 (4^(3^a * core)) (a+7) = (omegaCutWord a core % 2187) / 729
+L1971 theorem omega_level7_digit_two :: theorem omega_level7_digit_two (a core : Nat) (ha : 6 ≤ a) (hgate : 1458 ≤ (664 * core) % 2187) : digit3 (4^(3^a * core)) (a+7) = 2
+L1992 theorem omega_expcycle_row6_digit_two_one :: theorem omega_expcycle_row6_digit_two_one (K : Nat) (hK : K % 729 = 37 ∨ K % 729 = 172 ∨ K % 729 = 253 ∨ K % 729 = 271 ∨ K % 729 = 352 ∨ K % 729 = 487 ∨ K % 729 = 568 ∨ K % 729 = 685) : digit3 (4^K) 6 = 2
+L2087 theorem omega_expcycle_row6_digit_two_four :: theorem omega_expcycle_row6_digit_two_four (K : Nat) (hK : K % 729 = 31 ∨ K % 729 = 256 ∨ K % 729 = 337 ∨ K % 729 = 409 ∨ K % 729 = 490 ∨ K % 729 = 526 ∨ K % 729 = 607 ∨ K % 729 = 679) : digit3 (4^K) 6 = 2
+L2182 def omegaShadowTail2 :: def omegaShadowTail2 (K : Nat) : Prop
+L2193 def four_power_omega_shadow_wave_tail2 :: def four_power_omega_shadow_wave_tail2 : Prop
+L2200 def omegaShadowTail :: def omegaShadowTail (K : Nat) : Prop
+L2208 class remain :: class remain. -/
+L2218 def omegaShadowTail3 :: def omegaShadowTail3 (K : Nat) : Prop
+L2237 def four_power_omega_shadow_wave_tail3 :: def four_power_omega_shadow_wave_tail3 : Prop
+L2247 def omegaShadowTail4 :: def omegaShadowTail4 (K : Nat) : Prop
+L2272 def four_power_omega_shadow_wave_tail4 :: def four_power_omega_shadow_wave_tail4 : Prop
+L2282 def omegaShadowTail5 :: def omegaShadowTail5 (K : Nat) : Prop
+L2314 def four_power_omega_shadow_wave_tail5 :: def four_power_omega_shadow_wave_tail5 : Prop
+L2325 def four_power_omega_shadow_wave_closed :: def four_power_omega_shadow_wave_closed : Prop
+L2343 theorem omega_tripling_cut_word :: theorem omega_tripling_cut_word (s core : Nat) : omegaCutWord (s+1) core = omegaCutWord s core + 3^(s+1) * (omegaCutWord s core)^2 + 3^(2*s+1) * (omegaCutWord s core)^3
+L2401 theorem omega_tripling_digit_transfer :: theorem omega_tripling_digit_transfer (s core : Nat) (hs : 1 ≤ s) (hcore : core % 3 = 1) : digit3 (4^(3^(s+1) * core)) (2*s+3) = (digit3 (4^(3^s * core)) (2*s+2) + 1) % 3
+L2473 structure through :: structure through the exact cube recurrence. -/
+L2482 theorem omega_tripling_child_digit_two :: theorem omega_tripling_child_digit_two (s core : Nat) (hs : 1 ≤ s) (hcore : core % 3 = 1) (hparent : digit3 (4^(3^s * core)) (2*s+2) = 1) : ∃ p : Nat, digit3 (4^(3^(s+1) * core)) p = 2
+L2514 theorem graph_column_digit_exact :: theorem graph_column_digit_exact (E t p : Nat) : (graph E t p).seven.digit = digit3 (4^t * E) p
+L2519 theorem graph_column_carry_exact :: theorem graph_column_carry_exact (E t p : Nat) : (graph E t p).seven.carry = carry4 (4^t * E) p
+L2524 theorem graph_pure_power_digit_exact :: theorem graph_pure_power_digit_exact (K p : Nat) : (graph 1 K p).seven.digit = digit3 (4^K) p
+L2529 theorem graph_pure_power_carry_exact :: theorem graph_pure_power_carry_exact (K p : Nat) : (graph 1 K p).seven.carry = carry4 (4^K) p
+    DOC: /-- The pure-power column's carries are the exact x4 carries of `4^K`. -/
+L2537 theorem omega_shadow_wave_graph :: theorem omega_shadow_wave_graph (hClosed : four_power_omega_shadow_wave_closed) (K : Nat) (hK : 8 ≤ K) (hS : omegaShadow K) : ∃ p : Nat, (graph 1 K p).seven.digit = 2
+L2547 theorem omega_digit_two_cases_graph :: theorem omega_digit_two_cases_graph (K : Nat) (hK : 8 ≤ K) : omegaShadow K ∨ ∃ p : Nat, (graph 1 K p).seven.digit = 2
+L2557 theorem controller_parent_digit_wave :: theorem controller_parent_digit_wave (hClosed : four_power_omega_shadow_wave_closed) (K : Nat) (hK : 8 ≤ K) (hS : omegaShadow K) : ∃ q : Nat, ((graphCoupledState 1 K q).parentOffset + 4^K * ((graphCoupledState 1 K q).childTail % 3)) % 3 = 2
+L2570 theorem omega_tripling_graph_digit_transfer :: theorem omega_tripling_graph_digit_transfer (s core : Nat) (hs : 1 ≤ s) (hcore : core % 3 = 1) : (graph 1 (3^(s+1) * core) (2*s+3)).seven.digit = ((graph 1 (3^s * core) (2*s+2)).seven.digit + 1) % 3
+L2580 theorem graph_column_parity_energy :: theorem graph_column_parity_energy (n : Nat) : 4^(n/2) * (1 + n % 2) = 2^n
+L2596 theorem omega_small_digit_two :: theorem omega_small_digit_two (K : Nat) (hK5 : 5 ≤ K) (hK7 : K ≤ 7) : ∃ p : Nat, digit3 (4^K) p = 2
+L2611 theorem infinite_graph_ternary_two_chokehold :: theorem infinite_graph_ternary_two_chokehold (hClosed : four_power_omega_shadow_wave_closed) (n : Nat) (hn : 9 ≤ n) : ∃ p : Nat, (graph (1 + n % 2) (n / 2) p).seven.digit = 2
+L2637 theorem infinite_graph_chokehold_envelope :: theorem infinite_graph_chokehold_envelope (hClosed : four_power_omega_shadow_wave_closed) (n : Nat) (hn : 9 ≤ n) : (∀ p : Nat, outDigit (graph (1 + n % 2) (n / 2) p).seven.carry (graph (1 + n % 2) (n / 2) p).seven.digit = (graph (1 + n % 2) (n / 2 + 1) p).seven.digit ∧ nextCarry (graph (1 + n % 2) (n / 2) p).seven.carry (graph (1 + n % 2) (n / 2) p).seven.digit = (graph (1 + n % 2) (n / 2) (p+1)).seven.carry) ∧ ∃ p : Nat, (graph (1 + n % 2) (n / 2) p).seven.digit = 2
+L2769 theorem per :: theorem per level, one numeral per level.  The observer layer collapses the ENTIRE tower into a single law.  The instrument is the linearity of the cut word: modulo its own cut modulus, the cut word of every core is the unit-core cut word times the core — the binomial truncation of the LTE factorization, since the square of the unit sheet's cut modulus already divides every higher binomial term.  Consequently every tower digit of every generation `s` at every level `k ≤ s+1` is read off ONE object: the mean rotation `omegaCutWord s 1 * core`.  The per-level gates — level three, level four, level five, level six, level seven, and every level beyond — are all instances of one theorem, and the generation ladder on the tower axis terminates here. -/  /-- **THE CUT-WORD LINEARITY LAW.**  The sheet word is the mean rotation of the core: the cut word of `core` sheets equals the unit-core cut word times the core, modulo the next cut modulus.  The proof is the binomial truncation of the LTE factorization — `(1 + 3^(s+1) λ)^core` agrees with `1 + core · 3^(s+1) λ` below the squared cut modulus. -/ theorem omega_cut_word_linear (s core : Nat) : ∃ t : Nat, omegaCutWord s core = omegaCutWord s 1 * core + 3^(s+1) * t
+L2786 theorem omega_cut_word_linear :: theorem omega_cut_word_linear (s core : Nat) : ∃ t : Nat, omegaCutWord s core = omegaCutWord s 1 * core + 3^(s+1) * t
+L2827 theorem omega_observed_digit :: theorem omega_observed_digit (s core k : Nat) (hk : 1 ≤ k) (hks : k ≤ s+1) : digit3 (4^(3^s * core)) (s + k) = ((omegaCutWord s 1 * core) % 3^k) / 3^(k-1)
+L2861 theorem omega_tower_level_digit_two :: theorem omega_tower_level_digit_two (s core k : Nat) (hk : 3 ≤ k) (hks : k ≤ s+1) (hg : 2 * 3^(k-1) ≤ (omegaCutWord s 1 * core) % 3^k) : digit3 (4^(3^s * core)) (s + k) = 2
+L2892 def omegaShadowTailE :: def omegaShadowTailE (K : Nat) : Prop
+L2924 def four_power_omega_shadow_wave_tailE :: def four_power_omega_shadow_wave_tailE : Prop
+L2961 theorem omega_row_level_digit_two :: theorem omega_row_level_digit_two (core : Nat) (j : Nat) (hkill : 2 * 3^j ≤ (omegaCutWord 0 core) % 3^(j+1)) : digit3 (4^core) (1 + j) = 2
+L2998 def omegaShadowTailF :: def omegaShadowTailF (K : Nat) : Prop
+L3015 def four_power_omega_shadow_wave_tailF :: def four_power_omega_shadow_wave_tailF : Prop
+L3032 theorem gst_four_power_creation_certificate_of_omega_cut :: theorem gst_four_power_creation_certificate_of_omega_cut (K : Nat) (hK : GSTGraphV2OmegaWaveLaw.omegaClassTwo K) : ∃ p : Nat, 1 ≤ p ∧ (4^K) / 3^p % 3 = 2 ∧ ((4 * ((4^K) % 3^p)) / 3^p % 3 = 0 ∨ ((4 * ((4^K) % 3^p)) / 3^p % 3 = 1 ∧ (4^K) / 3^(p+1) % 3 = 2))
+
+#### FILE GSTGraphV2Ontological.lean
+L26 def ontDigitPotential :: def ontDigitPotential (d : Nat) : Int
+    DOC: /-- Horizontal information potential for the pure ontological current. -/
+L30 def ontCarryPotential :: def ontCarryPotential (C : Nat) : Int
+    DOC: /-- Vertical carry potential for the pure ontological current. -/
+L35 def ontDensity :: def ontDensity (C d : Nat) : Int
+L41 theorem ontDensity_physical_table :: theorem ontDensity_physical_table : ontDensity 0 0 = -54 ∧ ontDensity 0 1 = -21 ∧ ontDensity 0 2 = 84 ∧ ontDensity 1 0 = -21 ∧ ontDensity 1 1 = 0 ∧ ontDensity 1 2 = -33 ∧ ontDensity 2 0 = 0 ∧ ontDensity 2 1 = -54 ∧ ontDensity 2 2 = 0 ∧ ontDensity 3 0 = -33 ∧ ontDensity 3 1 = 0 ∧ ontDensity 3 2 = 42
+L49 theorem ontDensity_ge_42_of_happy :: theorem ontDensity_ge_42_of_happy (C d : Nat) (h : HappyCell C d) : (42 : Int) ≤ ontDensity C d
+    DOC: /-- A physical Happy cell injects at least 42 units of ontological current. -/
+L63 theorem ontDensity_ge_neg54 :: theorem ontDensity_ge_neg54 (C d : Nat) (hC : C < 4) (hd : d < 3) : (-54 : Int) ≤ ontDensity C d
+    DOC: /-- Uniform floor of the ontological density on physical cells. -/
+L74 theorem ontDensity_nonpositive_of_not_happy :: theorem ontDensity_nonpositive_of_not_happy (C d : Nat) (hC : C < 4) (hd : d < 3) (hbad : ¬ HappyCell C d) : ontDensity C d ≤ 0
+    DOC: /-- Every non-Happy physical cell has nonpositive ontological density. -/
+L87 theorem happy_iff_ontDensity_positive :: theorem happy_iff_ontDensity_positive (C d : Nat) (hC : C < 4) (hd : d < 3) : HappyCell C d ↔ 0 < ontDensity C d
+    DOC: /-- Happy is exactly the positive sector of the pure ontological current. -/
+L100 def reverseOntCode :: def reverseOntCode (C d : Nat → Nat) : Nat → Int | 0 => 0 | N+1 => 7 * reverseOntCode C d N + ontDensity (C N) (d N)  /-- Matching reverse-base-seven accumulation of the vertical carry potential. -/ def reverseOntCarryCode (C : Nat → Nat) : Nat → Int | 0 => 0 | N+1 => 7 * reverseOntCarryCode C N + ontCarryPotential (C N)  /-- Exact horizontal telescope of the pure ontological current. -/ theorem reverseOntCode_exact (C Cnext d : Nat → Nat) : ∀ N : Nat, (∀ t, t < N → outDigit (C t) (d t) = d (t+1)) → (∀ t, t < N → nextCarry (C t) (d t) = Cnext t) → reverseOntCode C d N = ontDigitPotential (d N) - (((7^N : Nat) : Int)) * ontDigitPotential (d 0) + reverseOntCarryCode C N - 3 * reverseOntCarryCode Cnext N
+    DOC: /-- Reverse-base-seven accumulation of one horizontal graph row. -/
+L105 def reverseOntCarryCode :: def reverseOntCarryCode (C : Nat → Nat) : Nat → Int | 0 => 0 | N+1 => 7 * reverseOntCarryCode C N + ontCarryPotential (C N)  /-- Exact horizontal telescope of the pure ontological current. -/ theorem reverseOntCode_exact (C Cnext d : Nat → Nat) : ∀ N : Nat, (∀ t, t < N → outDigit (C t) (d t) = d (t+1)) → (∀ t, t < N → nextCarry (C t) (d t) = Cnext t) → reverseOntCode C d N = ontDigitPotential (d N) - (((7^N : Nat) : Int)) * ontDigitPotential (d 0) + reverseOntCarryCode C N - 3 * reverseOntCarryCode Cnext N
+    DOC: /-- Matching reverse-base-seven accumulation of the vertical carry potential. -/
+L110 theorem reverseOntCode_exact :: theorem reverseOntCode_exact (C Cnext d : Nat → Nat) : ∀ N : Nat, (∀ t, t < N → outDigit (C t) (d t) = d (t+1)) → (∀ t, t < N → nextCarry (C t) (d t) = Cnext t) → reverseOntCode C d N = ontDigitPotential (d N) - (((7^N : Nat) : Int)) * ontDigitPotential (d 0) + reverseOntCarryCode C N - 3 * reverseOntCarryCode Cnext N
+    DOC: /-- Exact horizontal telescope of the pure ontological current. -/
+L136 theorem reverseOntCode_ge_global_floor :: theorem reverseOntCode_ge_global_floor (C d : Nat → Nat) : ∀ N : Nat, (∀ t, t < N → C t < 4) → (∀ t, t < N → d t < 3) → 9 - 9 * (((7^N : Nat) : Int)) ≤ reverseOntCode C d N
+    DOC: /-- Global floor for an arbitrary physical horizontal row. -/
+L168 theorem reverseOntCode_ge_scaled_of_leading_happy :: theorem reverseOntCode_ge_scaled_of_leading_happy (C d : Nat → Nat) (hfirst : HappyCell (C 0) (d 0)) : ∀ N : Nat, 1 ≤ N → (∀ t, t < N → C t < 4) → (∀ t, t < N → d t < 3) → 33 * (((7^N : Nat) : Int)) + 63 ≤ 7 * reverseOntCode C d N
+L206 def weightedOntPrefix :: def weightedOntPrefix (C d : Nat → Nat → Nat) (N : Nat) : Nat → Int | 0 => 0 | K+1 => weightedOntPrefix C d N K + (((3^K : Nat) : Int)) * reverseOntCode (fun t => C t K) (fun t => d t K) N  /-- Exact accumulated worst-case floor for all rows below a given height. -/ theorem weightedOntPrefix_ge_global_floor (C d : Nat → Nat → Nat) (N : Nat) : ∀ K : Nat, (∀ t p, t < N → p < K → C t p < 4) → (∀ t p, t < N → p < K → d t p < 3) → (9 - 9 * (((7^N : Nat) : Int))) * ((((3^K : Nat) : Int)) - 1) ≤ 2 * weightedOntPrefix C d N K
+    DOC: /-- Base-three weighted prefix of horizontal ontological rows. -/
+L215 theorem weightedOntPrefix_ge_global_floor :: theorem weightedOntPrefix_ge_global_floor (C d : Nat → Nat → Nat) (N : Nat) : ∀ K : Nat, (∀ t p, t < N → p < K → C t p < 4) → (∀ t p, t < N → p < K → d t p < 3) → (9 - 9 * (((7^N : Nat) : Int))) * ((((3^K : Nat) : Int)) - 1) ≤ 2 * weightedOntPrefix C d N K
+    DOC: /-- Exact accumulated worst-case floor for all rows below a given height. -/
+L264 theorem weightedOntPrefix_positive_of_top_leading_happy :: theorem weightedOntPrefix_positive_of_top_leading_happy (C d : Nat → Nat → Nat) (N q : Nat) (hN : 1 ≤ N) (hC : ∀ t p, t < N → p ≤ q → C t p < 4) (hd : ∀ t p, t < N → p ≤ q → d t p < 3) (hHappy : HappyCell (C 0 q) (d 0 q)) : 0 < weightedOntPrefix C d N (q+1)
+L327 theorem ternaryWeightedOntDiff_telescope :: theorem ternaryWeightedOntDiff_telescope (g : Nat → Int) (K : Nat) : Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * (g p - 3 * g (p+1))) = g 0 - (((3^K : Nat) : Int)) * g K
+    DOC: /-- Base-three telescope for the vertical ontological carry derivative. -/
+L339 def graphOntWindow :: def graphOntWindow (E N b K : Nat) : Int
+    DOC: /-- Shifted production-window specialization on the actual infinite Graph V2. -/
+L346 theorem graphOntWindow_positive_of_happy :: theorem graphOntWindow_positive_of_happy (E N b q : Nat) (hN : 1 ≤ N) (hHappy : HappyCell (graph E 0 (b+q)).seven.carry (graph E 0 (b+q)).seven.digit) : 0 < graphOntWindow E N b (q+1)
+L364 theorem weightedOntPrefix_eq_sum :: theorem weightedOntPrefix_eq_sum (C d : Nat → Nat → Nat) (N : Nat) : ∀ K : Nat, weightedOntPrefix C d N K = Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * reverseOntCode (fun t => C t p) (fun t => d t p) N)
+
+#### FILE GSTGraphV2PerfectPowerAncestry.lean
+L16 theorem power_origin_observables_exact :: theorem power_origin_observables_exact (K t p : Nat) : (graph (4^K) t p).seven.carry = (graph 1 (K+t) p).seven.carry ∧ (graph (4^K) t p).seven.digit = (graph 1 (K+t) p).seven.digit ∧ (graph (4^K) t p).eventCode = (graph 1 (K+t) p).eventCode ∧ (graph (4^K) t p).uCharge = (graph 1 (K+t) p).uCharge ∧ (graph (4^K) t p).mixedCharge = (graph 1 (K+t) p).mixedCharge ∧ (graph (4^K) t p).crossingCharge = (graph 1 (K+t) p).crossingCharge ∧ (graph (4^K) t p).survive = (graph 1 (K+t) p).survive
+L36 theorem power_origin_happy_iff :: theorem power_origin_happy_iff (K t p : Nat) : HappyCell (graph (4^K) t p).seven.carry (graph (4^K) t p).seven.digit ↔ HappyCell (graph 1 (K+t) p).seven.carry (graph 1 (K+t) p).seven.digit
+L48 theorem power_origin_event_eight_iff :: theorem power_origin_event_eight_iff (K t p : Nat) : (graph (4^K) t p).eventCode = 8 ↔ (graph 1 (K+t) p).eventCode = 8
+    DOC: /-- Event-eight itself is invariant under the absolute power-origin shift. -/
+
+#### FILE GSTGraphV2PerfectPowerBlockCollision.lean
+L39 def blockDigitPotential :: def blockDigitPotential (d : Nat) : Int
+L42 def blockCarryPotential :: def blockCarryPotential (C : Nat) : Int
+L45 def blockDensity :: def blockDensity (C d : Nat) : Int
+L49 theorem blockDensity_physical_table :: theorem blockDensity_physical_table : blockDensity 0 0 = -42 ∧ blockDensity 0 1 = 0 ∧ blockDensity 0 2 = 24 ∧ blockDensity 1 0 = 0 ∧ blockDensity 1 1 = -6 ∧ blockDensity 1 2 = -48 ∧ blockDensity 2 0 = 0 ∧ blockDensity 2 1 = -54 ∧ blockDensity 2 2 = 0 ∧ blockDensity 3 0 = -24 ∧ blockDensity 3 1 = 0 ∧ blockDensity 3 2 = 6
+L56 theorem happy_iff_blockDensity_positive :: theorem happy_iff_blockDensity_positive (C d : Nat) (hC : C < 4) (hd : d < 3) : HappyCell C d ↔ 0 < blockDensity C d
+L66 theorem blockDensity_nonpositive_of_not_happy :: theorem blockDensity_nonpositive_of_not_happy (C d : Nat) (hC : C < 4) (hd : d < 3) (hbad : ¬ HappyCell C d) : blockDensity C d ≤ 0
+L76 theorem blockDensity_column_exact :: theorem blockDensity_column_exact (E t b K : Nat) : Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * blockDensity (graph E t (b+j)).seven.carry (graph E t (b+j)).seven.digit) = Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * (blockDigitPotential (graph E (t+1) (b+j)).seven.digit - blockDigitPotential (graph E t (b+j)).seven.digit)) + blockCarryPotential (graph E t b).seven.carry - (((3^K : Nat) : Int)) * blockCarryPotential (graph E t (b+K)).seven.carry
+    DOC: /-- Exact vertical telescope of the pure density in one graph column. -/
+L106 theorem blockDensity_prefix_nonpositive_of_bad :: theorem blockDensity_prefix_nonpositive_of_bad (E t b K : Nat) (hBad : ∀ j, j < K → ¬ HappyCell (graph E t (b+j)).seven.carry (graph E t (b+j)).seven.digit) : Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * blockDensity (graph E t (b+j)).seven.carry (graph E t (b+j)).seven.digit) ≤ 0
+    DOC: /-- All-depth badness makes every finite pure-density observation nonpositive. -/
+L127 theorem index_lt_three_pow_succ :: private theorem index_lt_three_pow_succ (n : Nat) : n < 3^(n+1)
+L139 theorem canonical_perfect_power_block_terminal_packet :: theorem canonical_perfect_power_block_terminal_packet (s n q : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hChild : HappyCell (graph (canonicalEnergy s n) 0 (s+2+q)).seven.carry (graph (canonicalEnergy s n) 0 (s+2+q)).seven.digit) (hRightBad : ∀ j, ¬ HappyCell (graph (canonicalEnergy s n) (canonicalWidth s) (s+2+j)).seven.carry (graph (canonicalEnergy s n) (canonicalWidth s) (s+2+j)).seven.digit) : HappyCell (graph 1 (nWaveShift s n (n+1)) (s+2+q)).seven.carry (graph 1 (nWaveShift s n (n+1)) (s+2+q)).seven.digit ∧ ∀ j, ¬ HappyCell (graph 1 (nWaveShift s n (n+1) + canonicalWidth s) (s+2+j)).seven.carry (graph 1 (nWaveShift s n (n+1) + canonicalWidth s) (s+2+j)).seven.digit
+
+#### FILE GSTGraphV2PerfectPowerBlockProbe.lean
+L20 def canonicalEnergy :: def canonicalEnergy (s n : Nat) : Nat
+    DOC: /-- The canonical full energy and the exact horizontal perfect-power width. -/
+L21 def canonicalWidth :: def canonicalWidth (s : Nat) : Nat
+L25 theorem graph_phase_prefix_positive_of_happy :: theorem graph_phase_prefix_positive_of_happy (E t q : Nat) (hHappy : HappyCell (graph E t q).seven.carry (graph E t q).seven.digit) : 0 < weightedPhaseColumnPrefix (fun p => (graph E t p).seven.carry) (fun p => (graph E t p).seven.digit) (q+1)
+L43 theorem graph_phase_prefix_nonpositive_of_bad :: theorem graph_phase_prefix_nonpositive_of_bad (E t K : Nat) (hBad : ∀ p, p < K → ¬ HappyCell (graph E t p).seven.carry (graph E t p).seven.digit) : weightedPhaseColumnPrefix (fun p => (graph E t p).seven.carry) (fun p => (graph E t p).seven.digit) K ≤ 0
+L71 theorem weightedPhaseColumnPrefix_eq_sum :: theorem weightedPhaseColumnPrefix_eq_sum (C d : Nat → Nat) (K : Nat) : weightedPhaseColumnPrefix C d K = Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * phaseDensity (C p) (d p))
+    DOC: /-- Recursive phase prefix equals its literal base-three weighted finite sum. -/
+L84 theorem digit3_weighted_prefix_nat :: theorem digit3_weighted_prefix_nat (R K : Nat) : Finset.sum (Finset.range K) (fun p => 3^p * digit3 R p) = R % 3^K
+L95 theorem digit3_weighted_prefix_int :: theorem digit3_weighted_prefix_int (R K : Nat) : Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * ((digit3 R p : Nat) : Int)) = ((R % 3^K : Nat) : Int)
+    DOC: /-- Integer chart of the same exact ternary-prefix reconstruction. -/
+L103 theorem graph_digit_weighted_prefix_exact :: theorem graph_digit_weighted_prefix_exact (E t K : Nat) : Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * (((graph E t p).seven.digit : Nat) : Int)) = (((4^t * E) % 3^K : Nat) : Int)
+L112 theorem graph_phase_column_exact :: theorem graph_phase_column_exact (E t K : Nat) : weightedPhaseColumnPrefix (fun p => (graph E t p).seven.carry) (fun p => (graph E t p).seven.digit) K = Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * (phaseDigitPotential (graph E (t+1) p).seven.digit - phaseDigitPotential (graph E t p).seven.digit)) + phaseCarryPotential (graph E t 0).seven.carry - (((3^K : Nat) : Int)) * phaseCarryPotential (graph E t K).seven.carry + Finset.sum (Finset.range K) (fun p => (((3^p : Nat) : Int)) * surviveI (graph E t p).seven.carry (graph E t p).seven.digit)
+L141 theorem canonical_power_origin_happy_iff :: theorem canonical_power_origin_happy_iff (s n t p : Nat) : HappyCell (graph (canonicalEnergy s n) t p).seven.carry (graph (canonicalEnergy s n) t p).seven.digit ↔ HappyCell (graph 1 (3^(s+1) * n + t) p).seven.carry (graph 1 (3^(s+1) * n + t) p).seven.digit
+L161 def graphPhaseWindow :: def graphPhaseWindow (E t b K : Nat) : Int
+L168 theorem graph_phase_window_positive_of_happy :: theorem graph_phase_window_positive_of_happy (E t b q : Nat) (hHappy : HappyCell (graph E t (b+q)).seven.carry (graph E t (b+q)).seven.digit) : 0 < graphPhaseWindow E t b (q+1)
+L184 theorem graph_phase_window_nonpositive_of_bad :: theorem graph_phase_window_nonpositive_of_bad (E t b K : Nat) (hBad : ∀ j, j < K → ¬ HappyCell (graph E t (b+j)).seven.carry (graph E t (b+j)).seven.digit) : graphPhaseWindow E t b K ≤ 0
+L210 theorem digit3_add_shift :: theorem digit3_add_shift (R b q : Nat) : digit3 R (b+q) = digit3 (R / 3^b) q
+    DOC: /-- Exact ternary digit shift through the production prefix. -/
+L217 theorem graph_digit_window_exact :: theorem graph_digit_window_exact (E t b K : Nat) : Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * (((graph E t (b+j)).seven.digit : Nat) : Int)) = ((((4^t * E) / 3^b) % 3^K : Nat) : Int)
+L227 theorem graph_phase_window_exact :: theorem graph_phase_window_exact (E t b K : Nat) : graphPhaseWindow E t b K = Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * (phaseDigitPotential (graph E (t+1) (b+j)).seven.digit - phaseDigitPotential (graph E t (b+j)).seven.digit)) + phaseCarryPotential (graph E t b).seven.carry - (((3^K : Nat) : Int)) * phaseCarryPotential (graph E t (b+K)).seven.carry + Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * surviveI (graph E t (b+j)).seven.carry (graph E t (b+j)).seven.digit)
+L257 theorem graph_phase_digit_window_boundary_exact :: theorem graph_phase_digit_window_boundary_exact (E t b K : Nat) : Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * (phaseDigitPotential (graph E (t+1) (b+j)).seven.digit - phaseDigitPotential (graph E t (b+j)).seven.digit)) = ((((4^(t+1) * E) / 3^b) % 3^K : Nat) : Int) - ((((4^t * E) / 3^b) % 3^K : Nat) : Int)
+
+#### FILE GSTGraphV2PhysicalSignedKernelTelescopeScratch.lean
+L21 def binaryColumnDigit :: def binaryColumnDigit (R p r : Nat) : Nat
+L24 def binaryColumnCarry :: def binaryColumnCarry (R p r : Nat) : Nat
+L27 def microOutput :: def microOutput (a d : Nat) : Nat
+L29 def twoIndicator :: def twoIndicator (d : Nat) : Int
+L31 def signedKernelTwice :: def signedKernelTwice (a d : Nat) : Int
+L36 theorem binaryColumnCarry_lt_two :: theorem binaryColumnCarry_lt_two (R p r : Nat) : binaryColumnCarry R p r < 2
+    DOC: /-- The physical binary carry is one bit. -/
+L46 theorem binaryColumnDigit_lt_three :: theorem binaryColumnDigit_lt_three (R p r : Nat) : binaryColumnDigit R p r < 3
+    DOC: /-- Every physical binary-column digit is ternary. -/
+L52 theorem binary_mul_two_quotient_decomposition :: theorem binary_mul_two_quotient_decomposition (X p : Nat) : (2*X) / 3^p = (2 * (X % 3^p)) / 3^p + 2 * (X / 3^p)
+    DOC: /-- Exact quotient decomposition for one literal multiply-by-two step. -/
+L71 theorem microOutput_eq_next_binaryColumnDigit :: theorem microOutput_eq_next_binaryColumnDigit (R p r : Nat) : microOutput (binaryColumnCarry R p r) (binaryColumnDigit R p r) = binaryColumnDigit R p (r+1)
+L83 theorem signedKernelTwice_physical_column :: theorem signedKernelTwice_physical_column (R p r : Nat) : signedKernelTwice (binaryColumnCarry R p r) (binaryColumnDigit R p r) = 14 * (twoIndicator (binaryColumnDigit R p (r+1)) - twoIndicator (binaryColumnDigit R p r)) + 7 * twoIndicator (binaryColumnDigit R p r) * twoIndicator (binaryColumnDigit R p (r+1))
+    DOC: /-- The exact signed-kernel identity on one physical binary column. -/
+L99 theorem signedKernelTwice_physical_telescope :: theorem signedKernelTwice_physical_telescope (R p L : Nat) : Finset.sum (Finset.range L) (fun r => signedKernelTwice (binaryColumnCarry R p r) (binaryColumnDigit R p r)) = 14 * (twoIndicator (binaryColumnDigit R p L) - twoIndicator (binaryColumnDigit R p 0)) + 7 * Finset.sum (Finset.range L) (fun r => twoIndicator (binaryColumnDigit R p r) * twoIndicator (binaryColumnDigit R p (r+1)))
+L118 theorem signedKernelTwice_eq_boundary_of_no_survive :: theorem signedKernelTwice_eq_boundary_of_no_survive (R p L : Nat) (hno : ∀ r, r < L → ¬ (binaryColumnDigit R p r = 2 ∧ binaryColumnDigit R p (r+1) = 2)) : Finset.sum (Finset.range L) (fun r => signedKernelTwice (binaryColumnCarry R p r) (binaryColumnDigit R p r)) = 14 * (twoIndicator (binaryColumnDigit R p L) - twoIndicator (binaryColumnDigit R p 0))
+
+#### FILE GSTGraphV2PowerThreeWaveObservation.lean
+L25 theorem power_three_wave_observation :: theorem power_three_wave_observation (K q : Nat) (hChild : HappyCell (graph (4^K) 0 (3+q)).seven.carry (graph (4^K) 0 (3+q)).seven.digit) (hRightBad : ∀ j, ¬ HappyCell (graph (4^K) 3 (3+j)).seven.carry (graph (4^K) 3 (3+j)).seven.digit) : 0 < graphPhaseWindow (4^K) 0 3 (q+1) ∧ graphPhaseWindow (4^K) 3 3 (q+1) ≤ 0 ∧ 64 * (graph (4^K) 0 (3+q)).seven.digit + wideCarry 64 (4^K) (3+q) = (graph (4^K) 3 (3+q)).seven.digit + 3 * wideCarry 64 (4^K) ((3+q)+1) ∧ 0 < 3 * potentialWith gstUChargeExact (4^3) (unifiedState (4^K) 3 ((3+q)+1)).core - potentialWith gstUChargeExact (4^3) (unifiedState (4^K) 3 (3+q)).core
+
+#### FILE GSTGraphV2Production.lean
+L52 structure Cell :: structure Cell where   sourceEnergy : Nat   horizontal : Nat   vertical : Nat   absoluteEnergy : Nat   seven : GSTCanonicalSevenAxisBridge.Vertex   eventCode : Nat   uCharge : Int   uJump : Int   mixedCharge : Int   crossingCharge : Int   survive : Int   navigationNullspace : Nat   phaseDensity : Int   density83 : Int   deriving Repr
+L69 def cell :: def cell (E t p : Nat) : Cell
+L92 abbrev Sheet :: abbrev Sheet
+L94 def graph :: def graph (E : Nat) : Sheet
+L96 inductive Direction :: inductive Direction   | horizontalX4   | verticalTernary   deriving Repr, DecidableEq
+L101 structure Edge :: structure Edge where   direction : Direction   source : Cell   target : Cell   deriving Repr
+L107 def horizontalEdge :: def horizontalEdge (E t p : Nat) : Edge
+L114 def verticalEdge :: def verticalEdge (E t p : Nat) : Edge
+L121 structure Lattice :: structure Lattice where   sourceEnergy : Nat   vertex : Nat → Nat → Cell   horizontal : Nat → Nat → Edge   vertical : Nat → Nat → Edge
+L127 def lattice :: def lattice (E : Nat) : Lattice
+L135 structure Neighborhood :: structure Neighborhood where   center : Cell   horizontalNext : Cell   verticalNext : Cell   deriving Repr
+L141 def neighborhood :: def neighborhood (E t p : Nat) : Neighborhood
+L148 structure Rectangle :: structure Rectangle where   sourceEnergy : Nat   width : Nat   vertical : Nat   left : Cell   right : Cell   carryWord : Nat   physical : GSTGraphV2CoupledUPhysicalBridge.PhysicalState   uPotential : Int   deriving Repr
+L159 def rectangle :: def rectangle (E N p : Nat) : Rectangle
+L171 structure OriginCoordinates :: structure OriginCoordinates where   level : Nat   origin : Nat   depth : Nat   originPrefixValue : Nat   originSuffixValue : Nat   phaseShift : Nat   tailExponent : Nat   tailEnergy : Nat   deriving Repr
+L182 def originCoordinates :: def originCoordinates (t n K : Nat) : OriginCoordinates
+L194 structure OriginFrame :: structure OriginFrame where   coordinates : OriginCoordinates   horizontalOffset : Nat   vertical : Nat   fullEnergy : Nat   full : Cell   neutralTail : Cell   phasedTail : Cell   deriving Repr
+L204 def originFrame :: def originFrame (t n K x p : Nat) : OriginFrame
+L216 def canonicalEnergy :: def canonicalEnergy (s n : Nat) : Nat
+L219 def canonicalWidth :: def canonicalWidth (s : Nat) : Nat
+L222 def canonicalGraph :: def canonicalGraph (s n : Nat) : Sheet
+L224 def canonicalLattice :: def canonicalLattice (s n : Nat) : Lattice
+L226 def canonicalRectangle :: def canonicalRectangle (s n p : Nat) : Rectangle
+L229 def residualEnergy :: def residualEnergy (s k m : Nat) : Nat
+L232 def residualGraph :: def residualGraph (s k m : Nat) : Sheet
+L234 def residualLattice :: def residualLattice (s k m : Nat) : Lattice
+L236 def residualRectangle :: def residualRectangle (s k m p : Nat) : Rectangle
+L240 structure ResidualFrame :: structure ResidualFrame where   s : Nat   k : Nat   origin : Nat   vertical : Nat   childExponent : Nat   parentExponent : Nat   childEnergy : Nat   parentWidth : Nat   originTrit : Nat   originTail : Nat   nextTailEnergy : Nat   block : Rectangle   deriving Repr
+L255 def residualFrame :: def residualFrame (s k m p : Nat) : ResidualFrame
+L273 def residualGateRow :: def residualGateRow (s k j : Nat) : Nat
+L277 structure ResidualGateFrame :: structure ResidualGateFrame where   s : Nat   k : Nat   origin : Nat   gateDepth : Nat   row : Nat   residual : ResidualFrame   originFrame : OriginFrame   deriving Repr
+L287 def residualGateFrame :: def residualGateFrame (s k m j : Nat) : ResidualGateFrame
+L299 def canonicalCutRow :: def canonicalCutRow (s q : Nat) : Nat
+L301 structure CanonicalCutFrame :: structure CanonicalCutFrame where   s : Nat   origin : Nat   gateDepth : Nat   row : Nat   energy : Nat   width : Nat   block : Rectangle   uFrame : OriginFrame   deriving Repr
+L312 def canonicalCutFrame :: def canonicalCutFrame (s n q : Nat) : CanonicalCutFrame
+
+#### FILE GSTGraphV2ProductionLaws.lean
+L17 theorem horizontal_digit_exact :: theorem horizontal_digit_exact (E t p : Nat) : GST2DMixedEmergence.outDigit (GSTGraphV2Production.cell E t p).seven.carry (GSTGraphV2Production.cell E t p).seven.digit = (GSTGraphV2Production.cell E (t+1) p).seven.digit
+    DOC: /-- The horizontal edge of the production lattice is the exact x4 digit edge. -/
+L26 theorem vertical_carry_exact :: theorem vertical_carry_exact (E t p : Nat) : GST2DMixedEmergence.nextCarry (GSTGraphV2Production.cell E t p).seven.carry (GSTGraphV2Production.cell E t p).seven.digit = (GSTGraphV2Production.cell E t (p+1)).seven.carry
+    DOC: /-- The vertical edge of the production lattice is the exact ternary carry edge. -/
+L35 theorem navigation_nullspace_flux_exact :: theorem navigation_nullspace_flux_exact (E t p : Nat) : 4 * ((GSTGraphV2Production.cell E t p).absoluteEnergy % 3^p) = (GSTGraphV2Production.cell E t p).navigationNullspace + 3^p * (GSTGraphV2Production.cell E t p).seven.carry
+    DOC: /-- Equation I is literally one coordinate identity of each production cell. -/
+L45 theorem origin_frame_phased_state_exact :: theorem origin_frame_phased_state_exact (t n K x p : Nat) : (originFrame t n K x p).full.seven.carry = (originFrame t n K x p).phasedTail.seven.carry ∧ (originFrame t n K x p).full.seven.digit = (originFrame t n K x p).phasedTail.seven.digit
+L64 theorem canonical_cut_neutral_tail :: theorem canonical_cut_neutral_tail (s n q : Nat) (hs : 1 ≤ s) : let F
+L81 theorem residual_gate_neutral_tail :: theorem residual_gate_neutral_tail (s k m j : Nat) (hs : 1 ≤ s) (hk : 1 ≤ k) : let F
+L99 theorem residual_gate_left_is_phased_tail :: theorem residual_gate_left_is_phased_tail (s k m j : Nat) : let F
+L134 theorem residual_right_absolute_state_exact :: theorem residual_right_absolute_state_exact (s k m p : Nat) : let F
+L162 theorem residual_level_one_width :: theorem residual_level_one_width (k m p : Nat) : (residualFrame 1 k m p).parentWidth = 3
+L169 theorem residual_level_one_parent_exponent :: theorem residual_level_one_parent_exponent (k m p : Nat) : (residualFrame 1 k m p).parentExponent = 3 + 3^(k+1) * m
+L180 theorem residual_level_one_origin_one_energy_step :: theorem residual_level_one_origin_one_energy_step (k m p : Nat) (hm1 : m % 3 = 1) : (residualFrame 1 k m p).childEnergy = 4^(3^(k+1)) * (residualFrame 1 k m p).nextTailEnergy
+
+#### FILE GSTGraphV2Scratch.lean
+L52 inductive GSTSpaceV2S :: inductive GSTSpaceV2S   | null   | altMinus   | gstPlus   deriving Repr, DecidableEq
+L58 def gstSpaceV2S :: def gstSpaceV2S (C : Nat) : GSTSpaceV2S
+L62 structure GSTSevenAxisVertexV2S :: structure GSTSevenAxisVertexV2S where   x : Nat   xNext : Nat   carry : Nat   space : GSTSpaceV2S   digit : Nat   boundary : Nat   descent : Nat   nextDescent : Nat   deriving Repr
+    DOC: /-- The original seven axes, represented without collapsing any coordinate. -/
+L75 def gstSevenAxisVertexV2S :: def gstSevenAxisVertexV2S (R N p : Nat) : GSTSevenAxisVertexV2S
+L87 structure GSTGraphV2OverlayS :: structure GSTGraphV2OverlayS where   sharedCarrier : Nat   affineQuotient : Nat   highRemainder : Nat   phase : Nat   paradoxEnergy : Nat   deriving Repr
+L97 def GSTParentHappyResidue12S :: def GSTParentHappyResidue12S (S r : Nat) : Prop
+L105 theorem gst_parent_happy_iff_shared_residue12S :: theorem gst_parent_happy_iff_shared_residue12S (S D Z r : Nat) (hD : D < 4) (hr : r < 3) (hS : S = D + 4*Z) : (((Z + r) % 3 = 2) ∧ (D = 0 ∨ D = 3)) ↔ GSTParentHappyResidue12S S r
+    DOC: /-- Exact mod-12 compression of the parent gate condition. -/
+L125 theorem gst_parent_bad_iff_avoids_shared_residue12S :: theorem gst_parent_bad_iff_avoids_shared_residue12S (S D Z r : Nat) (hD : D < 4) (hr : r < 3) (hS : S = D + 4*Z) : GSTBadPairS D ((Z+r) % 3) ↔ ¬ GSTParentHappyResidue12S S r
+    DOC: /-- Parent badness is exactly avoidance of the rotating residue pair. -/
+L136 theorem gst_parent_bad_at_child_two_residue12S :: theorem gst_parent_bad_at_child_two_residue12S (S D Z : Nat) (hD : D < 4) (hS : S = D + 4*Z) (hbad : GSTBadPairS D ((Z+2) % 3)) : S % 12 ≠ 0 ∧ S % 12 ≠ 3
+    DOC: /-- At a child digit-two row a bad parent avoids residues 0 and 3 mod 12. -/
+L153 theorem gst_phase_micro_output01S :: theorem gst_phase_micro_output01S (A z H0 H1 : Nat) (hH1 : H1 = z + A*H0) : 1 + 4*H1 = (1 + 4*z) + A*(4*H0)
+    DOC: /-- Phase 0 -> phase 1 on the microscopic output word. -/
+L161 theorem gst_phase_micro_output12S :: theorem gst_phase_micro_output12S (A N c z H1 H2 : Nat) (hA : A = 1 + 3*N*c) (hc : c = 1 + 3*z) (hH2 : H2 = z + N*c + A*H1) : 2 + 4*H2 = (1 + 4*z + N*c) + A*(1 + 4*H1)
+    DOC: /-- Phase 1 -> phase 2 on the microscopic output word. -/
+L171 theorem gst_phase_micro_output20S :: theorem gst_phase_micro_output20S (A N c z H2 H0next : Nat) (hA : A = 1 + 3*N*c) (hc : c = 1 + 3*z) (hH0 : H0next = z + 1 + 2*N*c + A*H2) : 4*H0next = (2 + 4*z + 2*N*c) + A*(2 + 4*H2)
+    DOC: /-- Phase 2 -> next phase 0 on the microscopic output word. -/
+L181 theorem gst_phase_micro_output_energyS :: theorem gst_phase_micro_output_energyS (E D p H : Nat) (hE : E = 1 + p*D + 3*D*H) : 4*E = 4 + p*D + 3*D*(p + 4*H)
+    DOC: /-- Generic bridge from phase energy to its microscopic output tail. -/
+L189 theorem gst_seeded_output_digit_exactS :: theorem gst_seeded_output_digit_exactS (seed H q : Nat) : gstDigitS (seed + 4*H) q = (gstAffineMulCarryS 4 seed H q + gstDigitS H q) % 3
+    DOC: /-- Exact microscopic output digit for a seed-retaining wave. -/
+L197 theorem gst_seeded_happy_iff_common_twoS :: theorem gst_seeded_happy_iff_common_twoS (seed H q : Nat) (hseed : seed < 4) : (gstDigitS H q = 2 ∧ (gstAffineMulCarryS 4 seed H q = 0 ∨ gstAffineMulCarryS 4 seed H q = 3)) ↔ (gstDigitS H q = 2 ∧ gstDigitS (seed + 4*H) q = 2)
+L220 theorem gst_seeded_bad_iff_no_common_twoS :: theorem gst_seeded_bad_iff_no_common_twoS (seed H : Nat) (hseed : seed < 4) : GSTSeededBadTraceS seed H ↔ ∀ q, ¬ (gstDigitS H q = 2 ∧ gstDigitS (seed + 4*H) q = 2)
+L237 def gstLocalRotateS :: def gstLocalRotateS (x : Nat × Nat) : Nat × Nat
+L243 theorem gst_local_rotate_fiveS :: theorem gst_local_rotate_fiveS (C d : Nat) (hC : C < 4) (hd : d < 3) : gstLocalRotateS (gstLocalRotateS (gstLocalRotateS (gstLocalRotateS (gstLocalRotateS (C,d))))) = (C,d)
+
+#### FILE GSTGraphV2SeededPrefix.lean
+L12 def seededResidue :: def seededResidue (D k x q : Nat) : Nat
+L16 def seededCarry :: def seededCarry (D k x q : Nat) : Nat
+    DOC: /-- The physical x4 carry generated by the complete seeded residue. -/
+L20 def seededDigit :: def seededDigit (x q : Nat) : Nat
+    DOC: /-- The next ternary information digit of the unconsumed tail. -/
+L24 def SeedHappy :: def SeedHappy (D k x q : Nat) : Prop
+    DOC: /-- Happy in the lossless seeded-prefix coordinates. -/
+L28 theorem seededResidue_strip :: theorem seededResidue_strip (D k x q : Nat) : seededResidue D k x (q+1) = seededResidue (D + 3^k * (x % 3)) (k+1) (x / 3) q
+    DOC: /-- Consuming one ternary digit moves it into the exact lower prefix. -/
+L45 theorem seededCarry_strip :: theorem seededCarry_strip (D k x q : Nat) : seededCarry D k x (q+1) = seededCarry (D + 3^k * (x % 3)) (k+1) (x / 3) q
+    DOC: /-- The lossless strip leaves the physical carry unchanged. -/
+L59 theorem seededDigit_strip :: theorem seededDigit_strip (x q : Nat) : seededDigit x (q+1) = seededDigit (x / 3) q
+    DOC: /-- The unconsumed digit stream shifts by one exact ternary division. -/
+L70 theorem seedHappy_strip :: theorem seedHappy_strip (D k x q : Nat) : SeedHappy D k x (q+1) ↔ SeedHappy (D + 3^k * (x % 3)) (k+1) (x / 3) q
+    DOC: /-- Happy is invariant under the exact lossless vertical strip. -/
+L83 theorem seedHappy_zero_iff :: theorem seedHappy_zero_iff (x q : Nat) : SeedHappy 0 0 x q ↔ HappyCell (GSTCanonicalSevenAxisBridge.carry4 x q) (GSTCanonicalSevenAxisBridge.digit3 x q)
+    DOC: /-- Seed-zero lossless coordinates are the ordinary tail cell. -/
+L95 theorem seededCarry_one_one :: theorem seededCarry_one_one (x q : Nat) : seededCarry 1 1 x q = GSTGraphV2InfiniteControl.seededCarry 1 x q
+L114 theorem seedHappy_one_iff :: theorem seedHappy_one_iff (x q : Nat) : SeedHappy 1 1 x q ↔ HappyCell (GSTGraphV2InfiniteControl.seededCarry 1 x q) (GSTCanonicalSevenAxisBridge.digit3 x q)
+
+#### FILE GSTGraphV2SixAdicOntologicalGeometry.lean
+L23 def SixAdicIsoAt :: def SixAdicIsoAt (k : Nat) (x y : Int) : Prop
+L27 def DyadicShadowAt :: def DyadicShadowAt (k : Nat) (x y : Int) : Prop
+    DOC: /-- The dyadic shadow of a six-adic resolution class. -/
+L31 def TriadicShadowAt :: def TriadicShadowAt (k : Nat) (x y : Int) : Prop
+    DOC: /-- The triadic shadow of a six-adic resolution class. -/
+L35 def SixAdicBall :: def SixAdicBall (k : Nat) (c : Int) : Set Int
+    DOC: /-- Closed six-adic congruence ball of resolution `k` around `c`. -/
+L40 def sixChildCenter :: def sixChildCenter (k : Nat) (c : Int) (j : Fin 6) : Int
+L45 def GraphIsoAt :: def GraphIsoAt (k : Nat) (G H : GSTGraphV2NonEuclidean.Graph) : Prop
+L50 def physicalEnergy :: def physicalEnergy (P : GSTGraphV2NonEuclidean.PhysicalProjection) : Int
+    DOC: /-- Integer energy represented by a physical `x4/base3` projection. -/
+L55 def PhysicalProjectionIsoAt :: def PhysicalProjectionIsoAt (k : Nat) (P Q : GSTGraphV2NonEuclidean.PhysicalProjection) : Prop
+    DOC: /-- Six-adic indistinguishability in the physical projection chart. -/
+L60 structure ResolvedGraph :: structure ResolvedGraph where   ambient : GSTGraphV2NonEuclidean.Graph   resolution : Nat
+    DOC: /-- A GST graph equipped with a six-adic observational resolution. -/
+L66 def resolvedVertex :: def resolvedVertex (G : ResolvedGraph) (p : Nat) : GSTGraphV2NonEuclidean.Vertex
+
+#### FILE GSTGraphV2SixAdicOntologicalGeometryLaws.lean
+L24 theorem six_iso_refl :: theorem six_iso_refl (k : Nat) (x : Int) : SixAdicIsoAt k x x
+L28 theorem six_iso_symm :: theorem six_iso_symm {k : Nat} {x y : Int} (h : SixAdicIsoAt k x y) : SixAdicIsoAt k y x
+L37 theorem six_iso_trans :: theorem six_iso_trans {k : Nat} {x y z : Int} (hxy : SixAdicIsoAt k x y) (hyz : SixAdicIsoAt k y z) : SixAdicIsoAt k x z
+L50 theorem six_iso_nonarchimedean :: theorem six_iso_nonarchimedean {k : Nat} {x y z : Int} (hxy : SixAdicIsoAt k x y) (hyz : SixAdicIsoAt k y z) : SixAdicIsoAt k x z
+L55 theorem six_iso_translate :: theorem six_iso_translate (k : Nat) (a x y : Int) (h : SixAdicIsoAt k x y) : SixAdicIsoAt k (a + x) (a + y)
+L64 theorem six_iso_neg :: theorem six_iso_neg (k : Nat) (x y : Int) (h : SixAdicIsoAt k x y) : SixAdicIsoAt k (-x) (-y)
+L74 theorem six_iso_mul :: theorem six_iso_mul (k : Nat) (a x y : Int) (h : SixAdicIsoAt k x y) : SixAdicIsoAt k (a * x) (a * y)
+L85 theorem six_iso_scale_six :: theorem six_iso_scale_six {k : Nat} {x y : Int} (h : SixAdicIsoAt k x y) : SixAdicIsoAt (k + 1) (6 * x) (6 * y)
+    DOC: /-- Multiplication by six raises the guaranteed resolution by one level. -/
+L97 theorem six_iso_weaken :: theorem six_iso_weaken {k : Nat} {x y : Int} (h : SixAdicIsoAt (k + 1) x y) : SixAdicIsoAt k x y
+L107 theorem six_iso_to_dyadic :: theorem six_iso_to_dyadic {k : Nat} {x y : Int} (h : SixAdicIsoAt k x y) : DyadicShadowAt k x y
+L118 theorem six_iso_to_triadic :: theorem six_iso_to_triadic {k : Nat} {x y : Int} (h : SixAdicIsoAt k x y) : TriadicShadowAt k x y
+L131 theorem six_ball_center :: theorem six_ball_center (k : Nat) (c : Int) : c ∈ SixAdicBall k c
+L134 theorem six_ball_recenter :: theorem six_ball_recenter {k : Nat} {c x : Int} (hxc : x ∈ SixAdicBall k c) : SixAdicBall k x = SixAdicBall k c
+L148 theorem intersecting_equal_radius_balls_eq :: theorem intersecting_equal_radius_balls_eq {k : Nat} {c d : Int} (h : (SixAdicBall k c ∩ SixAdicBall k d).Nonempty) : SixAdicBall k c = SixAdicBall k d
+    DOC: /-- Equal-radius six-adic balls are either disjoint or identical. -/
+L159 theorem six_ball_nested :: theorem six_ball_nested (k : Nat) (c : Int) : SixAdicBall (k + 1) c ⊆ SixAdicBall k c
+    DOC: /-- Every ball at level `k+1` is contained in its level-`k` ball. -/
+L166 theorem six_child_center_in_parent :: theorem six_child_center_in_parent (k : Nat) (c : Int) (j : Fin 6) : sixChildCenter k c j ∈ SixAdicBall k c
+L174 theorem six_child_centers_injective :: theorem six_child_centers_injective (k : Nat) (c : Int) : Function.Injective (sixChildCenter k c)
+    DOC: /-- The six canonical child centers at each node are genuinely distinct. -/
+L186 theorem graph_iso_refl :: theorem graph_iso_refl (k : Nat) (G : GSTGraphV2NonEuclidean.Graph) : GraphIsoAt k G G
+L190 theorem graph_iso_symm :: theorem graph_iso_symm {k : Nat} {G H : GSTGraphV2NonEuclidean.Graph} (h : GraphIsoAt k G H) : GraphIsoAt k H G
+L194 theorem graph_iso_trans :: theorem graph_iso_trans {k : Nat} {G H J : GSTGraphV2NonEuclidean.Graph} (hGH : GraphIsoAt k G H) (hHJ : GraphIsoAt k H J) : GraphIsoAt k G J
+L201 theorem x4_chart_preserves_six_iso :: theorem x4_chart_preserves_six_iso (k t E F : Nat) (h : SixAdicIsoAt k (E : Int) (F : Int)) : SixAdicIsoAt k ((4 : Int) ^ t * (E : Int)) ((4 : Int) ^ t * (F : Int))
+L210 theorem physical_projection_iso_exact :: theorem physical_projection_iso_exact (k E F N M t s p q : Nat) : PhysicalProjectionIsoAt k (GSTGraphV2NonEuclidean.projectPhysicalCell E N t p) (GSTGraphV2NonEuclidean.projectPhysicalCell F M s q) ↔ SixAdicIsoAt k ((4 : Int) ^ t * (E : Int)) ((4 : Int) ^ s * (F : Int))
+L222 theorem resolved_vertex_axes_exact :: theorem resolved_vertex_axes_exact (G : ResolvedGraph) (p : Nat) : (resolvedVertex G p).axes = GSTGraphV2NonEuclidean.axes G.ambient.energy G.ambient.horizon p
+L228 theorem resolved_vertex_exact :: theorem resolved_vertex_exact (G : ResolvedGraph) (p : Nat) : resolvedVertex G p = GSTGraphV2NonEuclidean.vertex G.ambient p
+    DOC: /-- The resolution overlay also leaves the full underlying GST vertex exact. -/
+
+#### FILE GSTGraphV2SixAdicOntologicalGeometryTest.lean
+L9 example <anon> :: example (k : Nat) (x : Int) : SixAdicIsoAt k x x
+L12 example <anon> :: example (k : Nat) (x y z : Int) (hxy : SixAdicIsoAt k x y) (hyz : SixAdicIsoAt k y z) : SixAdicIsoAt k x z
+L17 example <anon> :: example (k : Nat) (c : Int) (j : Fin 6) : sixChildCenter k c j ∈ SixAdicBall k c
+L21 example <anon> :: example (k : Nat) (c : Int) : Function.Injective (sixChildCenter k c)
+L25 example <anon> :: example (k t E F : Nat) (h : SixAdicIsoAt k (E : Int) (F : Int)) : SixAdicIsoAt k ((4 : Int)^t * E) ((4 : Int)^t * F)
+
+#### FILE GSTGraphV2SixAdicSynchronizedShadows.lean
+L19 theorem dyadic_triadic_to_six :: theorem dyadic_triadic_to_six {k : Nat} {x y : Int} (h2 : DyadicShadowAt k x y) (h3 : TriadicShadowAt k x y) : SixAdicIsoAt k x y
+L44 theorem six_iso_iff_synchronized_shadows :: theorem six_iso_iff_synchronized_shadows {k : Nat} {x y : Int} : SixAdicIsoAt k x y ↔ DyadicShadowAt k x y ∧ TriadicShadowAt k x y
+L56 theorem six_ball_membership_iff_shadows :: theorem six_ball_membership_iff_shadows {k : Nat} {c x : Int} : x ∈ SixAdicBall k c ↔ DyadicShadowAt k x c ∧ TriadicShadowAt k x c
+L68 theorem triadic_shadow_mul_four_pow_iff :: theorem triadic_shadow_mul_four_pow_iff (k t : Nat) (x y : Int) : TriadicShadowAt k ((4 : Int)^t * x) ((4 : Int)^t * y) ↔ TriadicShadowAt k x y
+L93 theorem dyadic_shadow_mul_four_pow_iff :: theorem dyadic_shadow_mul_four_pow_iff (k t : Nat) (hkt : 2*t ≤ k) (x y : Int) : DyadicShadowAt k ((4 : Int)^t*x) ((4 : Int)^t*y) ↔ DyadicShadowAt (k-2*t) x y
+L131 theorem six_iso_mul_four_pow_iff_skew_shadows :: theorem six_iso_mul_four_pow_iff_skew_shadows (k t : Nat) (hkt : 2*t ≤ k) (x y : Int) : SixAdicIsoAt k ((4 : Int)^t*x) ((4 : Int)^t*y) ↔ DyadicShadowAt (k-2*t) x y ∧ TriadicShadowAt k x y
+L140 theorem dyadic_shadow_zero :: theorem dyadic_shadow_zero (x y : Int) : DyadicShadowAt 0 x y
+    DOC: /-- Every dyadic shadow at depth zero is automatic. -/
+L147 theorem dyadic_shadow_mul_four_pow_of_saturated :: theorem dyadic_shadow_mul_four_pow_of_saturated (k t : Nat) (hkt : k ≤ 2*t) (x y : Int) : DyadicShadowAt k ((4 : Int)^t*x) ((4 : Int)^t*y)
+L171 theorem dyadic_shadow_mul_four_pow_iff_truncated :: theorem dyadic_shadow_mul_four_pow_iff_truncated (k t : Nat) (x y : Int) : DyadicShadowAt k ((4 : Int)^t*x) ((4 : Int)^t*y) ↔ DyadicShadowAt (k-2*t) x y
+L188 theorem six_iso_mul_four_pow_iff_truncated_skew_shadows :: theorem six_iso_mul_four_pow_iff_truncated_skew_shadows (k t : Nat) (x y : Int) : SixAdicIsoAt k ((4 : Int)^t*x) ((4 : Int)^t*y) ↔ DyadicShadowAt (k-2*t) x y ∧ TriadicShadowAt k x y
+L199 theorem six_pow_dvd_four_pow_mul_sub_iff_truncated :: theorem six_pow_dvd_four_pow_mul_sub_iff_truncated (k t : Nat) (x y : Int) : (6 : Int)^k ∣ (4 : Int)^t*(x-y) ↔ (3 : Int)^k ∣ x-y ∧ (2 : Int)^(k-2*t) ∣ x-y
+
+#### FILE GSTGraphV2SixAdicUnitIsometry.lean
+L13 theorem six_iso_translate_iff :: theorem six_iso_translate_iff (k : Nat) (a x y : Int) : SixAdicIsoAt k (a + x) (a + y) ↔ SixAdicIsoAt k x y
+L29 theorem six_iso_mul_reflect_of_mod_inverse :: theorem six_iso_mul_reflect_of_mod_inverse {k : Nat} {a b c x y : Int} (hinv : b * a = 1 + (6 : Int)^k * c) (h : SixAdicIsoAt k (a*x) (a*y)) : SixAdicIsoAt k x y
+L46 theorem six_iso_mul_iff_of_mod_inverse :: theorem six_iso_mul_iff_of_mod_inverse {k : Nat} {a b c x y : Int} (hinv : b * a = 1 + (6 : Int)^k * c) : SixAdicIsoAt k (a*x) (a*y) ↔ SixAdicIsoAt k x y
+L58 theorem six_scale_exact_iff :: theorem six_scale_exact_iff {k : Nat} {x y : Int} : SixAdicIsoAt (k+1) (6*x) (6*y) ↔ SixAdicIsoAt k x y
+
+#### FILE GSTGraphV2TransparentWidthThree.lean
+L22 instance of :: instance of the generic quotient/remainder strip law; it does not use the historical `exactPowerRectangle_conservation` dependency. -/ theorem power_width_three_exact_conservation_at_cut (K b q : Nat) : 64 * (graph (4^K) 0 (b+q)).seven.digit + wideCarry 64 (4^K) (b+q) = (graph (4^K) 3 (b+q)).seven.digit + 3 * wideCarry 64 (4^K) ((b+q)+1)
+    DOC: /-- Transparent width-three conservation.  This is the literal `B = 64`
+L24 theorem power_width_three_exact_conservation_at_cut :: theorem power_width_three_exact_conservation_at_cut (K b q : Nat) : 64 * (graph (4^K) 0 (b+q)).seven.digit + wideCarry 64 (4^K) (b+q) = (graph (4^K) 3 (b+q)).seven.digit + 3 * wideCarry 64 (4^K) ((b+q)+1)
+L36 theorem u_jump_negative_of_happy :: theorem u_jump_negative_of_happy (C d : Nat) (h : HappyCell C d) : gstUJumpExact C d < 0
+    DOC: /-- On a physical Happy cell the exact handwritten-U jump is strictly negative. -/
+L46 theorem u_jump_nonnegative_of_not_happy :: theorem u_jump_nonnegative_of_not_happy (C d : Nat) (hC : C < 4) (hd : d < 3) (hbad : ¬ HappyCell C d) : 0 ≤ gstUJumpExact C d
+    DOC: /-- Every non-Happy physical cell has nonnegative exact handwritten-U jump. -/
+L59 theorem power_width_three_u_derivative_positive_at_cut :: theorem power_width_three_u_derivative_positive_at_cut (K b q : Nat) (hChild : HappyCell (graph (4^K) 0 (b+q)).seven.carry (graph (4^K) 0 (b+q)).seven.digit) (hRight : ¬ HappyCell (graph (4^K) 3 (b+q)).seven.carry (graph (4^K) 3 (b+q)).seven.digit) : 0 < 3 * potentialWith gstUChargeExact (4^3) (unifiedState (4^K) 3 ((b+q)+1)).core - potentialWith gstUChargeExact (4^3) (unifiedState (4^K) 3 (b+q)).core
+
+#### FILE GSTGraphV2UnifiedPowerRectangle.lean
+L26 def carryWord :: def carryWord (E p start : Nat) : Nat → Nat | 0 => 0 | N+1 => 4 * carryWord E p start N + (graph E (start+N) p).seven.carry  /-- A width-N carry word is a genuine N-digit base-four word. -/ theorem carryWord_lt_pow_four (E p start : Nat) : ∀ N : Nat, carryWord E p start N < 4^N
+L32 theorem carryWord_lt_pow_four :: theorem carryWord_lt_pow_four (E p start : Nat) : ∀ N : Nat, carryWord E p start N < 4^N
+    DOC: /-- A width-N carry word is a genuine N-digit base-four word. -/
+L45 theorem carryWord_head_split :: theorem carryWord_head_split (E p start : Nat) : ∀ N : Nat, carryWord E p start (N+1) = 4^N * (graph E start p).seven.carry + carryWord E p (start+1) N
+    DOC: /-- Split the oldest/leftmost carry from a reverse-base-four carry word. -/
+L60 theorem carryWord_tail_split :: theorem carryWord_tail_split (E p N : Nat) : carryWord E p 0 (N+1) = (graph E N p).seven.carry + 4 * carryWord E p 0 N
+    DOC: /-- The same word is also rightmost carry plus four times the preceding word. -/
+L70 theorem carryWord_digit_transport :: theorem carryWord_digit_transport (E p start : Nat) : ∀ N : Nat, (carryWord E p start N + 4^N * (graph E start p).seven.digit) % 3 = (graph E (start+N) p).seven.digit
+L111 def unifiedState :: def unifiedState (E N p : Nat) : PhysicalState
+L124 theorem unifiedState_physicalInvariant :: theorem unifiedState_physicalInvariant (E N p : Nat) : PhysicalInvariant (4^N) (unifiedState E N p)
+L139 theorem unifiedState_residue_lt :: theorem unifiedState_residue_lt (E N p : Nat) : (unifiedState E N p).childResidue < 4^N
+    DOC: /-- The live high remainder is strictly below the macro multiplier. -/
+L145 theorem unifiedState_parentCarry_lt_four :: theorem unifiedState_parentCarry_lt_four (E N p : Nat) : (unifiedState E N p).core.parentSeed < 4
+    DOC: /-- Both endpoint carries remain physical four-state GST coordinates. -/
+L150 theorem unifiedState_childCarry_lt_four :: theorem unifiedState_childCarry_lt_four (E N p : Nat) : (unifiedState E N p).core.childCarry < 4
+L157 theorem unifiedState_childDigit_exact :: theorem unifiedState_childDigit_exact (E N p : Nat) : childDigit (unifiedState E N p).core = (graph E 0 p).seven.digit
+L166 theorem unifiedState_parentDigit_exact :: theorem unifiedState_parentDigit_exact (E N p : Nat) : parentDigit (4^N) (unifiedState E N p).core = (graph E N p).seven.digit
+    DOC: /-- Old Sol's macro parent digit is literally the right boundary graph digit. -/
+L176 theorem unifiedState_childJump_exact :: theorem unifiedState_childJump_exact (E N p : Nat) : childJumpWith gstUChargeExact gstStepCarryExact (unifiedState E N p).core = gstUJumpExact (graph E 0 p).seven.carry (graph E 0 p).seven.digit
+L189 theorem unifiedState_parentJump_exact :: theorem unifiedState_parentJump_exact (E N p : Nat) : parentJumpWith gstUChargeExact gstStepCarryExact (4^N) (unifiedState E N p).core = gstUJumpExact (graph E N p).seven.carry (graph E N p).seven.digit
+L203 theorem unified_equationIII_graph_exact :: theorem unified_equationIII_graph_exact (E N p : Nat) : gstUJumpExact (graph E N p).seven.carry (graph E N p).seven.digit - ((4^N : Nat) : Int) * gstUJumpExact (graph E 0 p).seven.carry (graph E 0 p).seven.digit = 3 * potentialWith gstUChargeExact (4^N) (stepWith gstStepCarryExact (4^N) (unifiedState E N p).core) - potentialWith gstUChargeExact (4^N) (unifiedState E N p).core
+L222 theorem unified_u_potential_is_graph_horizontal_flux :: theorem unified_u_potential_is_graph_horizontal_flux (E N p : Nat) : potentialWith gstUChargeExact (4^N) (unifiedState E N p).core = Finset.sum (Finset.range N) (fun i => ((4^i : Nat) : Int) * horizontalFluxWith gstUChargeExact ((unifiedState E N p).core.parentSeed + 4 * (unifiedState E N p).core.parentOffset) i)
+
+#### FILE GSTGraphV2UnifiedVerticalTelescope.lean
+L13 theorem state_eq_of_fields :: private theorem state_eq_of_fields (a b : State) (hParentSeed : a.parentSeed = b.parentSeed) (hParentOffset : a.parentOffset = b.parentOffset) (hChildCarry : a.childCarry = b.childCarry) (hChildTail : a.childTail = b.childTail) : a = b
+L24 theorem carryWord_vertical_balance :: theorem carryWord_vertical_balance (E p start : Nat) : ∀ N : Nat, carryWord E p start N + 4^N * (graph E start p).seven.digit = (graph E (start+N) p).seven.digit + 3 * carryWord E (p+1) start N
+    DOC: /-- Exact macro x4/base3 balance of one horizontal carry word. -/
+L66 theorem unifiedState_parentOffset_step_exact :: theorem unifiedState_parentOffset_step_exact (E N p : Nat) : ((unifiedState E N p).core.parentOffset + 4^N * childDigit (unifiedState E N p).core) / 3 = (unifiedState E N (p+1)).core.parentOffset
+L81 theorem unifiedState_core_step_exact :: theorem unifiedState_core_step_exact (E N p : Nat) : stepWith gstStepCarryExact (4^N) (unifiedState E N p).core = (unifiedState E N (p+1)).core
+    DOC: /-- A vertical Equation-III step is exactly the next rectangle state. -/
+L100 theorem unified_equationIII_graph_closed :: theorem unified_equationIII_graph_closed (E N p : Nat) : gstUJumpExact (graph E N p).seven.carry (graph E N p).seven.digit - ((4^N : Nat) : Int) * gstUJumpExact (graph E 0 p).seven.carry (graph E 0 p).seven.digit = 3 * potentialWith gstUChargeExact (4^N) (unifiedState E N (p+1)).core - potentialWith gstUChargeExact (4^N) (unifiedState E N p).core
+    DOC: /-- Equation III with its derivative closed entirely inside the existing graph. -/
+L117 theorem unified_equationIII_vertical_telescope :: theorem unified_equationIII_vertical_telescope (E N p K : Nat) : Finset.sum (Finset.range K) (fun j => (((3^j : Nat) : Int)) * (gstUJumpExact (graph E N (p+j)).seven.carry (graph E N (p+j)).seven.digit - ((4^N : Nat) : Int) * gstUJumpExact (graph E 0 (p+j)).seven.carry (graph E 0 (p+j)).seven.digit)) = (((3^K : Nat) : Int)) * potentialWith gstUChargeExact (4^N) (unifiedState E N (p+K)).core - potentialWith gstUChargeExact (4^N) (unifiedState E N p).core
+    DOC: /-- Exact vertical telescope of the unified rectangle. -/

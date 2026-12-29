@@ -1,0 +1,100 @@
+BadLanguageMagnitudeScratch|no-22 language => exact magnitude bound 8X ≤ 7(9^m−1)
+CanonicalCausalityScratch|GST state at row j depends only on n mod 3^(j+1); gate transport to origin prefix
+CanonicalOriginCutIntersectionScratch|Navigation cut carry/digit laws; level-one prefix-one decomposition 7 + 3^k·64·Q
+CanonicalOriginModulusScratch|additive/modulus laws of origin-energy Q; parity mod 455
+CanonicalPrefixScratch|canonical prefix recurrence and residue causality for Q
+CarryWordScratch|horizontal ×4 strip carry word stored as base-4 digits of a quotient
+ComparatorSmokeChallenge|engineering smoke theorem (header comment unterminated)
+ComparatorSmokeSolution|engineering smoke theorem (header comment unterminated)
+ErdosTernary2|monolith: GST framework (L1-8577) + 59 attached modules; conditional Erdős theorems
+GPT56Step6SignClosure|all-depth Step-6 sign seam (proof does not close)
+GST2DMixedEmergence|mixed density 8·sevenKernel+7·U = divergence; row/rectangle emergence
+GSTBladeWave|dust-root exact laws (binomial C(m,2)) and wave periodicity
+GSTCanonicalBoundaryRigidity|boundary packet at the production cut forced by s alone
+GSTCanonicalCarryDynamics|carry4 < 4 and forward recurrence
+GSTCanonicalEnergyControl|BIG-N energy packets for the prefix-one family (not checkable)
+GSTCanonicalFirstGateControl|earliest Navigation gate control (uses monolith wrapper; fails)
+GSTCanonicalFirstGateStandalone|standalone earliest seed-zero gate: bad prefix, 7/8 bound, chord 1 or 3
+GSTCanonicalSevenAxisBridge|seven-axis Vertex, exact cell law, event code, Happy = event 8
+GSTCanonicalTailEscapeAudit|axiom audit only (no declarations)
+GSTCanonicalTailLTE|lteCoeff recursion; 4^(3^r) = 1 + 3^(r+1)·lteCoeff r
+GSTCanonicalTailStateIso|prefix-slice isomorphism, HappyCell, Navigation, canonical tail iso
+GSTClimbInfiniteFamily|prefaced window law, every row read, dust cascade, CantorianPower collapse, tower dust empty
+GSTClimbTruthValue|climb ⟹ full Erdős statement; floor K=7; witnesses 8,9,10
+GSTDiagonalRead|window law, frozen diagonal, fire families, WindowCleanDust triage
+GSTExponentLiftScratch|exponent-trit lift (odometer law) for 4^m
+GSTFinalPrefixOneDirectU2DCollision|child Navigation + all-bad right boundary impossible (proof does not close)
+GSTFinalPrefixOneStep6Boundary|rectangle boundary identity and finite right-boundary sign
+GSTFinalPrefixOneStep6Infinite|infinite controller, coupled ledger, 2·cross − 3·mixed telescope
+GSTFinalPurePowerResidueTransplant|transplant of strip/wideCarry/residue-tower/exponent-lift stack
+GSTFinalResidualBinaryBoundaryBridge|Happy ⟺ binary BIG2 chord; prefix transfer of first BIG1
+GSTFinalResidualChildConnector|child witness → left Happy cell (unknown identifier; fails)
+GSTFinalResidualCollision|level-one origin-one collision (proof does not close)
+GSTFinalResidualCompositorProbe|transplanted phase block + residual probe (proof does not close)
+GSTFinalResidualConnector|child witness / Omega bad trace → right-boundary bad (fails)
+GSTFinalResidualEarliestGateBridge|exposed-tail earliest gate control and chord
+GSTFinalResidualInfiniteLedgerProbe|tail ≡ 1 mod 3; ledger probe (proof does not close)
+GSTFinalResidualOntologicalClosure|ontological collision (proof does not close)
+GSTFourPowerAffineBadState|PairCommonTwo; exponent-trit reductions of AffineCommonTwo
+GSTFourPowerAffineChannelAutomaton|four-state bad-channel automaton for (x, 4x+c)
+GSTFourPowerAffineClassifierBridge|¬CommonTwo K ⟺ BadChannel 1 (affineOrbit K); trit branches
+GSTFourPowerAffineExponentPeel|peel polynomials for the three exponent trits
+GSTFourPowerAffineOrbit|affineOrbit = (4^K−1)/3; digit shift; AffineCommonTwo
+GSTFourPowerAffinePrefixIsometry|3-adic prefix isometry of the orbit (fails)
+GSTFourPowerAffineRenormalizedOrbit|renormOrbit Y ↦ 64Y+7; renormalized classifiers
+GSTFourPowerAffineTwoTritClassifier|two-trit classifier; K ≡ 5,6 mod 9 killed structurally
+GSTFourPowerAffinePeelClassifier|tail3 of orbit = peel; mod-3 laws of peels
+GSTFourPowerDirectAdditionCarry|directCarry4, binaryCarry, forbidden edges, binary automaton
+GSTFourPowerDirectChat2Application|Chat-2: DirectExistence ⟺ no bad B₁; obstruction bundle
+GSTFourPowerDirectCreationMaster|CommonTwo → CreationCertificate → FourPowerCreationMaster
+GSTFourPowerDirectExistence|CommonTwo, FourPowerDirectExistence; residue-class kills; trit law
+GSTFourPowerDirectExistenceFromHappy|bad dossier; climb ⟹ DirectExistence ⟹ creation master
+GSTFourPowerDirectExistenceNoAxiom|Happy row ≥ 3 ⟹ DirectExistence; base cases 5,6
+GSTFourPowerDirectExistenceProviderPipeline|provider/closure equivalences
+GSTFourPowerDirectFailedRelocationState|physical state forced by failed relocation
+GSTFourPowerDirectHappyBridge|CommonTwo → Happy row; relocated Happy
+GSTFourPowerDirectNo22|a bad power has no consecutive 2s
+GSTFourPowerDirectResidue|digit3, lteCoeff, period, lift, row-2 iff mod 9
+GSTFourPowerDirectResidue27|row-3 overlap classes mod 27
+GSTFourPowerDirectResidue81|RowFourClass mod 81 (14 classes)
+GSTFourPowerDirectTransplantProbe|transplant probe (unknown identifier; fails)
+GSTFourPowerExactExponentPeriod|4^n ≡ 1 mod 3^(p+1) ⟺ 3^p ∣ n
+GSTFourPowerExponentTritObstruction|exponent prefix/trit decomposition; killing-trit law
+GSTFourPowerHappyProvider|CommonTwoGeThree, PrefixHitGeThree → Happy row ≥ 3
+GSTFourPowerMultiscaleRenormalization|scaleOrbit multiscale identities (fails)
+GSTFourPowerNo22Magnitude|No22Ternary magnitude bound
+GSTFourPowerOntologicalAdapter|CreationCertificate, FourPowerCreationMaster → Navigation
+GSTFourPowerThirdWave|thirdWave ⟺ CommonTwo; banded ×4 digit laws
+GSTFourPowerThirdWaveMultiscaleBridge|scaleOrbit = orbit identifications; cubic transport (not checkable)
+GSTFourPowerThirdWaveMultiscaleClosure|small cases; descent ⟹ DirectExistence
+GSTGhostRayExclusion|GhostRay residue shape, tower lock, convergence
+GSTGraphV2BlockScratch|affine block step; information block echo
+GSTGraphV2CanonicalDescentOntology|canonical cut decomposition; coupled-state packet
+GSTGraphV2CanonicalEscape|child/parent tails; seed adapters; u-cut recoordinatisation; no unbounded support
+GSTGraphV2CanonicalEscapeProbe|bad parent ⟹ unbounded support probe (fails)
+GSTGraphV2CanonicalInfiniteCycle|orbit add/cycle laws; ledger packet
+GSTGraphV2CanonicalNWave|n-wave physical/happy/bad iff; terminal energy
+GSTGraphV2CanonicalPhaseSteering|right-edge phase table
+GSTGraphV2CanonicalPhaseWaveProbe|canonicalTail recurrences; mod-9 laws; parent forbids 3,4
+GSTGraphV2CanonicalRenormalization|canonicalTail block recurrences and strips
+GSTGraphV2CanonicalSheetTranslation|energy shift; three-adic translation
+GSTGraphV2CanonicalSignedPrefixBridge|U-gap positive under child Happy / parent bad
+GSTGraphV2CanonicalTerminalExtinctionProbe|U-jump signs; weighted telescopes
+GSTGraphV2CanonicalTransparentBridgeProbe|canonicalWidth = 3·3^r
+GSTGraphV2CoupledUFlux|coupled U-flux telescope; exact jump table
+GSTGraphV2CoupledUPhysicalBridge|physical state; potential = horizontal base-4 flux
+GSTGraphV2DescentOntology|descent laws; invariant Euclidean decode
+GSTGraphV2FluxScratch|cell mass conservation; BIG2 species
+GSTGraphV2FourPowerCanonicalParentObstruction|right-edge no-Happy ⟹ parent bad; forbids 3,4
+GSTGraphV2FourPowerForcingBridge|graph forcing ⟺ creation master
+GSTGraphV2FourPowerRelocation|Happy ⟺ consecutive digit two; trit lift; support cutoff
+GSTGraphV2FourPowerRelocationClosure|Happy propagation (fails)
+GSTGraphV2FourPowerResidueObstruction|period, row-2 iff, forbids mod 9
+GSTGraphV2HandwrittenAnchoredCocycle|U-potential cocycle; Happy ⟺ negative jump
+GSTGraphV2HandwrittenExponentialCascade|origin prefix/suffix; u-block decomposition
+GSTGraphV2HandwrittenExponentialLTE|lteCoeff; scaled neutrality at cuts
+GSTGraphV2HandwrittenOmegaUBlock|origin trit/tail; residual energy/parent identifications
+GSTGraphV2InfiniteBigNDichotomyScratch|bridge path; first-BIG1 dichotomy and codes
+GSTGraphV2InfiniteControl|InfiniteCell, graph, exact cell law, prefix slices
+GSTGraphV2InfiniteControlScratch|V2S scratch: carries, vertices, BIG1-clear paths, U-potential bound
+GSTGraphV2InfiniteControlSmoke|smoke file (no declarations)
