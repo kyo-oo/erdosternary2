@@ -1,0 +1,9 @@
+T1 carry digits vs oracle: K=5..4000, p<=80: 323676 comparisons, 0 mismatches
+   first mismatch (K,p,d,oracle): None
+T1(i) c_p == floor(T_{p-1}/3^p): 323676 tests, 0 failures
+T1(ii) c_p == 0 for p > K*alpha+1 (K<=56, p<=80): 2133 tests, 0 failures
+   K=0 carry==oracle: True
+   K=1 carry==oracle: True
+   K=2 carry==oracle: True
+   K=3 carry==oracle: True
+   K=4 carry==oracle: True

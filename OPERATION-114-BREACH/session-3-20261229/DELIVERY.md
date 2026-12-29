@@ -57,6 +57,7 @@ recognises; the finite checks of this operation (to 10^8) are far below the publ
 | A09 | exact truncation rule and first-carry law of the exponential series; the seven carry transitions compatible with quietness | — |
 | F03, F04, C03 | core-Lean ports of the digit map, the classification and the quiet-square theorem | re-compiled by Command; in the session CI |
 | E03 | literature: the target is Erdős's conjecture; verified to 2·3^45 by Saye 2022; no method known | Command opened arXiv:2202.13256 |
+| E04, I07, B03, G02 | literature overlap fixed (low-end count and odometer law are published; chart, socket, separation and classifications are not); A09 upheld; binomial chart laws proved with a clean negative on pure carry digits; Division G's charter audited (5 items undefined, 5 elementary) and the two-chart compatibility proved | attributions under review (I08) |
 
 `quiet_tree.lean` supersedes the brute-force tables and the corpus's machine-verified laws
 "|R_P| = 2^(P−1)", the odometer law and the branching law, by proofs for all depths. None of these files implies
