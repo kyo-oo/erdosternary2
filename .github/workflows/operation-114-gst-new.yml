@@ -1,0 +1,50 @@
+name: Operation 114 - compile new GST-only laws with Mathlib
+
+# Compiles every .lean file under OPERATION-114-BREACH/session-3-20261229/gst-new/ on a GitHub runner where the
+# repository's toolchain, Mathlib and the repository's own modules are available. Dependency order: repeated passes.
+on:
+  push:
+    branches: ["astra/operation-114-session3"]
+    paths: ["OPERATION-114-BREACH/session-3-20261229/gst-new/**"]
+
+jobs:
+  gst-new:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "GSTTactic GSTLocalClosure"
+        continue-on-error: true
+      - name: Compile the new GST law files
+        continue-on-error: true
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          D=OPERATION-114-BREACH/session-3-20261229/gst-new
+          mkdir -p /tmp/gst-new build/gst-new
+          : > /tmp/gst-new/summary.txt
+          for pass in 1 2 3; do
+            added=0
+            for f in $D/*.lean; do
+              [ -f "$f" ] || continue
+              b=$(basename "$f"); m="${b%.lean}"
+              grep -q " $b$" /tmp/gst-new/summary.txt && continue
+              if lake env bash -c "LEAN_PATH=\"$PWD/build/gst-new:\$LEAN_PATH\" timeout 1500 lean -o build/gst-new/$m.olean $f" > "/tmp/gst-new/$b.log" 2>&1; then
+                echo "PASS $b" >> /tmp/gst-new/summary.txt; added=$((added+1))
+              elif grep -q "unknown module" "/tmp/gst-new/$b.log"; then echo "WAIT $b" >> /tmp/gst-new/summary.txt
+              else echo "FAIL $b" >> /tmp/gst-new/summary.txt; fi
+            done
+            sed -i '/^WAIT /d' /tmp/gst-new/summary.txt
+            [ "$added" = 0 ] && break
+          done
+          for f in $D/*.lean; do [ -f "$f" ] || continue; grep -q " $(basename $f)$" /tmp/gst-new/summary.txt || echo "UNRESOLVED $(basename $f)" >> /tmp/gst-new/summary.txt; done
+          echo "== summary =="; sort /tmp/gst-new/summary.txt
+          echo "== hygiene =="; grep -l "declaration uses 'sorry'" /tmp/gst-new/*.log 2>/dev/null | wc -l
+          grep -h "depends on axioms" /tmp/gst-new/*.log 2>/dev/null | sort | uniq -c | head -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: operation-114-gst-new-logs
+          path: /tmp/gst-new/
+          if-no-files-found: ignore
