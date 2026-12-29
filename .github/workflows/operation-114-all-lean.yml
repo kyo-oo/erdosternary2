@@ -19,23 +19,36 @@ jobs:
         with:
           build-args: "GSTTactic GSTLocalClosure"
         continue-on-error: true
-      - name: Compile every standalone top-level Lean file with Mathlib available
+      - name: Compile every standalone top-level Lean file in dependency order
         continue-on-error: true
         run: |
           export PATH="$HOME/.elan/bin:$PATH"
-          mkdir -p /tmp/lean-all
+          mkdir -p /tmp/lean-all build/all
           : > /tmp/lean-all/summary.txt
-          for f in *.lean; do
-            case "$f" in Main.lean|ErdosTernary2.lean) continue;; esac
-            if timeout 1500 lake env lean "$f" > "/tmp/lean-all/$f.log" 2>&1; then
-              echo "PASS $f" >> /tmp/lean-all/summary.txt
-            else
-              echo "FAIL $f" >> /tmp/lean-all/summary.txt
-            fi
+          # Repeated passes: a file whose imports are all built is compiled and gets a module of its own,
+          # so later passes can compile the files that import it. Stops when a pass adds nothing.
+          for pass in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            added=0
+            for f in *.lean; do
+              case "$f" in Main.lean|ErdosTernary2.lean) continue;; esac
+              m="${f%.lean}"
+              grep -q " $f$" /tmp/lean-all/summary.txt && continue
+              if lake env bash -c "LEAN_PATH=\"\$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/all/$m.olean $f" > "/tmp/lean-all/$f.log" 2>&1; then
+                echo "PASS $f" >> /tmp/lean-all/summary.txt; added=$((added+1))
+              elif grep -q "unknown module" "/tmp/lean-all/$f.log"; then
+                echo "WAIT $f" >> /tmp/lean-all/summary.txt
+              else
+                echo "FAIL $f" >> /tmp/lean-all/summary.txt
+              fi
+            done
+            sed -i '/^WAIT /d' /tmp/lean-all/summary.txt
+            echo "pass $pass added $added; total pass $(grep -c '^PASS' /tmp/lean-all/summary.txt), fail $(grep -c '^FAIL' /tmp/lean-all/summary.txt)"
+            [ "$added" = 0 ] && break
           done
+          for f in *.lean; do grep -q " $f$" /tmp/lean-all/summary.txt || echo "UNRESOLVED $f" >> /tmp/lean-all/summary.txt; done
           echo "== counts =="; awk '{print $1}' /tmp/lean-all/summary.txt | sort | uniq -c
-          sort /tmp/lean-all/summary.txt > /tmp/lean-all/sorted.txt
-          head -400 /tmp/lean-all/sorted.txt
+          echo "== files that do not compile =="; grep -v '^PASS' /tmp/lean-all/summary.txt | sort
+          echo "== passing files that use sorry =="; grep -l "declaration uses 'sorry'" /tmp/lean-all/*.log 2>/dev/null | wc -l
       - uses: actions/upload-artifact@v4
         if: always()
         with:
