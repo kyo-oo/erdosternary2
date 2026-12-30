@@ -42,4 +42,11 @@
   `tailF_row_primitive` and `tailF_tower_primitive`. Unconditional content: the odd case, the base 5 ≤ a ≤ 500, non-shadow classes.
 - M8: all 64 remaining distinct snapshot files read; 99 snapshot-only laws with exact statements; a hidden `exact ?_` in
   CanonicalPhaseCrossingSurgeryScratch (07) L310–313; `PrefixOneBig1ClosureScratch.lean:39` uses a name declared nowhere.
-- M6, M7 (remaining root files): running.
+- M6: the 50 root files at sorted positions 51–100 read in full (9 049 lines, 508 declarations, 0 sorry); 11 open hypotheses listed; 42 candidate compositions.
+- M7: the 42 remaining root files read in full (10 489 lines, 397 theorems, 119 defs, 0 sorry); repair notes for every failing file; 32 candidate compositions.
+- RESULT: every Lean file of the branch is now read line by line except (i) the root files' duplicates already covered by M2/M3, (ii) long docs and binary payloads under modules/. The table in "Not done" above is superseded by this line.
+
+## First GST-only law files (compiled on GitHub; verdicts in ROUNDS.md)
+- S1NavigationParadox.lean: the Paradox Past of a Navigation state equals the perfect-power residue of the origin prefix minus 1 (7 theorems).
+- S2MirrorLaw.lean: mirror-fixed event = cell of mass 8 or 11; the mirror exchanges CREATE and DESTROY; NULL realization (6 theorems).
+Both are compositions of monolith theorems only (lines listed in reports/S1.md and reports/S2.md).
