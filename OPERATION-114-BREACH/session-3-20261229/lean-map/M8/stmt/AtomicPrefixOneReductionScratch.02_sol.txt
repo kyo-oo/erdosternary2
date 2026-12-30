@@ -1,0 +1,9 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/AtomicPrefixOneReductionScratch.lean LINES 139
+IMPORTS ErdosTernary2
+23	theorem	gst_prefix_one_no_parent_navigation_of_omega_bad_atomic	theorem gst_prefix_one_no_parent_navigation_of_omega_bad_atomic (s n : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : ¬ GSTNavigationWitness (gstNavigationConstant s (1+3*n))
+87	theorem	gstNavigationWitness_of_mul_three_atomic	theorem gstNavigationWitness_of_mul_three_atomic (R : Nat) (h : GSTNavigationWitness (3*R)) : GSTNavigationWitness R
+111	theorem	gstNavigationWitness_of_mul_three_pow_atomic	theorem gstNavigationWitness_of_mul_three_pow_atomic (r R : Nat) (h : GSTNavigationWitness (3^r * R)) : GSTNavigationWitness R
+125	theorem	gst_navigation_constant_mul3_pow_atomic	theorem gst_navigation_constant_mul3_pow_atomic (s r m : Nat) (hs : 1 ≤ s) : gstNavigationConstant s (3^r * m) = 3^r * gstNavigationConstant (s+r) m
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

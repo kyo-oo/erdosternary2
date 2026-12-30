@@ -1,0 +1,9 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationLocalizationScratch.lean LINES 94
+IMPORTS InformationRegenerationScratch
+28	theorem	gst_seeded_bad_trace_suffixS	theorem gst_seeded_bad_trace_suffixS (D X q : Nat) (hbad : GSTSeededBadTraceS D X) : GSTSeededBadTraceS (gstAffineMulCarryS 4 D X q) (X / 3^q)
+40	theorem	gst_seeded_gate_localizesS	theorem gst_seeded_gate_localizesS (C Y q : Nat) (hgate : gstDigitS Y q = 2 ∧ (gstAffineMulCarryS 4 C Y q = 0 ∨ gstAffineMulCarryS 4 C Y q = 3)) : gstDigitS (Y / 3^q) 0 = 2 ∧ (gstAffineMulCarryS 4 (gstAffineMulCarryS 4 C Y q) (Y / 3^q) 0 = 0 ∨ gstAffineMulCarryS 4 (gstAffineMulCarryS 4 C Y q) (Y / 3^q) 0 = 3) := by have hseed0 : gstAffineMulCarryS 4 (gstAffineMulCarryS 4 C Y q) (Y / 3^q) 0 = gstAffineMulCarryS 4 C Y q
+65	theorem	gst_relative_affine_suffixS	theorem gst_relative_affine_suffixS (A Z Y q : Nat) : (Z + A*Y) / 3^q = gstAffineMulCarryS A Z Y q + A*(Y / 3^q)
+73	theorem	gst_shared_gate_localizationS	theorem gst_shared_gate_localizationS (A Z Y D C q : Nat) (hgate : gstDigitS Y q = 2 ∧ (gstAffineMulCarryS 4 C Y q = 0 ∨ gstAffineMulCarryS 4 C Y q = 3)) (hbad : GSTSeededBadTraceS D (Z + A*Y)) : let Yq
+FLAGS
+23	OPTION set_option maxRecDepth 1000000
+24	OPTION set_option maxHeartbeats 10000000

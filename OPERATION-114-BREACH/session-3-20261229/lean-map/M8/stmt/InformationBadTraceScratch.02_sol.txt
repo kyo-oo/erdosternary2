@@ -1,0 +1,8 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationBadTraceScratch.lean LINES 57
+IMPORTS InformationDescentScratch
+21	def	GSTBadPairS	def GSTBadPairS (C d : Nat) : Prop
+25	theorem	gst_bad_trace_forbids_22S	theorem gst_bad_trace_forbids_22S (D X : Nat) (hD : D < 4) (hbad : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 D X j) (gstDigitS X j)) : ∀ j, ¬ (gstDigitS X j = 2 ∧ gstDigitS X (j+1) = 2)
+39	theorem	gst_word_12102_synchronizesS	theorem gst_word_12102_synchronizesS (C : Nat) (hC : C < 4) : (C = 0 ∨ C = 3) ∨ let C1
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

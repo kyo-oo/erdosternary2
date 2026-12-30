@@ -1,0 +1,10 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/PhaseCycleInformationScratch.lean LINES 154
+IMPORTS InformationDescentScratch, OriginTransducerScratch, GSTResidueSpacetimeScratch, GSTGraphV2BlockScratch
+52	theorem	gst_seeded_shared_information_equationS	theorem gst_seeded_shared_information_equationS (A B C C' z T q : Nat) (hcommute : B + A*(C + 4*T) = C' + 4*(z + A*T)) : gstAffineMulCarryS A B (C + 4*T) q + A * gstAffineMulCarryS 4 C T q = gstAffineMulCarryS 4 C' (z + A*T) q + 4 * gstAffineMulCarryS A z T q
+71	theorem	gst_phase01_shared_informationS	theorem gst_phase01_shared_informationS (A z T q : Nat) : gstAffineMulCarryS A (1 + 4*z) (4*T) q + A * gstAffineMulCarryS 4 0 T q = gstAffineMulCarryS 4 1 (z + A*T) q + 4 * gstAffineMulCarryS A z T q
+87	theorem	gst_phase12_shared_informationS	theorem gst_phase12_shared_informationS (N c z T q : Nat) (hc : c = 1 + 3*z) : let A
+109	theorem	gst_phase20_shared_informationS	theorem gst_phase20_shared_informationS (N c z T q : Nat) (hc : c = 1 + 3*z) : let A
+131	theorem	gst_phase_cycle_offsets_insideS	theorem gst_phase_cycle_offsets_insideS (N c z : Nat) (hN : 3 ≤ N) (hc : c = 1 + 3*z) : let A
+FLAGS
+28	OPTION set_option maxRecDepth 1000000
+29	OPTION set_option maxHeartbeats 10000000

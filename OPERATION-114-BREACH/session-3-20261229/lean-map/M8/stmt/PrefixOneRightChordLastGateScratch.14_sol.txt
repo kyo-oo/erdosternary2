@@ -1,0 +1,10 @@
+FILE ker07-snapshot/branches/14_sol_modern__5c579-right-chord-surgery/PrefixOneRightChordLastGateScratch.lean LINES 160
+IMPORTS PrefixOneTwoDigitChordScratch, CanonicalTrapScratch
+39	theorem	gst_seed_zero_affine_carry_eq_physicalS	theorem gst_seed_zero_affine_carry_eq_physicalS (T p : Nat) : gstAffineMulCarryS 4 0 T p = gstCarryS T p
+45	theorem	gst_seed_zero_happy_is_physical_big2S	theorem gst_seed_zero_happy_is_physical_big2S (T p : Nat) (hgate : GSTSeededHappyS 0 T p) : gstDigitS T p = 2 ∧ (gstCarryS T p = 0 ∨ gstCarryS T p = 3)
+53	theorem	gst_happy_big2_next_carry_two_or_threeS	theorem gst_happy_big2_next_carry_two_or_threeS (T p : Nat) (hgate : GSTSeededHappyS 0 T p) : gstCarryS T (p+1) = 2 ∨ gstCarryS T (p+1) = 3
+79	theorem	gst_last_child_gate_right_chordS	theorem gst_last_child_gate_right_chordS (T q : Nat) (hgate : GSTSeededHappyS 0 T q) : (GSTPhysicalTwoDigitBig1ClearS T q ∧ gstCarryS T q = 3 ∧ gstCarryS T (q+1) = 3 ∧ gstPhysicalMicroPairS T q = (5, 5) ∧ gstBinaryBridgeEventS (gstMicroHighBitS (gstCarryS T q)) (gstDigitS T q) = 8 ∧ gstBinaryBridgeEventS (gstMicroLowBitS (gstCarryS T q)) (gstFirstMicroOutputS (gstCarryS T q) (gstDigitS T q)) = 8 ∧ gstFirstMicroMassS (gstCarryS T q) (gstDigitS T q) + 6 * gstSecondMicroMassS (gstCarryS T q) (gstDigitS T q) = 35 ∧ gstHandwrittenUJumpS (gstCarryS T q) (gstDigitS T q) = -6) ∨ (¬ GSTPhysicalTwoDigitBig1ClearS T q ∧ gstCarryS T q = 0 ∧ gstCarryS T (q+1) = 2 ∧ gstPhysicalMicroPairS T q = (4, 2) ∧ gstFirstMicroOutputS (gstCarryS T q) (gstDigitS T q) = 1 ∧ gstBinaryBridgeEventS (gstMicroHighBitS (gstCarryS T q)) (gstDigitS T q) = 5 ∧ gstBinaryBridgeEventS (gstMicroLowBitS (gstCarryS T q)) (gstFirstMicroOutputS (gstCarryS T q) (gstDigitS T q)) = 7 ∧ gstHandwrittenUJumpS (gstCarryS T q) (gstDigitS T q) = -8) := by have hp
+130	theorem	gst_last_child_gate_next_seed_iff_clearS	theorem gst_last_child_gate_next_seed_iff_clearS (T q : Nat) (hgate : GSTSeededHappyS 0 T q) : (gstCarryS T (q+1) = 3 ↔ GSTPhysicalTwoDigitBig1ClearS T q) ∧ (gstCarryS T (q+1) = 2 ↔ ¬ GSTPhysicalTwoDigitBig1ClearS T q)
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

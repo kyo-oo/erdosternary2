@@ -1,0 +1,12 @@
+FILE ker07-snapshot/branches/15_sol_new__physical-phase-crossing-surgery/ScopedTwoDigitPhysicalBlockScratch.lean LINES 128
+IMPORTS RightChordCanonicalGateScratch
+41	def	GSTScopedTwoInformationDigitsS	def GSTScopedTwoInformationDigitsS (X p : Nat) : Prop
+49	theorem	gst_scoped_two_information_digits_force_22S	theorem gst_scoped_two_information_digits_force_22S (X p : Nat) (hscope : GSTScopedTwoInformationDigitsS X p) : gstDigitS X p = 2 ∧ gstDigitS X (p+1) = 2
+59	theorem	gst_scoped_two_digit_seed_three_is_physical_35S	theorem gst_scoped_two_digit_seed_three_is_physical_35S (D X p : Nat) (hD3 : gstAffineMulCarryS 4 D X p = 3) (hscope : GSTScopedTwoInformationDigitsS X p) : let w
+79	theorem	gst_scoped_two_digit_seed_three_two_happy_rowsS	theorem gst_scoped_two_digit_seed_three_two_happy_rowsS (D X p : Nat) (hD3 : gstAffineMulCarryS 4 D X p = 3) (hscope : GSTScopedTwoInformationDigitsS X p) : GSTSeededHappyS D X p ∧ GSTSeededHappyS D X (p+1)
+95	theorem	gst_bad_trace_forbids_scoped_two_digit_at_seed_threeS	theorem gst_bad_trace_forbids_scoped_two_digit_at_seed_threeS (D X p : Nat) (hbad : GSTSeededBadTraceS D X) (hD3 : gstAffineMulCarryS 4 D X p = 3) : ¬ GSTScopedTwoInformationDigitsS X p
+108	theorem	gst_seed_three_bad_suffix_forbids_scoped_two_digit_headS	theorem gst_seed_three_bad_suffix_forbids_scoped_two_digit_headS (Y : Nat) (hbad : GSTSeededBadTraceS 3 Y) : ¬ GSTScopedTwoInformationDigitsS Y 0
+119	theorem	gst_seed_three_scoped_two_digit_head_chord_35S	theorem gst_seed_three_scoped_two_digit_head_chord_35S (Y : Nat) (hscope : GSTScopedTwoInformationDigitsS Y 0) : let w
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

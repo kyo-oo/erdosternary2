@@ -1,0 +1,705 @@
+### GSTFourPowerDirectExistenceFromHappy.lean | 170 lines | decls=6 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistence; import GSTFourPowerExactExponentPeriod; import GSTFourPowerDirectAdditionCarry; import GSTFourPowerDirectNo22; import GSTFourPowerNo22Magnitude; import GSTFourPowerAffinePeelClassifier; import GSTFourPowerDirectFailedRelocationState; import GSTFourPowerDirectHappyBridge; import GSTFourPowerDirectCreationMaster; import GSTInfiniteFourPowerNavigation
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L34: structure DirectBadDossier (K : Nat) : Prop where
+  L64: theorem noCommonTwo_builds_direct_bad_dossier
+  L96: theorem happy_row_to_commonTwo
+  L127: theorem fourPowerDirectExistence_closed
+  L143: theorem creation_certificate_inline_direct
+  L153: theorem fourPowerCreationMaster_direct
+### GSTFourPowerDirectExistenceNoAxiom.lean | 92 lines | decls=4 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistence; import GSTFourPowerDirectAdditionCarry; import GSTCanonicalTailStateIso
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L33: theorem happyCell_to_commonTwo
+  L57: theorem commonTwo_five : CommonTwo 5 := by
+  L62: theorem commonTwo_six : CommonTwo 6 := by
+  L69: theorem fourPowerDirectExistence_from_physical_happy_ge_three
+### GSTFourPowerDirectExistenceProviderPipeline.lean | 231 lines | decls=19 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistenceNoAxiom; import GSTFourPowerDirectCreationMaster; import GSTFourPowerOntologicalAdapter; import GSTFourPowerDirectChat2Application; import GSTFourPowerHappyProvider
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L43: def FourPowerHappyGeThreeProvider : Prop :=
+  L53: def FourPowerCommonTwoGeThreeProvider : Prop :=
+  L60: def FourPowerDirectNoCounterexampleClosure : Prop :=
+  L65: def FourPowerDirectNoBadAffineChannelOne : Prop :=
+  L70: theorem fourPowerHappyGeThreeProvider_from_commonTwoGeThree
+  L80: theorem fourPowerDirectExistence_noAxiom_from_provider
+  L87: theorem fourPowerDirectExistence_noAxiom_from_commonTwoGeThree
+  L96: theorem fourPowerDirectExistence_noAxiom_from_chat2_closure
+  L102: theorem fourPowerDirectExistence_noAxiom_from_no_bad_affine_channel_one
+  L109: theorem chat2_counterexample_closure_iff_no_bad_affine_channel_one :
+  L116: theorem chat2_counterexample_obstruction_from_pipeline
+  L130: theorem fourPowerCreationMaster_noAxiom_from_provider
+  L139: theorem fourPowerCreationMaster_noAxiom_from_commonTwoGeThree
+  L147: theorem fourPowerCreationMaster_noAxiom_from_chat2_closure
+  L155: theorem fourPowerCreationMaster_noAxiom_from_no_bad_affine_channel_one
+  L163: theorem fourPowerCreationCertificate_noAxiom_from_provider
+  L172: theorem fourPowerCreationCertificate_noAxiom_from_commonTwoGeThree
+  L180: theorem fourPowerCreationCertificate_noAxiom_from_chat2_closure
+  L189: theorem fourPowerCreationCertificate_noAxiom_from_no_bad_affine_channel_one
+### GSTFourPowerDirectFailedRelocationState.lean | 214 lines | decls=7 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistence; import GSTFourPowerDirectNo22
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L25: theorem failed_relocation_forces_post_witness_state
+  L59: theorem failed_relocation_forces_equal_non_two_row
+  L92: theorem commonTwo_failed_relocation_has_carry_three_row
+  L107: theorem commonTwo_failed_relocation_has_equal_non_two_row
+  L122: theorem carry_three_non_two_state_forces_next_binary_one
+  L142: theorem carry_three_non_two_state_next_carry
+  L163: theorem commonTwo_failed_relocation_two_step_physical_state
+### GSTFourPowerDirectHappyBridge.lean | 156 lines | decls=8 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistence; import GSTFourPowerDirectAdditionCarry; import GSTCanonicalTailStateIso; import GSTFourPowerAffineTwoTritClassifier
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L20: theorem commonTwo_to_physical_happy_row
+  L45: theorem affine_zero_two_to_physical_happy
+  L56: theorem affine_two_one_to_physical_happy
+  L68: theorem affine_zero_two_forces_relocated_physical_happy
+  L80: theorem affine_two_one_forces_relocated_physical_happy
+  L92: theorem directExistence_to_physical_happy_forcing
+  L108: theorem directExistence_forces_relocated_physical_happy
+  L126: theorem four_power_happy_propagates
+### GSTFourPowerDirectNo22.lean | 109 lines | decls=5 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectAdditionCarry
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L13: theorem next_binary_zero_after_two_iff
+  L21: theorem source_two_forces_next_binary_one_of_no_common
+  L50: theorem no_common_forbids_source_22
+  L68: theorem no_common_pow4_forbids_positive_22
+  L86: theorem no_common_pow4_forbids_all_22
+### GSTFourPowerDirectResidue.lean | 286 lines | decls=14 sorry=0 native_decide=0 axiom=0
+  imports: import Mathlib
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L9: def digit3 (R p : Nat) : Nat := R / 3^p % 3
+  L14: def lteCoeff : Nat → Nat
+  L21: theorem pow4_three_power_lte_exact : ∀ r : Nat,
+  L50: theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1
+  L64: theorem pow4_scaled_mod_next (r u : Nat) :
+  L77: theorem digit3_eq_of_mod_next
+  L106: theorem pow4_digit_period
+  L115: theorem pow4_mod3_one (m : Nat) : 4^m % 3 = 1 := by
+  L120: theorem pow4_exponent_lift_one_digit
+  L139: theorem pow4_exponent_lift_two_digit
+  L156: theorem pow4_exponent_trit_lift_digit
+  L177: theorem row_two_overlap_of_mod9_five_or_six
+  L215: theorem row_two_overlap_iff_mod9_five_or_six
+  L251: theorem no_common_two_forbids_mod9_five_six
+### GSTFourPowerDirectResidue27.lean | 120 lines | decls=2 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectResidue
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L14: theorem row_three_overlap_of_mod27_classes
+  L90: theorem no_common_two_forbids_mod27_classes
+### GSTFourPowerDirectResidue81.lean | 84 lines | decls=4 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectResidue
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L13: def RowFourClass (r : Nat) : Prop :=
+  L19: theorem row_four_overlap_of_mod81_residue
+  L45: theorem row_four_overlap_of_mod81_classes
+  L66: theorem no_common_two_forbids_mod81_classes
+### GSTFourPowerDirectTransplantProbe.lean | 66 lines | decls=4 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistenceNoAxiom; import GSTFourPowerDirectCreationMaster
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L26: abbrev HappyGeThreeProvider : Prop :=
+  L33: theorem directExistence_from_isolated_noaxiom
+  L43: theorem creationMaster_from_isolated_noaxiom
+  L52: theorem creationCertificate_from_isolated_noaxiom
+### GSTFourPowerExactExponentPeriod.lean | 88 lines | decls=2 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectResidue
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L10: private theorem three_pow_succ_gt_one (p : Nat) : 1 < 3^(p+1) := by
+  L17: theorem pow4_mod_one_iff_three_pow_dvd : ∀ p n : Nat,
+### GSTFourPowerExponentTritObstruction.lean | 213 lines | decls=10 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectResidue
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L11: def exponentPrefix (K p : Nat) : Nat := K % 3^p
+  L14: def exponentTrit (K p : Nat) : Nat := K / 3^p % 3
+  L18: theorem exponent_prefix_trit_decomposition (K p : Nat) :
+  L38: theorem pow4_shared_trit_pair
+  L70: theorem pow4_pair_from_exponent_trit (K p : Nat) :
+  L101: theorem shifted_pair_eq_two_iff
+  L111: theorem row_common_two_iff_prefix_killing_trit (K p : Nat) :
+  L134: theorem pow4_digit_from_exponent_trit (K p : Nat) :
+  L143: theorem equal_prefix_pair_has_killing_trit
+  L180: theorem no_common_two_exponent_trit_obstruction
+### GSTFourPowerHappyProvider.lean | 238 lines | decls=15 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistence; import GSTFourPowerDirectHappyBridge; import GSTFourPowerDirectResidue; import GSTFourPowerDirectResidue27; import GSTFourPowerDirectResidue81; import GSTFourPowerExponentTritObstruction; import GSTFourPowerAffineTwoTritClassifier; import GSTFourPowerAffinePeelClassifier; import GSTFourPowerDirectFailedRelocationState; import GSTFourPowerDirectChat2Application
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L21: def CommonTwoGeThree (K : Nat) : Prop :=
+  L29: def PrefixHitGeThree (K : Nat) : Prop :=
+  L42: theorem commonTwoAt_ge_three_to_physical_happy
+  L79: theorem commonTwoGeThree_to_physical_happy_ge_three
+  L89: theorem row_three_commonTwoGeThree_of_mod27_classes
+  L97: theorem row_four_commonTwoGeThree_of_mod81_classes
+  L105: theorem commonTwoGeThree_of_prefix_killing_trit
+  L123: theorem commonTwoGeThree_of_prefixHitGeThree
+  L132: theorem no_commonTwoGeThree_exponent_trit_obstruction
+  L147: theorem happy_ge_three_of_mod27_row_three
+  L158: theorem happy_ge_three_of_mod81_row_four
+  L168: theorem happy_ge_three_of_prefixHitGeThree
+  L180: theorem four_power_happy_ge_three_from_commonTwoGeThree
+  L192: theorem four_power_happy_ge_three_from_prefixHitGeThree
+  L203: def FourPowerHappyGeThreeFromMonolith : Prop :=
+### GSTFourPowerMultiscaleRenormalization.lean | 107 lines | decls=8 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectResidue
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L15: def scaleOrbit (m : Nat) : Nat → Nat
+  L20: theorem scaleOrbit_exact (m : Nat) : ∀ q : Nat,
+  L40: theorem scaleOrbit_mod_three (m : Nat) : ∀ q : Nat,
+  L51: theorem scaleOrbit_three_mul (m q : Nat) :
+  L77: theorem scaleOrbit_zero_succ (q : Nat) :
+  L83: theorem scaleOrbit_one_succ (q : Nat) :
+  L88: theorem scaleOrbit_one_point (m : Nat) :
+  L94: theorem coarse_power_factorization (m q : Nat) :
+### GSTFourPowerNo22Magnitude.lean | 108 lines | decls=5 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectResidue
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L11: def No22Ternary (X : Nat) : Prop :=
+  L16: theorem digit3_div_three_pow_shift (X q j : Nat) :
+  L21: theorem no22_div_three_pow
+  L34: theorem no22_low_pair_le_seven
+  L66: theorem no22_nine_power_bound
+### GSTFourPowerOntologicalAdapter.lean | 58 lines | decls=4 sorry=0 native_decide=0 axiom=0
+  imports: import GSTCanonicalCarryDynamics
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L12: def CreationCertificate (R : Nat) : Prop :=
+  L20: def FourPowerCreationMaster : Prop :=
+  L25: theorem creation_certificate_to_navigation
+  L52: theorem gst_four_power_ontological_navigation_of_master
+### GSTFourPowerThirdWave.lean | 221 lines | decls=12 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerDirectExistence
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L59: def prefixBand (K p : Nat) : Prop :=
+  L63: def thirdWaveRow (K p : Nat) : Prop :=
+  L67: def thirdWave (K : Nat) : Prop :=
+  L74: theorem digit3_four_mul_of_lt (R p : Nat)
+  L88: theorem digit3_four_mul_of_ge (R p : Nat)
+  L107: theorem digit3_four_mul_of_mid1 (R p : Nat)
+  L126: theorem digit3_four_mul_of_mid2 (R p : Nat)
+  L151: theorem row_pair_iff_band (K p : Nat) :
+  L187: theorem thirdWave_iff_commonTwo (K : Nat) :
+  L196: theorem fourPowerDirectExistence_iff_thirdWave :
+  L205: theorem thirdWave_of_mod9_five_or_six (K : Nat)
+  L211: theorem thirdWave_of_mod27_row_three (K : Nat)
+### GSTFourPowerThirdWaveMultiscaleBridge.lean | 342 lines | decls=16 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerMultiscaleRenormalization; import GSTFourPowerAffineRenormalizedOrbit
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 100000000
+  L17: theorem scaleOrbit_zero_eq_affineOrbit (q : Nat) :
+  L26: theorem scaleOrbit_one_eq_renormOrbit (q : Nat) :
+  L37: theorem affineOrbit_three_mul_multiscale (q : Nat) :
+  L43: theorem affineOrbit_three_mul_add_one_multiscale (q : Nat) :
+  L50: theorem affineOrbit_three_mul_add_two_multiscale (q : Nat) :
+  L57: theorem tail3_affineOrbit_three_mul_multiscale (q : Nat) :
+  L64: theorem tail3_affineOrbit_three_mul_add_one_multiscale (q : Nat) :
+  L72: theorem tail3_affineOrbit_three_mul_add_two_multiscale (q : Nat) :
+  L79: theorem noCommonTwo_three_mul_scale_iff (q : Nat) :
+  L85: theorem noCommonTwo_three_mul_add_one_scale_iff (q : Nat) :
+  L91: theorem noCommonTwo_three_mul_add_two_scale_iff (q : Nat) :
+  L97: def ThirdWaveNoCommonDescent : Prop :=
+  L103: def MultiscaleBranchBadDescent : Prop :=
+  L116: theorem thirdWaveNoCommonDescent_iff_multiscale :
+  L177: theorem cubic_reference_transport
+  L303: theorem cubic_cone_commonTwo
+### GSTFourPowerThirdWaveMultiscaleClosure.lean | 107 lines | decls=14 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerThirdWaveMultiscaleBridge
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 100000000
+  L12: private theorem commonTwo_5 : CommonTwo 5 := by
+  L15: private theorem commonTwo_6 : CommonTwo 6 := by
+  L18: private theorem commonTwo_8 : CommonTwo 8 := by
+  L21: private theorem commonTwo_9 : CommonTwo 9 := by
+  L24: private theorem commonTwo_10 : CommonTwo 10 := by
+  L27: private theorem commonTwo_11 : CommonTwo 11 := by
+  L30: private theorem commonTwo_12 : CommonTwo 12 := by
+  L33: private theorem commonTwo_13 : CommonTwo 13 := by
+  L36: private theorem commonTwo_14 : CommonTwo 14 := by
+  L39: private theorem commonTwo_21 : CommonTwo 21 := by
+  L42: private theorem commonTwo_22 : CommonTwo 22 := by
+  L45: private theorem commonTwo_23 : CommonTwo 23 := by
+  L48: private theorem commonTwo_small
+  L67: theorem fourPowerDirectExistence_of_thirdWaveNoCommonDescent
+### GSTGhostRayExclusion.lean | 263 lines | decls=10 sorry=0 native_decide=0 axiom=0
+  imports: import Mathlib; import GSTTowerFire; import GSTDiagonalRead; import GSTTheAct; import GSTClimbInfiniteFamily
+  set_option: set_option maxHeartbeats 20000000
+  L46: def GhostRay (u : Nat) : Prop :=
+  L56: theorem c_eq_lteCoeff (n : Nat) :
+  L67: theorem c_stable (v w : Nat) (hw : v ≤ w) :
+  L83: theorem ghost_residue_shape (u : Nat) (hg : GhostRay u) :
+  L143: theorem ghost_congruence (u : Nat) (hg : GhostRay u) (k : Nat) (hk : 3 ≤ k) :
+  L157: theorem ghost_tower_lock (u : Nat) (hg : GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+  L182: theorem ghost_witness (u : Nat) (hg : GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+  L196: theorem ghost_convergence (u : Nat) (hg : GhostRay u) :
+  L210: theorem ghost_head_unit (u : Nat) (h3 : ¬ 3 ∣ u) :
+  L230: theorem exists_three_free_decomp :
+### GSTGraphV2BlockScratch.lean | 91 lines | decls=2 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2FluxScratch
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L30: theorem gst_affine_block_step_exactV2S
+  L60: theorem gst_shared_information_block_echoV2S
+### GSTGraphV2CanonicalDescentOntology.lean | 245 lines | decls=12 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2DescentOntology; import GSTPrefixOneSeedCore; import GSTGraphV2PerfectPowerBlockProbe
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L23: theorem canonicalEnergy_cut_decomposition (s n : Nat) :
+  L32: theorem canonical_right_energy_cut_decomposition (s n : Nat) :
+  L51: theorem canonical_right_low_prefix_lt_cut
+  L60: theorem canonical_right_low_prefix_seed_one
+  L83: theorem canonical_graph_childCarry_cut_zero
+  L100: theorem canonical_graph_childTail_cut_exact
+  L109: theorem canonical_graph_right_descent_cut_exact
+  L126: theorem canonical_graph_parentSeed_cut_one
+  L148: theorem canonical_graph_parentOffset_cut_exact
+  L179: theorem canonical_graph_childResidue_cut_exact
+  L201: theorem canonical_graph_parentWord_cut_exact
+  L213: theorem canonical_graphCoupledState_cut_packet
+### GSTGraphV2CanonicalEscape.lean | 485 lines | decls=25 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalRenormalization; import GSTGraphV2InfiniteControllerBridge; import GSTFinalPrefixOneStep6Infinite; import GSTGraphV2CanonicalDescentOntology; import GSTGraphV2HandwrittenAnchoredCocycle
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L27: def canonicalChildTail (s n : Nat) : Nat :=
+  L31: def canonicalParentTail (s n : Nat) : Nat :=
+  L35: theorem canonical_child_energy_decomposition
+  L44: theorem canonical_parent_energy_decomposition
+  L63: private theorem canonical_cut_gt_four
+  L71: private theorem canonical_right_prefix_lt_cut
+  L78: private theorem canonical_right_prefix_seed_one
+  L99: theorem canonical_left_seed_adapter
+  L123: theorem canonical_right_seed_adapter
+  L143: theorem canonical_left_u_jump_adapter
+  L165: theorem canonical_right_u_jump_adapter
+  L187: theorem canonical_base_carry_zero
+  L206: theorem canonical_latent_gate_packet
+  L226: def canonicalCutOffset (r n K : Nat) : Nat :=
+  L230: theorem canonicalTail_cut_quotient_exact
+  L265: theorem canonical_controller_childTail_cut_exact
+  L288: theorem canonical_graph_u_cut_recoordinate_exact
+  L303: theorem canonical_terminal_graph_u_packet
+  L334: theorem terminal_unit_origin_neutral
+  L352: theorem canonical_child_residue_packet_nonzero
+  L404: theorem canonicalTail_pow_dvd_of_origin_pow_dvd
+  L425: theorem canonical_origin_prefix_nonzero_of_tail_prefix_nonzero
+  L437: theorem canonical_origin_packet_nonzero
+  L447: private theorem index_le_three_pow (r : Nat) :
+  L457: theorem nat_no_unbounded_ternary_support
+### GSTGraphV2CanonicalEscapeProbe.lean | 130 lines | decls=1 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalInfiniteCycle; import GSTGraphV2CanonicalDescentOntology; import GSTGraphV2CanonicalRenormalization; import GSTGraphV2CanonicalPhaseSteering; import GSTGraphV2CanonicalSheetTranslation
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L30: theorem canonical_bad_parent_forces_unbounded_origin_support_probe
+### GSTGraphV2CanonicalInfiniteCycle.lean | 204 lines | decls=7 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalSignedPrefixBridge; import GSTInfiniteCoupledLedger
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L19: def canonicalController (s n : Nat) : CoupledState :=
+  L27: theorem coupledOrbit_add_exact
+  L40: theorem coupledOrbit_cycle_all_turns
+  L64: theorem canonical_controller_cycle_all_turns
+  L80: theorem canonical_cycle_ledger_packet
+  L109: theorem canonical_graph_state_cycle_all_turns
+  L138: theorem canonical_graph_observables_cycle_all_turns
+### GSTGraphV2CanonicalNWave.lean | 133 lines | decls=8 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalEscape; import GSTGraphV2CanonicalSheetTranslation; import GSTGraphV2CanonicalPhaseWaveProbe
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L19: def nWaveShift (s n K : Nat) : Nat :=
+  L23: def nWaveEnergy (s n K : Nat) : Nat :=
+  L27: theorem canonical_n_wave_physical
+  L37: theorem canonical_n_wave_happy_iff
+  L50: theorem canonical_n_wave_bad_trace_iff
+  L66: theorem canonical_n_wave_strip_packet_iff
+  L96: theorem canonical_n_wave_terminal_energy
+  L104: theorem canonical_n_wave_terminal_strip_packet_iff
+### GSTGraphV2CanonicalPhaseSteering.lean | 151 lines | decls=7 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalRenormalization; import GSTGraphV2CanonicalDescentOntology
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L20: theorem lteCoeff_mod9_seven_of_one_le : ∀ s : Nat, 1 ≤ s →
+  L48: theorem prefixOffset_mod3_two
+  L65: theorem canonicalTail_mod3_origin
+  L81: theorem canonical_right_digit_cut_phase
+  L98: theorem canonical_right_phase_zero_next_seed
+  L113: theorem canonical_right_phase_one_next_seed
+  L128: theorem canonical_right_phase_two_next_seed
+### GSTGraphV2CanonicalPhaseWaveProbe.lean | 190 lines | decls=10 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalPhaseSteering
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L17: theorem canonicalTail_zero_exact (r : Nat) :
+  L26: theorem canonicalTail_succ_exact (r n : Nat) :
+  L36: theorem pow4_canonical_multiple_mod9_one
+  L50: theorem canonicalTail_mod9_linear
+  L68: theorem lteCoeff_mod27_sixteen_of_two_le : ∀ r : Nat, 2 ≤ r →
+  L102: theorem prefixOffset_mod9_five
+  L121: theorem canonical_parent_tail_mod9
+  L135: theorem canonical_parent_mod9_three_happy
+  L153: theorem canonical_parent_mod9_four_happy
+  L171: theorem canonical_parent_bad_forbids_mod9_three_four
+### GSTGraphV2CanonicalRenormalization.lean | 263 lines | decls=9 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2SeededPrefix; import GSTPrefixOneSeedCore
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L13: def phaseOffset (r a : Nat) : Nat :=
+  L17: theorem canonicalTail_block_recurrence
+  L86: theorem canonicalTail_power_block_recurrence
+  L152: theorem canonicalTail_zero_power_strip
+  L164: theorem canonicalTail_two_exact (r : Nat) :
+  L203: theorem canonicalTail_mod_three
+  L220: theorem canonicalTail_three_adic_strip
+  L234: theorem canonicalTail_zero_strip
+  L246: theorem canonicalTail_one_strip
+### GSTGraphV2CanonicalSheetTranslation.lean | 116 lines | decls=6 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalPhaseSteering
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L20: theorem graph_energy_shift_physical
+  L41: theorem graph_energy_shift_happy_iff
+  L54: theorem canonicalEnergy_three_adic_translate
+  L68: theorem canonical_graph_three_adic_physical
+  L85: theorem canonical_graph_three_adic_happy_iff
+  L98: theorem canonical_graph_three_adic_bad_trace_iff
+### GSTGraphV2CanonicalSignedPrefixBridge.lean | 93 lines | decls=3 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CanonicalEscape; import GSTGraphV2CanonicalTerminalExtinctionProbe
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L22: theorem canonical_seeded_u_gap_positive
+  L49: theorem canonical_graph_u_gap_positive
+  L70: theorem canonical_graph_u_potential_growth_positive
+### GSTGraphV2CanonicalTerminalExtinctionProbe.lean | 344 lines | decls=11 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2HandwrittenAnchoredCocycle; import GSTInfiniteBadTransport
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L18: theorem physical_happy_forces_negative_u_jump
+  L31: theorem physical_bad_forces_nonnegative_u_jump
+  L46: theorem canonical_width_u_derivative_positive
+  L64: theorem seeded_weighted_u_jump_exact
+  L109: theorem seeded_zero_weighted_u_prefix_negative_of_happy
+  L182: theorem affineCarry_one_lt_four
+  L191: theorem seeded_one_bad_weighted_u_prefix_nonnegative
+  L219: theorem seeded_coupled_weighted_u_gap_positive
+  L269: theorem carryWord_eq_zero_of_window_neutral
+  L286: theorem graph_u_potential_vacuum_baseline_of_window_neutral
+  L302: theorem unit_graph_cell_neutral_of_pow_lt
+### GSTGraphV2CanonicalTransparentBridgeProbe.lean | 25 lines | decls=1 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2TransparentWidthThree
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L15: theorem canonicalWidth_eq_three_mul
+### GSTGraphV2CoupledUFlux.lean | 173 lines | decls=18 sorry=0 native_decide=0 axiom=0
+  imports: import Mathlib
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L19: structure State where
+  L26: def childDigit (st : State) : Nat := st.childTail % 3
+  L28: def parentDigit (A : Nat) (st : State) : Nat :=
+  L31: def stepWith (nextCarry : Nat → Nat → Nat) (A : Nat) (st : State) : State :=
+  L39: def jumpWith
+  L44: def parentJumpWith
+  L49: def childJumpWith
+  L54: def potentialWith (charge : Nat → Int) (A : Nat) (st : State) : Int :=
+  L58: private theorem coupled_u_flux_algebra
+  L66: theorem coupled_u_flux_step_exact
+  L95: def orbitWith
+  L102: theorem coupled_u_flux_telescope_exact
+  L128: def gstStepCarryExact (C d : Nat) : Nat := (C + 4*d) / 3
+  L130: def gstUChargeExact (C : Nat) : Int :=
+  L133: def gstUJumpExact (C d : Nat) : Int :=
+  L136: theorem gst_u_jump_exact_table :
+  L151: theorem gst_coupled_u_flux_step_exact (A : Nat) (st : State) :
+  L160: theorem mixed_world_scale_exact (K : Nat) :
+### GSTGraphV2CoupledUPhysicalBridge.lean | 174 lines | decls=11 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2CoupledUFlux
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L14: structure PhysicalState where
+  L20: def PhysicalInvariant (A : Nat) (st : PhysicalState) : Prop :=
+  L25: def reducedChargeWith (charge : Nat → Int) (C : Nat) : Int :=
+  L29: theorem potential_shared_rewrite
+  L46: def base4Digit (S i : Nat) : Nat := S / 4^i % 4
+  L49: theorem base4_prefix_value (S N : Nat) :
+  L62: def horizontalFluxWith (charge : Nat → Int) (S i : Nat) : Int :=
+  L67: theorem horizontal_flux_telescope_raw
+  L86: theorem horizontal_flux_telescope
+  L109: theorem coupled_potential_is_horizontal_base4_flux
+  L151: theorem gst_u_potential_is_horizontal_base4_flux
+### GSTGraphV2DescentOntology.lean | 212 lines | decls=11 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2InfiniteControllerBridge
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L28: theorem graph_descent_vertical_exact (E t p : Nat) :
+  L39: theorem graph_descent_horizontal_step_exact (E t p : Nat) :
+  L67: theorem graph_descent_horizontal_block_exact
+  L86: theorem coupledInvariant_euclidean_decode
+  L102: theorem coupledInvariant_sector_bounds
+  L119: theorem child_happy_extreme_sector
+  L148: theorem graphCoupledState_childTail_eq_left_descent
+  L157: theorem graphCoupledState_parentOffset_descent_exact
+  L167: theorem graphCoupledState_parentWord_eq_right_descent
+  L177: theorem graphCoupledState_childResidue_descent_exact
+  L186: theorem graphCoupledState_euclidean_decode
+### GSTGraphV2FluxScratch.lean | 176 lines | decls=14 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2Scratch
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L28: def gstCellMassV2S (C d : Nat) : Nat := C + 4*d
+  L30: def gstCellOutputV2S (C d : Nat) : Nat := (C + 4*d) % 3
+  L32: def gstCellNextCarryV2S (C d : Nat) : Nat := (C + 4*d) / 3
+  L35: theorem gst_cell_mass_conservationV2S (C d : Nat) :
+  L43: theorem gst_cell_survive_iff_massV2S
+  L54: theorem gst_cell_create_iff_massV2S
+  L65: theorem gst_cell_destroy_iff_massV2S
+  L77: theorem gst_parent_cell_mass_from_sharedV2S
+  L100: theorem gst_parent_survive_iff_shared_mass_sectorV2S
+  L120: theorem gst_local_rotate_mass_mod11V2S
+  L133: def GSTBig2MassSpeciesV2S (M : Nat) : Prop :=
+  L137: theorem gst_child_happy_has_big2_mass_speciesV2S
+  L144: theorem gst_big2_species_rotate_closedV2S
+  L158: theorem gst_big2_species_hits_survive_within_fourV2S
+### GSTGraphV2FourPowerCanonicalParentObstruction.lean | 55 lines | decls=2 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2FourPowerResidueObstruction; import GSTGraphV2CanonicalEscape; import GSTGraphV2CanonicalPhaseWaveProbe; import GSTGraphV2PerfectPowerAncestry
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L23: theorem pure_power_right_edge_no_happy_to_parent_bad
+  L41: theorem pure_power_right_edge_bad_forbids_origin_mod9_three_four
+### GSTGraphV2FourPowerForcingBridge.lean | 74 lines | decls=5 sorry=0 native_decide=0 axiom=0
+  imports: import GSTFourPowerOntologicalAdapter; import GSTFourPowerDirectHappyBridge
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L17: def FourPowerGraphForcing : Prop :=
+  L24: theorem direct_existence_to_graph_forcing
+  L32: theorem graph_forcing_to_creation_master
+  L48: theorem creation_master_to_graph_forcing
+  L61: theorem graph_forcing_iff_creation_master :
+### GSTGraphV2FourPowerRelocation.lean | 280 lines | decls=17 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2NonlocalCascade; import GSTGraphV2CanonicalEscape; import GSTGraphV2CanonicalInfiniteCycle; import GSTGraphV2CanonicalTerminalExtinctionProbe; import GSTFinalPurePowerResidueTransplant
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L22: def FourPowerHappyPropagation : Prop :=
+  L31: theorem graph_happy_iff_consecutive_digit_two
+  L77: theorem four_power_happy_iff_consecutive_digit_two
+  L96: def FourPowerCanonicalHappyTarget : Prop :=
+  L104: def FourPowerDigitOverlap : Prop :=
+  L111: theorem four_power_canonical_target_iff_digit_overlap :
+  L122: theorem four_power_digit_overlap_base_5 :
+  L131: theorem four_power_digit_overlap_base_6 :
+  L140: theorem four_power_digit_overlap_base_8 :
+  L151: theorem four_power_exponent_trit_lift
+  L162: def fourPowerSupportCutoff (K : Nat) : Nat := 4^(K+2) + 1
+  L164: private theorem index_le_three_pow_local (r : Nat) :
+  L175: theorem four_power_support_cutoff_pow_lt
+  L185: theorem four_power_digit_zero_at_support_cutoff
+  L198: theorem four_power_graph_neutral_at_support_cutoff
+  L211: theorem latent_vertical_future_packet
+  L238: theorem future_bad_of_no_relocated_happy
+### GSTGraphV2FourPowerRelocationClosure.lean | 114 lines | decls=7 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2FourPowerRelocation; import GSTInfiniteFourPowerNavigation; import GSTGraphV2FourPowerForcingBridge
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L20: theorem four_power_happy_propagates :
+  L30: theorem four_power_happy_base_5 :
+  L42: theorem four_power_happy_base_6 :
+  L54: theorem four_power_happy_base_8 :
+  L69: theorem four_power_happy_all_from_eight
+  L83: theorem four_power_graph_forcing :
+  L96: theorem four_power_creation_master :
+### GSTGraphV2FourPowerResidueObstruction.lean | 183 lines | decls=6 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2FourPowerRelocation
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 20000000
+  L14: theorem digit3_eq_of_mod_next
+  L44: theorem pow4_digit_period
+  L54: theorem row_two_overlap_of_mod9_five_or_six
+  L93: theorem row_two_overlap_iff_mod9_five_or_six
+  L131: theorem no_common_two_forbids_mod9_five_six
+  L148: theorem no_relocated_happy_forbids_mod9_five_six
+### GSTGraphV2HandwrittenAnchoredCocycle.lean | 269 lines | decls=11 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2HandwrittenExponentialLTE; import GSTGraphV2UnifiedVerticalTelescope
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L30: def graphUPotential (E start N p : Nat) : Int :=
+  L36: theorem carryWord_append_exact
+  L50: theorem graph_u_potential_cocycle_exact
+  L65: theorem graph_u_equationIII_shifted_exact
+  L102: theorem graph_u_equationIII_shifted_telescope
+  L127: theorem happy_iff_gst_u_jump_negative
+  L138: theorem gst_u_jump_nonnegative_of_not_happy
+  L148: theorem graph_u_derivative_positive_of_child_happy_right_bad
+  L173: theorem graph_u_jump_cocycle_exact
+  L205: theorem canonical_u_recoordinate_exact
+  L223: theorem handwritten_u_anchored_cocycle_exact
+### GSTGraphV2HandwrittenExponentialCascade.lean | 187 lines | decls=18 sorry=0 native_decide=0 axiom=1
+  imports: import GSTGraphV2HandwrittenOmegaUBlock
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L28: def originPrefix (n K : Nat) : Nat := n % 3^K
+  L30: def originSuffix (n K : Nat) : Nat := n / 3^K
+  L32: def uPhaseShift (t n K : Nat) : Nat := 3^t * originPrefix n K
+  L34: def uTailExponent (t n K : Nat) : Nat := 3^(t+K) * originSuffix n K
+  L36: def uTailEnergy (t n K : Nat) : Nat := 4^(uTailExponent t n K)
+  L39: theorem origin_block_split_exact (n K : Nat) :
+  L46: theorem u_exponent_block_split_exact (t n K : Nat) :
+  L62: theorem perfect_power_u_block_exact (t n K : Nat) :
+  L69: theorem u_absolute_energy_exact (t n K x : Nat) :
+  L82: theorem graph_u_block_observables_exact
+  L109: theorem graph_u_block_horizontal_axes_exact
+  L120: def navigationNullspace (R p : Nat) : Nat :=
+  L125: theorem graph_navigation_nullspace_flux_exact
+  L141: theorem handwritten_exponential_navigation_flux_exact
+  L154: axiom. -/
+  L155: theorem nat_lt_three_pow_succ : ∀ n : Nat, n < 3^(n+1)
+  L164: theorem originSuffix_eventually_zero (n : Nat) :
+  L171: theorem uTailEnergy_eventually_one (t n : Nat) :
+### GSTGraphV2HandwrittenExponentialLTE.lean | 185 lines | decls=9 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2HandwrittenExponentialCascade
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L24: def lteCoeff : Nat → Nat
+  L31: theorem pow4_three_power_lte_exact : ∀ r : Nat,
+  L60: theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1
+  L74: theorem pow4_scaled_mod_next (r u : Nat) :
+  L88: theorem pow4_scaled_mod_current (r u : Nat) (hr : 1 ≤ r) :
+  L106: theorem pow4_scaled_cut_carry_zero
+  L119: theorem pow4_scaled_cut_digit_zero
+  L146: theorem uTailEnergy_cut_neutral
+  L166: theorem canonical_child_u_cut_neutral
+### GSTGraphV2HandwrittenOmegaUBlock.lean | 157 lines | decls=13 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2PerfectPowerBlockProbe
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L23: def originTrit (n : Nat) : Nat := n % 3
+  L25: def originTail (n : Nat) : Nat := n / 3
+  L28: theorem origin_split_exact (n : Nat) :
+  L37: theorem perfect_power_u_mul_div_exact (t n : Nat) :
+  L54: def residualEnergy (s k m : Nat) : Nat :=
+  L58: def residualWidth (s : Nat) : Nat := 3^s
+  L61: def residualChildExponent (s k m : Nat) : Nat := 3^(s+k) * m
+  L64: def residualParentExponent (s k m : Nat) : Nat :=
+  L68: theorem residual_energy_u_mul_div_exact (s k m : Nat) :
+  L76: theorem residual_parent_energy_exact (s k m : Nat) :
+  L88: theorem residual_parent_u_mul_div_exact (s k m : Nat) :
+  L107: theorem residual_parent_observables_exact
+  L135: theorem residual_parent_happy_iff
+### GSTGraphV2InfiniteBigNDichotomyScratch.lean | 211 lines | decls=12 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2InfiniteControlScratch
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L17: structure GSTInfiniteBridgePathS (a d : Nat → Nat) : Prop where
+  L22: def GSTFirstBig1AtS (d : Nat → Nat) (N : Nat) : Prop :=
+  L25: theorem gst_infinite_bridge_to_big1_clearS
+  L33: theorem gst_infinite_bigN_or_notBig1S
+  L42: theorem gst_exists_first_big1S
+  L55: theorem gst_before_first_big1_all_big2S
+  L82: theorem gst_before_first_big1_edges_surviveS
+  L105: theorem gst_first_big1_boundary_is_destroyS
+  L134: theorem gst_first_big1_survive_prefix_codeS
+  L161: theorem gst_first_big1_exact_bigN_codeS
+  L182: theorem gst_infinite_two_case_controlS
+  L192: theorem gst_infinite_two_case_quantitativeS
+### GSTGraphV2InfiniteControl.lean | 260 lines | decls=20 sorry=0 native_decide=0 axiom=0
+  imports: import GSTCanonicalSevenAxisBridge; import GSTU2DAtomicBridge
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L29: structure InfiniteCell where
+  L39: def cell (E t p : Nat) : InfiniteCell :=
+  L51: def graph (E : Nat) : Nat → Nat → InfiniteCell :=
+  L55: theorem graph_cell_exact (E t p : Nat) :
+  L64: theorem graph_carry_lt_four (E t p : Nat) :
+  L70: theorem graph_digit_lt_three (E t p : Nat) :
+  L76: theorem graph_happy_iff_event_eight (E t p : Nat) :
+  L83: theorem graph_happy_iff_crossing_positive (E t p : Nat) :
+  L92: theorem graph_event_balance_exact (E t p : Nat) :
+  L104: theorem graph_cross_rectangle_exact (E N K : Nat) :
+  L136: def seededCarry (seed tail q : Nat) : Nat :=
+  L141: theorem prefix_slice_quotient_exact
+  L150: theorem prefix_slice_digit_exact
+  L159: private theorem prefix_mod_exact
+  L167: private theorem prefix_deep_mod_exact
+  L181: theorem prefix_slice_carry_exact
+  L198: theorem prefix_slice_seed_zero
+  L209: theorem prefix_slice_seed_one
+  L227: theorem graph_prefix_slice_exact
+  L246: theorem graph_prefix_slice_happy_iff
+### GSTGraphV2InfiniteControlScratch.lean | 574 lines | decls=63 sorry=0 native_decide=0 axiom=0
+  imports: import Mathlib
+  set_option: set_option maxRecDepth 1000000
+  set_option: set_option maxHeartbeats 10000000
+  L30: def gstDigitS (R p : Nat) : Nat := R / 3^p % 3
+  L32: def gstCarryS (R p : Nat) : Nat := (4 * (R % 3^p)) / 3^p
+  L34: def gstStepCarryS (C d : Nat) : Nat := (C + 4*d) / 3
+  L36: def gstAffineCarryS (D X p : Nat) : Nat :=
+  L40: theorem gstCarryS_forward_exact_all (R p : Nat) :
+  L55: theorem gstAffineCarryS_forward_exact_all (D X p : Nat) :
+  L72: theorem gstAffineCarryS_lt_four
+  L86: inductive GSTSpaceV2S
+  L92: def gstSpaceV2S (C : Nat) : GSTSpaceV2S :=
+  L95: structure GSTSevenAxisVertexV2S where
+  L106: def gstSevenAxisVertexV2S (R N p : Nat) : GSTSevenAxisVertexV2S where
+  L117: def gstGraphV2InfiniteOrbitS (R N : Nat) : Nat → GSTSevenAxisVertexV2S :=
+  L120: theorem gst_graph_v2_infinite_orbit_stepS
+  L131: def gstBinaryBridgeOutputS (a d : Nat) : Nat := (a + 2*d) % 3
+  L133: def gstBinaryBridgeNextCarryS (a d : Nat) : Nat := (a + 2*d) / 3
+  L135: def gstBinaryBridgeMassS (a d : Nat) : Nat := a + 2*d
+  L137: def gstBinaryBridgeEventS (a d : Nat) : Nat :=
+  L142: theorem gst_binary_bridge_event_seven_balanceS (a d : Nat) :
+  L153: theorem gst_binary_bridge_event_ne_sixS
+  L163: theorem gst_handwritten_event_pole_six_avoided_infiniteS
+  L173: structure GSTBig1ClearInfinitePathS (a d : Nat → Nat) : Prop where
+  L180: theorem gst_big1_clear_nonzero_bridge_forces_surviveS
+  L195: theorem gst_big1_clear_infinite_nonzero_forces_all_big2S
+  L219: theorem gst_big1_clear_infinite_edges_are_surviveS
+  L241: theorem gst_big1_clear_infinite_every_window_chord35S
+  L253: def gstBig1ProjectedPathCodeS
+  L260: theorem gst_big1_clear_infinite_all_six_prefixes_maximalS
+  L278: def gstOmegaNaturalTransferS (t T i : Nat) : Nat :=
+  L282: theorem gst_omega_natural_transfer_prefixS
+  L302: theorem gst_self_lt_three_pow_succS : ∀ N : Nat, N < 3^(N+1)
+  L314: def GSTControlledInfiniteSumS (f : Nat → Nat) (total : Nat) : Prop :=
+  L318: theorem gst_omega_natural_transfer_infinite_controlS
+  L332: def gstOmegaPressureEnergyS (t N : Nat) : Nat := 1 + 3^(t+1) * N
+  L334: theorem gst_handwritten_bigN_infinite_energy_controlS
+  L343: def gstOriginRemainingUS (t n : Nat) : Nat := 4^(3^t * n)
+  L345: def gstOriginConsumedPrefixUS (t n K : Nat) : Nat :=
+  L350: theorem gst_origin_prefix_remaining_U_conservationS
+  L373: def GSTOriginInfiniteMulDivControlS (t n : Nat) : Prop :=
+  L379: theorem gst_origin_infinite_mul_div_controlS
+  L384: structure GSTOriginInfinityStateS where
+  L391: def gstOriginInfinityStateS (t n K : Nat) : GSTOriginInfinityStateS where
+  L397: theorem gst_origin_infinity_state_energy_invariantS
+  L406: def GSTHappyPairS (C d : Nat) : Prop := d = 2 ∧ (C = 0 ∨ C = 3)
+  L408: def GSTBadPairS (C d : Nat) : Prop := ¬ GSTHappyPairS C d
+  L410: def gstHandwrittenUChargeS (C : Nat) : Nat :=
+  L413: theorem gst_bad_pair_iff_u_potential_nondecreaseS
+  L426: theorem gst_prefix_residue_succ_exactS (X K : Nat) :
+  L433: theorem gst_bad_prefix_u_potential_boundS
+  L474: theorem gst_v2_infinite_bad_u_control_all_scalesS
+  L486: def gstMicroHighBitS (C : Nat) : Nat := C / 2
+  L488: def gstMicroLowBitS (C : Nat) : Nat := C % 2
+  L490: def gstFirstMicroMassS (C d : Nat) : Nat := gstMicroHighBitS C + 2*d
+  L492: def gstFirstMicroOutputS (C d : Nat) : Nat := gstFirstMicroMassS C d % 3
+  L494: def gstSecondMicroMassS (C d : Nat) : Nat :=
+  L497: def gstHandwrittenXCoordS (C d : Nat) : Nat :=
+  L500: def gstHandwrittenZOrientS (C d : Nat) : Int :=
+  L503: def gstHandwrittenUJumpS (C d : Nat) : Int :=
+  L507: theorem gst_handwritten_x_eq_six_iff_big2_orientationS
+  L517: theorem gst_handwritten_x6_negative_iff_exposedS
+  L525: theorem gst_handwritten_x6_infinite_orientation_controlS
+  L539: inductive GSTInformationRegimeS
+  L545: def GSTInformationRegimeControlledS : GSTInformationRegimeS → Prop
+  L559: theorem gst_handwritten_two_regime_infinite_controlS
+### GSTGraphV2InfiniteControlSmoke.lean | 22 lines | decls=0 sorry=0 native_decide=0 axiom=0
+  imports: import GSTGraphV2InfiniteControl

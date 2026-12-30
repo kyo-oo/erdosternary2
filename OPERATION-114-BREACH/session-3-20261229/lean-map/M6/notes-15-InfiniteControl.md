@@ -1,0 +1,21 @@
+# GSTGraphV2InfiniteControl.lean (260 lines) PASS | imports: GSTCanonicalSevenAxisBridge, GSTU2DAtomicBridge | set_option maxRecDepth 1000000, maxHeartbeats 10000000 | namespace same | sorry 0 native_decide 0
+- structure InfiniteCell where seven : GSTCanonicalSevenAxisBridge.Vertex; eventCode : Nat; uCharge : Int; mixedCharge : Int; crossingCharge : Int; survive : Int [L29]
+- def cell (E t p : Nat) : InfiniteCell := let v := vertex E t p; { seven := v, eventCode := event v.carry v.digit, uCharge := gstUChargeExact v.carry, mixedCharge := mixedDensity v.carry v.digit, crossingCharge := crossDensity v.carry v.digit, survive := surviveI v.carry v.digit } [L39]
+- def graph (E : Nat) : Nat → Nat → InfiniteCell := fun t p => cell E t p [L51]   (t = horizontal x4 coordinate, p = vertical ternary coordinate)
+- theorem graph_cell_exact (E t p : Nat) : outDigit (graph E t p).seven.carry (graph E t p).seven.digit = (graph E (t+1) p).seven.digit ∧ nextCarry (graph E t p).seven.carry (graph E t p).seven.digit = (graph E t (p+1)).seven.carry [L55]
+- theorem graph_carry_lt_four (E t p) : (graph E t p).seven.carry < 4 [L64]
+- theorem graph_digit_lt_three (E t p) : (graph E t p).seven.digit < 3 [L70]
+- theorem graph_happy_iff_event_eight (E t p) : HappyCell (graph E t p).seven.carry (graph E t p).seven.digit ↔ (graph E t p).eventCode = 8 [L76]
+- theorem graph_happy_iff_crossing_positive (E t p) : HappyCell .. ↔ 0 < (graph E t p).crossingCharge [L83]
+- theorem graph_event_balance_exact (E t p) : (graph E t p).eventCode + 9 * nextCarry .. = 13 * (graph E t p).seven.digit + 3 * (graph E t p).seven.carry [L92]
+- theorem graph_cross_rectangle_exact (E N K : Nat) : Σ_{p<K} 3^p * reverseCrossCode (carry row p) N = Σ_{p<K} 3^p * (digitPotential (graph E N p).seven.digit - 4^N * digitPotential (graph E 0 p).seven.digit + 84 * reverseSurviveCode .. N) + reverseCarryCode (row 0) N - 3^K * reverseCarryCode (row K) N [L104]
+- def seededCarry (seed tail q : Nat) : Nat := (seed + 4 * (tail % 3^q)) / 3^q [L136]
+- theorem prefix_slice_quotient_exact (b P tail q : Nat) (hP : P < 3^b) : (P + 3^b * tail) / 3^(b+q) = tail / 3^q [L141]
+- theorem prefix_slice_digit_exact (b P tail q) (hP : P < 3^b) : digit3 (P + 3^b * tail) (b+q) = digit3 tail q [L150]
+- private prefix_mod_exact, prefix_deep_mod_exact [L159, L167]
+- theorem prefix_slice_carry_exact (b P tail q : Nat) (hP : P < 3^b) : carry4 (P + 3^b * tail) (b+q) = seededCarry ((4 * P) / 3^b) tail q [L181]
+- theorem prefix_slice_seed_zero (b P tail q) (hP : P < 3^b) (hseed : 4 * P < 3^b) : carry4 (P + 3^b * tail) (b+q) = seededCarry 0 tail q [L198]
+- theorem prefix_slice_seed_one (b P tail q) (hP) (hlo : 3^b ≤ 4 * P) (hhi : 4 * P < 2 * 3^b) : carry4 (P + 3^b * tail) (b+q) = seededCarry 1 tail q [L209]
+- theorem graph_prefix_slice_exact (E t b P tail q : Nat) (hE : 4^t * E = P + 3^b * tail) (hP : P < 3^b) : (graph E t (b+q)).seven.digit = digit3 tail q ∧ (graph E t (b+q)).seven.carry = seededCarry ((4 * P) / 3^b) tail q [L227]
+- theorem graph_prefix_slice_happy_iff (E t b P tail q) (hE) (hP) : HappyCell (graph E t (b+q)).seven.carry (graph E t (b+q)).seven.digit ↔ digit3 tail q = 2 ∧ (seededCarry ((4 * P) / 3^b) tail q = 0 ∨ seededCarry ((4 * P) / 3^b) tail q = 3) [L246]
+Purpose: the main infinite graph (all t, all p) of seven-axis vertices with attached charges; the prefix-slice socket: a full energy P + 3^b * tail exposes tail digits with the prefix-generated seeded carry.

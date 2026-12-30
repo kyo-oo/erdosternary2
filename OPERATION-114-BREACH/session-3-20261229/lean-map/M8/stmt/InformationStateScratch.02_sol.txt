@@ -1,0 +1,10 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationStateScratch.lean LINES 137
+IMPORTS InformationDescentScratch, InformationGeometryScratch
+25	theorem	gst_shared_information_state_exactS	theorem gst_shared_information_state_exactS (A z T q : Nat) : gstAffineMulCarryS (4*A) (1 + 4*z) T q = gstAffineMulCarryS 4 1 (z + A*T) q + 4 * gstAffineMulCarryS A z T q
+61	theorem	gst_shared_information_state_forwardS	theorem gst_shared_information_state_forwardS (A z T q : Nat) : gstAffineMulCarryS (4*A) (1 + 4*z) T (q+1) = (gstAffineMulCarryS (4*A) (1 + 4*z) T q + (4*A) * gstDigitS T q) / 3 := by simp only [gstAffineMulCarryS, gstDigitS, Nat.pow_succ] have hp : 0 < 3^q
+84	theorem	gst_shared_information_bottom_coordinatesS	theorem gst_shared_information_bottom_coordinatesS (A z T q : Nat) (hD : gstAffineMulCarryS 4 1 (z + A*T) q < 4) : let S
+97	theorem	gst_shared_information_top_coordinateS	theorem gst_shared_information_top_coordinateS (A z T q N : Nat) (hA : A = 4^N) (hApos : 0 < A) (hz1 : 1 + 4*z < A) : let S
+120	theorem	gst_parent_digit_from_informationS	theorem gst_parent_digit_from_informationS (A z T q : Nat) (hA3 : A % 3 = 1) : gstDigitS (z + A*T) q = (gstAffineMulCarryS A z T q + gstDigitS T q) % 3
+FLAGS
+20	OPTION set_option maxRecDepth 1000000
+21	OPTION set_option maxHeartbeats 10000000

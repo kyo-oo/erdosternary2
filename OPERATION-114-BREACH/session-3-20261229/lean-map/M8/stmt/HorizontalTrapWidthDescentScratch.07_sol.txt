@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/HorizontalTrapWidthDescentScratch.lean LINES 132
+IMPORTS CanonicalTrapScratch
+39	theorem	gst_trap_low_digit_exactS	theorem gst_trap_low_digit_exactS (N D Z W C : Nat) (hN : 1 ≤ N) (hD : D < 4) (hEq : D + 4*Z = W + 4^N*C) : W % 4 = D
+59	theorem	gst_trap_high_remainder_splitS	theorem gst_trap_high_remainder_splitS (N D Z W C : Nat) (hN : 1 ≤ N) (hD : D < 4) (hEq : D + 4*Z = W + 4^N*C) : W = D + 4*(W/4)
+72	theorem	gst_trap_width_peel_quotientS	theorem gst_trap_width_peel_quotientS (N D Z W C : Nat) (hN : 1 ≤ N) (hD : D < 4) (hEq : D + 4*Z = W + 4^N*C) : Z = W/4 + 4^(N-1)*C
+89	theorem	gst_trap_width_peel_tailS	theorem gst_trap_width_peel_tailS (N D Z W C Y : Nat) (hN : 1 ≤ N) (hD : D < 4) (hEq : D + 4*Z = W + 4^N*C) : Z + 4^N*Y = W/4 + 4^(N-1) * (C + 4*Y)
+105	theorem	gst_trap_width_peel_remainder_boundS	theorem gst_trap_width_peel_remainder_boundS (N W : Nat) (hN : 1 ≤ N) (hW : W < 4^N) : W/4 < 4^(N-1)
+118	theorem	gst_trap_width_peel_packageS	theorem gst_trap_width_peel_packageS (N D Z W C Y : Nat) (hN : 1 ≤ N) (hD : D < 4) (hW : W < 4^N) (hEq : D + 4*Z = W + 4^N*C) : let w
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

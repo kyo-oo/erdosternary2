@@ -1,0 +1,10 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/SynchronizerScratch.lean LINES 119
+IMPORTS Mathlib
+25	def	gstSyncStepS	def gstSyncStepS (C d : Nat) : Nat
+27	def	gstSyncHappyS	def gstSyncHappyS (C d : Nat) : Prop
+31	theorem	gst_word_1210_resetsS	theorem gst_word_1210_resetsS (C : Nat) (hC : C < 4) : gstSyncStepS (gstSyncStepS (gstSyncStepS (gstSyncStepS C 1) 2) 1) 0 = 0 := by have hcases : C = 0 ∨ C = 1 ∨ C = 2 ∨ C = 3
+46	theorem	gst_word_12102_synchronizesS	theorem gst_word_12102_synchronizesS (C : Nat) (hC : C < 4) : gstSyncHappyS (gstSyncStepS (gstSyncStepS (gstSyncStepS (gstSyncStepS C 1) 2) 1) 0) 2
+59	theorem	gst_bad_trace_forbids_12102S	theorem gst_bad_trace_forbids_12102S (carryAt : Nat → Nat) (digitAt : Nat → Nat) (p : Nat) (hC : carryAt p < 4) (hstep : ∀ j, carryAt (j+1) = gstSyncStepS (carryAt j) (digitAt j)) (hbad : ∀ j, ¬ gstSyncHappyS (carryAt j) (digitAt j)) (h0 : digitAt p = 1) (h1 : digitAt (p+1) = 2) (h2 : digitAt (p+2) = 1) (h3 : digitAt (p+3) = 0) (h4 : digitAt (p+4) = 2) : False
+FLAGS
+22	OPTION set_option maxRecDepth 1000000
+23	OPTION set_option maxHeartbeats 10000000

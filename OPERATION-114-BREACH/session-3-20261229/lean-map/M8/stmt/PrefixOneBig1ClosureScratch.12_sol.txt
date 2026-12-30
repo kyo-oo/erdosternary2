@@ -1,0 +1,5 @@
+FILE ker07-snapshot/branches/12_sol_present__one-error-chord-surgery/PrefixOneBig1ClosureScratch.lean LINES 40
+IMPORTS ErdosTernary2
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

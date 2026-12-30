@@ -1,0 +1,8 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/RetainedOffsetUStateScratch.lean LINES 117
+IMPORTS ResidualNullTerminalScratch, HandwrittenOmegaOriginCommutingSquareScratch
+29	theorem	gst_retained_offset_u_state_stepS	theorem gst_retained_offset_u_state_stepS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t n offset mul seed : Nat) (ht : 1 ≤ t) (hbad : GSTSeededBadTraceS seed (offset + mul * Q t n)) : let originA
+100	theorem	gst_retained_offset_origin_strictS	theorem gst_retained_offset_origin_strictS (n : Nat) (hn : 1 ≤ n) : n/3 < n
+106	theorem	gst_residual_null_retained_state_shapeS	theorem gst_residual_null_retained_state_shapeS (s u : Nat) : (gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) / 3 + GSTCanonicalBlockS s * GSTHardPrefixOneTailS gstNavigationConstant gstCanonicalPrefixOffsetS (s+1) u = ((gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) / 3 + GSTCanonicalBlockS s * gstCanonicalPrefixOffsetS (s+1)) + (GSTCanonicalBlockS s * GSTCanonicalBlockS (s+1)) * gstNavigationConstant (s+2) u
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

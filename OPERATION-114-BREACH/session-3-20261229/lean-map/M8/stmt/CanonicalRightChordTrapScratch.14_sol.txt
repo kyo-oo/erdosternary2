@@ -1,0 +1,12 @@
+FILE ker07-snapshot/branches/14_sol_modern__5c579-right-chord-surgery/CanonicalRightChordTrapScratch.lean LINES 214
+IMPORTS PrefixOneRightChordLastGateScratch, PurePowerResidueGraphScratch
+46	def	GSTLocalTwoDigitRightChordS	def GSTLocalTwoDigitRightChordS (T q : Nat) : Prop
+73	theorem	gst_local_two_digit_right_chord_of_gateS	theorem gst_local_two_digit_right_chord_of_gateS (T q : Nat) (hgate : GSTSeededHappyS 0 T q) : GSTLocalTwoDigitRightChordS T q
+82	def	GSTCanonicalRightChordTrapS	def GSTCanonicalRightChordTrapS (A z T : Nat) : Prop
+101	axiom	is	axiom is inserted. -/ theorem gst_canonical_right_chord_trapS (A z T : Nat) (hA : 0 < A) (hz1 : 1 + 4*z < A) (hparent : GSTSeededBadTraceS 1 (z + A*T)) (hchild : ∃ j, GSTSeededHappyS 0 T j) : GSTCanonicalRightChordTrapS A z T
+174	theorem	gst_canonical_right_chord_trap_forgetS	theorem gst_canonical_right_chord_trap_forgetS (A z T : Nat) (htrap : GSTCanonicalRightChordTrapS A z T) : GSTCanonicalTwoBoundaryTrapS A z T
+185	theorem	gst_canonical_right_chord_trap_is_physicalS	theorem gst_canonical_right_chord_trap_is_physicalS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s n c z : Nat) (hs : 1 ≤ s) (hA : 4^(3^s) = 1 + 3^(s+1)*c) (hc : c = 1 + 3*z) (htrap : GSTCanonicalRightChordTrapS (4^(3^s)) z (Q (s+1) n)) : GSTCanonicalPhysicalTrapS Q s n c z
+201	theorem	gst_canonical_right_chord_seed_classificationS	theorem gst_canonical_right_chord_seed_classificationS (A z T : Nat) (htrap : GSTCanonicalRightChordTrapS A z T) : ∃ q, let C
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

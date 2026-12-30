@@ -1,0 +1,19 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/HandwrittenBig1PathProjectorScratch.lean LINES 243
+IMPORTS HandwrittenBigNOmegaScratch, HandwrittenSixUniverseScratch, PhysicalSixBridgeGateScratch
+55	theorem	gst_big1_clear_nonzero_bridge_forces_surviveS	theorem gst_big1_clear_nonzero_bridge_forces_surviveS (a d : Nat) (ha : a < 2) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hout1 : gstBinaryBridgeOutputS a d ≠ 1) : a = 1 ∧ d = 2 ∧ gstBinaryBridgeOutputS a d = 2 ∧ gstBinaryBridgeMassS a d = 5 ∧ gstBinaryBridgeEventS a d = 8
+71	def	GSTBig1ClearBridgePathS	def GSTBig1ClearBridgePathS (a d : Nat → Nat) (K : Nat) : Prop
+80	theorem	gst_big1_clear_path_nonzero_forces_all_big2S	theorem gst_big1_clear_path_nonzero_forces_all_big2S (a d : Nat → Nat) (K : Nat) (hpath : GSTBig1ClearBridgePathS a d K) (h0 : d 0 ≠ 0) : ∀ j, j ≤ K → d j = 2
+107	theorem	gst_big1_clear_path_edges_are_surviveS	theorem gst_big1_clear_path_edges_are_surviveS (a d : Nat → Nat) (K : Nat) (hpath : GSTBig1ClearBridgePathS a d K) (h0 : d 0 ≠ 0) : ∀ j, j < K → a j = 1 ∧ d j = 2 ∧ gstBinaryBridgeOutputS (a j) (d j) = 2 ∧ gstBinaryBridgeMassS (a j) (d j) = 5 ∧ gstBinaryBridgeEventS (a j) (d j) = 8
+129	def	gstBig1ProjectedPathCodeS	def gstBig1ProjectedPathCodeS (a d : Nat → Nat) (K : Nat) : Nat
+135	theorem	gst_big1_projected_path_code_eq_six_pow_sub_oneS	theorem gst_big1_projected_path_code_eq_six_pow_sub_oneS (a d : Nat → Nat) (K : Nat) (hpath : GSTBig1ClearBridgePathS a d K) (h0 : d 0 ≠ 0) : gstBig1ProjectedPathCodeS a d K = 6^K - 1
+165	def	gstSecondMicroOutputS	def gstSecondMicroOutputS (C d : Nat) : Nat
+171	theorem	gst_two_layer_big2_information_path_tableS	theorem gst_two_layer_big2_information_path_tableS : gstFirstMicroOutputS 0 1 = 2 ∧ gstSecondMicroOutputS 0 1 = 1 ∧ gstFirstMicroOutputS 0 2 = 1 ∧ gstSecondMicroOutputS 0 2 = 2 ∧ gstFirstMicroOutputS 3 2 = 2 ∧ gstSecondMicroOutputS 3 2 = 2
+180	theorem	gst_big1_projector_two_layer_forces_plus_surviveS	theorem gst_big1_projector_two_layer_forces_plus_surviveS (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : gstFirstMicroOutputS C d ≠ 1) (hout1 : gstSecondMicroOutputS C d ≠ 1) : C = 3 ∧ d = 2 ∧ gstFirstMicroOutputS C d = 2 ∧ gstSecondMicroOutputS C d = 2 ∧ gstFirstMicroMassS C d = 5 ∧ gstSecondMicroMassS C d = 5
+201	theorem	gst_big1_projector_two_layer_is_physical_gst_plus_gateS	theorem gst_big1_projector_two_layer_is_physical_gst_plus_gateS (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : gstFirstMicroOutputS C d ≠ 1) (hout1 : gstSecondMicroOutputS C d ≠ 1) : (d = 2 ∧ (C = 0 ∨ C = 3)) ∧ (gstFirstMicroMassS C d = 5 ∧ gstSecondMicroMassS C d = 5)
+215	theorem	gst_big1_projector_two_layer_chord_35S	theorem gst_big1_projector_two_layer_chord_35S (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : gstFirstMicroOutputS C d ≠ 1) (hout1 : gstSecondMicroOutputS C d ≠ 1) : gstFirstMicroMassS C d + 6 * gstSecondMicroMassS C d = 35
+228	theorem	gst_aligned_36_max_mass_is_same_chord_35S	theorem gst_aligned_36_max_mass_is_same_chord_35S : 3 + 4*8 = 35 ∧ 8 = 2 + 3*2 ∧ 35 = 6^2 - 1
+234	def	gstWorldProjectionCoefficientS	def gstWorldProjectionCoefficientS (K : Nat) : Nat
+236	theorem	gst_big1_projected_path_equals_world_projection_coefficientS	theorem gst_big1_projected_path_equals_world_projection_coefficientS (a d : Nat → Nat) (K : Nat) (hpath : GSTBig1ClearBridgePathS a d K) (h0 : d 0 ≠ 0) : gstBig1ProjectedPathCodeS a d K = gstWorldProjectionCoefficientS (6^K)
+FLAGS
+23	OPTION set_option maxRecDepth 1000000
+24	OPTION set_option maxHeartbeats 10000000

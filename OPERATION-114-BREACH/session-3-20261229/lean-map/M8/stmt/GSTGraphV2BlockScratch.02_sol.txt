@@ -1,0 +1,7 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/GSTGraphV2BlockScratch.lean LINES 91
+IMPORTS GSTGraphV2FluxScratch
+30	theorem	gst_affine_block_step_exactV2S	theorem gst_affine_block_step_exactV2S (B z T q k : Nat) : gstAffineMulCarryS B z T (q+k) = (gstAffineMulCarryS B z T q + B * ((T / 3^q) % 3^k)) / 3^k := by simp only [gstAffineMulCarryS] rw [Nat.pow_add, Nat.mod_mul] have hqpos : 0 < 3^q
+60	theorem	gst_shared_information_block_echoV2S	theorem gst_shared_information_block_echoV2S (A c D z T q k : Nat) (hD : D = 3^k) (hA : A = 1 + D*c) : let S
+FLAGS
+19	OPTION set_option maxRecDepth 1000000
+20	OPTION set_option maxHeartbeats 10000000

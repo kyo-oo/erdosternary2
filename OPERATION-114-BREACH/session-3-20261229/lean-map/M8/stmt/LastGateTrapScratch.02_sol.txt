@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/LastGateTrapScratch.lean LINES 128
+IMPORTS InformationIterationScratch, FiniteSupportScratch
+24	def	GSTSeededHappyS	def GSTSeededHappyS (D X j : Nat) : Prop
+30	theorem	gst_exists_last_seeded_gate_belowS	theorem gst_exists_last_seeded_gate_belowS (D X N : Nat) (hex : ∃ j, j < N ∧ GSTSeededHappyS D X j) : ∃ q, q < N ∧ GSTSeededHappyS D X q ∧ ∀ r, q < r → r < N → ¬ GSTSeededHappyS D X r
+61	theorem	gst_digit_zero_above_self_ceilingS	theorem gst_digit_zero_above_self_ceilingS (X j : Nat) (hj : X + 1 ≤ j) : gstDigitS X j = 0
+73	theorem	gst_no_seeded_gate_above_self_ceilingS	theorem gst_no_seeded_gate_above_self_ceilingS (D X j : Nat) (hj : X + 1 ≤ j) : ¬ GSTSeededHappyS D X j
+83	theorem	gst_exists_global_last_seeded_gateS	theorem gst_exists_global_last_seeded_gateS (D X : Nat) (hex : ∃ j, GSTSeededHappyS D X j) : ∃ q, GSTSeededHappyS D X q ∧ ∀ r, q < r → ¬ GSTSeededHappyS D X r
+105	theorem	gst_suffix_after_last_gate_is_badS	theorem gst_suffix_after_last_gate_is_badS (D X q : Nat) (hq : GSTSeededHappyS D X q) (hlast : ∀ r, q < r → ¬ GSTSeededHappyS D X r) : let Dq
+FLAGS
+20	OPTION set_option maxRecDepth 1000000
+21	OPTION set_option maxHeartbeats 10000000

@@ -1,0 +1,13 @@
+# GSTGraphV2HandwrittenAnchoredCocycle.lean (269 lines) PASS | imports: GSTGraphV2HandwrittenExponentialLTE, GSTGraphV2UnifiedVerticalTelescope | set_option maxRecDepth 1000000, maxHeartbeats 10000000 | namespace same | sorry 0 native_decide 0
+- def graphUPotential (E start N p : Nat) : Int := gstUChargeExact (graph E (start+N) p).seven.carry - 4^N * gstUChargeExact (graph E start p).seven.carry + 24 * (carryWord E p start N : Int) [L30]
+- theorem carryWord_append_exact (E p start P : Nat) : ∀ N : Nat, carryWord E p start (P+N) = 4^N * carryWord E p start P + carryWord E p (start+P) N [L36]
+- theorem graph_u_potential_cocycle_exact (E start P N p : Nat) : graphUPotential E start (P+N) p = graphUPotential E (start+P) N p + 4^N * graphUPotential E start P p [L50]
+- theorem graph_u_equationIII_shifted_exact (E start N p : Nat) : gstUJumpExact (right cell) - 4^N * gstUJumpExact (left cell) = 3 * graphUPotential E start N (p+1) - graphUPotential E start N p [L65]
+- theorem graph_u_equationIII_shifted_telescope (E start N p K : Nat) : Σ_{j<K} 3^j * (jump(right at p+j) - 4^N * jump(left at p+j)) = 3^K * graphUPotential E start N (p+K) - graphUPotential E start N p [L102]
+- theorem happy_iff_gst_u_jump_negative (C d : Nat) (hC : C < 4) (hd : d < 3) : HappyCell C d ↔ gstUJumpExact C d < 0 [L127]
+- theorem gst_u_jump_nonnegative_of_not_happy (C d) (hC) (hd) (hbad : ¬ HappyCell C d) : 0 ≤ gstUJumpExact C d [L138]
+- theorem graph_u_derivative_positive_of_child_happy_right_bad (E start N p : Nat) (hChild : HappyCell (graph E start p) ..) (hRight : ¬ HappyCell (graph E (start+N) p) ..) : 0 < 3 * graphUPotential E start N (p+1) - graphUPotential E start N p [L148]
+- theorem graph_u_jump_cocycle_exact (E start P N p : Nat) : the shifted jumps compose: jump(start+(P+N)) - 4^(P+N) jump(start) = [jump(start+P+N) - 4^N jump(start+P)] + 4^N * [jump(start+P) - 4^P jump(start)] [L173]
+- theorem canonical_u_recoordinate_exact (s n q x p : Nat) : carry, digit, eventCode, uCharge of (graph (canonicalEnergy s n) x p) equal those of (graph (uTailEnergy (s+1) n (q+1)) (uPhaseShift (s+1) n (q+1) + x) p) [L205]
+- theorem handwritten_u_anchored_cocycle_exact (s n q : Nat) (hs : 1 ≤ s) : let T := uTailEnergy (s+1) n (q+1); P := uPhaseShift (s+1) n (q+1); N := canonicalWidth s; p := s+2+q; (graph T 0 p) is neutral ∧ (graph (canonicalEnergy s n) 0 p) = (graph T P p) (carry, digit) ∧ (graph (canonicalEnergy s n) N p) = (graph T (P+N) p) ∧ graphUPotential T 0 (P+N) p = graphUPotential T P N p + 4^N * graphUPotential T 0 P p [L223]
+Purpose: horizontal composition law of the U potential (cocycle), shifted Equation III on any horizontal interval, Happy = negative U-jump; the production cut re-coordinated onto one tail-energy sheet.

@@ -1,0 +1,16 @@
+# GSTFourPowerDirectResidue.lean (285 lines + no trailing newline) PASS | imports: Mathlib | set_option maxRecDepth 1000000, maxHeartbeats 20000000 | namespace same | sorry 0 native_decide 0
+- def digit3 (R p : Nat) : Nat := R / 3^p % 3 [L9]
+- def lteCoeff : Nat → Nat | 0 => 1 | r+1 => let c := lteCoeff r; c + 3^(r+1) * c^2 + 3^(2*r+1) * c^3 [L14]
+- theorem pow4_three_power_lte_exact : ∀ r : Nat, 4^(3^r) = 1 + 3^(r+1) * lteCoeff r [L21]
+- theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1 [L50]
+- theorem pow4_scaled_mod_next (r u : Nat) : 4^(3^r * u) % 3^(r+1) = 1 [L64]
+- theorem digit3_eq_of_mod_next (R S p : Nat) (hmod : R % 3^(p+1) = S % 3^(p+1)) : digit3 R p = digit3 S p [L77]
+- theorem pow4_digit_period (p K u : Nat) : digit3 (4^(K + 3^p*u)) p = digit3 (4^K) p [L106]
+- theorem pow4_mod3_one (m : Nat) : 4^m % 3 = 1 [L115]
+- theorem pow4_exponent_lift_one_digit (p m c : Nat) (hA : 4^(3^p) = 1 + 3^(p+1)*c) (hc : c % 3 = 1) : digit3 (4^(m + 3^p)) (p+1) = (digit3 (4^m) (p+1) + 1) % 3 [L120]
+- theorem pow4_exponent_lift_two_digit (p m c) (hA) (hc) : digit3 (4^(m + 2*3^p)) (p+1) = (digit3 (4^m) (p+1) + 2) % 3 [L139]
+- theorem pow4_exponent_trit_lift_digit (p m a : Nat) (ha : a < 3) : digit3 (4^(m + a*3^p)) (p+1) = (digit3 (4^m) (p+1) + a) % 3 [L156]
+- theorem row_two_overlap_of_mod9_five_or_six (L : Nat) (hres : L % 9 = 5 ∨ L % 9 = 6) : digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2 [L177]
+- theorem row_two_overlap_iff_mod9_five_or_six (L : Nat) : (digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2) ↔ (L % 9 = 5 ∨ L % 9 = 6) [L215]
+- theorem no_common_two_forbids_mod9_five_six (K) (hNo : ¬ ∃ p, 1 ≤ p ∧ digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2) : K % 9 ≠ 5 ∧ K % 9 ≠ 6 [L251]
+Purpose: independent direct residue spine: LTE quotient, exponent period 3^p per row, trit-lift law (odometer), exact row-2 classifier.

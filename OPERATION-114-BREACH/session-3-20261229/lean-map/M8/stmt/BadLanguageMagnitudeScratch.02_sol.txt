@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/BadLanguageMagnitudeScratch.lean LINES 143
+IMPORTS InformationBadTraceScratch
+38	def	GSTNo22S	def GSTNo22S (X : Nat) : Prop
+42	theorem	gst_no22_of_seeded_badS	theorem gst_no22_of_seeded_badS (D X : Nat) (hD : D < 4) (hbad : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 D X j) (gstDigitS X j)) : GSTNo22S X
+51	theorem	gst_no22_div_three_powS	theorem gst_no22_div_three_powS (X q : Nat) (hno : GSTNo22S X) : GSTNo22S (X / 3^q)
+64	theorem	gst_no22_low_pair_le_sevenS	theorem gst_no22_low_pair_le_sevenS (X : Nat) (hno : GSTNo22S X) : X % 9 ≤ 7
+103	theorem	gst_no22_nine_power_boundS	theorem gst_no22_nine_power_boundS (X m : Nat) (hX : X < 9^m) (hno : GSTNo22S X) : 8 * X ≤ 7 * (9^m - 1)
+135	theorem	gst_seeded_bad_nine_power_boundS	theorem gst_seeded_bad_nine_power_boundS (D X m : Nat) (hD : D < 4) (hbad : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 D X j) (gstDigitS X j)) (hX : X < 9^m) : 8 * X ≤ 7 * (9^m - 1)
+FLAGS
+25	OPTION set_option maxRecDepth 1000000
+26	OPTION set_option maxHeartbeats 10000000

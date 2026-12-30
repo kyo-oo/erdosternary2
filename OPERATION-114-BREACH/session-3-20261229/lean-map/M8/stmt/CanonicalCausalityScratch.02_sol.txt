@@ -1,0 +1,9 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/CanonicalCausalityScratch.lean LINES 90
+IMPORTS CanonicalPrefixScratch, InformationDescentScratch
+23	theorem	gstDigitS_eq_prefix_residue_divS	theorem gstDigitS_eq_prefix_residue_divS (R j : Nat) : gstDigitS R j = (R % 3^(j+1)) / 3^j
+36	theorem	gst_state_eq_of_prefix_residueS	theorem gst_state_eq_of_prefix_residueS (R S j : Nat) (hres : R % 3^(j+1) = S % 3^(j+1)) : gstDigitS R j = gstDigitS S j ∧ gstCarryS R j = gstCarryS S j
+57	theorem	gst_canonical_state_from_origin_prefixS	theorem gst_canonical_state_from_origin_prefixS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t n j : Nat) (ht : 1 ≤ t) : let a
+70	theorem	gst_canonical_gate_from_origin_prefixS	theorem gst_canonical_gate_from_origin_prefixS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t n j : Nat) (ht : 1 ≤ t) (hgate : gstDigitS (Q t n) j = 2 ∧ (gstCarryS (Q t n) j = 0 ∨ gstCarryS (Q t n) j = 3)) : let a
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

@@ -1,0 +1,9 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/GSTExponentLiftScratch.lean LINES 97
+IMPORTS InformationDescentScratch
+34	theorem	gst_pow4_mod3_oneS	theorem gst_pow4_mod3_oneS (m : Nat) : 4^m % 3 = 1
+40	theorem	gst_pow4_exponent_lift_one_digitS	theorem gst_pow4_exponent_lift_one_digitS (p m c : Nat) (hA : 4^(3^p) = 1 + 3^(p+1)*c) (hc : c % 3 = 1) : gstDigitS (4^(m + 3^p)) (p+1) = (gstDigitS (4^m) (p+1) + 1) % 3
+62	theorem	gst_pow4_exponent_lift_two_digitS	theorem gst_pow4_exponent_lift_two_digitS (p m c : Nat) (hA : 4^(3^p) = 1 + 3^(p+1)*c) (hc : c % 3 = 1) : gstDigitS (4^(m + 2*3^p)) (p+1) = (gstDigitS (4^m) (p+1) + 2) % 3
+79	theorem	gst_pow4_exponent_trit_lift_digitS	theorem gst_pow4_exponent_trit_lift_digitS (p m c a : Nat) (ha : a < 3) (hA : 4^(3^p) = 1 + 3^(p+1)*c) (hc : c % 3 = 1) : gstDigitS (4^(m + a*3^p)) (p+1) = (gstDigitS (4^m) (p+1) + a) % 3
+FLAGS
+21	OPTION set_option maxRecDepth 1000000
+22	OPTION set_option maxHeartbeats 10000000

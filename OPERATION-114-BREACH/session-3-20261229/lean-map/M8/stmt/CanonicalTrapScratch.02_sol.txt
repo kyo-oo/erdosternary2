@@ -1,0 +1,6 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/CanonicalTrapScratch.lean LINES 95
+IMPORTS LastGateTrapScratch, InformationStateScratch, CanonicalPrefixScratch
+36	theorem	gst_canonical_two_boundary_trapS	theorem gst_canonical_two_boundary_trapS (A z T : Nat) (hA : 0 < A) (hz1 : 1 + 4*z < A) (hparent : GSTSeededBadTraceS 1 (z + A*T)) (hchild : ∃ j, GSTSeededHappyS 0 T j) : ∃ q, let D
+FLAGS
+21	OPTION set_option maxRecDepth 1000000
+22	OPTION set_option maxHeartbeats 10000000

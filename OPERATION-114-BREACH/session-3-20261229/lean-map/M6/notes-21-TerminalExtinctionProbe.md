@@ -1,0 +1,13 @@
+# GSTGraphV2CanonicalTerminalExtinctionProbe.lean (344 lines) PASS | imports: GSTGraphV2HandwrittenAnchoredCocycle, GSTInfiniteBadTransport | set_option maxRecDepth 1000000, maxHeartbeats 20000000 | namespace same | sorry 0 native_decide 0
+- theorem physical_happy_forces_negative_u_jump (E t p : Nat) (hH : HappyCell (graph E t p).seven.carry (graph E t p).seven.digit) : gstUJumpExact (graph E t p).seven.carry (graph E t p).seven.digit < 0 [L18]
+- theorem physical_bad_forces_nonnegative_u_jump (E t p : Nat) (hB : ¬ HappyCell ..) : 0 ≤ gstUJumpExact (graph E t p).seven.carry (graph E t p).seven.digit [L31]
+- theorem canonical_width_u_derivative_positive (s n p : Nat) (hLeft : HappyCell (graph 1 (3^(s+1) * n) p) ..) (hRight : ¬ HappyCell (graph 1 (3^(s+1) * n + 3^s) p) ..) : 0 < 3 * graphUPotential 1 (3^(s+1) * n) (3^s) (p+1) - graphUPotential 1 (3^(s+1) * n) (3^s) p [L46]
+- theorem seeded_weighted_u_jump_exact (D X K : Nat) : Σ_{j<K} 3^j * gstUJumpExact (GSTV2.affineCarry D X j) (GSTV2.digit X j) = 3^K * gstUChargeExact (GSTV2.affineCarry D X K) - gstUChargeExact D - 24 * (X % 3^K) [L64]
+- theorem seeded_zero_weighted_u_prefix_negative_of_happy (X q : Nat) (hHappy : GSTV2.Happy (GSTV2.naturalCarry X q) (GSTV2.digit X q)) : Σ_{j<q+1} 3^j * gstUJumpExact (GSTV2.affineCarry 0 X j) (GSTV2.digit X j) < 0 [L109]
+- theorem affineCarry_one_lt_four (X j : Nat) : GSTV2.affineCarry 1 X j < 4 [L182]
+- theorem seeded_one_bad_weighted_u_prefix_nonnegative (X K : Nat) (hBad : GSTV2.SeededBadTrace 1 X) : 0 ≤ Σ_{j<K} 3^j * gstUJumpExact (GSTV2.affineCarry 1 X j) (GSTV2.digit X j) [L191]
+- theorem seeded_coupled_weighted_u_gap_positive (A child parent q : Nat) (hA : 0 < A) (hChild : GSTV2.Happy (GSTV2.naturalCarry child q) (GSTV2.digit child q)) (hParentBad : GSTV2.SeededBadTrace 1 parent) : 0 < Σ_{j<q+1} 3^j * (gstUJumpExact (affineCarry 1 parent j) (digit parent j) - A * gstUJumpExact (affineCarry 0 child j) (digit child j)) [L219]
+- theorem carryWord_eq_zero_of_window_neutral (E p start : Nat) : ∀ N : Nat, (∀ j, j < N → (graph E (start+j) p).seven.carry = 0) → carryWord E p start N = 0 [L269]
+- theorem graph_u_potential_vacuum_baseline_of_window_neutral (E start N p : Nat) (hLeft : (graph E start p).seven.carry = 0) (hRight : (graph E (start+N) p).seven.carry = 0) (hWindow : ∀ j < N, carry = 0) : graphUPotential E start N p = 5 - 4^N * 5 [L286]
+- theorem unit_graph_cell_neutral_of_pow_lt (t p : Nat) (hpow : 4^(t+1) < 3^p) : (graph 1 t p).seven.carry = 0 ∧ (graph 1 t p).seven.digit = 0 [L302]
+Purpose: Happy cells have negative U-jump, bad cells nonnegative; exact telescoping of the base-3 weighted U-jump prefix (seeded_weighted_u_jump_exact); the coupled gap certificate; neutral (vacuum) baseline of the U-potential.

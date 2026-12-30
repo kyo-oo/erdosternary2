@@ -1,0 +1,13 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/HandwrittenSixUniverseScratch.lean LINES 75
+IMPORTS Mathlib
+28	def	gstSixUniversePrefixS	def gstSixUniversePrefixS (i : Nat) : Nat
+32	theorem	gst_six_universe_prefix_succS	theorem gst_six_universe_prefix_succS (i : Nat) : gstSixUniversePrefixS (i+1) = gstSixUniversePrefixS i + 6^(i+1)
+40	theorem	gst_six_universe_prefix_closedS	theorem gst_six_universe_prefix_closedS (i : Nat) : 5 * gstSixUniversePrefixS i = 6^(i+1) - 1
+52	theorem	gst_six_universe_prefix_oneS	theorem gst_six_universe_prefix_oneS : gstSixUniversePrefixS 1 = 7
+57	theorem	gst_six_square_boundary_factorS	theorem gst_six_square_boundary_factorS : 6^2 - 1 = 5 * 7
+62	theorem	gst_event_factor_thirteen_from_six_sevenS	theorem gst_event_factor_thirteen_from_six_sevenS : 13 = 6 + gstSixUniversePrefixS 1
+68	theorem	gst_handwritten_kernel_normalizes_at_thirteenS	theorem gst_handwritten_kernel_normalizes_at_thirteenS : 7 / (13 - 6) = 1
+73	theorem	gst_first_binary_quotient_factorizationS	theorem gst_first_binary_quotient_factorizationS : 455 = 5 * 7 * 13
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

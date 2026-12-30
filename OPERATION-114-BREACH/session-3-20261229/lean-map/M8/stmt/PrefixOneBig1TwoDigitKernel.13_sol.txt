@@ -1,0 +1,22 @@
+FILE ker07-snapshot/branches/13_sol_current__5c579-big1-two-digit-surgery/PrefixOneBig1TwoDigitKernel.lean LINES 161
+IMPORTS Mathlib
+36	def	gstSurgeryMicroHighBit	def gstSurgeryMicroHighBit (C : Nat) : Nat
+37	def	gstSurgeryMicroLowBit	def gstSurgeryMicroLowBit (C : Nat) : Nat
+39	def	gstSurgeryFirstMass	def gstSurgeryFirstMass (C d : Nat) : Nat
+42	def	gstSurgeryFirstOutput	def gstSurgeryFirstOutput (C d : Nat) : Nat
+45	def	gstSurgeryFirstCarry	def gstSurgeryFirstCarry (C d : Nat) : Nat
+48	def	gstSurgerySecondMass	def gstSurgerySecondMass (C d : Nat) : Nat
+51	def	gstSurgerySecondOutput	def gstSurgerySecondOutput (C d : Nat) : Nat
+54	def	gstSurgerySecondCarry	def gstSurgerySecondCarry (C d : Nat) : Nat
+59	theorem	gst_surgery_two_micro_reconstruct_x4_output	theorem gst_surgery_two_micro_reconstruct_x4_output (C d : Nat) (hC : C < 4) (hd : d < 3) : gstSurgerySecondOutput C d = (C + 4*d) % 3
+71	theorem	gst_surgery_two_micro_reconstruct_x4_carry	theorem gst_surgery_two_micro_reconstruct_x4_carry (C d : Nat) (hC : C < 4) (hd : d < 3) : 2 * gstSurgeryFirstCarry C d + gstSurgerySecondCarry C d = (C + 4*d) / 3
+83	theorem	gst_surgery_two_digit_orientation_table	theorem gst_surgery_two_digit_orientation_table : (gstSurgeryFirstMass 0 1, gstSurgerySecondMass 0 1) = (2,4) ∧ (gstSurgeryFirstOutput 0 1, gstSurgerySecondOutput 0 1) = (2,1) ∧ (gstSurgeryFirstMass 0 2, gstSurgerySecondMass 0 2) = (4,2) ∧ (gstSurgeryFirstOutput 0 2, gstSurgerySecondOutput 0 2) = (1,2) ∧ (gstSurgeryFirstMass 3 2, gstSurgerySecondMass 3 2) = (5,5) ∧ (gstSurgeryFirstOutput 3 2, gstSurgerySecondOutput 3 2) = (2,2)
+98	theorem	gst_surgery_local_big1_two_digit_forces_gst_plus	theorem gst_surgery_local_big1_two_digit_forces_gst_plus (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : gstSurgeryFirstOutput C d ≠ 1) (hout1 : gstSurgerySecondOutput C d ≠ 1) : C = 3 ∧ d = 2 ∧ gstSurgeryFirstOutput C d = 2 ∧ gstSurgerySecondOutput C d = 2 ∧ gstSurgeryFirstMass C d = 5 ∧ gstSurgerySecondMass C d = 5
+119	theorem	gst_surgery_local_big1_two_digit_is_physical_gst_plus	theorem gst_surgery_local_big1_two_digit_is_physical_gst_plus (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : gstSurgeryFirstOutput C d ≠ 1) (hout1 : gstSurgerySecondOutput C d ≠ 1) : C = 3 ∧ d = 2 ∧ (C + 4*d) % 3 = 2 ∧ (C + 4*d) / 3 = 3
+135	theorem	gst_surgery_local_big1_two_digit_chord_35	theorem gst_surgery_local_big1_two_digit_chord_35 (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : gstSurgeryFirstOutput C d ≠ 1) (hout1 : gstSurgerySecondOutput C d ≠ 1) : gstSurgeryFirstMass C d + 6 * gstSurgerySecondMass C d = 35
+148	theorem	gst_surgery_right_chord_identifications	theorem gst_surgery_right_chord_identifications : 5 + 6*5 = 35 ∧ 35 = 6^2 - 1 ∧ 8 = 2 + 3*2 ∧ 3 + 4*8 = 35
+157	def	gstSurgeryKernelDenom	def gstSurgeryKernelDenom (m : Nat) : Nat
+159	theorem	gst_surgery_gst_plus_kernel_denominator_one	theorem gst_surgery_gst_plus_kernel_denominator_one : gstSurgeryKernelDenom 5 = 1
+FLAGS
+19	OPTION set_option maxRecDepth 1000000
+20	OPTION set_option maxHeartbeats 10000000

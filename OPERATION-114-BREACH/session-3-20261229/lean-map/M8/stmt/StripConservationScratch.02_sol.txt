@@ -1,0 +1,13 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/StripConservationScratch.lean LINES 128
+IMPORTS Mathlib
+32	def	gstWideCarryS	def gstWideCarryS (B R p : Nat) : Nat
+35	def	gstWideDigitS	def gstWideDigitS (R p : Nat) : Nat
+39	theorem	gst_wide_carry_forward_exactS	theorem gst_wide_carry_forward_exactS (B R p : Nat) : gstWideCarryS B R (p+1) = (gstWideCarryS B R p + B * gstWideDigitS R p) / 3
+55	theorem	gst_wide_quotient_decompositionS	theorem gst_wide_quotient_decompositionS (B R p : Nat) : (B*R) / 3^p = gstWideCarryS B R p + B * (R / 3^p)
+75	theorem	gst_wide_output_digit_exactS	theorem gst_wide_output_digit_exactS (B R p : Nat) : gstWideDigitS (B*R) p = (gstWideCarryS B R p + B * gstWideDigitS R p) % 3
+98	theorem	gst_strip_conservation_exactS	theorem gst_strip_conservation_exactS (B R p : Nat) : B * gstWideDigitS R p + gstWideCarryS B R p = gstWideDigitS (B*R) p + 3 * gstWideCarryS B R (p+1)
+114	theorem	gst_power_four_strip_conservationS	theorem gst_power_four_strip_conservationS (N R p : Nat) : 4^(N+1) * gstWideDigitS R p + gstWideCarryS (4^(N+1)) R p = gstWideDigitS (4^(N+1) * R) p + 3 * gstWideCarryS (4^(N+1)) R (p+1)
+124	theorem	gst_wide_carry_is_carry_wordS	theorem gst_wide_carry_is_carry_wordS (N R p : Nat) : gstWideCarryS (4^(N+1)) R p = (4^(N+1) * (R % 3^p)) / 3^p
+FLAGS
+29	OPTION set_option maxRecDepth 1000000
+30	OPTION set_option maxHeartbeats 10000000

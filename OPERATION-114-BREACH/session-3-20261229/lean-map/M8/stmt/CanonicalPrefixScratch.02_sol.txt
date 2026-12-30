@@ -1,0 +1,8 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/CanonicalPrefixScratch.lean LINES 93
+IMPORTS PurePowerCarrierScratch
+33	theorem	gst_canonical_prefix_recurrenceS	theorem gst_canonical_prefix_recurrenceS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t a q m : Nat) (ht : 1 ≤ t) : Q t (a + 3^q*m) = Q t a + 3^q * 4^(3^t*a) * Q (t+q) m
+69	theorem	gst_canonical_prefix_mod_divS	theorem gst_canonical_prefix_mod_divS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t n q : Nat) (ht : 1 ≤ t) : Q t n = Q t (n % 3^q) + 3^q * 4^(3^t * (n % 3^q)) * Q (t+q) (n / 3^q)
+87	theorem	gst_canonical_prefix_residueS	theorem gst_canonical_prefix_residueS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t n q : Nat) (ht : 1 ≤ t) : Q t n % 3^q = Q t (n % 3^q) % 3^q
+FLAGS
+27	OPTION set_option maxRecDepth 1000000
+28	OPTION set_option maxHeartbeats 10000000

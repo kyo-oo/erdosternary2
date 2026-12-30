@@ -1,0 +1,19 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/GSTGraphV2FluxScratch.lean LINES 176
+IMPORTS GSTGraphV2Scratch
+28	def	gstCellMassV2S	def gstCellMassV2S (C d : Nat) : Nat
+30	def	gstCellOutputV2S	def gstCellOutputV2S (C d : Nat) : Nat
+32	def	gstCellNextCarryV2S	def gstCellNextCarryV2S (C d : Nat) : Nat
+35	theorem	gst_cell_mass_conservationV2S	theorem gst_cell_mass_conservationV2S (C d : Nat) : gstCellMassV2S C d = gstCellOutputV2S C d + 3 * gstCellNextCarryV2S C d
+43	theorem	gst_cell_survive_iff_massV2S	theorem gst_cell_survive_iff_massV2S (C d : Nat) (hC : C < 4) (hd : d < 3) : (d = 2 ∧ gstCellOutputV2S C d = 2) ↔ (gstCellMassV2S C d = 8 ∨ gstCellMassV2S C d = 11)
+54	theorem	gst_cell_create_iff_massV2S	theorem gst_cell_create_iff_massV2S (C d : Nat) (hC : C < 4) (hd : d < 3) : (d ≠ 2 ∧ gstCellOutputV2S C d = 2) ↔ (gstCellMassV2S C d = 2 ∨ gstCellMassV2S C d = 5)
+65	theorem	gst_cell_destroy_iff_massV2S	theorem gst_cell_destroy_iff_massV2S (C d : Nat) (hC : C < 4) (hd : d < 3) : (d = 2 ∧ gstCellOutputV2S C d ≠ 2) ↔ (gstCellMassV2S C d = 9 ∨ gstCellMassV2S C d = 10)
+77	theorem	gst_parent_cell_mass_from_sharedV2S	theorem gst_parent_cell_mass_from_sharedV2S (S D Z r : Nat) (hD : D < 4) (hr : r < 3) (hS : S = D + 4*Z) : gstCellMassV2S D ((Z+r)%3) = (S + 4*r) % 12
+100	theorem	gst_parent_survive_iff_shared_mass_sectorV2S	theorem gst_parent_survive_iff_shared_mass_sectorV2S (S D Z r : Nat) (hD : D < 4) (hr : r < 3) (hS : S = D + 4*Z) : (((Z+r)%3 = 2) ∧ (gstCellOutputV2S D ((Z+r)%3) = 2)) ↔ ((S + 4*r) % 12 = 8 ∨ (S + 4*r) % 12 = 11)
+120	theorem	gst_local_rotate_mass_mod11V2S	theorem gst_local_rotate_mass_mod11V2S (C d : Nat) (hC : C < 4) (hd : d < 3) : let y
+133	def	GSTBig2MassSpeciesV2S	def GSTBig2MassSpeciesV2S (M : Nat) : Prop
+137	theorem	gst_child_happy_has_big2_mass_speciesV2S	theorem gst_child_happy_has_big2_mass_speciesV2S (C : Nat) (hC : C = 0 ∨ C = 3) : GSTBig2MassSpeciesV2S (gstCellMassV2S C 2)
+144	theorem	gst_big2_species_rotate_closedV2S	theorem gst_big2_species_rotate_closedV2S (C d : Nat) (hC : C < 4) (hd : d < 3) (hbig : GSTBig2MassSpeciesV2S (gstCellMassV2S C d)) : let y
+158	theorem	gst_big2_species_hits_survive_within_fourV2S	theorem gst_big2_species_hits_survive_within_fourV2S (C d : Nat) (hC : C < 4) (hd : d < 3) (hbig : GSTBig2MassSpeciesV2S (gstCellMassV2S C d)) : let x0
+FLAGS
+19	OPTION set_option maxRecDepth 1000000
+20	OPTION set_option maxHeartbeats 10000000

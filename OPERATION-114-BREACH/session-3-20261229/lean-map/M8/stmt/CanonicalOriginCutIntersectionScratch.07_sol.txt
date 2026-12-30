@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/CanonicalOriginCutIntersectionScratch.lean LINES 171
+IMPORTS ResidualNullPrefixFourCutScratch
+43	theorem	gst_canonical_origin_cut_carryS	theorem gst_canonical_origin_cut_carryS (s a k m : Nat) (hs : 1 ≤ s) : gstCarryS (gstNavigationConstant s (a + 3^k*m)) k = gstCarryS (gstNavigationConstant s a) k
+73	theorem	gst_canonical_origin_cut_multiplier_mod3S	theorem gst_canonical_origin_cut_multiplier_mod3S (s a : Nat) : 4^(3^s*a) % 3 = 1
+81	theorem	gst_navigation_constant_mod3_allS	theorem gst_navigation_constant_mod3_allS (s m : Nat) (hs : 1 ≤ s) : gstNavigationConstant s m % 3 = m % 3
+102	theorem	gst_canonical_origin_cut_digitS	theorem gst_canonical_origin_cut_digitS (s a k m : Nat) (hs : 1 ≤ s) : gstDigitS (gstNavigationConstant s (a + 3^k*m)) k = (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3
+130	theorem	gst_canonical_origin_cut_witnessS	theorem gst_canonical_origin_cut_witnessS (s a k m : Nat) (hs : 1 ≤ s) (hcarry : gstCarryS (gstNavigationConstant s a) k = 0 ∨ gstCarryS (gstNavigationConstant s a) k = 3) (hdigit : (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 = 2) : GSTNavigationWitness (gstNavigationConstant s (a + 3^k*m))
+161	theorem	gst_canonical_bad_forbids_cut_shiftS	theorem gst_canonical_bad_forbids_cut_shiftS (s a k m : Nat) (hs : 1 ≤ s) (hno : ¬ GSTNavigationWitness (gstNavigationConstant s (a + 3^k*m))) (hcarry : gstCarryS (gstNavigationConstant s a) k = 0 ∨ gstCarryS (gstNavigationConstant s a) k = 3) : (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 ≠ 2
+FLAGS
+21	OPTION set_option maxRecDepth 1000000
+22	OPTION set_option maxHeartbeats 10000000

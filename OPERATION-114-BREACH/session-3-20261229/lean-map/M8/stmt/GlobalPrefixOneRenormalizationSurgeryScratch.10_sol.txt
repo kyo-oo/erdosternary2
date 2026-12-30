@@ -1,0 +1,12 @@
+FILE ker07-snapshot/branches/10_sol_historic__global-flux-surgery/GlobalPrefixOneRenormalizationSurgeryScratch.lean LINES 123
+IMPORTS ErdosTernary2, GlobalPrefixOnePhaseMatrixScratch
+36	def	gstCanonicalPhaseMultiplierS	def gstCanonicalPhaseMultiplierS (s : Nat) : Nat
+39	def	gstCanonicalPhaseStepS	def gstCanonicalPhaseStepS (s Y : Nat) : Nat
+43	theorem	gst_canonical_phase_multiplier_cubeS	theorem gst_canonical_phase_multiplier_cubeS (s : Nat) : gstCanonicalPhaseMultiplierS (s+1) = (gstCanonicalPhaseMultiplierS s)^3
+54	theorem	gst_canonical_phase_coefficient_renormalizesS	theorem gst_canonical_phase_coefficient_renormalizesS (s : Nat) (hs : 1 ≤ s) : 3 * c (s+1) = c s * (1 + gstCanonicalPhaseMultiplierS s + (gstCanonicalPhaseMultiplierS s)^2) := by have hrec
+78	theorem	gst_canonical_phase_three_to_oneS	theorem gst_canonical_phase_three_to_oneS (s Y : Nat) (hs : 1 ≤ s) : gstCanonicalPhaseStepS s (gstCanonicalPhaseStepS s (gstCanonicalPhaseStepS s (3*Y))) = 3 * gstCanonicalPhaseStepS (s+1) Y
+101	theorem	gst_navigation_witness_mul_three_forwardS	theorem gst_navigation_witness_mul_three_forwardS (R : Nat) (h : GSTNavigationWitness R) : GSTNavigationWitness (3*R)
+114	theorem	gst_canonical_three_step_navigation_of_next_levelS	theorem gst_canonical_three_step_navigation_of_next_levelS (s Y : Nat) (hs : 1 ≤ s) (hnav : GSTNavigationWitness (gstCanonicalPhaseStepS (s+1) Y)) : GSTNavigationWitness (gstCanonicalPhaseStepS s (gstCanonicalPhaseStepS s (gstCanonicalPhaseStepS s (3*Y)))) := by rw [gst_canonical_phase_three_to_oneS s Y hs] exact gst_navigation_witness_mul_three_forwardS (gstCanonicalPhaseStepS (s+1) Y) hnav
+FLAGS
+20	OPTION set_option maxRecDepth 1000000
+21	OPTION set_option maxHeartbeats 10000000

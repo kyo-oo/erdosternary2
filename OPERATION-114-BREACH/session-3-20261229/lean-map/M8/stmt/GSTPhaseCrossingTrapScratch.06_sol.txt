@@ -1,0 +1,6 @@
+FILE ker07-snapshot/branches/06_sol_early__phase-crossing-surgery/GSTPhaseCrossingTrapScratch.lean LINES 118
+IMPORTS GSTPhaseCrossingScratch, CanonicalTrapScratch, PurePowerBadAxisScratch
+38	theorem	gst_canonical_phase_crossing_failure_trapsS	theorem gst_canonical_phase_crossing_failure_trapsS (s n c z T H E0 E1 q0 : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hA : 4^(3^s) = 1 + 3^(s+1)*c) (hc : c = 1 + 3*z) (hT : E0 = 1 + 3*3^(s+1)*T) (hH : H = z + 4^(3^s)*T) (hE0 : E0 = 4^(3^(s+1)*n)) (hE1 : E1 = 4^(3^s*(1+3*n))) (hchild : GSTDoubleJumpS (3*3^(s+1)) E0 q0) (hnoParent : ∀ q, ¬ GSTDoubleJumpS (3*3^(s+1)) E1 q) : ∃ q, let Dq
+FLAGS
+19	OPTION set_option maxRecDepth 1000000
+20	OPTION set_option maxHeartbeats 10000000

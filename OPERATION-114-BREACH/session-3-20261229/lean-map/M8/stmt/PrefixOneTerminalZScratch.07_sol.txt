@@ -1,0 +1,9 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/PrefixOneTerminalZScratch.lean LINES 102
+IMPORTS PurePowerBadAxisScratch
+37	theorem	gst_prefixed_one_digit_shiftS	theorem gst_prefixed_one_digit_shiftS (z j : Nat) : gstDigitS (1 + 3*z) (j+1) = gstDigitS z j
+46	theorem	gst_prefixed_one_carry_shiftS	theorem gst_prefixed_one_carry_shiftS (z j : Nat) : gstCarryS (1 + 3*z) (j+1) = gstAffineMulCarryS 4 1 z j
+56	theorem	gst_prefixed_one_happy_iff_seed_oneS	theorem gst_prefixed_one_happy_iff_seed_oneS (z j : Nat) : (gstDigitS (1 + 3*z) (j+1) = 2 ∧ (gstCarryS (1 + 3*z) (j+1) = 0 ∨ gstCarryS (1 + 3*z) (j+1) = 3)) ↔ (gstDigitS z j = 2 ∧ (gstAffineMulCarryS 4 1 z j = 0 ∨ gstAffineMulCarryS 4 1 z j = 3)) := by rw [gst_prefixed_one_digit_shiftS, gst_prefixed_one_carry_shiftS] / be a Happy Gate. -/ theorem gst_prefixed_one_not_happy_zeroS (z : Nat) : ¬ (gstDigitS (1 + 3*z) 0 = 2 ∧ (gstCarryS (1 + 3*z) 0 = 0 ∨ gstCarryS (1 + 3*z) 0 = 3)) := by intro h have hd : gstDigitS (1 + 3*z) 0 = 1
+82	theorem	gst_terminal_seed_one_gate_of_prefixed_oneS	theorem gst_terminal_seed_one_gate_of_prefixed_oneS (z p : Nat) (hgate : gstDigitS (1 + 3*z) p = 2 ∧ (gstCarryS (1 + 3*z) p = 0 ∨ gstCarryS (1 + 3*z) p = 3)) : ∃ j, gstDigitS z j = 2 ∧ (gstAffineMulCarryS 4 1 z j = 0 ∨ gstAffineMulCarryS 4 1 z j = 3) := by have hp : 1 ≤ p
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

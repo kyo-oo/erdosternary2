@@ -1,0 +1,12 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/ResidualNullBranchReductionScratch.lean LINES 149
+IMPORTS OmegaUPotentialBridgeScratch, PrefixOneOriginPhaseRecursionScratch
+35	theorem	gst_navigation_constant_origin_energyS	theorem gst_navigation_constant_origin_energyS : GSTCanonicalOriginEnergyS gstNavigationConstant
+41	def	gstCanonicalPrefixOffsetS	def gstCanonicalPrefixOffsetS (t : Nat) : Nat
+44	theorem	gst_navigation_constant_unit_prefixS	theorem gst_navigation_constant_unit_prefixS (t : Nat) (ht : 1 ≤ t) : gstNavigationConstant t 1 = 1 + 3 * gstCanonicalPrefixOffsetS t
+54	theorem	gst_canonical_prefix_offset_mod3S	theorem gst_canonical_prefix_offset_mod3S (t : Nat) (ht : 1 ≤ t) : gstCanonicalPrefixOffsetS t % 3 = 2
+68	theorem	gst_prefix_one_u_tail_eq_hard_tailS	theorem gst_prefix_one_u_tail_eq_hard_tailS (s n : Nat) : gstPrefixOneUPotentialTailS s n = GSTHardPrefixOneTailS gstNavigationConstant gstCanonicalPrefixOffsetS s n
+76	theorem	gst_residual_null_child_recurrenceS	theorem gst_residual_null_child_recurrenceS (s n : Nat) (hs : 1 ≤ s) (hn1 : n % 3 = 1) : let u
+100	theorem	gst_residual_null_branch_reductionS	theorem gst_residual_null_branch_reductionS (s n : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hn1 : n % 3 = 1) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : let u
+FLAGS
+20	OPTION set_option maxRecDepth 1000000
+21	OPTION set_option maxHeartbeats 10000000

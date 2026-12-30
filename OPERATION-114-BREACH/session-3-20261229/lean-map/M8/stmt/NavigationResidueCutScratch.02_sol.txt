@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/NavigationResidueCutScratch.lean LINES 147
+IMPORTS CanonicalPrefixScratch
+27	theorem	gst_canonical_block_unit_mod9S	theorem gst_canonical_block_unit_mod9S (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t : Nat) (ht : 2 ≤ t) : 4^(3^t) % 9 = 1
+43	theorem	gst_canonical_block_unit_mod3S	theorem gst_canonical_block_unit_mod3S (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t : Nat) (ht : 1 ≤ t) : 4^(3^t) % 3 = 1
+58	theorem	gst_canonical_Q4_mod9S	theorem gst_canonical_Q4_mod9S (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t : Nat) (ht : 2 ≤ t) (hQ1_9 : Q t 1 % 9 = 7) (hQnext1_3 : Q (t+1) 1 % 3 = 1) : Q t 4 % 9 = 1
+84	theorem	gst_canonical_Q13_mod27S	theorem gst_canonical_Q13_mod27S (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s : Nat) (hs : 2 ≤ s) (hQ1_27 : Q s 1 % 27 = 16) (hQnext1_9 : Q (s+1) 1 % 9 = 7) (hQnext2_3 : Q (s+2) 1 % 3 = 1) : Q s 13 % 27 = 19
+115	theorem	gst_canonical_mod27_13_residueS	theorem gst_canonical_mod27_13_residueS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s b : Nat) (hs : 2 ≤ s) (hb13 : b % 27 = 13) (hQ1_27 : Q s 1 % 27 = 16) (hQnext1_9 : Q (s+1) 1 % 9 = 7) (hQnext2_3 : Q (s+2) 1 % 3 = 1) : Q s b % 27 = 19
+131	theorem	gst_residue19_is_null_gate2S	theorem gst_residue19_is_null_gate2S (R : Nat) (hR : R % 27 = 19) : gstDigitS R 2 = 2 ∧ gstCarryS R 2 = 0
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

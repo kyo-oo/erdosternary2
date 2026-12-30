@@ -1,0 +1,10 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationIterationScratch.lean LINES 129
+IMPORTS InformationForcingScratch
+23	theorem	gst_shared_high_regenerates_exactS	theorem gst_shared_high_regenerates_exactS (A W C r : Nat) : (W + A*C + 4*A*r) / 3 = (W + A*gstOutputDigitS C r) / 3 + A * gstStepCarryS C r
+48	theorem	gst_shared_high_remainder_ltS	theorem gst_shared_high_remainder_ltS (A W C r : Nat) (hA : 0 < A) (hW : W < A) : (W + A*gstOutputDigitS C r) / 3 < A
+71	theorem	gst_shared_two_endpoint_regeneratesS	theorem gst_shared_two_endpoint_regeneratesS (A D Z W C r : Nat) (hEq : D + 4*Z = W + A*C) : let e
+94	theorem	gst_coupled_bad_information_regeneratesS	theorem gst_coupled_bad_information_regeneratesS (A D Z W C Y : Nat) (hA : 0 < A) (hW : W < A) (hEq : D + 4*Z = W + A*C) (hbad : GSTSeededBadTraceS D (Z + A*Y)) : let r
+121	theorem	gst_child_gate_high_realisationS	theorem gst_child_gate_high_realisationS (C : Nat) (hC : C = 0 ∨ C = 3) : gstOutputDigitS C 2 = 2 ∧ (gstStepCarryS C 2 = 2 ∨ gstStepCarryS C 2 = 3)
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

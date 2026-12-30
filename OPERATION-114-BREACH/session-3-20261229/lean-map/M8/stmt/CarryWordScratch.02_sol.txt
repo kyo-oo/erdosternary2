@@ -1,0 +1,13 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/CarryWordScratch.lean LINES 122
+IMPORTS Mathlib
+31	def	gstStripQuotientS	def gstStripQuotientS (r M j : Nat) : Nat
+34	def	gstStripCarryS	def gstStripCarryS (r M j : Nat) : Nat
+38	theorem	gst_strip_quotient_succS	theorem gst_strip_quotient_succS (r M j : Nat) (hM : 0 < M) : gstStripQuotientS r M (j+1) = 4 * gstStripQuotientS r M j + gstStripCarryS r M j
+63	theorem	gst_strip_carry_lt_fourS	theorem gst_strip_carry_lt_fourS (r M j : Nat) (hM : 0 < M) : gstStripCarryS r M j < 4
+74	theorem	gst_strip_quotient_succ_mod4S	theorem gst_strip_quotient_succ_mod4S (r M j : Nat) (hM : 0 < M) : gstStripQuotientS r M (j+1) % 4 = gstStripCarryS r M j
+82	theorem	gst_strip_quotient_succ_div4S	theorem gst_strip_quotient_succ_div4S (r M j : Nat) (hM : 0 < M) : gstStripQuotientS r M (j+1) / 4 = gstStripQuotientS r M j
+96	theorem	gst_strip_quotient_shift_divS	theorem gst_strip_quotient_shift_divS (r M i k : Nat) (hM : 0 < M) : gstStripQuotientS r M (i+k) / 4^k = gstStripQuotientS r M i
+114	theorem	gst_strip_carry_is_information_digitS	theorem gst_strip_carry_is_information_digitS (r M i k : Nat) (hM : 0 < M) : gstStripQuotientS r M (i+k+1) / 4^k % 4 = gstStripCarryS r M i
+FLAGS
+28	OPTION set_option maxRecDepth 1000000
+29	OPTION set_option maxHeartbeats 10000000

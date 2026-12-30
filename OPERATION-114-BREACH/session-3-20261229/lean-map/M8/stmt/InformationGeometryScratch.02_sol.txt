@@ -1,0 +1,14 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationGeometryScratch.lean LINES 171
+IMPORTS Mathlib
+30	theorem	gst_information_low_coordinatesS	theorem gst_information_low_coordinatesS (S p Z : Nat) (hp : p < 4) (hS : S = p + 4*Z) : S % 4 = p ∧ S / 4 = Z
+43	theorem	gst_information_high_coordinatesS	theorem gst_information_high_coordinatesS (S W A C : Nat) (hA : 0 < A) (hW : W < A) (hS : S = W + A*C) : S % A = W ∧ S / A = C
+56	def	gstInformationCarryAtS	def gstInformationCarryAtS (S i : Nat) : Nat
+61	theorem	gst_information_bottom_top_coordinatesS	theorem gst_information_bottom_top_coordinatesS (S p Z W A C N : Nat) (hA : A = 4^N) (hp : p < 4) (hC : C < 4) (hW : W < A) (hLow : S = p + 4*Z) (hHigh : S = W + A*C) : gstInformationCarryAtS S 0 = p ∧ gstInformationCarryAtS S N = C
+83	theorem	gst_information_word_boundS	theorem gst_information_word_boundS (S W A C : Nat) (hW : W < A) (hC : C < 4) (hHigh : S = W + A*C) : S < 4*A
+102	theorem	gst_information_gate_endpointS	theorem gst_information_gate_endpointS (S W A C N : Nat) (hA : A = 4^N) (hC : C = 0 ∨ C = 3) (hW : W < A) (hHigh : S = W + A*C) : gstInformationCarryAtS S N = 0 ∨ gstInformationCarryAtS S N = 3
+124	theorem	four_pow_succ_lt_three_pow_doubleS	theorem four_pow_succ_lt_three_pow_doubleS (N : Nat) (hN : 3 ≤ N) : 4^(N+1) < 3^(2*N)
+150	theorem	gst_information_bridge_boundS	theorem gst_information_bridge_boundS (S A N : Nat) (hN : 3 ≤ N) (hA : A = 4^N) (hS : S < 4*A) : S < 3^(2*N)
+165	theorem	gst_information_bridge_nullS	theorem gst_information_bridge_nullS (S A N : Nat) (hN : 3 ≤ N) (hA : A = 4^N) (hS : S < 4*A) : S / 3^(2*N) = 0
+FLAGS
+26	OPTION set_option maxRecDepth 1000000
+27	OPTION set_option maxHeartbeats 10000000

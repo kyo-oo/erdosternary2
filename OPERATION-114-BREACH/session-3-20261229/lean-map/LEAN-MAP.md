@@ -33,3 +33,13 @@
 - No new GST-only Lean law has been written yet. The compile lane for them exists (`.github/workflows/operation-114-gst-new.yml`,
   directory `OPERATION-114-BREACH/session-3-20261229/gst-new/`, helper `scripts/gst_compile.sh`) and is empty.
 - The 100+ seat runs under the repository-maths-only rule have not been made; four mapping seats ran in this pass.
+
+## Second pass (M5–M8)
+- M5: ErdosTernary2.lean lines 10 001–18 527 read line by line; GSTTactic, Main, ErdosTernary2/Basic read in full. 430 declarations, 0 axioms, 0 sorry.
+  KEY: `erdos_even_conjecture_iff_tailF` (L18425) proves that the terminal theorem's input hypothesis `hTailF` is EQUIVALENT to
+  "every 4^K with K ≥ 8 has a digit 2"; so the terminal theorem shows that the even case implies the full statement for n ≥ 9 and
+  does not advance the even case. `hTailF` reduces (GSTTailFFourthDimension.lean L633) to two unproved primitives:
+  `tailF_row_primitive` and `tailF_tower_primitive`. Unconditional content: the odd case, the base 5 ≤ a ≤ 500, non-shadow classes.
+- M8: all 64 remaining distinct snapshot files read; 99 snapshot-only laws with exact statements; a hidden `exact ?_` in
+  CanonicalPhaseCrossingSurgeryScratch (07) L310–313; `PrefixOneBig1ClosureScratch.lean:39` uses a name declared nowhere.
+- M6, M7 (remaining root files): running.

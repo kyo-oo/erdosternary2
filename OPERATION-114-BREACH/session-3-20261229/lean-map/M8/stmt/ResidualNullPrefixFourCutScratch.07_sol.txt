@@ -1,0 +1,9 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/ResidualNullPrefixFourCutScratch.lean LINES 150
+IMPORTS ResidualNullTerminalScratch, NavigationResidueCutScratch
+31	theorem	gst_navigation_constant_four_mod27S	theorem gst_navigation_constant_four_mod27S (s : Nat) (hs : 2 ≤ s) : gstNavigationConstant s 4 % 27 = 10
+48	theorem	gst_navigation_prefix_four_next_one_mod27S	theorem gst_navigation_prefix_four_next_one_mod27S (s u : Nat) (hs : 2 ≤ s) (hu : 1 ≤ u) (hu1 : u % 3 = 1) : gstNavigationConstant s (4 + 9*u) % 27 = 19
+94	theorem	gst_residual_null_second_trit_one_impossibleS	theorem gst_residual_null_second_trit_one_impossibleS (s n : Nat) (hs : 2 ≤ s) (hn : 1 ≤ n) (hn1 : n % 3 = 1) (hu1 : (n/3) % 3 = 1) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : False
+138	theorem	gst_residual_null_second_trit_zero_or_twoS	theorem gst_residual_null_second_trit_zero_or_twoS (s n : Nat) (hs : 2 ≤ s) (hn : 1 ≤ n) (hn1 : n % 3 = 1) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : (n/3) % 3 = 0 ∨ (n/3) % 3 = 2
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

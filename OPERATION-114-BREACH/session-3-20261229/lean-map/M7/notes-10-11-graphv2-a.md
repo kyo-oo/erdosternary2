@@ -1,0 +1,18 @@
+# notes 10/11 — GSTGraphV2PhysicalSignedKernelTelescopeScratch.lean (146 lines, compile), GSTGraphV2PowerThreeWaveObservation.lean (128 lines, compile)
+## 10 PhysicalSignedKernelTelescopeScratch (imports Mathlib ONLY; set_options 1e6/1e7; namespace GSTPhysicalKernel)
+Purpose: "Physical binary-column telescope for the handwritten signed kernel" — standalone arithmetic layer; the r-th physical binary column is 2^r * R, consecutive columns are literal x2/base3 bridge cells; the signed 7/(J-6) kernel telescopes along actual columns. Does NOT assert the final Erdos crossing theorem.
+- def binaryColumnDigit (R p r : Nat) : Nat := (2^r * R) / 3^p % 3
+- def binaryColumnCarry (R p r : Nat) : Nat := (2 * ((2^r * R) % 3^p)) / 3^p
+- def microOutput (a d : Nat) : Nat := (a + 2*d) % 3
+- def twoIndicator (d : Nat) : Int := if d = 2 then 1 else 0
+- def signedKernelTwice (a d : Nat) : Int := 14 * (twoIndicator (microOutput a d) - twoIndicator d) + 7 * twoIndicator d * twoIndicator (microOutput a d)
+- theorem binaryColumnCarry_lt_two (R p r : Nat) : binaryColumnCarry R p r < 2
+- theorem binaryColumnDigit_lt_three (R p r : Nat) : binaryColumnDigit R p r < 3
+- theorem binary_mul_two_quotient_decomposition (X p : Nat) : (2*X) / 3^p = (2 * (X % 3^p)) / 3^p + 2 * (X / 3^p)
+- theorem microOutput_eq_next_binaryColumnDigit (R p r : Nat) : microOutput (binaryColumnCarry R p r) (binaryColumnDigit R p r) = binaryColumnDigit R p (r+1)
+- theorem signedKernelTwice_physical_column (R p r : Nat) : signedKernelTwice (binaryColumnCarry R p r) (binaryColumnDigit R p r) = 14 * (twoIndicator (binaryColumnDigit R p (r+1)) - twoIndicator (binaryColumnDigit R p r)) + 7 * twoIndicator (binaryColumnDigit R p r) * twoIndicator (binaryColumnDigit R p (r+1))
+- theorem signedKernelTwice_physical_telescope (R p L : Nat) : Σ_{r<L} signedKernelTwice (carry r) (digit r) = 14 * (I₂(d_L) - I₂(d_0)) + 7 * Σ_{r<L} I₂(d_r) * I₂(d_{r+1})   (CREATE/DESTROY collapses to BIG2 endpoint difference; interior = positive SURVIVE residual)
+- theorem signedKernelTwice_eq_boundary_of_no_survive (R p L : Nat) (hno : ∀ r, r < L → ¬ (binaryColumnDigit R p r = 2 ∧ binaryColumnDigit R p (r+1) = 2)) : Σ_{r<L} signedKernelTwice … = 14 * (I₂(d_L) - I₂(d_0))   (pure boundary flux)
+## 11 PowerThreeWaveObservation (imports GSTGraphV2PerfectPowerBlockProbe, GSTGraphV2UnifiedVerticalTelescope, GSTFinalPurePowerResidueTransplant; set_options 1e6/1e7; namespace GSTGraphV2PowerThreeWaveObservation; opens GSTCanonicalSevenAxisBridge, GST2DMixedEmergence, GSTGraphV2CoupledUFlux, GSTGraphV2InfiniteControl, GSTGraphV2PerfectPowerBlock, GSTGraphV2UnifiedPowerRectangle, GSTGraphV2UnifiedVerticalTelescope, GSTFinalPurePowerResidueTransplant, GSTU2DEventTransport)
+Purpose: exact Graph-V2 observation from a Happy cell on a power sheet (column 0, row 3+q) and an all-depth bad boundary three x4 waves to its right (column 3): information is not discarded — reappears as strictly positive coupled-U derivative, with the exact width-three strip equation and both phase signs live.
+- theorem power_three_wave_observation (K q : Nat) (hChild : HappyCell (graph (4^K) 0 (3+q))) (hRightBad : ∀ j, ¬ HappyCell (graph (4^K) 3 (3+j))) : 0 < graphPhaseWindow (4^K) 0 3 (q+1) ∧ graphPhaseWindow (4^K) 3 3 (q+1) ≤ 0 ∧ 64 * (graph (4^K) 0 (3+q)).seven.digit + wideCarry 64 (4^K) (3+q) = (graph (4^K) 3 (3+q)).seven.digit + 3 * wideCarry 64 (4^K) ((3+q)+1) ∧ 0 < 3 * potentialWith gstUChargeExact (4^3) (unifiedState (4^K) 3 ((3+q)+1)).core - potentialWith gstUChargeExact (4^3) (unifiedState (4^K) 3 (3+q)).core   (uses exactPowerRectangle_conservation 1 2 K q, unified_equationIII_graph_closed)

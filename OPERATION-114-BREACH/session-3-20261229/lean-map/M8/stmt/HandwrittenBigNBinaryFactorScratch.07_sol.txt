@@ -1,0 +1,16 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/HandwrittenBigNBinaryFactorScratch.lean LINES 194
+IMPORTS HandwrittenBigNOmegaScratch, CanonicalTrapScratch
+31	def	gstBinaryEventWordValueS	def gstBinaryEventWordValueS (R Y : Nat) : Nat
+34	theorem	gst_binary_seeded_event_valueS	theorem gst_binary_seeded_event_valueS (a R : Nat) : gstBinaryEventWordValueS R (a + 2*R) = 7*R + 3*a
+42	theorem	gst_binary_two_layer_event_chargeS	theorem gst_binary_two_layer_event_chargeS (a b R : Nat) : let Y
+54	def	gstBinarySpaceChargeS	def gstBinarySpaceChargeS (D : Nat) : Nat
+57	theorem	gst_binary_space_charge_four_valuesS	theorem gst_binary_space_charge_four_valuesS (D : Nat) (hD : D < 4) : (D = 0 ∧ gstBinarySpaceChargeS D = 0) ∨ (D = 1 ∧ gstBinarySpaceChargeS D = 3) ∨ (D = 2 ∧ gstBinarySpaceChargeS D = 1) ∨ (D = 3 ∧ gstBinarySpaceChargeS D = 4)
+68	theorem	gst_binary_space_charge_ne_twoS	theorem gst_binary_space_charge_ne_twoS (D : Nat) (hD : D < 4) : gstBinarySpaceChargeS D ≠ 2
+76	theorem	gst_binary_good_space_charge_endpointsS	theorem gst_binary_good_space_charge_endpointsS (D : Nat) (hD : D < 4) : (D = 0 ∨ D = 3) ↔ (gstBinarySpaceChargeS D = 0 ∨ gstBinarySpaceChargeS D = 4)
+86	theorem	gst_seeded_x4_event_chargeS	theorem gst_seeded_x4_event_chargeS (D R : Nat) : let a
+98	theorem	gst_seeded_x4_binary_layers_exactS	theorem gst_seeded_x4_binary_layers_exactS (D R : Nat) : D % 2 + 2 * (D / 2 + 2*R) = D + 4*R
+110	theorem	gst_shared_x4_binary_factorS	theorem gst_shared_x4_binary_factorS (A D Z W C : Nat) (hA : 0 < A) (hD : D < 4) (hC : C < 4) (hW : W < A) (hshared : D + 4*Z = W + A*C) : ∃ a b c e Wmid, D = 2*a + b ∧ C = 2*c + e ∧ a < 2 ∧ b < 2 ∧ c < 2 ∧ e < 2 ∧ Wmid < A ∧ a + 2*Z = Wmid + A*c ∧ b + 2*Wmid = W + A*e
+173	theorem	gst_shared_x4_binary_factor_last_gate_high_bitS	theorem gst_shared_x4_binary_factor_last_gate_high_bitS (A D Z W C : Nat) (hA : 0 < A) (hD : D < 4) (hC : C = 2 ∨ C = 3) (hW : W < A) (hshared : D + 4*Z = W + A*C) : ∃ a b e Wmid, D = 2*a + b ∧ C = 2 + e ∧ a < 2 ∧ b < 2 ∧ e < 2 ∧ Wmid < A ∧ a + 2*Z = Wmid + A ∧ b + 2*Wmid = W + A*e
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/FiniteSupportScratch.lean LINES 71
+IMPORTS Mathlib
+27	def	ternaryOriginDigitS	def ternaryOriginDigitS (n k : Nat) : Nat
+32	def	InfiniteTernarySupportS	def InfiniteTernarySupportS (n : Nat) : Prop
+37	theorem	three_pow_succ_gt_selfS	theorem three_pow_succ_gt_selfS (n : Nat) : n < 3^(n+1)
+48	theorem	ternary_origin_eventually_zeroS	theorem ternary_origin_eventually_zeroS (n k : Nat) (hk : n+1 ≤ k) : ternaryOriginDigitS n k = 0
+59	theorem	natural_not_infinite_ternary_supportS	theorem natural_not_infinite_ternary_supportS (n : Nat) : ¬ InfiniteTernarySupportS n
+67	theorem	finite_origin_contradictionS	theorem finite_origin_contradictionS (n : Nat) (hforce : ∀ K, ∃ k, K ≤ k ∧ ternaryOriginDigitS n k ≠ 0) : False
+FLAGS
+23	OPTION set_option maxRecDepth 1000000
+24	OPTION set_option maxHeartbeats 10000000

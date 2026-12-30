@@ -1,0 +1,18 @@
+FILE ker07-snapshot/branches/13_sol_current__5c579-big1-two-digit-surgery/PrefixOneTwoDigitChordScratch.lean LINES 111
+IMPORTS Mathlib
+33	def	surgeryBridgeOutput	def surgeryBridgeOutput (a d : Nat) : Nat
+35	def	surgeryBridgeCarry	def surgeryBridgeCarry (a d : Nat) : Nat
+37	def	surgeryBridgeMass	def surgeryBridgeMass (a d : Nat) : Nat
+40	def	surgeryHighBit	def surgeryHighBit (C : Nat) : Nat
+42	def	surgeryLowBit	def surgeryLowBit (C : Nat) : Nat
+44	def	surgeryFirstOut	def surgeryFirstOut (C d : Nat) : Nat
+47	def	surgeryFirstCarry	def surgeryFirstCarry (C d : Nat) : Nat
+51	def	surgerySecondMass	def surgerySecondMass (C d : Nat) : Nat
+54	def	surgerySecondOut	def surgerySecondOut (C d : Nat) : Nat
+56	def	surgeryFirstMass	def surgeryFirstMass (C d : Nat) : Nat
+63	theorem	surgery_two_digit_not1_forces_gst_plus	theorem surgery_two_digit_not1_forces_gst_plus (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : surgeryFirstOut C d ≠ 1) (hout1 : surgerySecondOut C d ≠ 1) : C = 3 ∧ d = 2 ∧ surgeryFirstOut C d = 2 ∧ surgerySecondOut C d = 2 ∧ surgeryFirstMass C d = 5 ∧ surgerySecondMass C d = 5
+83	theorem	surgery_two_digit_chord_35	theorem surgery_two_digit_chord_35 (C d : Nat) (hC : C < 4) (hd : d < 3) (hd0 : d ≠ 0) (hd1 : d ≠ 1) (hmid1 : surgeryFirstOut C d ≠ 1) (hout1 : surgerySecondOut C d ≠ 1) : surgeryFirstMass C d + 6 * surgerySecondMass C d = 35
+95	theorem	surgery_two_digit_world_chord	theorem surgery_two_digit_world_chord : 5 + 6*5 = 35 ∧ 3 + 4*8 = 35 ∧ 8 = 2 + 3*2 ∧ 35 = 6^2 - 1
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

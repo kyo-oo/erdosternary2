@@ -1,0 +1,10 @@
+FILE ker07-snapshot/branches/10_sol_historic__global-flux-surgery/GlobalPrefixOnePhaseMatrixScratch.lean LINES 195
+IMPORTS GlobalPrefixOneFluxSurgeryScratch, GSTPhaseCrossingScratch, PurePowerBadAxisScratch
+39	theorem	gst_four_pow_eq_two_pow_doubleS	theorem gst_four_pow_eq_two_pow_doubleS (N : Nat) : 4^N = 2^(2*N)
+47	theorem	gst_phase0_double_jump_iff_physical_x4_windowS	theorem gst_phase0_double_jump_iff_physical_x4_windowS (s T E0 q : Nat) (hs : 1 ≤ s) (hE0 : E0 = 1 + 3*3^(s+1)*T) : GSTDoubleJumpS (3*3^(s+1)) E0 q ↔ gstPhysicalBinaryDigitS E0 0 (s+2+q) = 2 ∧ gstPhysicalBinaryDigitS E0 2 (s+2+q) = 2
+106	theorem	gst_phase1_double_jump_iff_physical_x4_windowS	theorem gst_phase1_double_jump_iff_physical_x4_windowS (s H E1 q : Nat) (hs : 1 ≤ s) (hE1 : E1 = 1 + 3^(s+1) + 3*3^(s+1)*H) : GSTDoubleJumpS (3*3^(s+1)) E1 q ↔ gstPhysicalBinaryDigitS E1 0 (s+2+q) = 2 ∧ gstPhysicalBinaryDigitS E1 2 (s+2+q) = 2
+161	theorem	gst_phase_shift_is_binary_column_shiftS	theorem gst_phase_shift_is_binary_column_shiftS (E0 E1 N i p : Nat) (hphase : E1 = 4^N * E0) : gstPhysicalBinaryDigitS E1 i p = gstPhysicalBinaryDigitS E0 (2*N+i) p
+176	theorem	gst_canonical_crossing_matrix_reductionS	theorem gst_canonical_crossing_matrix_reductionS (s T H E0 E1 q0 : Nat) (hs : 1 ≤ s) (hE0 : E0 = 1 + 3*3^(s+1)*T) (hE1shape : E1 = 1 + 3^(s+1) + 3*3^(s+1)*H) (hphase : E1 = 4^(3^s) * E0) (hchild : GSTDoubleJumpS (3*3^(s+1)) E0 q0) : (gstPhysicalBinaryDigitS E0 0 (s+2+q0) = 2 ∧ gstPhysicalBinaryDigitS E0 2 (s+2+q0) = 2) ∧ (∀ q, GSTDoubleJumpS (3*3^(s+1)) E1 q ↔ (gstPhysicalBinaryDigitS E0 (2*3^s) (s+2+q) = 2 ∧ gstPhysicalBinaryDigitS E0 (2*3^s+2) (s+2+q) = 2)) := by constructor · exact (gst_phase0_double_jump_iff_physical_x4_windowS s T E0 q0 hs hE0).1 hchild · intro q rw [gst_phase1_double_jump_iff_physical_x4_windowS s H E1 q hs hE1shape] have h0
+FLAGS
+21	OPTION set_option maxRecDepth 1000000
+22	OPTION set_option maxHeartbeats 10000000

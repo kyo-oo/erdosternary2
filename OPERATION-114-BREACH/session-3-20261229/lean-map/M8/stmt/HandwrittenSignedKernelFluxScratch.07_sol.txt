@@ -1,0 +1,18 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/HandwrittenSignedKernelFluxScratch.lean LINES 141
+IMPORTS Mathlib
+41	def	gstMicroTwoIndicatorS	def gstMicroTwoIndicatorS (d : Nat) : Int
+43	def	gstMicroEventOutputS	def gstMicroEventOutputS (a d : Nat) : Nat
+45	def	gstMicroEventCarryS	def gstMicroEventCarryS (a d : Nat) : Nat
+47	def	gstMicroEventSymbolS	def gstMicroEventSymbolS (a d : Nat) : Nat
+51	def	gstMicroBig2ActiveS	def gstMicroBig2ActiveS (a d : Nat) : Prop
+55	def	gstMicroBig2FluxS	def gstMicroBig2FluxS (a d : Nat) : Int
+61	def	gstMicroKernelTwiceS	def gstMicroKernelTwiceS (a d : Nat) : Int
+68	theorem	gst_micro_event_symbol_tableS	theorem gst_micro_event_symbol_tableS : gstMicroEventSymbolS 0 0 = 0 ∧ gstMicroEventSymbolS 0 1 = 7 ∧ gstMicroEventSymbolS 0 2 = 5 ∧ gstMicroEventSymbolS 1 0 = 3 ∧ gstMicroEventSymbolS 1 1 = 1 ∧ gstMicroEventSymbolS 1 2 = 8
+78	theorem	gst_micro_event_symbol_ne_sixS	theorem gst_micro_event_symbol_ne_sixS (a d : Nat) (ha : a < 2) (hd : d < 3) : gstMicroEventSymbolS a d ≠ 6
+88	theorem	gst_micro_kernel_twice_active_tableS	theorem gst_micro_kernel_twice_active_tableS : gstMicroKernelTwiceS 0 1 = 14 ∧ gstMicroKernelTwiceS 0 2 = -14 ∧ gstMicroKernelTwiceS 1 2 = 7
+98	theorem	gst_micro_kernel_resolvent_exactS	theorem gst_micro_kernel_resolvent_exactS (a d : Nat) (ha : a < 2) (hd : d < 3) (hactive : gstMicroBig2ActiveS a d) : ((gstMicroEventSymbolS a d : Int) - 6) * gstMicroKernelTwiceS a d = 14
+114	theorem	gst_micro_big2_flux_exactS	theorem gst_micro_big2_flux_exactS (a d : Nat) : gstMicroBig2FluxS a d = 7 * (gstMicroTwoIndicatorS (gstMicroEventOutputS a d) - gstMicroTwoIndicatorS d) := by rfl / an arbitrary sequence of ternary digits; when instantiated with consecutive physical x2 columns, `b (r+1)` is the output BIG2 indicator of column r. -/ theorem gst_micro_big2_flux_telescopesS (b : Nat → Int) (L : Nat) : (∑ r in Finset.range L, 7 * (b (r+1) - b r)) = 7 * (b L - b 0)
+135	theorem	gst_micro_kernel_twice_decomposeS	theorem gst_micro_kernel_twice_decomposeS (a d : Nat) : gstMicroKernelTwiceS a d = 2 * gstMicroBig2FluxS a d + 7 * gstMicroTwoIndicatorS d * gstMicroTwoIndicatorS (gstMicroEventOutputS a d)
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

@@ -1,0 +1,27 @@
+# notes 40 (part 1) — GSTPrefixOnePhaseIncidenceControl.lean lines 1-560 (774 total; UNRESOLVED: imports GSTCanonicalEnergyControl which has errors; also imports GSTInfiniteCoupledLedger; set_options 1e6/1e7; NO namespace; opens GSTInfiniteV2, GSTV2)
+Purpose: canonical prefix-one phase-incidence coordinates — places the exact earliest horizontal chord in one theorem with the all-depth parent bad suffix and the coupled Past synchronization law; does NOT identify the base-six chord code with the vertical ternary Past coordinate (different observables); records the exact vertical Past equation forced by each of the two carry-correlated chords.
+- def gpt56PhaseA (s : Nat) : Nat := 4^(3^s)
+- def gpt56PhaseT (s n : Nat) : Nat := gstNavigationConstant (s+1) n
+- def gpt56PhaseInitialState (s n : Nat) : GSTV2.CoupledState where parentSeed := 1; parentOffset := c s / 3; childResidue := 1 + 4 * (c s / 3); childCarry := 0; childTail := gpt56PhaseT s n
+- def gpt56PhaseA1 (s : Nat) : Nat := 2^(2 * 3^s - 1)   (remaining horizontal multiplier after one physical x2 column)
+- def gpt56PhaseInitialState1 (s n : Nat) : GSTV2.CoupledState (same but childTail := 2 * gpt56PhaseT s n)
+- theorem gpt56_phase_A1_mul_two (s : Nat) (hs : 1 ≤ s) : gpt56PhaseA1 s * 2 = gpt56PhaseA s
+- def GPT56NullChord (s n q : Nat) : Prop := gstDigit (gpt56PhaseT s n) q = 2 ∧ gstCarry (gpt56PhaseT s n) q = 0 ∧ GSTFirstBig1AtS (binaryColumnDigit …) 1 ∧ gstBig1ProjectedPathCodeS … 1 = 4 ∧ Σ_{r<1} signedKernelTwice … = (-14 : Int)
+- def GPT56PlusChord (s n q : Nat) : Prop := gstDigit … q = 2 ∧ gstCarry … q = 3 ∧ GSTFirstBig1AtS … 3 ∧ gstBig1ProjectedPathCodeS … 3 = 179 ∧ Σ_{r<3} signedKernelTwice … = 0
+- theorem gpt56_phase_initial_residue_lt (s : Nat) (hs : 1 ≤ s) : 1 + 4 * (c s / 3) < gpt56PhaseA s
+- theorem gpt56_phase_initial_invariant (s n : Nat) (hs : 1 ≤ s) : GSTV2.CoupledInvariant (gpt56PhaseA s) (gpt56PhaseInitialState s n)
+- theorem gpt56_phase_bad_to_v2_seeded (s n : Nat) (hs : 1 ≤ s) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : GSTV2.SeededBadTrace 1 ((gpt56PhaseInitialState s n).parentWord (gpt56PhaseA s))
+- theorem gpt56_phase_infinite_bad_control (s n : Nat) (hs : 1 ≤ s) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : GSTV2.InfiniteBadCoupledControl (gpt56PhaseA s) (gpt56PhaseInitialState s n)
+- theorem gpt56_prefix_one_exact_gate_past_incidence (s n : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hchild : GSTNavigationWitness (gpt56PhaseT s n)) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : ∃ q, (parentPast q + 3^q * (coupledOrbit … q).childResidue = childResidue + gpt56PhaseA s * childPast q) ∧ GSTV2.SeededBadTrace (coupledOrbit … q).parentSeed ((coupledOrbit … q).parentWord (gpt56PhaseA s)) ∧ ((GPT56NullChord s n q ∧ childPast q = 4 * (gpt56PhaseT s n % 3^q)) ∨ (GPT56PlusChord s n q ∧ childPast q + 3 * 3^q = 4 * (gpt56PhaseT s n % 3^q)))
+- theorem gpt56_affineCarry_one_lt_four (X K : Nat) : GSTV2.affineCarry 1 X K < 4
+- def gpt56ParentEmitted (A : Nat) (st : GSTV2.CoupledState) : Nat := (st.parentOffset + A * (st.childTail % 3)) % 3
+- theorem gpt56_phase_A_mod_nine (s : Nat) (hs : 1 ≤ s) : gpt56PhaseA s % 9 = 1
+- theorem gpt56_phase_A1_mod_three (s : Nat) (hs : 1 ≤ s) : gpt56PhaseA1 s % 3 = 2
+- theorem gpt56_coupledStep_parentOffset_phase (A : Nat) (st : GSTV2.CoupledState) (hAmod9 : A % 9 = 1) : (GSTV2.coupledStep A st).parentOffset % 3 = (((st.parentOffset % 3 + st.childTail % 3) / 3) + st.parentOffset / 3) % 3   (ANCESTRY LAW, every state, no badness/termination)
+- theorem gpt56_parent_digit_two_phase_table (A : Nat) (st : GSTV2.CoupledState) (hAmod : A % 3 = 1) (hchildDigit : st.childTail % 3 = 2) (hseedlt : st.parentSeed < 4) (hbad : ¬ GSTV2.Happy st.parentSeed (gpt56ParentEmitted A st)) : (phase 0 → emitted = 2 ∧ seed ∈ {1,2} ∧ next seed = 3) ∧ (phase 1 → emitted = 0 ∧ next seed ∈ {0,1}) ∧ (phase 2 → emitted = 1 ∧ next seed ∈ {1,2})   (COMPLETE LOCAL PHASE TABLE at a child digit-two collision)
+- theorem gpt56_prefix_one_exact_gate_three_phase_table (s n) (hs) (hn) (hchild) (hBad) : ∃ q, (NullChord ∨ PlusChord) ∧ (the three-phase table at st := coupledOrbit (gpt56PhaseA s) (gpt56PhaseInitialState s n) q)
+- theorem gpt56_prefix_one_exact_gate_offset_phase (…) : ∃ q, (NullChord ∨ PlusChord) ∧ (coupledOrbit … (q+1)).parentOffset % 3 = (((st q).parentOffset % 3 + (st q).childTail % 3) / 3 + (st q).parentOffset / 3) % 3
+- theorem gpt56_prefix_one_exact_gate_parentOffset_closed (…) : ∃ q, (NullChord ∨ PlusChord) ∧ (st q).parentOffset = (c s / 3 + gpt56PhaseA s * (gpt56PhaseT s n % 3^q)) / 3^q   (ALL-DEPTH PARENT-OFFSET CLOSED FORM at the certified earliest gate)
+- theorem gpt56_plus_chord_one_column_offset_shift (s n q : Nat) (hs : 1 ≤ s) (hplus : GPT56PlusChord s n q) : (coupledOrbit (gpt56PhaseA s) (gpt56PhaseInitialState s n) q).parentOffset = (coupledOrbit (gpt56PhaseA1 s) (gpt56PhaseInitialState1 s n) q).parentOffset + gpt56PhaseA1 s
+- theorem gpt56_plus_chord_one_column_phase_shift (s n q : Nat) (hs : 1 ≤ s) (hplus : GPT56PlusChord s n q) : (orbit A).parentOffset % 3 = ((orbit A1).parentOffset % 3 + 2) % 3
+- theorem gpt56_plus_chord_one_column_child_trap (s n q : Nat) (hplus : GPT56PlusChord s n q) : gstDigit (2 * gpt56PhaseT s n) q = 2 ∧ gstCarry (2 * gpt56PhaseT s n) q = 2   (child GST+ gate becomes the middle-carry trap)

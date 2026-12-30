@@ -1,0 +1,8 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/CanonicalResidualInfiniteSupportBridgeScratch.lean LINES 71
+IMPORTS OmegaUPotentialBridgeScratch, FiniteSupportScratch
+35	def	GSTCanonicalResidualInfiniteSupportBridgeS	def GSTCanonicalResidualInfiniteSupportBridgeS : Prop
+46	theorem	gst_residual_prefix_one_no_bad_of_infinite_support_bridgeS	theorem gst_residual_prefix_one_no_bad_of_infinite_support_bridgeS (hbridge : GSTCanonicalResidualInfiniteSupportBridgeS) (s n : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hn3 : n % 3 ≠ 0) (hchild : GSTNavigationWitness (gstNavigationConstant (s+1) n)) : ¬ GSTOmegaInfiniteBadTrace s 1 n
+59	theorem	gst_residual_prefix_one_u_bad_contradiction_of_bridgeS	theorem gst_residual_prefix_one_u_bad_contradiction_of_bridgeS (hbridge : GSTCanonicalResidualInfiniteSupportBridgeS) (s n : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hn3 : n % 3 ≠ 0) (hchild : GSTNavigationWitness (gstNavigationConstant (s+1) n)) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : False
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

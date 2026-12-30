@@ -1,0 +1,15 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/CanonicalPhaseCrossingSurgeryScratch.lean LINES 313
+IMPORTS GSTResidueSpacetimeScratch, PurePowerResidueGraphScratch, PurePowerBadAxisScratch, PhaseCycleInformationScratch, CanonicalTrapScratch
+42	def	GSTCanonicalPhysicalCrossingS	def GSTCanonicalPhysicalCrossingS (D T H E0 E1 : Nat) : Prop
+49	def	GSTCanonicalTwoBoundaryTrapS	def GSTCanonicalTwoBoundaryTrapS (A z T : Nat) : Prop
+64	theorem	gst_canonical_phase0_energy_shape_surgeryS	theorem gst_canonical_phase0_energy_shape_surgeryS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s n : Nat) (hs : 1 ≤ s) : 4^(3^(s+1)*n) = 1 + 3 * 3^(s+1) * Q (s+1) n
+78	theorem	gst_canonical_phase1_energy_shape_surgeryS	theorem gst_canonical_phase1_energy_shape_surgeryS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s n c z : Nat) (hs : 1 ≤ s) (hA : 4^(3^s) = 1 + 3^(s+1)*c) (hc : c = 1 + 3*z) : 4^(3^s) * 4^(3^(s+1)*n) = 1 + 3^(s+1) + 3 * 3^(s+1) * (z + 4^(3^s) * Q (s+1) n)
+97	theorem	gst_canonical_crossing_failure_traps_surgeryS	theorem gst_canonical_crossing_failure_traps_surgeryS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s n c z : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hA : 4^(3^s) = 1 + 3^(s+1)*c) (hc : c = 1 + 3*z) (hphase0 : ∃ q, GSTDoubleJumpS (3*3^(s+1)) (4^(3^(s+1)*n)) q) (hphase1 : ∀ q, ¬ GSTDoubleJumpS (3*3^(s+1)) (4^(3^s) * 4^(3^(s+1)*n)) q) : GSTCanonicalTwoBoundaryTrapS (4^(3^s)) z (Q (s+1) n)
+178	axiom	for	axiom for the GST wave. -/ def GSTCanonicalPhysicalTrapS (Q : Nat → Nat → Nat) (s n c z : Nat) : Prop
+203	theorem	gst_canonical_trap_is_physical_surgeryS	theorem gst_canonical_trap_is_physical_surgeryS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s n c z : Nat) (hs : 1 ≤ s) (hA : 4^(3^s) = 1 + 3^(s+1)*c) (hc : c = 1 + 3*z) (htrap : GSTCanonicalTwoBoundaryTrapS (4^(3^s)) z (Q (s+1) n)) : GSTCanonicalPhysicalTrapS Q s n c z
+268	def	GSTCanonicalPrefixOnePhysicalTrapImpossibleS	def GSTCanonicalPrefixOnePhysicalTrapImpossibleS : Prop
+279	theorem	gst_canonical_prefix_one_physical_crossing_of_no_trap_surgeryS	theorem gst_canonical_prefix_one_physical_crossing_of_no_trap_surgeryS (hnotrap : GSTCanonicalPrefixOnePhysicalTrapImpossibleS) (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (s n c z : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hA : 4^(3^s) = 1 + 3^(s+1)*c) (hc : c = 1 + 3*z) : GSTCanonicalPhysicalCrossingS (3^(s+1)) (Q (s+1) n) (z + 4^(3^s) * Q (s+1) n) (4^(3^(s+1)*n)) (4^(3^s) * 4^(3^(s+1)*n))
+310	theorem	gst_canonical_prefix_one_physical_trap_impossible_surgeryS	theorem gst_canonical_prefix_one_physical_trap_impossible_surgeryS : GSTCanonicalPrefixOnePhysicalTrapImpossibleS
+FLAGS
+27	OPTION set_option maxRecDepth 1000000
+28	OPTION set_option maxHeartbeats 10000000

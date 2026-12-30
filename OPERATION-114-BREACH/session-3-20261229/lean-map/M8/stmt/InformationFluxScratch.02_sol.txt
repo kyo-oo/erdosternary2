@@ -1,0 +1,8 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationFluxScratch.lean LINES 131
+IMPORTS InformationCarryWordBridgeScratch, InformationStateScratch
+25	theorem	gst_shared_information_horizontal_coordinateS	theorem gst_shared_information_horizontal_coordinateS (N D c z T q i : Nat) (hi : i ≤ N) (hD : 3 ≤ D) (hA : 4^N = 1 + D*c) (hc : c = 1 + 3*z) : let r
+58	theorem	gst_shared_information_left_endpointS	theorem gst_shared_information_left_endpointS (N D c z T q : Nat) (hD : 9 ≤ D) (hA : 4^N = 1 + D*c) (hc : c = 1 + 3*z) : gstStripCarryS (1 + 3*D*(T % 3^q)) (3*D*3^q) 0 = gstCarryS T q
+99	theorem	gst_shared_information_right_endpointS	theorem gst_shared_information_right_endpointS (N D c z T q : Nat) (hD : 3 ≤ D) (hA : 4^N = 1 + D*c) (hc : c = 1 + 3*z) : gstStripCarryS (1 + 3*D*(T % 3^q)) (3*D*3^q) N = gstAffineMulCarryS 4 1 (z + 4^N*T) q
+FLAGS
+20	OPTION set_option maxRecDepth 1000000
+21	OPTION set_option maxHeartbeats 10000000

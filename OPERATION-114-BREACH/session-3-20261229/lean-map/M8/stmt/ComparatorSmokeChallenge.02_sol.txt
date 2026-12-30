@@ -1,0 +1,4 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/ComparatorSmokeChallenge.lean LINES 19
+IMPORTS Mathlib
+18	theorem	comparator_smoke	theorem comparator_smoke : (1 : Nat) = 1
+FLAGS

@@ -1,0 +1,10 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/PurePowerTailReductionScratch.lean LINES 132
+IMPORTS PurePowerBadAxisScratch, InformationRegenerationScratch, BadLanguageMagnitudeScratch
+37	def	GSTHighBadTraceS	def GSTHighBadTraceS (R cut : Nat) : Prop
+42	theorem	gst_child_bad_iff_energy_high_badS	theorem gst_child_bad_iff_energy_high_badS (s T : Nat) (hs : 1 ≤ s) : GSTSeededBadTraceS 0 T ↔ GSTHighBadTraceS (1 + 3^(s+2) * T) (s+2)
+61	theorem	gst_parent_bad_iff_energy_high_badS	theorem gst_parent_bad_iff_energy_high_badS (s X : Nat) (hs : 1 ≤ s) : GSTSeededBadTraceS 1 X ↔ GSTHighBadTraceS ((1 + 3^(s+1)) + 3^(s+2) * X) (s+2)
+82	theorem	gst_information_descent_iff_high_tail_transferS	theorem gst_information_descent_iff_high_tail_transferS (s T X : Nat) (hs : 1 ≤ s) : (GSTSeededBadTraceS 1 X → GSTSeededBadTraceS 0 T) ↔ (GSTHighBadTraceS ((1 + 3^(s+1)) + 3^(s+2) * X) (s+2) → GSTHighBadTraceS (1 + 3^(s+2) * T) (s+2)) := by constructor · intro h hparent have hp : GSTSeededBadTraceS 1 X
+104	theorem	gst_pure_power_strip_input_residueS	theorem gst_pure_power_strip_input_residueS (D T E K q : Nat) (hD : 1 ≤ D) (hE : E = 1 + 3*D*T) (hPow : E = 4^K) : 4^K % (3*D*3^q) = 1 + 3*D*(T % 3^q)
+FLAGS
+27	OPTION set_option maxRecDepth 1000000
+28	OPTION set_option maxHeartbeats 10000000

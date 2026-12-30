@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/CanonicalOriginModulusScratch.lean LINES 128
+IMPORTS CanonicalPrefixScratch
+29	theorem	gst_canonical_origin_zeroS	theorem gst_canonical_origin_zeroS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t : Nat) (ht : 1 ≤ t) : Q t 0 = 0
+40	theorem	gst_canonical_origin_addS	theorem gst_canonical_origin_addS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t a b : Nat) (ht : 1 ≤ t) : Q t (a+b) = Q t a + 4^(3^t*a) * Q t b
+71	theorem	gst_canonical_origin_multiple_dvdS	theorem gst_canonical_origin_multiple_dvdS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t m q : Nat) (ht : 1 ≤ t) : Q t m ∣ Q t (q*m)
+91	theorem	gst_canonical_origin_modulusS	theorem gst_canonical_origin_modulusS (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (t b m : Nat) (ht : 1 ≤ t) : Q t b % Q t m = Q t (b % m) % Q t m
+111	theorem	gst_canonical_Q_one_two_eq_455S	theorem gst_canonical_Q_one_two_eq_455S (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) : Q 1 2 = 455
+121	theorem	gst_canonical_origin_parity_mod455S	theorem gst_canonical_origin_parity_mod455S (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) (b : Nat) : Q 1 b % 455 = Q 1 (b % 2) % 455
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

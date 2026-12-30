@@ -1,0 +1,15 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/HandwrittenUniversalParadoxPotentialScratch.lean LINES 191
+IMPORTS InformationBadTraceScratch
+40	def	gstHandwrittenUChargeS	def gstHandwrittenUChargeS (C : Nat) : Nat
+44	theorem	gst_handwritten_u_charge_tableS	theorem gst_handwritten_u_charge_tableS : gstHandwrittenUChargeS 0 = 5 ∧ gstHandwrittenUChargeS 1 = 15 ∧ gstHandwrittenUChargeS 2 = 15 ∧ gstHandwrittenUChargeS 3 = 21
+60	theorem	gst_bad_pair_iff_u_potential_nondecreaseS	theorem gst_bad_pair_iff_u_potential_nondecreaseS (C d : Nat) (hC : C < 4) (hd : d < 3) : GSTBadPairS C d ↔ 24*d + gstHandwrittenUChargeS C ≤ 3 * gstHandwrittenUChargeS (gstStepCarryS C d)
+73	def	gstHandwrittenUJumpS	def gstHandwrittenUJumpS (C d : Nat) : Int
+78	theorem	gst_handwritten_u_jump_tableS	theorem gst_handwritten_u_jump_tableS : gstHandwrittenUJumpS 0 0 = 10 ∧ gstHandwrittenUJumpS 0 1 = 16 ∧ gstHandwrittenUJumpS 0 2 = -8 ∧ gstHandwrittenUJumpS 1 0 = 0 ∧ gstHandwrittenUJumpS 1 1 = 6 ∧ gstHandwrittenUJumpS 1 2 = 0 ∧ gstHandwrittenUJumpS 2 0 = 0 ∧ gstHandwrittenUJumpS 2 1 = 6 ∧ gstHandwrittenUJumpS 2 2 = 0 ∧ gstHandwrittenUJumpS 3 0 = 24 ∧ gstHandwrittenUJumpS 3 1 = 0 ∧ gstHandwrittenUJumpS 3 2 = -6
+94	theorem	gst_handwritten_u_jump_negative_iff_happyS	theorem gst_handwritten_u_jump_negative_iff_happyS (C d : Nat) (hC : C < 4) (hd : d < 3) : gstHandwrittenUJumpS C d < 0 ↔ d = 2 ∧ (C = 0 ∨ C = 3)
+106	theorem	gst_prefix_residue_succ_exactS	theorem gst_prefix_residue_succ_exactS (X K : Nat) : X % 3^(K+1) = X % 3^K + 3^K * gstDigitS X K
+117	theorem	gst_bad_prefix_u_potential_boundS	theorem gst_bad_prefix_u_potential_boundS (D X K : Nat) (hD : D < 4) (hbad : ∀ j, j < K → GSTBadPairS (gstAffineMulCarryS 4 D X j) (gstDigitS X j)) : 24*(X % 3^K) + gstHandwrittenUChargeS D ≤ 3^K * gstHandwrittenUChargeS (gstAffineMulCarryS 4 D X K)
+165	theorem	gst_complete_bad_u_potential_terminal_boundS	theorem gst_complete_bad_u_potential_terminal_boundS (D X K : Nat) (hD : D < 4) (hbad : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 D X j) (gstDigitS X j)) (hempty : D + 4*X < 3^K) : 24*X + gstHandwrittenUChargeS D ≤ 5*3^K
+184	theorem	gst_seed_one_complete_bad_u_boundS	theorem gst_seed_one_complete_bad_u_boundS (X K : Nat) (hbad : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 1 X j) (gstDigitS X j)) (hempty : 1 + 4*X < 3^K) : 24*X + 15 ≤ 5*3^K
+FLAGS
+17	OPTION set_option maxRecDepth 1000000
+18	OPTION set_option maxHeartbeats 10000000

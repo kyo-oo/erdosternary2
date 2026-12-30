@@ -1,0 +1,6 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationCarryWordBridgeScratch.lean LINES 119
+IMPORTS InformationDescentScratch, CarryWordScratch
+31	theorem	gst_shared_information_is_carry_wordS	theorem gst_shared_information_is_carry_wordS (N D c z T q : Nat) (hD : 3 ≤ D) (hA : 4^N = 1 + D*c) (hc : c = 1 + 3*z) : gstStripQuotientS (1 + 3*D*(T % 3^q)) (3*D*3^q) (N+1) = gstAffineMulCarryS 4 1 (z + 4^N*T) q + 4 * gstAffineMulCarryS (4^N) z T q
+FLAGS
+26	OPTION set_option maxRecDepth 1000000
+27	OPTION set_option maxHeartbeats 10000000

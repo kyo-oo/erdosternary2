@@ -1,0 +1,8 @@
+FILE ker07-snapshot/branches/02_sol_ancient__run264-atomic-final/InformationQuotientScratch.lean LINES 73
+IMPORTS InformationDescentScratch
+27	theorem	gst_shared_information_childCarry_is_quotientS	theorem gst_shared_information_childCarry_is_quotientS (A z T q : Nat) (hA : 0 < A) (hz1 : 1 + 4*z < A) : gstCarryS T q = (gstAffineMulCarryS 4 1 (z + A*T) q + 4 * gstAffineMulCarryS A z T q) / A := by have hEq
+49	theorem	gst_shared_information_affineCarry_is_remainderS	theorem gst_shared_information_affineCarry_is_remainderS (A z T q : Nat) (hA : 0 < A) (hz1 : 1 + 4*z < A) : gstAffineMulCarryS A (1 + 4*z) (4*T) q = (gstAffineMulCarryS 4 1 (z + A*T) q + 4 * gstAffineMulCarryS A z T q) % A := by have hEq
+68	theorem	gst_prefix_one_perfect_power_energy_factorS	theorem gst_prefix_one_perfect_power_energy_factorS (s n : Nat) : 4^(3^s) * 4^(3^(s+1) * n) = 4^(3^s * (1 + 3*n))
+FLAGS
+22	OPTION set_option maxRecDepth 1000000
+23	OPTION set_option maxHeartbeats 10000000

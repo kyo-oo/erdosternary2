@@ -1,0 +1,9 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/OmegaUPotentialBridgeScratch.lean LINES 83
+IMPORTS ErdosTernary2, HandwrittenUniversalParadoxPotentialScratch
+37	def	gstPrefixOneUPotentialTailS	def gstPrefixOneUPotentialTailS (s n : Nat) : Nat
+43	theorem	gst_prefix_one_omega_bad_to_u_seeded_badS	theorem gst_prefix_one_omega_bad_to_u_seeded_badS (s n : Nat) (hs : 1 ≤ s) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 1 (gstPrefixOneUPotentialTailS s n) j) (gstDigitS (gstPrefixOneUPotentialTailS s n) j)
+61	theorem	gst_prefix_one_omega_bad_u_potential_boundS	theorem gst_prefix_one_omega_bad_u_potential_boundS (s n K : Nat) (hs : 1 ≤ s) (hBad : GSTOmegaInfiniteBadTrace s 1 n) : 24 * (gstPrefixOneUPotentialTailS s n % 3^K) + 15 ≤ 3^K * gstHandwrittenUChargeS (gstAffineMulCarryS 4 1 (gstPrefixOneUPotentialTailS s n) K)
+75	theorem	gst_prefix_one_omega_bad_u_terminal_boundS	theorem gst_prefix_one_omega_bad_u_terminal_boundS (s n K : Nat) (hs : 1 ≤ s) (hBad : GSTOmegaInfiniteBadTrace s 1 n) (hempty : 1 + 4 * gstPrefixOneUPotentialTailS s n < 3^K) : 24 * gstPrefixOneUPotentialTailS s n + 15 ≤ 5 * 3^K
+FLAGS
+18	OPTION set_option maxRecDepth 1000000
+19	OPTION set_option maxHeartbeats 10000000

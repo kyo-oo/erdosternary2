@@ -1,0 +1,11 @@
+FILE ker07-snapshot/branches/07_sol_former__right-chord-firepower-base/PhysicalSixBridgeGateScratch.lean LINES 95
+IMPORTS CanonicalOriginCutIntersectionScratch, HandwrittenKernelV2Scratch
+32	def	gstPhysicalMicroPairS	def gstPhysicalMicroPairS (R p : Nat) : Nat × Nat
+38	theorem	gst_carryS_lt_four_allS	theorem gst_carryS_lt_four_allS (R p : Nat) : gstCarryS R p < 4
+45	theorem	gst_digitS_lt_three_allS	theorem gst_digitS_lt_three_allS (R p : Nat) : gstDigitS R p < 3
+56	theorem	gst_micro_pair_happy_iffS	theorem gst_micro_pair_happy_iffS (C d : Nat) (hC : C < 4) (hd : d < 3) : (d = 2 ∧ (C = 0 ∨ C = 3)) ↔ ((gstFirstMicroMassS C d = 4 ∧ gstSecondMicroMassS C d = 2) ∨ (gstFirstMicroMassS C d = 5 ∧ gstSecondMicroMassS C d = 5)) := by have hCc : C = 0 ∨ C = 1 ∨ C = 2 ∨ C = 3
+70	theorem	gst_physical_micro_pair_happy_iffS	theorem gst_physical_micro_pair_happy_iffS (R p : Nat) : (gstDigitS R p = 2 ∧ (gstCarryS R p = 0 ∨ gstCarryS R p = 3)) ↔ (gstPhysicalMicroPairS R p = (4,2) ∨ gstPhysicalMicroPairS R p = (5,5)) := by have hC
+84	theorem	gst_physical_bad_forbids_happy_micro_pairsS	theorem gst_physical_bad_forbids_happy_micro_pairsS (R p : Nat) (hbad : GSTBadPairS (gstCarryS R p) (gstDigitS R p)) : gstPhysicalMicroPairS R p ≠ (4,2) ∧ gstPhysicalMicroPairS R p ≠ (5,5)
+FLAGS
+20	OPTION set_option maxRecDepth 1000000
+21	OPTION set_option maxHeartbeats 10000000
