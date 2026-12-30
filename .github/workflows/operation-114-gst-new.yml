@@ -25,9 +25,20 @@ jobs:
           mkdir -p /tmp/gst-new build/gst-new build/all
           echo "== root modules =="
           : > /tmp/gst-new/root-summary.txt
+          : > /tmp/gst-new/needed.txt
+          for f in $D/*.lean; do [ -f "$f" ] && grep -h '^import ' "$f" | awk '{print $2}' >> /tmp/gst-new/needed.txt'; done
+          sort -u /tmp/gst-new/needed.txt -o /tmp/gst-new/needed.txt
+          for i in 1 2 3 4 5 6 7 8; do
+            before=$(wc -l < /tmp/gst-new/needed.txt)
+            for m in $(cat /tmp/gst-new/needed.txt); do [ -f "$m.lean" ] && grep -h '^import ' "$m.lean" | awk '{print $2}' >> /tmp/gst-new/needed.txt'; done
+            sort -u /tmp/gst-new/needed.txt -o /tmp/gst-new/needed.txt
+            [ "$(wc -l < /tmp/gst-new/needed.txt)" = "$before" ] && break
+          done
+          echo "root modules needed: $(wc -l < /tmp/gst-new/needed.txt)"
           for pass in 1 2 3 4 5 6; do
             added=0
-            for f in *.lean; do
+            for f in $(sed 's/$/.lean/' /tmp/gst-new/needed.txt); do
+              [ -f "$f" ] || continue
               case "$f" in Main.lean|ErdosTernary2.lean) continue;; esac
               m="${f%.lean}"; grep -q " $f$" /tmp/gst-new/root-summary.txt && continue
               if lake env bash -c "LEAN_PATH=\"$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/all/$m.olean $f" > "/tmp/gst-new/root-$m.log" 2>&1; then echo "PASS $f" >> /tmp/gst-new/root-summary.txt; added=$((added+1))
