@@ -6,8 +6,9 @@
 --   S2MirrorLaw (raw CREATE/DESTROY classifications, the mirror), S4OdometerCutLaw (exponent-trit
 --   odometer = Navigation cut law), GSTBladeWave (wave_mod, digit3_mod_pow, digit3_congr),
 --   ErdosTernary2.lean (four_mul_digit_equation L4248, the mass laws L13020/L13031/L13042, the
---   carry/digit bounds L14671/L14678).  Tactics: rw, exact, refine, omega, by_cases, decide on closed
---   numerals, rfl.  No sorry / admit / axiom / native_decide / set_option.  No Mathlib tactic.
+--   carry/digit bounds L14671/L14678).  Tactics: rw, exact, refine, unfold (of the repository's own
+--   definitions only), cases, intro, omega, `by decide` on closed numerals, rfl.  No `show`, no simp.
+--   No sorry / admit / axiom / native_decide / set_option.  No Mathlib tactic.
 import ErdosTernary2
 import GSTBladeWave
 import S1NavigationParadox
@@ -172,14 +173,13 @@ theorem pbMirrorCell_conserves_energy (w : GSTOmegaState) :
 original event. -/
 theorem pbMirrorCell_mirror_carry (w : GSTOmegaState) :
     (pbMirrorCell (pbMirrorCell w)).parentCarry = w.parentCarry % 3 := by
-  show (3 - ((3 - w.parentCarry % 3) % 3) % 3) % 3 = w.parentCarry % 3
+  rw [pbMirrorCell_parentCarry, pbMirrorCell_parentCarry]
   omega
 
 theorem pbMirrorCell_mirror_digit (w : GSTOmegaState) :
     (pbMirrorCell (pbMirrorCell w)).parentDigit = w.parentDigit % 3 := by
-  show gstOutputDigit ((3 - w.parentCarry % 3) % 3) ((w.parentCarry + 4 * w.parentDigit) % 3)
-      = w.parentDigit % 3
-  unfold gstOutputDigit
+  rw [pbMirrorCell_parentDigit, pb_output_digit_eq, pbMirrorCell_parentCarry,
+    pbMirrorCell_parentDigit, pb_output_digit_eq]
   omega
 
 theorem pbMirrorCell_returns_event (w : GSTOmegaState) (hd : w.parentDigit < 3) :
@@ -417,8 +417,7 @@ theorem pb_orbit_signed_sheets (s a k : Nat)
   · omega
   · rw [pb_orbit_destroy_iff _ _ _ _ (by omega)]
     omega
-  · intro t ht
-    intro hs
+  · intro t ht hs
     rw [pb_orbit_survive_iff s a k t ht] at hs
     omega
 
