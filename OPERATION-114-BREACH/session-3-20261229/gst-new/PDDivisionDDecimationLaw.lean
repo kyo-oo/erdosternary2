@@ -554,7 +554,8 @@ theorem op114_pd_surv_mem (s : Nat) : ∀ x, x ∈ op114_pd_surv s ↔ x < 3 ^ (
         (by rw [op114_pd_classes_0, hd, Nat.mod_eq_of_lt hx]; exact h')⟩
     · rintro ⟨hx, hfree⟩
       have hmem : x % 3 ^ (0 + 1) ∈ op114_pd_classes 0 := (op114_pd_class_mem 0 x).1 hfree
-      rw [op114_pd_classes_0, hd, Nat.mod_eq_of_lt hx] at hmem
+      -- `hx : x < 3 ^ (0 + 1)` rewrites the residue `x % 3 ^ (0 + 1)` itself (syntactic match)
+      rw [op114_pd_classes_0, Nat.mod_eq_of_lt hx] at hmem
       exact hmem
   | succ s ih =>
     have hpow : 3 ^ (s + 2) = 3 ^ (s + 1) * 3 := by rw [← Nat.pow_succ]
@@ -637,7 +638,9 @@ theorem op114_pd_rows_mod27 (s b : Nat) (hs : 2 ≤ s) :
     op114_pd_free_stabilises 2 s b hs
   have h2 : op114_pd_free 2 b ↔ b % 3 ^ (2 + 1) ∈ [0, 4, 7, 9, 12, 16, 21, 22] := by
     rw [op114_pd_class_mem 2 b, op114_pd_classes_2]
-  rw [h1, h2]
+  -- `3 ^ (2 + 1) = 27` by kernel evaluation: the class residue is rewritten into the `b % 27` form
+  have h27 : 3 ^ (2 + 1) = 27 := by decide
+  rw [h1, h2, h27]
 
 /-- A ghost ray has every row `≥ 2` of its Navigation state equal to 1, at every level: `GhostRay u`
 says digit `k - 1` of `c (k-1) * u` is 1 for `k ≥ 3` (GSTGhostRayExclusion.lean L46), the rows of the
@@ -835,7 +838,9 @@ theorem op114_pd_tower_wall_mod27 (K s core : Nat) (hK : K = 3 ^ s * core) (hs :
 theorem op114_pd_head9_eq_navigation (s u : Nat) (hs : 1 ≤ s) :
     GSTHypothesisKill.head9 u = gstNavigationConstant s u % 9 := by
   unfold GSTHypothesisKill.head9
-  rw [op114_pd_rows_stabilise 1 s u hs, op114_pd_cut_diagonal 1 u]
+  -- `9 = 3 ^ (1 + 1)` by kernel evaluation: the goal takes the `3 ^ (v + 1)` form of the two laws
+  have h9 : 9 = 3 ^ (1 + 1) := by decide
+  rw [h9, op114_pd_rows_stabilise 1 s u hs, op114_pd_cut_diagonal 1 u]
 
 /-- **THE WALL UNDER A GHOST RAY.**  If `u` is a ghost ray (hypothesis), `3 ∤ u`, and the Navigation
 state of `u` at level `s ≥ 2` is free up to row `s`, then `u` lies in one of TWO classes mod 3^1000:
@@ -846,11 +851,13 @@ theorem op114_pd_ghost_pin_two (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GSTGhostRay.
   have h9 : GSTHypothesisKill.head9 u = gstNavigationConstant s u % 9 :=
     op114_pd_head9_eq_navigation s u (by omega)
   have h9lt : GSTHypothesisKill.head9 u < 9 := by rw [h9]; exact Nat.mod_lt _ (by decide)
+  -- `3 ^ (1 + 1) = 9` by kernel evaluation: the rows of the state below are taken mod `9` syntactically
+  have hp9 : 3 ^ (1 + 1) = 9 := by decide
   -- row 0 of the state is `u % 3` (head9_mod3, L547)
   have d0 : gstDigitS (gstNavigationConstant s u) 0 = u % 3 := by
     rw [op114_pd_digit_mod (gstNavigationConstant s u) 1 0 (by omega)]
     unfold gstDigitS
-    rw [Nat.pow_zero, Nat.div_one, ← h9]
+    rw [Nat.pow_zero, Nat.div_one, hp9, ← h9]
     exact GSTHypothesisKill.head9_mod3 u
   have hu3 : u % 3 = 1 := by
     have h0 : u % 3 ≠ 0 := fun h0 => hfree ((Nat.dvd_iff_mod_eq_zero : (3 : Nat) ∣ u ↔ u % 3 = 0).2 h0)
@@ -864,7 +871,7 @@ theorem op114_pd_ghost_pin_two (u : Nat) (hfree : ¬ 3 ∣ u) (hg : GSTGhostRay.
     have h1 := hrows 1 (by omega)
     rw [h] at h1
     unfold gstDigitS at h1
-    rw [← h9] at h1
+    rw [hp9, ← h9] at h1
     exact h1
   have hmem : GSTHypothesisKill.head9 u = 1 ∨ GSTHypothesisKill.head9 u = 4 := by
     have hhm := GSTHypothesisKill.head9_mod3 u

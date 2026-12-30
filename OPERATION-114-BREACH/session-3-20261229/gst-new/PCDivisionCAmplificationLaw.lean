@@ -373,8 +373,10 @@ theorem op114_pc_quiet_rows_zeroS (R : Nat) : op114_pc_quiet_rowsS R 0 := by
   by_cases h0 : p = 0
   · subst h0; rw [op114_pc_row_zeroS]; decide
   · unfold gstDigitS
+    -- RC repair: on the kernel lane (Mathlib loaded) `rw` does not match `4 ^ 0` against the literal `1`
+    -- by defeq; the rewrite chain is made purely syntactic: `4 ^ 0` -> `1` -> `1 / 3 ^ p` -> `0` -> `0 % 3`.
     have hlt : (1:Nat) < 3^p := Nat.one_lt_pow (by omega) (by decide)
-    rw [Nat.div_eq_of_lt hlt]
+    rw [Nat.pow_zero, Nat.div_eq_of_lt hlt, Nat.zero_mod]
     decide
 
 /-! ## 8. The amplification of one counterexample -/
@@ -758,8 +760,9 @@ theorem op114_pc_amplification_countS (a s : Nat) (ha : op114_pc_survivingS s a)
 
 theorem op114_pc_rows_zero_aboveS (p : Nat) (hp : 1 ≤ p) : gstDigitS (4^0) p = 0 := by
   unfold gstDigitS
+  -- RC repair: syntactic rewrite chain (see op114_pc_quiet_rows_zeroS); the final goal is `0 = 0`.
   have hlt : (1:Nat) < 3^p := Nat.one_lt_pow (by omega) (by decide)
-  rw [Nat.div_eq_of_lt hlt]
+  rw [Nat.pow_zero, Nat.div_eq_of_lt hlt, Nat.zero_mod]
 
 /-- **SHARPNESS: the shared prefix is maximal.**  For every anchor `a` and level `s`, the
 member `a + 3^s * b` with the dead trit `b = (5 - digit_{s+1}(4^a)) % 3 < 3` carries a digit
