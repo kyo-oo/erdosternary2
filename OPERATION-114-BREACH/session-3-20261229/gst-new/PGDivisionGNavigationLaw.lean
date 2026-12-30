@@ -4,7 +4,9 @@
 -- kernel-checked modules S1NavigationParadox (Paradox Past of a Navigation state), S2MirrorLaw (the
 -- cardinal mirror x CREATE / DESTROY) and PBDivisionBTransformationLaw (the signed mirror of a Navigation
 -- state and its odometer lift).  Tactics: rw, exact, refine, show, cases, generalize, by_cases, omega,
--- ac_rfl, `by decide` on closed event statements, rfl.  No sorry / admit / axiom / native_decide /
+-- ac_rfl, `by decide` on closed event statements and on closed numeral equalities (powers of numerals
+-- are never left to `rw` pattern reduction: the kernel lane imports Mathlib, where `3 ^ 1` is not a
+-- syntactic match for `3`), rfl.  No sorry / admit / axiom / native_decide /
 -- set_option.  No Mathlib tactic.  Exact-integer verification: operation-114/wave-13/PG/verify.py.
 import ErdosTernary2
 import S1NavigationParadox
@@ -86,7 +88,11 @@ theorem pg_absorb_lift (A B' k K r' q : Nat) (hK : k ≤ K) :
 is the unit constant of cut 1). -/
 theorem pg_navigation_unit_zero : gstNavigationConstant 0 1 = 1 := by
   show 4^(3^0 * 1) / 3^(0+1) = 1
-  rw [Nat.pow_zero, Nat.mul_one, Nat.zero_add, Nat.pow_one]
+  -- The two closed powers are evaluated by the kernel (`decide`), never by `rw` pattern reduction: on the
+  -- kernel lane (Mathlib imported) `3 ^ (0+1)` is not identified with the numeral `3` at `rw` transparency.
+  have h1 : 4^(3^0 * 1) = 4 := by decide
+  have h2 : 3^(0+1) = 3 := by decide
+  rw [h1, h2] <;> omega
 
 /-- **DECOMPOSITION AT CUT 0.**  `4^b = 1 + 3·Nav(0, b)` for every `b`: the cut-0 instance of
 `gst_navigation_decomposition` (L5220), which the monolith states for `1 ≤ s` only. -/
@@ -122,7 +128,9 @@ theorem pg_navigation_recurrence_all_cuts (s m : Nat) :
       omega
     show 4^(3^0 * (1 + 3*m)) / 3^1
       = gstNavigationConstant 0 1 + 3 * 4^(3^0) * gstNavigationConstant (0+1) m
-    rw [hcomb, Nat.add_mul_div_left _ _ (by decide : 0 < 3)]
+    -- `3 ^ 1` is turned into the numeral `3` by a kernel-evaluated equality BEFORE the division lemma is
+    -- applied, so that no `rw` pattern has to reduce a power to a numeral (which fails on the kernel lane).
+    rw [show 3^1 = 3 from by decide, hcomb, Nat.add_mul_div_left _ _ (by decide : 0 < 3)]
     omega
 
 /-! ## 2. The Paradox Past of the lifted state, in terms of the Past at the next level (recurrence x S1) -/
