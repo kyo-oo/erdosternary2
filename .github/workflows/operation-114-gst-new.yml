@@ -17,12 +17,28 @@ jobs:
         with:
           build-args: "GSTTactic GSTLocalClosure"
         continue-on-error: true
-      - name: Compile the new GST law files
+      - name: Turn every compiling root file into an importable module, then compile the new GST law files
         continue-on-error: true
         run: |
           export PATH="$HOME/.elan/bin:$PATH"
           D=OPERATION-114-BREACH/session-3-20261229/gst-new
-          mkdir -p /tmp/gst-new build/gst-new
+          mkdir -p /tmp/gst-new build/gst-new build/all
+          echo "== root modules =="
+          : > /tmp/gst-new/root-summary.txt
+          for pass in 1 2 3 4 5 6; do
+            added=0
+            for f in *.lean; do
+              case "$f" in Main.lean|ErdosTernary2.lean) continue;; esac
+              m="${f%.lean}"; grep -q " $f$" /tmp/gst-new/root-summary.txt && continue
+              if lake env bash -c "LEAN_PATH=\"$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/all/$m.olean $f" > /dev/null 2>&1; then echo "PASS $f" >> /tmp/gst-new/root-summary.txt; added=$((added+1))
+              elif grep -q "unknown module" /tmp/gst-new/root-$m.txt 2>/dev/null; then echo "WAIT $f" >> /tmp/gst-new/root-summary.txt
+              else echo "FAIL $f" >> /tmp/gst-new/root-summary.txt; fi
+            done
+            sed -i '/^WAIT /d' /tmp/gst-new/root-summary.txt
+            echo "root pass $pass: $(grep -c '^PASS' /tmp/gst-new/root-summary.txt) modules"
+            [ "$added" = 0 ] && break
+          done
+          echo "== new law files =="
           : > /tmp/gst-new/summary.txt
           for pass in 1 2 3; do
             added=0
@@ -30,7 +46,7 @@ jobs:
               [ -f "$f" ] || continue
               b=$(basename "$f"); m="${b%.lean}"
               grep -q " $b$" /tmp/gst-new/summary.txt && continue
-              if lake env bash -c "LEAN_PATH=\"$PWD/build/gst-new:\$LEAN_PATH\" timeout 1500 lean -o build/gst-new/$m.olean $f" > "/tmp/gst-new/$b.log" 2>&1; then
+              if lake env bash -c "LEAN_PATH=\"$PWD/build/gst-new:$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/gst-new/$m.olean $f" > "/tmp/gst-new/$b.log" 2>&1; then
                 echo "PASS $b" >> /tmp/gst-new/summary.txt; added=$((added+1))
               elif grep -q "unknown module" "/tmp/gst-new/$b.log"; then echo "WAIT $b" >> /tmp/gst-new/summary.txt
               else echo "FAIL $b" >> /tmp/gst-new/summary.txt; fi
@@ -40,8 +56,8 @@ jobs:
           done
           for f in $D/*.lean; do [ -f "$f" ] || continue; grep -q " $(basename $f)$" /tmp/gst-new/summary.txt || echo "UNRESOLVED $(basename $f)" >> /tmp/gst-new/summary.txt; done
           echo "== summary =="; sort /tmp/gst-new/summary.txt
-          echo "== hygiene =="; grep -l "declaration uses 'sorry'" /tmp/gst-new/*.log 2>/dev/null | wc -l
-          grep -h "depends on axioms" /tmp/gst-new/*.log 2>/dev/null | sort | uniq -c | head -20
+          echo "== hygiene =="; echo "files using sorry: $(grep -l "declaration uses 'sorry'" /tmp/gst-new/*.lean.log 2>/dev/null | wc -l)"
+          grep -h "depends on axioms" /tmp/gst-new/*.lean.log 2>/dev/null | sort | uniq -c | head -20
       - uses: actions/upload-artifact@v4
         if: always()
         with:
