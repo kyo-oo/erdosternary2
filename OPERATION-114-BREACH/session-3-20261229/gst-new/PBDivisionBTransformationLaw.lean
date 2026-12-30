@@ -6,7 +6,7 @@
 --   S2MirrorLaw (raw CREATE/DESTROY classifications, the mirror), S4OdometerCutLaw (exponent-trit
 --   odometer = Navigation cut law), GSTBladeWave (wave_mod, digit3_mod_pow, digit3_congr),
 --   ErdosTernary2.lean (four_mul_digit_equation L4248, the mass laws L13020/L13031/L13042, the
---   carry/digit bounds L14671/L14678).  Tactics: rw, exact, omega, by_cases, obtain, decide on closed
+--   carry/digit bounds L14671/L14678).  Tactics: rw, exact, refine, omega, by_cases, decide on closed
 --   numerals, rfl.  No sorry / admit / axiom / native_decide / set_option.  No Mathlib tactic.
 import ErdosTernary2
 import GSTBladeWave
@@ -71,7 +71,7 @@ theorem pb_output_eq_digit_four_mul (R p : Nat) (hp : 1 ≤ p) :
     gstOutputDigit (gstCarryS R p) (gstDigitS R p) = gstDigitS (4 * R) p := by
   unfold gstOutputDigit gstCarryS gstDigitS
   rw [four_mul_digit_equation R p hp]
-  have hd : R / 3^p % 3 < 3 := Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3))
+  have hd : R / 3^p % 3 < 3 := Nat.mod_lt _ (by decide : 0 < 3)
   omega
 
 theorem pb_output_lt_three (C d : Nat) : gstOutputDigit C d < 3 :=
@@ -114,22 +114,54 @@ digit is a ternary digit is the cardinal mirror (L8066) of the event of the stat
 CREATE ↔ DESTROY are exchanged, SURVIVE and the inactive class are fixed. -/
 theorem pbMirrorCell_event (w : GSTOmegaState) (hd : w.parentDigit < 3) :
     gstOmegaEventOfState (pbMirrorCell w) = (gstOmegaEventOfState w).mirror := by
-  rw [gst_omega_event_of_state_eq_if w, gst_omega_event_of_state_eq_if (pbMirrorCell w),
-    pbMirrorCell_parentDigit, pbMirrorCell_output, pb_output_digit_eq]
+  -- the signed carry turns the new output digit into the old position digit
   have hstar : gstOutputDigit ((3 - w.parentCarry % 3) % 3) ((w.parentCarry + 4 * w.parentDigit) % 3)
       = w.parentDigit := by
     unfold gstOutputDigit
     omega
-  rw [hstar]
-  by_cases hd2 : w.parentDigit = 2
-  · rw [if_pos hd2]
-    by_cases he2 : (w.parentCarry + 4 * w.parentDigit) % 3 = 2
-    · rw [if_pos he2, if_pos he2]
-    · rw [if_neg he2, if_neg he2]
-  · rw [if_neg hd2]
-    by_cases he2 : (w.parentCarry + 4 * w.parentDigit) % 3 = 2
-    · rw [if_pos he2, if_pos he2]
-    · rw [if_neg he2, if_neg he2]
+  have hdg : (pbMirrorCell w).parentDigit = (w.parentCarry + 4 * w.parentDigit) % 3 := by
+    rw [pbMirrorCell_parentDigit, pb_output_digit_eq]
+  have hout : gstOmegaParentOutputDigit (pbMirrorCell w) = w.parentDigit := by
+    rw [pbMirrorCell_output, pb_output_digit_eq, hstar]
+  have hcreate : gstOmegaEventOfState (pbMirrorCell w) = GSTOmegaEvent.create ↔
+      gstOmegaEventOfState w = GSTOmegaEvent.destroy := by
+    rw [gst_omega_event_create_iff_raw, gst_omega_event_destroy_iff_raw, hdg, hout, pb_output_digit_eq]
+    omega
+  have hdestroy : gstOmegaEventOfState (pbMirrorCell w) = GSTOmegaEvent.destroy ↔
+      gstOmegaEventOfState w = GSTOmegaEvent.create := by
+    rw [gst_omega_event_destroy_iff_raw, gst_omega_event_create_iff_raw, hdg, hout, pb_output_digit_eq]
+    omega
+  have hsurvive : gstOmegaEventOfState (pbMirrorCell w) = GSTOmegaEvent.survive ↔
+      gstOmegaEventOfState w = GSTOmegaEvent.survive := by
+    rw [gst_omega_event_survive_iff_raw, gst_omega_event_survive_iff_raw, hdg, hout,
+      pb_output_digit_eq]
+    omega
+  cases he : gstOmegaEventOfState w with
+  | create => rw [hdestroy.mpr he]; rfl
+  | destroy => rw [hcreate.mpr he]; rfl
+  | survive => rw [hsurvive.mpr he]; rfl
+  | neither =>
+    -- the inactive class: neither CREATE, nor DESTROY, nor SURVIVE on either side
+    have h1 : gstOmegaEventOfState (pbMirrorCell w) ≠ GSTOmegaEvent.create := fun hc => by
+      cases he' : gstOmegaEventOfState w with
+      | create => rw [hcreate.mp hc] at he'; exact GSTOmegaEvent.noConfusion he'
+      | destroy => rw [he'] at he; exact GSTOmegaEvent.noConfusion he
+      | survive => rw [he'] at he; exact GSTOmegaEvent.noConfusion he
+      | neither => rw [hcreate.mp hc] at he'; exact GSTOmegaEvent.noConfusion he'
+    have h2 : gstOmegaEventOfState (pbMirrorCell w) ≠ GSTOmegaEvent.destroy := fun hc => by
+      cases he' : gstOmegaEventOfState w with
+      | create => rw [he'] at he; exact GSTOmegaEvent.noConfusion he
+      | destroy => rw [hdestroy.mp hc] at he'; exact GSTOmegaEvent.noConfusion he'
+      | survive => rw [he'] at he; exact GSTOmegaEvent.noConfusion he
+      | neither => rw [hdestroy.mp hc] at he'; exact GSTOmegaEvent.noConfusion he'
+    have h3 : gstOmegaEventOfState (pbMirrorCell w) ≠ GSTOmegaEvent.survive := fun hc => by
+      rw [hsurvive.mp hc] at he
+      exact GSTOmegaEvent.noConfusion he
+    cases he2 : gstOmegaEventOfState (pbMirrorCell w) with
+    | create => exact absurd he2 h1
+    | destroy => exact absurd he2 h2
+    | survive => exact absurd he2 h3
+    | neither => rfl
 
 /-- **CONSERVATION (numerology).**  The signed mirror preserves the Paradox energy of the state. -/
 theorem pbMirrorCell_conserves_energy (w : GSTOmegaState) :
@@ -145,8 +177,7 @@ theorem pbMirrorCell_mirror_carry (w : GSTOmegaState) :
 
 theorem pbMirrorCell_mirror_digit (w : GSTOmegaState) :
     (pbMirrorCell (pbMirrorCell w)).parentDigit = w.parentDigit % 3 := by
-  show gstOutputDigit ((3 - ((3 - w.parentCarry % 3) % 3) % 3) % 3)
-      (gstOutputDigit ((3 - w.parentCarry % 3) % 3) ((w.parentCarry + 4 * w.parentDigit) % 3))
+  show gstOutputDigit ((3 - w.parentCarry % 3) % 3) ((w.parentCarry + 4 * w.parentDigit) % 3)
       = w.parentDigit % 3
   unfold gstOutputDigit
   omega
@@ -159,19 +190,26 @@ theorem pbMirrorCell_returns_event (w : GSTOmegaState) (hd : w.parentDigit < 3) 
   rw [pbMirrorCell_event _ hd', pbMirrorCell_event w hd]
   exact gst_omega_event_mirror_involutive (gstOmegaEventOfState w)
 
+/-- Two Ω states with the same nine coordinates are equal (the generated `mk.injEq`, read once). -/
+theorem pbState_eq (x y : GSTOmegaState) (h1 : x.paradoxEnergy = y.paradoxEnergy)
+    (h2 : x.descent = y.descent) (h3 : x.childCarry = y.childCarry) (h4 : x.childDigit = y.childDigit)
+    (h5 : x.affineCarry = y.affineCarry) (h6 : x.parentCarry = y.parentCarry)
+    (h7 : x.parentDigit = y.parentDigit) (h8 : x.bridgeResidue = y.bridgeResidue)
+    (h9 : x.cascadeDepth = y.cascadeDepth) : x = y := by
+  cases x
+  cases y
+  rw [GSTOmegaState.mk.injEq]
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+
 /-- **INVOLUTION.**  On a cell whose carry is a signed trit (`C < 3`) the mirror is an involution:
 it returns the original state, not only its event. -/
 theorem pbMirrorCell_involutive (w : GSTOmegaState) (hC : w.parentCarry < 3)
     (hd : w.parentDigit < 3) : pbMirrorCell (pbMirrorCell w) = w := by
-  obtain ⟨E, des, cc, cd, ac, C, d, br, cs⟩ := w
-  have h1 : (pbMirrorCell (pbMirrorCell ⟨E, des, cc, cd, ac, C, d, br, cs⟩)).parentCarry = C := by
-    rw [pbMirrorCell_mirror_carry]
-    omega
-  have h2 : (pbMirrorCell (pbMirrorCell ⟨E, des, cc, cd, ac, C, d, br, cs⟩)).parentDigit = d := by
-    rw [pbMirrorCell_mirror_digit]
-    omega
-  exact (GSTOmegaState.mk.injEq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).mpr
-    ⟨rfl, rfl, rfl, rfl, rfl, h1, h2, rfl, rfl⟩
+  have h1 : (pbMirrorCell (pbMirrorCell w)).parentCarry = w.parentCarry := by
+    rw [pbMirrorCell_mirror_carry, Nat.mod_eq_of_lt hC]
+  have h2 : (pbMirrorCell (pbMirrorCell w)).parentDigit = w.parentDigit := by
+    rw [pbMirrorCell_mirror_digit, Nat.mod_eq_of_lt hd]
+  exact pbState_eq _ _ rfl rfl rfl rfl rfl h1 h2 rfl rfl
 
 /-- **MIRROR × CELL MASS** (S2's law 3 with L13031 / L13042).  A CREATE mass (2 or 5) is carried by
 the signed mirror to a DESTROY mass (9 or 10). -/
@@ -193,7 +231,7 @@ theorem pbMirrorCell_mass_create_to_destroy (w : GSTOmegaState) (hC : w.parentCa
   rw [gst_omega_event_destroy_iff_raw, hout'] at hde
   have hC' : (pbMirrorCell w).parentCarry < 4 := by
     rw [pbMirrorCell_parentCarry]
-    exact Nat.mod_lt _ (by decide : 0 < 3)
+    omega
   have hd' : (pbMirrorCell w).parentDigit < 3 := by
     rw [pbMirrorCell_parentDigit, pb_output_digit_eq]
     exact Nat.mod_lt _ (by decide : 0 < 3)
@@ -235,7 +273,9 @@ theorem pb_lift_digit_below (s a k t i : Nat) (hi : i + 1 ≤ s + k + 1) :
     ← op114_s4_digit3_eq_gstDigitS (4^(3^s * a)) i]
   refine digit3_congr ?_
   have hdvd : 3^(i + 1) ∣ 3^(s + k + 1) := Nat.pow_dvd_pow 3 hi
-  rw [← Nat.mod_mod_of_dvd hdvd, pb_lift_residue]
+  have hL := Nat.mod_mod_of_dvd (4^(3^s * (a + 3^k * t))) hdvd
+  have hR := Nat.mod_mod_of_dvd (4^(3^s * a)) hdvd
+  rw [← hL, ← hR, pb_lift_residue]
 
 /-- **PAST CONSERVATION.**  The Paradox Past at depth `k` of the lifted Navigation state is the
 Paradox Past of the original state (S1 L43: the Past is the perfect-power residue of the prefix,
@@ -256,8 +296,10 @@ theorem pb_lift_past_power (s a k t : Nat) (hs : 1 ≤ s) (ha : a < 3^k) (ht : t
     1 + gstParadoxPast s (gstNavigationConstant s (a + 3^k * t)) (k + 1)
       = 4^(3^s * (a + 3^k * t)) % 3^(s + k + 2) := by
   have h := op114_s1_paradox_past_navigation_power_residueS s (a + 3^k * t) (k + 1) hs
-  have hpow : 3^(k + 1) = 3 * 3^k := Nat.pow_succ 3 k
+  have hpow : 3^(k + 1) = 3 * 3^k :=
+    (Nat.pow_succ 3 k).trans (Nat.mul_comm (3^k) 3)
   rw [hpow] at h
+  have hle : 3^k * t ≤ 3^k * 2 := Nat.mul_le_mul_left (3^k) (by omega)
   have hmod : (a + 3^k * t) % (3 * 3^k) = a + 3^k * t :=
     Nat.mod_eq_of_lt (by omega)
   rw [hmod] at h
@@ -275,7 +317,7 @@ theorem pb_event_residue (X p : Nat) : pbRowEvent (X % 3^(p + 1)) p = pbRowEvent
   have hc : gstCarryS (X % 3^(p + 1)) p = gstCarryS X p := by
     unfold gstCarryS
     have hdvd : 3^p ∣ 3^(p + 1) := ⟨3, by rw [Nat.pow_succ]⟩
-    rw [Nat.mod_mod_of_dvd hdvd]
+    rw [Nat.mod_mod_of_dvd _ hdvd]
   rw [hd, hc]
 
 /-- **THE PAST SEES THE EVENT.**  The event class of the cut row of the lifted power is the event
@@ -310,7 +352,7 @@ theorem pb_orbit_survive_iff (s a k t : Nat) (ht : t < 3) :
       (gstDigitS (gstNavigationConstant s a) k + t) % 3 = 2 ∧
         gstCarryS (4^(3^s * a)) (s + k + 1) % 3 = 0 := by
   rw [pbRowEvent_eq, gst_omega_event_survive_iff_raw, pbCell_parentDigit, pbCell_output,
-    pb_orbit_output s a k t ht, pb_orbit_digit s a k t ht, pbCell_parentCarry]
+    pb_orbit_output s a k t ht, pb_orbit_digit s a k t ht]
   have hd : gstDigitS (gstNavigationConstant s a) k < 3 := gst_digitS_lt_three_allS _ _
   omega
 
@@ -320,7 +362,6 @@ theorem pb_orbit_create_iff (s a k t : Nat) (ht : t < 3) :
         (gstCarryS (4^(3^s * a)) (s + k + 1) + gstDigitS (gstNavigationConstant s a) k + t) % 3 = 2 := by
   rw [pbRowEvent_eq, gst_omega_event_create_iff_raw, pbCell_parentDigit, pbCell_output,
     pb_orbit_output s a k t ht, pb_orbit_digit s a k t ht]
-  exact Iff.rfl
 
 theorem pb_orbit_destroy_iff (s a k t : Nat) (ht : t < 3) :
     pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) = GSTOmegaEvent.destroy ↔
@@ -328,7 +369,6 @@ theorem pb_orbit_destroy_iff (s a k t : Nat) (ht : t < 3) :
         (gstCarryS (4^(3^s * a)) (s + k + 1) + gstDigitS (gstNavigationConstant s a) k + t) % 3 ≠ 2 := by
   rw [pbRowEvent_eq, gst_omega_event_destroy_iff_raw, pbCell_parentDigit, pbCell_output,
     pb_orbit_output s a k t ht, pb_orbit_digit s a k t ht]
-  exact Iff.rfl
 
 /-- **THE CARRY-0 SHEET.**  If the conserved carry is `0 mod 3`, the three worlds contain exactly
 one SURVIVE and no CREATE and no DESTROY: the digit two is neither cancelled nor created. -/
@@ -340,13 +380,20 @@ theorem pb_orbit_carry_zero_sheet (s a k : Nat)
         pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) ≠ GSTOmegaEvent.create ∧
         pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) ≠ GSTOmegaEvent.destroy) := by
   have hd : gstDigitS (gstNavigationConstant s a) k < 3 := gst_digitS_lt_three_allS _ _
-  refine ⟨⟨(2 + 3 - gstDigitS (gstNavigationConstant s a) k) % 3,
-      Nat.mod_lt _ (by decide : 0 < 3), ?_⟩, ?_⟩
-  · rw [pb_orbit_survive_iff]
+  refine And.intro (Exists.intro ((2 + 3 - gstDigitS (gstNavigationConstant s a) k) % 3) ⟨?_, ?_⟩) ?_
+  · omega
+  · rw [pb_orbit_survive_iff _ _ _ _ (by omega)]
     omega
   · intro t ht
-    rw [pb_orbit_create_iff s a k t ht, pb_orbit_destroy_iff s a k t ht]
-    omega
+    have h1 : pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) ≠ GSTOmegaEvent.create := by
+      intro hcre
+      rw [pb_orbit_create_iff s a k t ht] at hcre
+      omega
+    have h2 : pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) ≠ GSTOmegaEvent.destroy := by
+      intro hde
+      rw [pb_orbit_destroy_iff s a k t ht] at hde
+      omega
+    exact ⟨h1, h2⟩
 
 /-- **THE SIGNED SHEETS.**  If the conserved carry is not `0 mod 3`, the three worlds contain one
 CREATE and one DESTROY (a mirror pair) and no SURVIVE. -/
@@ -359,44 +406,53 @@ theorem pb_orbit_signed_sheets (s a k : Nat)
     (∀ t : Nat, t < 3 →
         pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) ≠ GSTOmegaEvent.survive) := by
   have hd : gstDigitS (gstNavigationConstant s a) k < 3 := gst_digitS_lt_three_allS _ _
-  refine ⟨⟨((2 + 3 - gstCarryS (4^(3^s * a)) (s + k + 1) % 3) % 3 + 3
-      - gstDigitS (gstNavigationConstant s a) k) % 3, Nat.mod_lt _ (by decide : 0 < 3), ?_⟩,
-    ⟨(2 + 3 - gstDigitS (gstNavigationConstant s a) k) % 3, Nat.mod_lt _ (by decide : 0 < 3), ?_⟩, ?_⟩
-  · rw [pb_orbit_create_iff]
+  have hcC : gstCarryS (4^(3^s * a)) (s + k + 1) < 4 := gst_carryS_lt_four_allS _ _
+  -- the CREATE trit: the digit becomes (2 - C) mod 3, so that the energy step produces a two
+  refine And.intro (Exists.intro (((2 + 3 - gstCarryS (4^(3^s * a)) (s + k + 1) % 3) % 3 + 3
+      - gstDigitS (gstNavigationConstant s a) k) % 3) ⟨?_, ?_⟩)
+    (And.intro (Exists.intro ((2 + 3 - gstDigitS (gstNavigationConstant s a) k) % 3) ⟨?_, ?_⟩) ?_)
+  · omega
+  · rw [pb_orbit_create_iff _ _ _ _ (by omega)]
     omega
-  · rw [pb_orbit_destroy_iff]
+  · omega
+  · rw [pb_orbit_destroy_iff _ _ _ _ (by omega)]
     omega
   · intro t ht
-    rw [pb_orbit_survive_iff s a k t ht]
+    intro hs
+    rw [pb_orbit_survive_iff s a k t ht] at hs
     omega
 
 /-- **THE MIRROR IS THE LIFT BY THE CARRY TRIT.**  In a signed sheet, the mirror partner (DESTROY)
-of a CREATE world `t` is the physical world `t + C mod 3`, where `C` is the conserved carry:
-the carry that cancels the digit two in one world creates it in the mirror world. -/
-theorem pb_orbit_mirror_create_to_destroy (s a k t : Nat) (ht : t < 3)
+of a CREATE world `t` is the physical world lifted once more by the conserved carry `C`:
+`t' = (t + C) mod 3`.  The carry that cancels the digit two in one world creates it in the other. -/
+theorem pb_orbit_mirror_create_to_destroy (s a k t t' : Nat) (ht : t < 3)
+    (ht' : t' = (t + gstCarryS (4^(3^s * a)) (s + k + 1)) % 3)
     (h : pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) = GSTOmegaEvent.create) :
-    pbRowEvent (4^(3^s * (a + 3^k *
-        ((t + gstCarryS (4^(3^s * a)) (s + k + 1)) % 3))) (s + k + 1) = GSTOmegaEvent.destroy := by
+    pbRowEvent (4^(3^s * (a + 3^k * t'))) (s + k + 1) = GSTOmegaEvent.destroy := by
   have hc : gstCarryS (4^(3^s * a)) (s + k + 1) < 4 := gst_carryS_lt_four_allS _ _
   have hd : gstDigitS (gstNavigationConstant s a) k < 3 := gst_digitS_lt_three_allS _ _
-  have ht' : (t + gstCarryS (4^(3^s * a)) (s + k + 1)) % 3 < 3 :=
-    Nat.mod_lt _ (by decide : 0 < 3)
-  rw [pb_orbit_destroy_iff s a k _ ht']
+  have ht'lt : t' < 3 := by
+    rw [ht']
+    omega
+  rw [pb_orbit_destroy_iff s a k t' ht'lt]
   rw [pb_orbit_create_iff s a k t ht] at h
+  rw [ht']
   omega
 
-/-- The mirror partner (CREATE) of a DESTROY world `t` is the physical world `t + (3 - C) mod 3`. -/
-theorem pb_orbit_mirror_destroy_to_create (s a k t : Nat) (ht : t < 3)
+/-- The mirror partner (CREATE) of a DESTROY world `t` is the physical world lifted by the
+complementary trit `t' = (t + (3 - C mod 3)) mod 3`. -/
+theorem pb_orbit_mirror_destroy_to_create (s a k t t' : Nat) (ht : t < 3)
+    (ht' : t' = (t + (3 - gstCarryS (4^(3^s * a)) (s + k + 1) % 3)) % 3)
     (h : pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) = GSTOmegaEvent.destroy) :
-    pbRowEvent (4^(3^s * (a + 3^k *
-        ((t + (3 - gstCarryS (4^(3^s * a)) (s + k + 1) % 3)) % 3))) (s + k + 1) =
-      GSTOmegaEvent.create := by
+    pbRowEvent (4^(3^s * (a + 3^k * t'))) (s + k + 1) = GSTOmegaEvent.create := by
   have hc : gstCarryS (4^(3^s * a)) (s + k + 1) < 4 := gst_carryS_lt_four_allS _ _
   have hd : gstDigitS (gstNavigationConstant s a) k < 3 := gst_digitS_lt_three_allS _ _
-  have ht' : (t + (3 - gstCarryS (4^(3^s * a)) (s + k + 1) % 3)) % 3 < 3 :=
-    Nat.mod_lt _ (by decide : 0 < 3)
-  rw [pb_orbit_create_iff s a k _ ht']
+  have ht'lt : t' < 3 := by
+    rw [ht']
+    omega
+  rw [pb_orbit_create_iff s a k t' ht'lt]
   rw [pb_orbit_destroy_iff s a k t ht] at h
+  rw [ht']
   omega
 
 /-! ## 5. The master transformation and its conservation law -/
@@ -441,21 +497,21 @@ theorem pbRotate_event_of_past (s a k t : Nat) (hs : 1 ≤ s) (ha : a < 3^k) (ht
 the transformation on a CREATE world is the physical event of the world lifted once more by the
 conserved carry trit; on a DESTROY world it is the physical event of the world lifted by the
 complementary trit. -/
-theorem pbRotate_realized_create (s a k t : Nat) (ht : t < 3)
+theorem pbRotate_realized_create (s a k t t' : Nat) (ht : t < 3)
+    (ht' : t' = (t + gstCarryS (4^(3^s * a)) (s + k + 1)) % 3)
     (h : pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) = GSTOmegaEvent.create) :
     gstOmegaEventOfState (pbRotate s a k t)
-      = pbRowEvent (4^(3^s * (a + 3^k *
-          ((t + gstCarryS (4^(3^s * a)) (s + k + 1)) % 3))) (s + k + 1) := by
+      = pbRowEvent (4^(3^s * (a + 3^k * t'))) (s + k + 1) := by
   rw [pbRotate_event, h]
-  exact pb_orbit_mirror_create_to_destroy s a k t ht h
+  exact (pb_orbit_mirror_create_to_destroy s a k t t' ht ht' h).symm
 
-theorem pbRotate_realized_destroy (s a k t : Nat) (ht : t < 3)
+theorem pbRotate_realized_destroy (s a k t t' : Nat) (ht : t < 3)
+    (ht' : t' = (t + (3 - gstCarryS (4^(3^s * a)) (s + k + 1) % 3)) % 3)
     (h : pbRowEvent (4^(3^s * (a + 3^k * t))) (s + k + 1) = GSTOmegaEvent.destroy) :
     gstOmegaEventOfState (pbRotate s a k t)
-      = pbRowEvent (4^(3^s * (a + 3^k *
-          ((t + (3 - gstCarryS (4^(3^s * a)) (s + k + 1) % 3)) % 3))) (s + k + 1) := by
+      = pbRowEvent (4^(3^s * (a + 3^k * t'))) (s + k + 1) := by
   rw [pbRotate_event, h]
-  exact pb_orbit_mirror_destroy_to_create s a k t ht h
+  exact (pb_orbit_mirror_destroy_to_create s a k t t' ht ht' h).symm
 
 /-- **RETURN.**  Applying the transformation's mirror once more returns the physical event of the
 cut row: the signed world is an exact chart of the physical event. -/
@@ -477,7 +533,9 @@ theorem pb_cut_dual_rotation (s n k : Nat) :
       = (gstDigitS (gstNavigationConstant s (n % 3^k)) k + n / 3^k) % 3 := by
   have h := op114_s4_navigation_cut_law_via_odometerS s (n % 3^k) k (n / 3^k)
   rw [Nat.mod_add_div n (3^k)] at h
-  omega
+  have hx : n / 3^k % 3 + 3 * (n / 3^k / 3) = n / 3^k := Nat.mod_add_div (n / 3^k) 3
+  rw [← hx, ← Nat.add_assoc, Nat.add_mul_mod_self_left]
+  exact h
 
 /-- **INVERSE CHART.**  Lifting the lifted state by the complementary trit `(3 - t) mod 3` returns
 the cut digit of the original state. -/
@@ -488,7 +546,8 @@ theorem pb_cut_inverse_chart (s a k t : Nat) (ht : t < 3) :
   have hsplit : (a + 3^k * t) + 3^k * ((3 - t) % 3) = a + 3^k * (t + (3 - t) % 3) := by
     rw [Nat.mul_add, Nat.add_assoc]
   rw [hsplit, op114_s4_navigation_cut_law_via_odometerS s a k t] at h
-  rw [hsplit]
+  rw [hsplit, h]
+  have hd : gstDigitS (gstNavigationConstant s a) k < 3 := gst_digitS_lt_three_allS _ _
   omega
 
 /-- **FORCING TRIT.**  For every ternary digit `v` there is a trit that forces the cut digit of
@@ -503,13 +562,21 @@ theorem pb_cut_forcing_trit (s a k v : Nat) (hv : v < 3) :
   have hd : gstDigitS (gstNavigationConstant s a) k < 3 := gst_digitS_lt_three_allS _ _
   rw [Nat.mod_eq_of_lt (Nat.mod_lt _ (by decide : 0 < 3))] at h
   refine ⟨by omega, ?_⟩
-  rw [op114_s4_navigation_digit_is_power_digit]
+  rw [← op114_s4_navigation_digit_is_power_digit s
+      (a + 3^k * ((v + 3 - gstDigitS (gstNavigationConstant s a) k) % 3)) k]
   omega
 
+#print axioms pbCell_paradoxEnergy
+#print axioms pb_event_congr
+#print axioms pb_output_lt_three
+#print axioms pbMirrorCell_conserves_energy
+#print axioms pbMirrorCell_mirror_carry
+#print axioms pbMirrorCell_mirror_digit
 #print axioms pb_event_cell
 #print axioms pb_output_eq_digit_four_mul
 #print axioms pbMirrorCell_event
 #print axioms pbMirrorCell_returns_event
+#print axioms pbState_eq
 #print axioms pbMirrorCell_involutive
 #print axioms pbMirrorCell_mass_create_to_destroy
 #print axioms pb_lift_digit
@@ -538,3 +605,13 @@ theorem pb_cut_forcing_trit (s a k v : Nat) (hv : v < 3) :
 #print axioms pb_cut_dual_rotation
 #print axioms pb_cut_inverse_chart
 #print axioms pb_cut_forcing_trit
+#print axioms pbCell_parentDigit
+#print axioms pbCell_parentCarry
+#print axioms pbCell_output
+#print axioms pbRowEvent_eq
+#print axioms pbMirrorCell_parentCarry
+#print axioms pbMirrorCell_parentDigit
+#print axioms pbMirrorCell_paradoxEnergy
+#print axioms pbMirrorCell_output
+#print axioms pb_output_digit_eq
+#print axioms pbRotate_eq
