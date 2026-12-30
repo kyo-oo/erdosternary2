@@ -128,7 +128,7 @@ theorem op114_s3_navigation_constant_nine_mod243 (s : Nat) (hs : 1 ≤ s) :
   have h1 : gstNavigationConstant s 9 = 3 * gstNavigationConstant (s + 1) 3 :=
     gst_navigation_constant_mul3 s 3 hs
   have h2 : gstNavigationConstant (s + 1) 3 = 3 * gstNavigationConstant (s + 2) 1 :=
-    gst_navigation_constant_mul3 (s + 1) 3 (by omega)
+    gst_navigation_constant_mul3 (s + 1) 1 (by omega)
   have h3 : gstNavigationConstant (s + 2) 1 = c (s + 2) := gstNavigationConstant_one (s + 2) (by omega)
   have h81 : c (s + 2) % 81 = 16 := c_mod81_stable (s + 2) (by omega)
   rw [h1, h2, h3]
@@ -196,7 +196,7 @@ theorem op114_s3_nine_shift (s j : Nat) (hs : 1 ≤ s) :
     have h1 : gstNavigationConstant s 9 = 3 * gstNavigationConstant (s + 1) 3 :=
       gst_navigation_constant_mul3 s 3 hs
     have h2 : gstNavigationConstant (s + 1) 3 = 3 * gstNavigationConstant (s + 2) 1 :=
-      gst_navigation_constant_mul3 (s + 1) 3 (by omega)
+      gst_navigation_constant_mul3 (s + 1) 1 (by omega)
     have h3 : gstNavigationConstant (s + 2) 1 = c (s + 2) := gstNavigationConstant_one (s + 2) (by omega)
     rw [h1, h2, h3]
   constructor
@@ -220,7 +220,6 @@ theorem op114_s3_residue63_not_witness : ¬ GSTNavigationWitness 63 := by
       show 63 / 3 ^ (j - 4 + 4) % 3 = 0
       rw [Nat.div_eq_of_lt (lt_of_lt_of_le hlt
         (Nat.pow_le_pow_of_le (by decide) (show 4 ≤ j - 4 + 4 by omega)))]
-      exact Nat.zero_mod _
     rw [Nat.sub_add_cancel hj] at hd4
     rw [hd4] at hd
     exact absurd hd (by decide)
@@ -281,7 +280,6 @@ theorem op114_s3_block_sq_mod9 (s : Nat) (hs : 2 ≤ s) : 4 ^ (3 ^ s * 2) % 9 = 
   rw [Nat.pow_mul, Nat.pow_mod,
     gst_canonical_block_unit_mod9S gstNavigationConstant gst_navigation_constant_origin_energyS s hs,
     Nat.one_pow]
-  omega
 
 /-! ### 4. The origin-2 constant and the residue-16 law for `c s` -/
 
@@ -323,10 +321,11 @@ and `c (s+1) ≡ 7 (mod 9)` (L424).  This discharges the first side condition of
 every level `s ≥ 2` (L3061 alone only reaches `s ≥ 3`). -/
 theorem op114_s3_c_mod27 (s : Nat) (hs : 2 ≤ s) : c s % 27 = 16 := by
   have h : gstNavigationConstant s 4
-      = gstNavigationConstant s 1 + 3 * 4 ^ 3 ^ s * gstNavigationConstant (s + 1) 1 :=
+      = gstNavigationConstant s 1 + 3 * 4 ^ (3 ^ s * 1) * gstNavigationConstant (s + 1) 1 :=
     gst_canonical_prefix_recurrenceS gstNavigationConstant
-      gst_navigation_constant_origin_energyS s 1 1 1 hs
-  rw [gstNavigationConstant_one s hs, gstNavigationConstant_one (s + 1) (by omega)] at h
+      gst_navigation_constant_origin_energyS s 1 1 1 (by omega)
+  rw [Nat.mul_one] at h
+  rw [gstNavigationConstant_one s (by omega), gstNavigationConstant_one (s + 1) (by omega)] at h
   have h4 : gstNavigationConstant s 4 % 27 = 10 := gst_navigation_constant_four_mod27S s hs
   have hX : 4 ^ 3 ^ s % 9 = 1 :=
     gst_canonical_block_unit_mod9S gstNavigationConstant
@@ -362,7 +361,7 @@ theorem op114_s3_navigation_constant_eight_mod27 (s : Nat) (hs : 2 ≤ s) :
   have hrec : gstNavigationConstant s 8
       = gstNavigationConstant s 2 + 3 * 4 ^ (3 ^ s * 2) * gstNavigationConstant (s + 1) 2 :=
     gst_canonical_prefix_recurrenceS gstNavigationConstant
-      gst_navigation_constant_origin_energyS s 2 1 2 hs
+      gst_navigation_constant_origin_energyS s 2 1 2 (by omega)
   have hX : 4 ^ (3 ^ s * 2) % 9 = 1 := op114_s3_block_sq_mod9 s hs
   have hY : gstNavigationConstant (s + 1) 2 % 9 = 5 :=
     op114_s3_navigation_constant_two_mod9 (s + 1) (by omega)
@@ -378,7 +377,7 @@ theorem op114_s3_navigation_constant_thirteen_mod27 (s : Nat) (hs : 2 ≤ s) :
     gstNavigationConstant s 13 % 27 = 19 :=
   gst_canonical_mod27_13_residueS gstNavigationConstant gst_navigation_constant_origin_energyS
     s 13 hs (by decide)
-    (by rw [gstNavigationConstant_one s hs]; exact op114_s3_c_mod27 s hs)
+    (by rw [gstNavigationConstant_one s (by omega)]; exact op114_s3_c_mod27 s hs)
     (by rw [gstNavigationConstant_one (s + 1) (by omega)]; exact c_mod9 (s + 1) (by omega))
     (by rw [gstNavigationConstant_one (s + 2) (by omega)]; exact c_mod3 (s + 2) (by omega))
 
@@ -408,7 +407,6 @@ theorem op114_s3_navigation_constant_fifteen_mod27 (s : Nat) (hs : 1 ≤ s) :
       gst_canonical_block_unit_mod3S gstNavigationConstant
         gst_navigation_constant_origin_energyS (s + 1) (by omega),
       Nat.one_pow]
-    omega
   have hY : gstNavigationConstant (s + 2) 1 % 3 = 1 := by
     rw [gstNavigationConstant_one (s + 2) (by omega)]
     exact c_mod3 (s + 2) (by omega)
@@ -425,7 +423,7 @@ theorem op114_s3_navigation_constant_twenty_mod27 (s : Nat) (hs : 2 ≤ s) :
   have hrec : gstNavigationConstant s 20
       = gstNavigationConstant s 2 + 3 * 4 ^ (3 ^ s * 2) * gstNavigationConstant (s + 1) 6 :=
     gst_canonical_prefix_recurrenceS gstNavigationConstant
-      gst_navigation_constant_origin_energyS s 2 1 6 hs
+      gst_navigation_constant_origin_energyS s 2 1 6 (by omega)
   have hX : 4 ^ (3 ^ s * 2) % 9 = 1 := op114_s3_block_sq_mod9 s hs
   have hY : gstNavigationConstant (s + 1) 6 % 9 = 6 := by
     have h1 : gstNavigationConstant (s + 1) 6 = 3 * gstNavigationConstant (s + 2) 2 :=
@@ -444,9 +442,10 @@ theorem op114_s3_navigation_constant_twenty_mod27 (s : Nat) (hs : 2 ≤ s) :
 theorem op114_s3_navigation_constant_twentyfive_mod27 (s : Nat) (hs : 2 ≤ s) :
     gstNavigationConstant s 25 % 27 = 22 := by
   have hrec : gstNavigationConstant s 25
-      = gstNavigationConstant s 1 + 3 * 4 ^ 3 ^ s * gstNavigationConstant (s + 1) 8 :=
+      = gstNavigationConstant s 1 + 3 * 4 ^ (3 ^ s * 1) * gstNavigationConstant (s + 1) 8 :=
     gst_canonical_prefix_recurrenceS gstNavigationConstant
-      gst_navigation_constant_origin_energyS s 1 1 8 hs
+      gst_navigation_constant_origin_energyS s 1 1 8 (by omega)
+  rw [Nat.mul_one] at hrec
   have hX : 4 ^ 3 ^ s % 9 = 1 :=
     gst_canonical_block_unit_mod9S gstNavigationConstant
       gst_navigation_constant_origin_energyS s hs
@@ -458,7 +457,7 @@ theorem op114_s3_navigation_constant_twentyfive_mod27 (s : Nat) (hs : 2 ≤ s) :
   have hT := op114_s3_three_mul_mod27 (4 ^ 3 ^ s) (gstNavigationConstant (s + 1) 8) hX
   rw [hY] at hT
   have hc : gstNavigationConstant s 1 % 27 = 16 := by
-    rw [gstNavigationConstant_one s hs]
+    rw [gstNavigationConstant_one s (by omega)]
     exact op114_s3_c_mod27 s hs
   rw [hrec]
   omega

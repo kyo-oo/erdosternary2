@@ -4,7 +4,8 @@
 -- Ingredient line numbers are listed in operation-114/reports/S5.md and in the doc comments.
 -- Tactics used: exact, apply, intro, rw, unfold, obtain/rcases (case splits), decide (closed numerals
 -- only), omega (linear arithmetic over naturals), Classical.byContradiction (contrapositive of a
--- universal statement, as in the repository's own kill proofs).
+-- universal statement, as in the repository's own kill proofs), `conv => lhs; rw` (core form of a
+-- left-side-only rewrite; repaired by seat R5, wave 13).
 -- No sorry / admit / axiom / native_decide / set_option.
 import ErdosTernary2
 import GSTWorldtraceArithmetic
@@ -78,7 +79,9 @@ theorem op114_s5_dust_row_shift (m q : Nat) :
   have h32 : (3:Nat) ^ 2 = 9 := by decide
   have hpow : (3:Nat) ^ (q + 2) = 9 * 3 ^ q := by
     rw [Nat.pow_add, h32, Nat.mul_comm]
-  have hE : 4 ^ (1 + 3 * m) = 4 + 28 * op114_s5_wtTail m * 9 := by
+  -- `4^(1+3m) = 4 + 9 * (28 * H m)`, written in the exact shape `(x + y * z) / y` of
+  -- `Nat.add_mul_div_left` (core states it as `(x + y * z) / y`, not `(x + z * y) / y`).
+  have hE : 4 ^ (1 + 3 * m) = 4 + 9 * (28 * op114_s5_wtTail m) := by
     rw [op114_s5_dust_chart m]
     omega
   unfold gstDigitS
@@ -92,15 +95,17 @@ theorem op114_s5_dust_row_shift (m q : Nat) :
 is a multiple of 3, 9, 27). -/
 theorem op114_s5_mul28_rows_agree (H : Nat) {q : Nat} (hq : q ≤ 2) :
     gstDigitS (28 * H) q = gstDigitS H q := by
+  -- `Nat.add_mul_mod_self_left` rewrites exactly `(x + y * z) % y`; each `show` puts the
+  -- perturbation `27 * H` in that shape (`3 * (9 * H)`, `9 * (3 * H)`, `27 * H`).
   have hmod : (28 * H) % 3 ^ (q + 1) = H % 3 ^ (q + 1) := by
     rcases Nat.lt_or_ge q 2 with hq2 | hq2
     · rcases Nat.lt_or_ge q 1 with hq1 | hq1
       · rw [show q = 0 by omega, show (3:Nat) ^ (0 + 1) = 3 by decide,
-          show 28 * H = H + 9 * H * 3 by omega, Nat.add_mul_mod_self_left]
+          show 28 * H = H + 3 * (9 * H) by omega, Nat.add_mul_mod_self_left]
       · rw [show q = 1 by omega, show (3:Nat) ^ (1 + 1) = 9 by decide,
-          show 28 * H = H + 3 * H * 9 by omega, Nat.add_mul_mod_self_left]
+          show 28 * H = H + 9 * (3 * H) by omega, Nat.add_mul_mod_self_left]
     · rw [show q = 2 by omega, show (3:Nat) ^ (2 + 1) = 27 by decide,
-        show 28 * H = H + 1 * H * 27 by omega, Nat.add_mul_mod_self_left]
+        show 28 * H = H + 27 * H by omega, Nat.add_mul_mod_self_left]
   exact GSTFourPowerDirectResidue.digit3_eq_of_mod_next (28 * H) H q hmod
 
 #print axioms op114_s5_mul28_rows_agree
@@ -169,7 +174,7 @@ theorem op114_s5_wtTail_mod81 (m : Nat) :
   have hsplit : op114_s5_wtTail m = m + Nat.choose m 2 * 63 + 63 * 63 * R := by
     unfold op114_s5_wtTail
     rw [hR, hnum, Nat.mul_div_cancel_left _ (by decide)]
-  rw [hsplit, show 63 * 63 * R = 49 * R * 81 from by omega, Nat.add_mul_mod_self_left]
+  rw [hsplit, show 63 * 63 * R = 81 * (49 * R) from by omega, Nat.add_mul_mod_self_left]
 
 #print axioms op114_s5_wtTail_mod81
 
@@ -311,15 +316,14 @@ theorem op114_s5_dust_prefix_ceiling_kill (m q : Nat)
 GSTWorldtraceArithmetic.lean L810 (pair_read_fire_general, which uses `c_mod81`,
 GSTTowerFire.lean L143) composed with the mod-27 period of `4^T` (GSTTowerFire.lean L55). -/
 
-/-- `(1 + 27k)^n` is 1 modulo 27 (induction on `n`; no binomial expansion needed). -/
+/-- `(1 + 27k)^n` is 1 modulo 27 (induction on `n`; no binomial expansion needed).  Each `rw`
+closes its goal: `x ^ 0 % 27 = 1` and `(1 * (1 % 27)) % 27 = 1` hold by reduction. -/
 theorem op114_s5_one_add_mul_pow_mod (k n : Nat) : (1 + 27 * k) ^ n % 27 = 1 := by
   induction n with
   | zero =>
       rw [Nat.pow_zero]
-      omega
   | succ n ih =>
       rw [Nat.pow_succ, Nat.mul_mod, ih, Nat.add_mul_mod_self_left]
-      omega
 
 #print axioms op114_s5_one_add_mul_pow_mod
 
@@ -328,7 +332,8 @@ theorem op114_s5_one_add_mul_pow_mod (k n : Nat) : (1 + 27 * k) ^ n % 27 = 1 := 
 theorem op114_s5_four_pow_mod27_of_mod_nine_four (T : Nat) (hT : T % 9 = 4) :
     (4:Nat) ^ T % 27 = 13 := by
   have hW : T = 9 * (T / 9) + 4 := by
-    have hdm : T / 9 * 9 + T % 9 = T := Nat.div_add_mod T 9
+    -- `Nat.div_add_mod` is stated as `n * (m / n) + m % n = m` in core.
+    have hdm := Nat.div_add_mod T 9
     omega
   have h49 : (4:Nat) ^ 9 = 1 + 27 * GSTTowerFire.c 2 := by
     have h32 : (3:Nat) ^ 2 = 9 := by decide
@@ -337,11 +342,12 @@ theorem op114_s5_four_pow_mod27_of_mod_nine_four (T : Nat) (hT : T % 9 = 4) :
     rw [h32, h27] at h
     exact h
   have h4 : (4:Nat) ^ 4 = 256 := by decide
+  -- `conv => lhs; ...` is the core form of `conv_lhs => ...`: only the left side is rewritten, so
+  -- the `T` inside `T / 9` on the right is untouched.
   have hexp : (4:Nat) ^ T = 256 * (1 + 27 * GSTTowerFire.c 2) ^ (T / 9) := by
-    conv_lhs => rw [hW, Nat.pow_add, Nat.pow_mul, h49, h4]
+    conv => lhs; rw [hW, Nat.pow_add, Nat.pow_mul, h49, h4]
     exact Nat.mul_comm _ _
   rw [hexp, Nat.mul_mod, op114_s5_one_add_mul_pow_mod]
-  omega
 
 #print axioms op114_s5_four_pow_mod27_of_mod_nine_four
 
@@ -350,7 +356,6 @@ residue `4` modulo 9 for the same trunks. -/
 theorem op114_s5_four_pow_mod9_of_mod_nine_four (T : Nat) (hT : T % 9 = 4) :
     (4:Nat) ^ T % 9 = 4 := by
   rw [GSTWorldtraceArithmetic.four_pow_mod9 T, show T % 3 = 1 by omega, Nat.pow_one]
-  omega
 
 #print axioms op114_s5_four_pow_mod9_of_mod_nine_four
 

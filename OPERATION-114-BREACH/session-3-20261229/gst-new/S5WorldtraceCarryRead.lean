@@ -7,13 +7,17 @@ import S5WorldtraceTailLaw
 /-- Row `q` of `28 * H` is row `q` of `H` plus the carry `⌊28 (H % 3^q) / 3^q⌋`, modulo 3. -/
 theorem op114_s5_mul28_div_read (H p : Nat) (hp : 0 < p) :
     28 * H / p % 3 = ((H / p % 3 + 28 * (H % p) / p) % 3) % 3 := by
-  have hdm : H / p * p + H % p = H := Nat.div_add_mod H p
-  have hsplit : 28 * H = 28 * (H % p) + 28 * (H / p) * p := by
-    conv_lhs => rw [← hdm, Nat.mul_add, ← Nat.mul_assoc]
-    exact Nat.add_comm _ _
+  -- `H = p * (H / p) + H % p` (core states `Nat.div_add_mod` as `n * (m / n) + m % n = m`), hence
+  -- `28 * H = 28 * (H % p) + p * (28 * (H / p))`: the exact shape `(x + y * z) / y` that
+  -- `Nat.add_mul_div_left` rewrites (core states it as `(x + y * z) / y = x / y + z`).
+  have hdm : p * (H / p) + H % p = H := Nat.div_add_mod H p
+  have hsplit : 28 * H = 28 * (H % p) + p * (28 * (H / p)) := by
+    have h1 : 28 * H = 28 * (p * (H / p) + H % p) := by rw [hdm]
+    rw [h1, Nat.mul_add, Nat.mul_left_comm, Nat.add_comm]
   rw [hsplit, Nat.add_mul_div_left (28 * (H % p)) (28 * (H / p)) hp]
+  -- `28 * (H / p) = H / p + 27 * (H / p)`: the perturbation is a multiple of 3.
   have hz : 28 * (H / p) = H / p + 3 * (9 * (H / p)) := by omega
-  rw [hz, Nat.add_mod, Nat.add_mul_mod_self_left]
+  rw [hz]
   omega
 
 #print axioms op114_s5_mul28_div_read
