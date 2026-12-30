@@ -1,0 +1,11 @@
+(A) origins 3 and 9, s=1..6: OK
+(B) classes 3,8,13,15,18,20,25 (mod 27), s=2..6, b<300: counts {3: 55, 25: 55, 8: 55, 13: 55, 18: 55, 15: 55, 20: 55}; OK
+first level at which the class residue holds (s=1..6): {3: 1, 15: 1, 18: 1, 8: 2, 13: 2, 20: 2, 25: 2}
+63 = 0002100_3 ; cells p0..p6: [(0, 0, 'N'), (0, 0, 'N'), (1, 0, 'N'), (2, 1, 'A'), (0, 3, 'P'), (0, 1, 'A'), (0, 0, 'N')]
+witness positions of 63 below 10: []
+Nav(s,9) digit 3, digit 4 for s=1..6: [(2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)]
+s=1: gates of Nav(s,9) below 16: [9, 11, 14]; gates of Nav(s+2,1) below 14: [7, 9, 12]
+s=2: gates of Nav(s,9) below 16: [6, 10]; gates of Nav(s+2,1) below 14: [4, 8]
+s=3: gates of Nav(s,9) below 16: [6, 8, 13, 14, 15]; gates of Nav(s+2,1) below 14: [4, 6, 11, 12, 13]
+s=4: gates of Nav(s,9) below 16: [6, 15]; gates of Nav(s+2,1) below 14: [4, 13]
+V2S cell (C=1,d=2): mass 9, output 0 -> SURVIVE masses 8,11; CREATE masses 2,5; DESTROY masses 9,10
