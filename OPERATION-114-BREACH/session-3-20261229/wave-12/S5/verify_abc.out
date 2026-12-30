@@ -1,0 +1,6 @@
+(c) 4^T%27=13 & fire at row j+4, T=4..395 step 9, j=4..39: pairs 77 violations 0
+(c') kill residues (r*16)%27 for r in 4,13,22: [10, 19, 1]
+(b) 22-free dust prefixes: 1258 ceiling violations among them: 0 | ceiling violators (all contain 22): 188
+(a) violations (jump law, rows 2-4 iff, row shift): 0
+(a') m=2: digit3(H,3)= 2  digit3(E,5)= 1  H(2)= 65
+(a'') carry-read violations: 0

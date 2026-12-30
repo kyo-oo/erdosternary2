@@ -50,3 +50,10 @@
 - S1NavigationParadox.lean: the Paradox Past of a Navigation state equals the perfect-power residue of the origin prefix minus 1 (7 theorems).
 - S2MirrorLaw.lean: mirror-fixed event = cell of mass 8 or 11; the mirror exchanges CREATE and DESTROY; NULL realization (6 theorems).
 Both are compositions of monolith theorems only (lines listed in reports/S1.md and reports/S2.md).
+
+## Kernel-checked GST-only law files (GitHub, Mathlib + repository modules; 0 errors; no sorry)
+- S1NavigationParadox.lean — Paradox Past of a Navigation state = perfect-power residue of the origin prefix − 1.
+- S2MirrorLaw.lean — mirror-fixed event = cell of mass 8 or 11; mirror exchanges CREATE and DESTROY; NULL realization.
+- S4OdometerCutLaw.lean — Navigation cut digit = exponent-trit odometer digit; unconditional odometer.
+- S7OmegaObservedDigitLaw.lean — corrected window law; gate rows as LTE cuts.
+Not yet passing: S3ResidueNavigationLaw.lean (14 errors), S5WorldtraceTailLaw.lean (10 errors). Not yet compiled: S6GhostRayLockLaw.lean.
