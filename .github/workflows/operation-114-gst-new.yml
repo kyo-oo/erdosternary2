@@ -30,8 +30,8 @@ jobs:
             for f in *.lean; do
               case "$f" in Main.lean|ErdosTernary2.lean) continue;; esac
               m="${f%.lean}"; grep -q " $f$" /tmp/gst-new/root-summary.txt && continue
-              if lake env bash -c "LEAN_PATH=\"$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/all/$m.olean $f" > /dev/null 2>&1; then echo "PASS $f" >> /tmp/gst-new/root-summary.txt; added=$((added+1))
-              elif grep -q "unknown module" /tmp/gst-new/root-$m.txt 2>/dev/null; then echo "WAIT $f" >> /tmp/gst-new/root-summary.txt
+              if lake env bash -c "LEAN_PATH=\"$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/all/$m.olean $f" > "/tmp/gst-new/root-$m.log" 2>&1; then echo "PASS $f" >> /tmp/gst-new/root-summary.txt; added=$((added+1))
+              elif grep -q "unknown module" "/tmp/gst-new/root-$m.log"; then echo "WAIT $f" >> /tmp/gst-new/root-summary.txt
               else echo "FAIL $f" >> /tmp/gst-new/root-summary.txt; fi
             done
             sed -i '/^WAIT /d' /tmp/gst-new/root-summary.txt
