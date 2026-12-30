@@ -1,0 +1,19 @@
+L1 uniformity rows<=s unchanged: checked 28000 digit identities, violations 0
+L2 odometer at anchor row s+1: checked 7000, violations 0
+L3 exact-two iff: checked 3270 lifts, violations 0; survivor-count histogram {0: 891, 1: 0, 2: 199, 3: 0}
+L4 amplification s>=R-1 all b: 29 anchors (rows<6 quiet), checked 5800, violations 0
+L5 class uniformity + 2^(R-1-s) classes: checked 118416, violations 0
+quiet tree sizes s=1: 2 s=2: 4 s=3: 8 s=4: 16 s=5: 32 s=6: 64 s=7: 128 s=8: 256 s=9: 512
+STOP (first digit-2 row of family member b=1):
+  a=0 (4^a quiet rows 0..63): member a+3^s first2 = s63:65 s64:66 s65:67 s66:68
+  a=1 (4^a quiet rows 0..63): member a+3^s first2 = s63:67 s64:68 s65:69 s66:70
+  a=4 (4^a quiet rows 0..63): member a+3^s first2 = s63:66 s64:67 s65:68 s66:69
+  a=13 (4^a quiet rows 0..9): member a+3^s first2 = s9:12 s10:10 s11:10 s12:10
+  a=40 (4^a quiet rows 0..8): member a+3^s first2 = s8:14 s9:9 s10:9 s11:9
+  a=121 (4^a quiet rows 0..9): member a+3^s first2 = s9:12 s10:10 s11:10 s12:10
+core 1: first2(4^(3^s*core)) for s=0..7 = None 3 4 5 6 7 8 9
+core 4: first2(4^(3^s*core)) for s=0..7 = None 10 11 7 8 9 10 11
+core 13: first2(4^(3^s*core)) for s=0..7 = 10 5 5 6 7 8 9 10
+core 40: first2(4^(3^s*core)) for s=0..7 = 9 10 5 6 7 8 9 10
+core 121: first2(4^(3^s*core)) for s=0..7 = 10 7 5 6 7 8 9 10
+Cantorian exponents K < 6000 (exact big-integer division): [0, 1, 4]

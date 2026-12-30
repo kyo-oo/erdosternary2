@@ -1,0 +1,4 @@
+Nav(0,1)= 1 c 0 = 7 Nav(0,4)= 85 1+12*Nav(1,1)= 85
+counts {'rec': 328, 'genrec': 420, 'pastmul': 936, 'pastadd': 780, 'energy': 2080, 'twocutadd': 1280, 'twocutmul': 1280, 'mul3past': 520, 'compat': 520, 'ev_neither': 840, 'ev_survive': 315, 'mirror_active': 735, 'mirror_return': 735, 'ev_destroy': 210, 'twice': 420, 'neither_not_realized': 210, 'ev_create': 210, 'fp': 1404, 'mul3': 624, 'sim2': 768, 'sim1': 768, 'sim3': 768, 'sim4': 768, 'cutword': 105}
+fails {'unit=c': 0, 'rec': 0, 'genrec': 0, 'pastmul': 0, 'pastadd': 0, 'energy': 0, 'twocutadd': 0, 'twocutmul': 0, 'mul3past': 0, 'compat': 0, 'mirror_lift': 0, 'mirror_return': 0, 'survive_fixed': 0, 'twice': 0, 'create_wrong_lift': 0, 'fp': 0, 'mul3': 0, 'sim2': 0, 'sim1': 0, 'sim3': 0, 'sim4': 0, 'ltecoeff=c': 0, 'cutword': 0}
+Nav(0,1) = 1  c0 = 7  c1 = 7  Nav(1,1) = 7

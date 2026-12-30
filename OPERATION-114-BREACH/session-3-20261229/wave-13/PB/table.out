@@ -1,0 +1,20 @@
+s=1 a=1 k=1 row=3 carry=1 (carry mod 3=1)
+   world t=0: power mod 3^4 = 64 = 2101_3  digit=2 4R-digit=0 event=DESTROY  Past(k)=9
+   world t=1: power mod 3^4 = 10 = 101_3  digit=0 4R-digit=1 event=neither  Past(k)=9
+   world t=2: power mod 3^4 = 37 = 1101_3  digit=1 4R-digit=2 event=CREATE  Past(k)=9
+s=1 a=5 k=1 row=3 carry=2 (carry mod 3=2)
+   world t=0: power mod 3^4 = 73 = 2201_3  digit=2 4R-digit=1 event=DESTROY  Past(k)=18
+   world t=1: power mod 3^4 = 19 = 201_3  digit=0 4R-digit=2 event=CREATE  Past(k)=18
+   world t=2: power mod 3^4 = 46 = 1201_3  digit=1 4R-digit=0 event=neither  Past(k)=18
+s=2 a=1 k=1 row=4 carry=1 (carry mod 3=1)
+   world t=0: power mod 3^5 = 190 = 21001_3  digit=2 4R-digit=0 event=DESTROY  Past(k)=27
+   world t=1: power mod 3^5 = 28 = 1001_3  digit=0 4R-digit=1 event=neither  Past(k)=27
+   world t=2: power mod 3^5 = 109 = 11001_3  digit=1 4R-digit=2 event=CREATE  Past(k)=27
+s=2 a=4 k=2 row=5 carry=0 (carry mod 3=0)
+   world t=0: power mod 3^6 = 271 = 101001_3  digit=1 4R-digit=1 event=neither  Past(k)=27
+   world t=1: power mod 3^6 = 514 = 201001_3  digit=2 4R-digit=2 event=SURVIVE  Past(k)=27
+   world t=2: power mod 3^6 = 28 = 1001_3  digit=0 4R-digit=0 event=neither  Past(k)=27
+s=3 a=2 k=1 row=5 carry=2 (carry mod 3=2)
+   world t=0: power mod 3^6 = 406 = 120001_3  digit=1 4R-digit=0 event=neither  Past(k)=162
+   world t=1: power mod 3^6 = 649 = 220001_3  digit=2 4R-digit=1 event=DESTROY  Past(k)=162
+   world t=2: power mod 3^6 = 163 = 20001_3  digit=0 4R-digit=2 event=CREATE  Past(k)=162

@@ -1,0 +1,30 @@
+Law B (witness = automatic 3^(s+3) times row factor), cases: 1800
+Law A (3^(s+3) | W_s(u)), cases: 1800
+v3(W_s(2)) - (s+3) for s=1..6: [1, 0, 0, 0, 0, 0]
+v3(W_0(u)) - 2 for u=1..40 min/max: 0 3
+Law C (v3(2 floor(x/9)+1) = run of ones from row 2), cases: 20000
+Law D (prefaced tower read, k <= s), cases: 10620
+row 2s+2 of 4^K vs digit s+1 of X (window edge): 0 2
+Law E (quiet window <=> quiet core rows), cases: 665
+  quiet cases with NEW PRECISION ZERO (counterexamples to 'quiet => stronger precision'): 38
+  examples (u, s, rho): [(4, 2, 2), (7, 2, 0), (16, 2, 1), (22, 2, 0), (31, 2, 1), (34, 2, 0)]
+Law F (kill zone <-> row s+3 = 2; rho>=1 <-> row s+3 = 1), cases: 1298
+Law G (X mod 81 in [72,81) => rows s+3 and s+4 both 2), cases: 2587 double witnesses: 301
+Law H (3^(s+3+n) | W_s(4^T u) <=> rows s+3..s+n+2 of 4^K all read 1, n <= s-1), cases: 3705
+  u=7 s=2 K=63 quiet rows 0..9, v3(W_s(u)) = 5, new precision beyond 3^(s+3) = 0
+  u=22 s=2 K=198 quiet rows 0..6, v3(W_s(u)) = 5, new precision beyond 3^(s+3) = 0
+  u=34 s=2 K=306 quiet rows 0..6, v3(W_s(u)) = 5, new precision beyond 3^(s+3) = 0
+  u=7 s=3 K=189 quiet rows 0..7, v3(W_s(u)) = 6, new precision beyond 3^(s+3) = 0
+  u=22 s=3 K=594 quiet rows 0..7, v3(W_s(u)) = 6, new precision beyond 3^(s+3) = 0
+  u=7 s=4 K=567 quiet rows 0..20, v3(W_s(u)) = 7, new precision beyond 3^(s+3) = 0
+  u=22 s=5 K=5346 quiet rows 0..13, v3(W_s(u)) = 8, new precision beyond 3^(s+3) = 0
+  u=16 s=2 K=144 quiet rows 0..5, v3(W_s(u)) = 6, new precision beyond 3^(s+3) = 1
+  u=4 s=2 K=36 quiet rows 0..10, v3(W_s(u)) = 7, new precision beyond 3^(s+3) = 2
+  u=1 s=3 K=27 quiet rows 0..4, v3(W_s(u)) = 7, new precision beyond 3^(s+3) = 1
+  u=4 s=3 K=108 quiet rows 0..6, v3(W_s(u)) = 7, new precision beyond 3^(s+3) = 1
+  quiet-window cores: 77 of which new precision exactly 0: 38
+  u=1: v3(W_s(u)) - s for s = 0..6: [2, 3, 4, 4, 4, 4, 4]
+  u=4: v3(W_s(u)) - s for s = 0..6: [2, 3, 5, 4, 4, 4, 4]
+Law I ((4^T u 16) % 81 >= 72 => rows s+3 and s+4 both 2), cases: 1547 double witnesses: 184
+Law J (dust: 3^(4+n) | W_1(4 H(m)) <=> rows 4..3+n of 4^(1+3m) read 1), cases: 1194
+Law K (dichotomy: quiet row s+3 reads 1 => new precision >= 1; reads 0 => exactly 0), cases: 561 ones: 307 zeros: 254

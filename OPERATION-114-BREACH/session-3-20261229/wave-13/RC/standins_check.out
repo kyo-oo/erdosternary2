@@ -1,0 +1,22 @@
+OK       GSTCanonicalSevenAxisBridge.digit3                         GSTCanonicalSevenAxisBridge.lean:22
+OK       GSTCanonicalSevenAxisBridge.carry4                         GSTCanonicalSevenAxisBridge.lean:25
+OK       GSTU2DEventTransport.HappyCell                             GSTU2DEventTransport.lean:11
+OK       gstDigitS                                                  ErdosTernary2.lean:8993
+OK       gstNavigationConstant                                      ErdosTernary2.lean:5102
+OK       noTernaryTwo                                               ErdosTernary2.lean:148
+OK       hasTernaryTwo                                              ErdosTernary2.lean:195
+OK       GSTClimbInfiniteFamily.CantorianPower                      GSTClimbInfiniteFamily.lean:390
+OK       GSTInfiniteFourPowerNavigation.four_power_happy_climb      GSTInfiniteFourPowerNavigation.lean:141
+OK       gst_pow4_mod3_oneS                                         ErdosTernary2.lean:12387
+OK       hasTernaryTwo_of_digit                                     ErdosTernary2.lean:3414
+OK       has_two_imp_not_no_two                                     ErdosTernary2.lean:661
+OK       GSTClimbInfiniteFamily.noTernaryTwo_of_forall_digit        GSTClimbInfiniteFamily.lean:405
+OK       GSTBladeWave.wave_digit_periodic                           GSTBladeWave.lean:252
+OK       op114_s4_navigation_digit_is_power_digit                   S4OdometerCutLaw.lean:20
+OK       op114_s4_odometer_law                                      S4OdometerCutLaw.lean:43
+OK       op114_s4_trit_splitS                                       S4OdometerCutLaw.lean:59
+OK       c                                                          ErdosTernary2.lean:255
+OK       lte_identity                                               ErdosTernary2.lean:371
+OK       c_mod9                                                     ErdosTernary2.lean:424
+OK       c_mod3                                                     ErdosTernary2.lean:435
+stand-ins checked: 21, exact: 21, differing: 0

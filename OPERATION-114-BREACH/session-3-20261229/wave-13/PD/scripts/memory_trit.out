@@ -1,0 +1,7 @@
+s=1: d_s is a function of a mod 3^k only for k >= 1 (of 1 trits); distribution over all bases 3, over survivors 2: [1, 0, 1]
+s=2: d_s is a function of a mod 3^k only for k >= 2 (of 2 trits); distribution over all bases 9, over survivors 4: [2, 1, 1]
+s=3: d_s is a function of a mod 3^k only for k >= 3 (of 3 trits); distribution over all bases 27, over survivors 8: [3, 3, 2]
+s=4: d_s is a function of a mod 3^k only for k >= 4 (of 4 trits); distribution over all bases 81, over survivors 16: [5, 5, 6]
+s=5: d_s is a function of a mod 3^k only for k >= 5 (of 5 trits); distribution over all bases 243, over survivors 32: [12, 9, 11]
+s=6: d_s is a function of a mod 3^k only for k >= 6 (of 6 trits); distribution over all bases 729, over survivors 64: [23, 17, 24]
+s=7: d_s is a function of a mod 3^k only for k >= 7 (of 7 trits); distribution over all bases 2187, over survivors 128: [43, 38, 47]

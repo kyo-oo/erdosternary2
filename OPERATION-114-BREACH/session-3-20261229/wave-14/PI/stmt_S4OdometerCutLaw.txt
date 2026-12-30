@@ -1,0 +1,68 @@
+L14 theorem op114_s4_digit3_eq_gstDigitS
+    theorem op114_s4_digit3_eq_gstDigitS (R p : Nat) :
+        GSTCanonicalSevenAxisBridge.digit3 R p = gstDigitS R p := rfl
+L20 theorem op114_s4_navigation_digit_is_power_digit
+    theorem op114_s4_navigation_digit_is_power_digit (s b k : Nat) :
+        gstDigitS (gstNavigationConstant s b) k = gstDigitS (4^(3^s * b)) (s + k + 1) := by
+L30 theorem op114_s4_odometer_law_zero
+    theorem op114_s4_odometer_law_zero (m a : Nat) (ha : a < 3) :
+        gstDigitS (4^(m + a * 3^0)) (0 + 1) = (gstDigitS (4^m) (0 + 1) + a) % 3 :=
+L37 theorem op114_s4_odometer_law_posS
+    theorem op114_s4_odometer_law_posS (p m a : Nat) (hp : 1 ≤ p) (ha : a < 3) :
+        gstDigitS (4^(m + a * 3^p)) (p + 1) = (gstDigitS (4^m) (p + 1) + a) % 3 :=
+L43 theorem op114_s4_odometer_law
+    theorem op114_s4_odometer_law (p m a : Nat) (ha : a < 3) :
+        gstDigitS (4^(m + a * 3^p)) (p + 1) = (gstDigitS (4^m) (p + 1) + a) % 3 := by
+L53 theorem op114_s4_lift_exponentS
+    theorem op114_s4_lift_exponentS (s a k m : Nat) :
+        3^s * (a + 3^k * m) = 3^s * a + 3^(s + k) * m := by
+L59 theorem op114_s4_trit_splitS
+    theorem op114_s4_trit_splitS (s k m : Nat) :
+        3^(s + k) * m = 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k) := by
+L71 theorem op114_s4_lifted_exponentS
+    theorem op114_s4_lifted_exponentS (s a k m : Nat) :
+        3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k) = 3^s * (a + 3^k * m) := by
+L77 theorem op114_s4_wave_periodic_digitS
+    theorem op114_s4_wave_periodic_digitS (s k a t : Nat) :
+        gstDigitS (4^(3^s * a + 3^(s + k + 1) * t)) (s + k + 1) = gstDigitS (4^(3^s * a)) (s + k + 1) := by
+L92 theorem op114_s4_odometer_cut_same_digitS
+    theorem op114_s4_odometer_cut_same_digitS (s a k m : Nat) :
+        gstDigitS (gstNavigationConstant s (a + 3^k * m)) k =
+          gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k))) (s + k + 1) := by
+L101 theorem op114_s4_odometer_lift_at_cutS
+    theorem op114_s4_odometer_lift_at_cutS (s a k m : Nat) :
+        gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k))) (s + k + 1)
+          = (gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3))) (s + k + 1) + m % 3) % 3 := by
+L111 theorem op114_s4_odometer_cut_same_shiftS
+    theorem op114_s4_odometer_cut_same_shiftS (s a k m : Nat) :
+        gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k))) (s + k + 1)
+          = (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 := by
+L122 theorem op114_s4_odometer_cut_same_lawS
+    theorem op114_s4_odometer_cut_same_lawS (s a k m : Nat) :
+        gstDigitS (gstNavigationConstant s (a + 3^k * m)) k
+          = gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k))) (s + k + 1)
+        ∧ gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k))) (s + k + 1)
+          = (gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3))) (s + k + 1) + m % 3) % 3
+        ∧ gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k))) (s + k + 1)
+          = (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 :=
+L138 theorem op114_s4_navigation_cut_law_via_odometerS
+    theorem op114_s4_navigation_cut_law_via_odometerS (s a k m : Nat) :
+        gstDigitS (gstNavigationConstant s (a + 3^k * m)) k =
+          (gstDigitS (gstNavigationConstant s a) k + m % 3) % 3 :=
+L145 theorem op114_s4_cut_law_agrees_with_monolithS
+    theorem op114_s4_cut_law_agrees_with_monolithS (s a k m : Nat) (hs : 1 ≤ s) :
+        gst_canonical_origin_cut_digitS s a k m hs
+          = op114_s4_navigation_cut_law_via_odometerS s a k m := rfl
+L152 theorem op114_s4_odometer_cut_witnessS
+    theorem op114_s4_odometer_cut_witnessS (s a k m : Nat) (hs : 1 ≤ s)
+        (hcarry : gstCarryS (gstNavigationConstant s a) k = 0 ∨
+          gstCarryS (gstNavigationConstant s a) k = 3)
+        (hodo : gstDigitS (4^(3^s * a + 3^(s + k + 1) * (m / 3) + (m % 3) * 3^(s + k))) (s + k + 1) = 2) :
+        GSTNavigationWitness (gstNavigationConstant s (a + 3^k * m)) :=
+L162 theorem op114_s4_odometer_cut_trit_digitS
+    theorem op114_s4_odometer_cut_trit_digitS (s a k b : Nat) (hb : b < 3) :
+        gstDigitS (gstNavigationConstant s (a + 3^k * b)) k =
+          gstDigitS (4^(3^s * a + b * 3^(s + k))) (s + k + 1) := by
+L172 theorem op114_s4_dust_root_row_two_tritS
+    theorem op114_s4_dust_root_row_two_tritS (b : Nat) (hb : b < 3) :
+        gstDigitS (4^(1 + b * 3)) 2 = b := by

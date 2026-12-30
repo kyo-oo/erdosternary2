@@ -1,0 +1,134 @@
+L26 theorem op114_s6_direct_digit3_eq
+    theorem op114_s6_direct_digit3_eq (R p : Nat) :
+        GSTFourPowerDirectResidue.digit3 R p = GSTCanonicalSevenAxisBridge.digit3 R p := rfl
+L30 theorem op114_s6_iso_digit3_eq
+    theorem op114_s6_iso_digit3_eq (R p : Nat) :
+        GSTCanonicalTailStateIso.digit3 R p = GSTCanonicalSevenAxisBridge.digit3 R p := rfl
+L34 theorem op114_s6_iso_carry4_eq
+    theorem op114_s6_iso_carry4_eq (R p : Nat) :
+        GSTCanonicalTailStateIso.carry4 R p = GSTCanonicalSevenAxisBridge.carry4 R p := rfl
+L39 theorem op114_s6_iso_happy_iff
+    theorem op114_s6_iso_happy_iff (C d : Nat) :
+        GSTCanonicalTailStateIso.HappyCell C d ↔ GSTU2DEventTransport.HappyCell C d := Iff.rfl
+L45 theorem op114_s6_graph_carry_digit
+    theorem op114_s6_graph_carry_digit (E t p : Nat) :
+        (GSTGraphV2InfiniteControl.graph E t p).seven.carry
+            = GSTCanonicalSevenAxisBridge.carry4 (4^t * E) p
+          ∧ (GSTGraphV2InfiniteControl.graph E t p).seven.digit
+            = GSTCanonicalSevenAxisBridge.digit3 (4^t * E) p :=
+L54 theorem op114_s6_unit_graph_carry_digit
+    theorem op114_s6_unit_graph_carry_digit (K p : Nat) :
+        (GSTGraphV2InfiniteControl.graph 1 K p).seven.carry = GSTCanonicalSevenAxisBridge.carry4 (4^K) p
+          ∧ (GSTGraphV2InfiniteControl.graph 1 K p).seven.digit
+            = GSTCanonicalSevenAxisBridge.digit3 (4^K) p := by
+L70 theorem op114_s6_unit_happy_of_iso
+    theorem op114_s6_unit_happy_of_iso (K q : Nat)
+        (h : GSTCanonicalTailStateIso.HappyCell
+          (GSTCanonicalTailStateIso.carry4 (4^K) q) (GSTCanonicalTailStateIso.digit3 (4^K) q)) :
+        GSTU2DEventTransport.HappyCell
+          (GSTGraphV2InfiniteControl.graph 1 K q).seven.carry
+          (GSTGraphV2InfiniteControl.graph 1 K q).seven.digit := by
+L81 theorem op114_s6_iso_happy_of_unit
+    theorem op114_s6_iso_happy_of_unit (K q : Nat)
+        (h : GSTU2DEventTransport.HappyCell
+          (GSTGraphV2InfiniteControl.graph 1 K q).seven.carry
+          (GSTGraphV2InfiniteControl.graph 1 K q).seven.digit) :
+        GSTCanonicalTailStateIso.HappyCell
+          (GSTCanonicalTailStateIso.carry4 (4^K) q) (GSTCanonicalTailStateIso.digit3 (4^K) q) := by
+L97 theorem op114_s6_direct_lteCoeff_eq_canonical
+    theorem op114_s6_direct_lteCoeff_eq_canonical (s : Nat) :
+        GSTFourPowerDirectResidue.lteCoeff s = GSTCanonicalTailLTE.lteCoeff s := by
+L107 theorem op114_s6_direct_lteCoeff_eq_tower
+    theorem op114_s6_direct_lteCoeff_eq_tower (s : Nat) :
+        GSTFourPowerDirectResidue.lteCoeff s = GSTTowerFire.c s :=
+L113 theorem op114_s6_monolith_c_eq_canonical
+    theorem op114_s6_monolith_c_eq_canonical (j : Nat) (hj : 1 ≤ j) :
+        c j = GSTCanonicalTailLTE.lteCoeff j := by
+L121 theorem op114_s6_ghost_head_seven
+    theorem op114_s6_ghost_head_seven (u : Nat) :
+        (GSTTowerFire.c 1 * u) % 9 = (7 * u) % 9 := by
+L133 theorem op114_s6_ghost_lock_nat
+    theorem op114_s6_ghost_lock_nat (u : Nat) (hg : GSTGhostRay.GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+        ∃ m : Nat, 2 * (u * GSTCanonicalTailLTE.lteCoeff s) + 9
+          = 2 * ((GSTTowerFire.c 1 * u) % 9) + 3^(s+1) * m := by
+L141 theorem op114_s6_cast_two
+    theorem op114_s6_cast_two : ((2 : Nat) : ℤ) = 2 := rfl
+L142 theorem op114_s6_cast_three
+    theorem op114_s6_cast_three : ((3 : Nat) : ℤ) = 3 := rfl
+L143 theorem op114_s6_cast_nine
+    theorem op114_s6_cast_nine : ((9 : Nat) : ℤ) = 9 := rfl
+L144 theorem op114_s6_cast_seven
+    theorem op114_s6_cast_seven : ((7 : Nat) : ℤ) = 7 := rfl
+L150 theorem op114_s6_ghost_tower_lock_direct
+    theorem op114_s6_ghost_tower_lock_direct (u : Nat) (hg : GSTGhostRay.GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+        ∃ m : ℤ, 2 * (u:ℤ) * (GSTFourPowerDirectResidue.lteCoeff s : ℤ)
+            - (2 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 9)
+          = (3:ℤ)^(s+1) * m := by
+L167 theorem op114_s6_ghost_witness_nat
+    theorem op114_s6_ghost_witness_nat (u : Nat) (hg : GSTGhostRay.GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+        ∃ m : Nat, 6 * (u * GSTCanonicalTailLTE.lteCoeff s) + 27
+          = 6 * ((GSTTowerFire.c 1 * u) % 9) + 3^(s+2) * m := by
+L184 theorem op114_s6_ghost_lock_prefix_nat
+    theorem op114_s6_ghost_lock_prefix_nat (u : Nat) (hg : GSTGhostRay.GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+        ∃ m : Nat, 3 * (2 * (u * GSTPrefixOneSeedCore.prefixOffset s)) + 2 * u + 9
+          = 2 * ((GSTTowerFire.c 1 * u) % 9) + 3^(s+1) * m := by
+L202 theorem op114_s6_head_divisible_of_mod3
+    theorem op114_s6_head_divisible_of_mod3 (a u : Nat) (h : a % 3 = u % 3) :
+        ∃ w : ℤ, 3 * w = 2 * (a:ℤ) - 9 - 2 * (u:ℤ) := by
+L209 theorem op114_s6_ghost_head_minus_core_divisible
+    theorem op114_s6_ghost_head_minus_core_divisible (u : Nat) :
+        ∃ w : ℤ, 3 * w = 2 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 9 - 2 * (u:ℤ) := by
+L219 theorem op114_s6_ghost_lock_prefix_offset
+    theorem op114_s6_ghost_lock_prefix_offset (u : Nat) (hg : GSTGhostRay.GhostRay u) (s : Nat) (hs : 2 ≤ s) :
+        ∃ m : ℤ, 2 * (u:ℤ) * (GSTPrefixOneSeedCore.prefixOffset s : ℤ)
+            - (2 * (((GSTTowerFire.c 1 * u) % 9 : Nat) : ℤ) - 9 - 2 * (u:ℤ)) / 3
+          = (3:ℤ)^s * m := by
+L258 theorem op114_s6_mod81_negative_jump_row4
+    theorem op114_s6_mod81_negative_jump_row4 (K : Nat)
+        (hres : GSTFourPowerDirectResidue81.RowFourClass (K % 81)) :
+        GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K 4).seven.carry
+          (GSTGraphV2InfiniteControl.graph 1 K 4).seven.digit < 0 := by
+L269 theorem op114_s6_mod27_negative_jump_row3
+    theorem op114_s6_mod27_negative_jump_row3 (K : Nat)
+        (hres : K % 27 = 14 ∨ K % 27 = 18 ∨ K % 27 = 19 ∨ K % 27 = 25) :
+        GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K 3).seven.carry
+          (GSTGraphV2InfiniteControl.graph 1 K 3).seven.digit < 0 := by
+L282 theorem op114_s6_mod9_negative_jump_row2
+    theorem op114_s6_mod9_negative_jump_row2 (K : Nat) (hres : K % 9 = 5 ∨ K % 9 = 6) :
+        GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K 2).seven.carry
+          (GSTGraphV2InfiniteControl.graph 1 K 2).seven.digit < 0 := by
+L296 theorem op114_s6_happy_jump_value
+    theorem op114_s6_happy_jump_value (C d : Nat) (h : GSTU2DEventTransport.HappyCell C d) :
+        GSTGraphV2CoupledUFlux.gstUJumpExact C d = -8
+          ∨ GSTGraphV2CoupledUFlux.gstUJumpExact C d = -6 := by
+L307 theorem op114_s6_mod81_jump_value_row4
+    theorem op114_s6_mod81_jump_value_row4 (K : Nat)
+        (hres : GSTFourPowerDirectResidue81.RowFourClass (K % 81)) :
+        GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K 4).seven.carry
+            (GSTGraphV2InfiniteControl.graph 1 K 4).seven.digit = -8
+          ∨ GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K 4).seven.carry
+            (GSTGraphV2InfiniteControl.graph 1 K 4).seven.digit = -6 := by
+L319 theorem op114_s6_nonnegative_jump_row4_excludes_mod81
+    theorem op114_s6_nonnegative_jump_row4_excludes_mod81 (K : Nat)
+        (h : 0 ≤ GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K 4).seven.carry
+          (GSTGraphV2InfiniteControl.graph 1 K 4).seven.digit) :
+        ¬ GSTFourPowerDirectResidue81.RowFourClass (K % 81) := by
+L327 theorem op114_s6_nonnegative_jump_row3_excludes_mod27
+    theorem op114_s6_nonnegative_jump_row3_excludes_mod27 (K : Nat)
+        (h : 0 ≤ GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K 3).seven.carry
+          (GSTGraphV2InfiniteControl.graph 1 K 3).seven.digit) :
+        ¬ (K % 27 = 14 ∨ K % 27 = 18 ∨ K % 27 = 19 ∨ K % 27 = 25) := by
+L340 theorem op114_s6_direct_existence_negative_jump
+    theorem op114_s6_direct_existence_negative_jump
+        (hD : GSTFourPowerDirectExistence.FourPowerDirectExistence) (K : Nat) (hK : 5 ≤ K) (hK7 : K ≠ 7) :
+        ∃ q : Nat, 1 ≤ q ∧
+          (GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K q).seven.carry
+              (GSTGraphV2InfiniteControl.graph 1 K q).seven.digit = -8
+            ∨ GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K q).seven.carry
+              (GSTGraphV2InfiniteControl.graph 1 K q).seven.digit = -6) := by
+L352 theorem op114_s6_direct_existence_negative_jump'
+    theorem op114_s6_direct_existence_negative_jump' (hD : GSTFourPowerDirectExistence.FourPowerDirectExistence)
+        (K : Nat) (hK : 5 ≤ K) (hK7 : K ≠ 7) :
+        ∃ q : Nat, 1 ≤ q ∧
+          GSTGraphV2CoupledUFlux.gstUJumpExact (GSTGraphV2InfiniteControl.graph 1 K q).seven.carry
+            (GSTGraphV2InfiniteControl.graph 1 K q).seven.digit < 0 := by

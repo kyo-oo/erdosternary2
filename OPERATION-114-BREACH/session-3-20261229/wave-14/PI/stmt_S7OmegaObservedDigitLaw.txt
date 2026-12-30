@@ -1,0 +1,129 @@
+L29 theorem op114_s7_window_digit_eq_mean_rotation_digit
+    theorem op114_s7_window_digit_eq_mean_rotation_digit (s core p : Nat) (hp : p + 1 ≤ s + 1) :
+        digit3 (4^(3^s * core) / 3^(s+1)) p = digit3 (omegaCutWord s 1 * core) p := by
+L46 theorem op114_s7_window_prefix_nat
+    theorem op114_s7_window_prefix_nat (s core K : Nat) (hK : K ≤ s + 1) :
+        (4^(3^s * core) / 3^(s+1)) % 3^K = (omegaCutWord s 1 * core) % 3^K := by
+L57 theorem op114_s7_tower_digits_sum_nat
+    theorem op114_s7_tower_digits_sum_nat (s core K : Nat) (hK : K ≤ s + 1) :
+        Finset.sum (Finset.range K) (fun p => 3^p * digit3 (4^(3^s * core)) (s + 1 + p))
+          = (omegaCutWord s 1 * core) % 3^K := by
+L71 theorem op114_s7_window_from_row_s_is_false
+    theorem op114_s7_window_from_row_s_is_false :
+        (4^(3^1 * 1) / 3^1) % 3^1 ≠ (omegaCutWord 1 1 * 1) % 3^1 := by
+L88 theorem op114_s7_row_s_digit_zero
+    theorem op114_s7_row_s_digit_zero (s core : Nat) (hs : 1 ≤ s) :
+        digit3 (4^(3^s * core)) s = 0 := by
+L102 theorem op114_s7_mean_rotation_mod3
+    theorem op114_s7_mean_rotation_mod3 (s core : Nat) :
+        (omegaCutWord s 1 * core) % 3 = core % 3 := by
+L111 theorem op114_s7_window_from_row_s_K1_iff
+    theorem op114_s7_window_from_row_s_K1_iff (s core : Nat) (hs : 1 ≤ s) :
+        (4^(3^s * core) / 3^s) % 3^1 = (omegaCutWord s 1 * core) % 3^1 ↔ core % 3 = 0 := by
+L123 theorem op114_s7_gate_row_eq_succ
+    theorem op114_s7_gate_row_eq_succ (s k j : Nat) :
+        GSTGraphV2Production.residualGateRow s k j = (s + k + j) + 1 := by
+L131 theorem op114_s7_gate_row_cut_digit
+    theorem op114_s7_gate_row_cut_digit (s k m j : Nat) :
+        digit3 (4^(3^(s+k+j) * (m / 3^j))) (GSTGraphV2Production.residualGateRow s k j)
+          = (m / 3^j) % 3 := by
+L138 theorem op114_s7_gate_row_cut_carry_zero
+    theorem op114_s7_gate_row_cut_carry_zero (s k m j : Nat) (h : 1 ≤ s + k + j) :
+        carry4 (4^(3^(s+k+j) * (m / 3^j))) (GSTGraphV2Production.residualGateRow s k j) = 0 := by
+L146 theorem op114_s7_gate_row_happy
+    theorem op114_s7_gate_row_happy (s k m j : Nat) (h : 1 ≤ s + k + j) (hm : (m / 3^j) % 3 = 2) :
+        HappyCell (carry4 (4^(3^(s+k+j) * (m / 3^j))) (GSTGraphV2Production.residualGateRow s k j))
+          (digit3 (4^(3^(s+k+j) * (m / 3^j))) (GSTGraphV2Production.residualGateRow s k j)) := by
+L153 theorem op114_s7_gate_frame_row
+    theorem op114_s7_gate_frame_row (s k m j : Nat) :
+        (GSTGraphV2Production.residualGateFrame s k m j).row
+          = GSTGraphV2Production.residualGateRow s k j := rfl
+L159 theorem op114_s7_first_gate_row_cut_digit
+    theorem op114_s7_first_gate_row_cut_digit (s k m : Nat) :
+        digit3 (GSTGraphV2HandwrittenOmegaUBlock.residualEnergy s k m)
+            (GSTGraphV2Production.residualGateRow s k 0) = m % 3 := by
+L167 theorem op114_s7_first_gate_row_cut_carry_zero
+    theorem op114_s7_first_gate_row_cut_carry_zero (s k m : Nat) (h : 1 ≤ s + k) :
+        carry4 (GSTGraphV2HandwrittenOmegaUBlock.residualEnergy s k m)
+            (GSTGraphV2Production.residualGateRow s k 0) = 0 := by
+L176 theorem op114_s7_first_gate_row_happy
+    theorem op114_s7_first_gate_row_happy (s k m : Nat) (h : 1 ≤ s + k) (hm : m % 3 = 2) :
+        HappyCell
+          (carry4 (GSTGraphV2HandwrittenOmegaUBlock.residualEnergy s k m)
+            (GSTGraphV2Production.residualGateRow s k 0))
+          (digit3 (GSTGraphV2HandwrittenOmegaUBlock.residualEnergy s k m)
+            (GSTGraphV2Production.residualGateRow s k 0)) := by
+L189 theorem op114_s7_tail_gate_row_cut_digit
+    theorem op114_s7_tail_gate_row_cut_digit (s k m : Nat) :
+        digit3 (4^(3^(s+k+1) * GSTGraphV2HandwrittenOmegaUBlock.originTail m))
+            (GSTGraphV2Production.residualGateRow s k 1)
+          = GSTGraphV2HandwrittenOmegaUBlock.originTail m % 3 :=
+L196 theorem op114_s7_tail_gate_row_cut_carry_zero
+    theorem op114_s7_tail_gate_row_cut_carry_zero (s k m : Nat) (h : 2 ≤ s + k) :
+        carry4 (4^(3^(s+k+1) * GSTGraphV2HandwrittenOmegaUBlock.originTail m))
+            (GSTGraphV2Production.residualGateRow s k 1) = 0 :=
+L203 theorem op114_s7_tail_gate_row_happy
+    theorem op114_s7_tail_gate_row_happy (s k m : Nat) (h : 2 ≤ s + k)
+        (hm : GSTGraphV2HandwrittenOmegaUBlock.originTail m % 3 = 2) :
+        HappyCell
+          (carry4 (4^(3^(s+k+1) * GSTGraphV2HandwrittenOmegaUBlock.originTail m))
+            (GSTGraphV2Production.residualGateRow s k 1))
+          (digit3 (4^(3^(s+k+1) * GSTGraphV2HandwrittenOmegaUBlock.originTail m))
+            (GSTGraphV2Production.residualGateRow s k 1)) :=
+L216 theorem op114_s7_frame_nextTailEnergy
+    theorem op114_s7_frame_nextTailEnergy (s k m p : Nat) :
+        (GSTGraphV2Production.residualFrame s k m p).nextTailEnergy
+          = 4^(3^(s+k+1) * (GSTGraphV2Production.residualFrame s k m p).originTail) := rfl
+L222 theorem op114_s7_frame_childEnergy
+    theorem op114_s7_frame_childEnergy (s k m p : Nat) :
+        (GSTGraphV2Production.residualFrame s k m p).childEnergy
+          = GSTGraphV2HandwrittenOmegaUBlock.residualEnergy s k m := rfl
+L228 theorem op114_s7_gate_frame_residual_block_left
+    theorem op114_s7_gate_frame_residual_block_left (s k m j : Nat) :
+        ((GSTGraphV2Production.residualGateFrame s k m j).residual.block.left)
+          = GSTGraphV2Production.cell
+              (GSTGraphV2HandwrittenOmegaUBlock.residualEnergy s k m) 0
+              (GSTGraphV2Production.residualGateRow s k j) := rfl
+L236 theorem op114_s7_cell_digit
+    theorem op114_s7_cell_digit (E p : Nat) :
+        (GSTGraphV2Production.cell E 0 p).seven.digit = digit3 E p := by
+L243 theorem op114_s7_cell_carry
+    theorem op114_s7_cell_carry (E p : Nat) :
+        (GSTGraphV2Production.cell E 0 p).seven.carry = carry4 E p := by
+L252 theorem op114_s7_production_first_gate_cell_happy
+    theorem op114_s7_production_first_gate_cell_happy (s k m : Nat) (h : 1 ≤ s + k) (hm : m % 3 = 2) :
+        HappyCell
+          (((GSTGraphV2Production.residualGateFrame s k m 0).residual.block.left).seven.carry)
+          (((GSTGraphV2Production.residualGateFrame s k m 0).residual.block.left).seven.digit) := by
+L269 theorem op114_s7_gate_frame_full_cell_eq_left
+    theorem op114_s7_gate_frame_full_cell_eq_left (s k m j : Nat) :
+        (GSTGraphV2Production.residualGateFrame s k m j).originFrame.full
+          = (GSTGraphV2Production.residualGateFrame s k m j).residual.block.left := rfl
+L276 theorem op114_s7_production_tail_gate_cell_happy
+    theorem op114_s7_production_tail_gate_cell_happy (s k m : Nat) (h : 2 ≤ s + k)
+        (hm : GSTGraphV2HandwrittenOmegaUBlock.originTail m % 3 = 2) :
+        HappyCell
+          ((GSTGraphV2Production.cell
+              (4^(3^(s+k+1) * GSTGraphV2HandwrittenOmegaUBlock.originTail m)) 0
+              (GSTGraphV2Production.residualGateRow s k 1)).seven.carry)
+          ((GSTGraphV2Production.cell
+              (4^(3^(s+k+1) * GSTGraphV2HandwrittenOmegaUBlock.originTail m)) 0
+              (GSTGraphV2Production.residualGateRow s k 1)).seven.digit) := by
+L297 theorem op114_s7_production_frame_tail_gate_cell_happy
+    theorem op114_s7_production_frame_tail_gate_cell_happy (s k m : Nat) (h : 2 ≤ s + k)
+        (hm : GSTGraphV2HandwrittenOmegaUBlock.originTail m % 3 = 2) :
+        HappyCell
+          ((GSTGraphV2Production.cell
+              ((GSTGraphV2Production.residualGateFrame s k m 1).residual.nextTailEnergy) 0
+              (GSTGraphV2Production.residualGateFrame s k m 1).row).seven.carry)
+          ((GSTGraphV2Production.cell
+              ((GSTGraphV2Production.residualGateFrame s k m 1).residual.nextTailEnergy) 0
+              (GSTGraphV2Production.residualGateFrame s k m 1).row).seven.digit) := by
+L318 theorem op114_s7_residual_window_prefix_nat
+    theorem op114_s7_residual_window_prefix_nat (s k m K : Nat) (hK : K ≤ s + k + 1) :
+        (GSTGraphV2HandwrittenOmegaUBlock.residualEnergy s k m / 3^(s+k+1)) % 3^K
+          = (omegaCutWord (s+k) 1 * m) % 3^K :=
+L326 theorem op114_s7_gate_row_window_prefix_nat
+    theorem op114_s7_gate_row_window_prefix_nat (s k m j K : Nat) (hK : K ≤ s + k + j + 1) :
+        (4^(3^(s+k+j) * (m / 3^j)) / 3^(GSTGraphV2Production.residualGateRow s k j)) % 3^K
+          = (omegaCutWord (s+k+j) 1 * (m / 3^j)) % 3^K := by

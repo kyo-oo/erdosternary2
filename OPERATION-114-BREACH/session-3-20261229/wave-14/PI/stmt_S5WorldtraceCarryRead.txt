@@ -1,0 +1,11 @@
+L8 theorem op114_s5_mul28_div_read
+    theorem op114_s5_mul28_div_read (H p : Nat) (hp : 0 < p) :
+        28 * H / p % 3 = ((H / p % 3 + 28 * (H % p) / p) % 3) % 3 := by
+L28 theorem op114_s5_dust_row_carry_read
+    theorem op114_s5_dust_row_carry_read (m q : Nat) :
+        gstDigitS (4 ^ (1 + 3 * m)) (q + 2)
+          = ((gstDigitS (op114_s5_wtTail m) q + (28 * (op114_s5_wtTail m % 3 ^ q)) / 3 ^ q) % 3) % 3 := by
+L40 theorem op114_s5_prefix_cut_ceiling
+    theorem op114_s5_prefix_cut_ceiling (E n k : Nat) (hk : k ≤ n)
+        (hno : GSTNo22S (E % 3 ^ (2 * n))) :
+        8 * (E % 3 ^ (2 * n) / 3 ^ (2 * k)) ≤ 7 * (9 ^ (n - k) - 1) := by

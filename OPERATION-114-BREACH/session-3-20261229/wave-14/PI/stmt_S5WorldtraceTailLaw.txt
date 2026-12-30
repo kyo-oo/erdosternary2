@@ -1,0 +1,103 @@
+L17 theorem op114_s5_digit3_eq_gstDigitS
+    theorem op114_s5_digit3_eq_gstDigitS (R p : Nat) :
+        GSTCanonicalSevenAxisBridge.digit3 R p = gstDigitS R p := rfl
+L29 def op114_s5_wtTail
+    def op114_s5_wtTail (m : Nat) : Nat := (64 ^ m - 1) / 63
+L33 theorem op114_s5_wtTail_eq
+    theorem op114_s5_wtTail_eq (m : Nat) : 64 ^ m = 1 + 63 * op114_s5_wtTail m := by
+L48 theorem op114_s5_dust_chart
+    theorem op114_s5_dust_chart (m : Nat) : 4 ^ (1 + 3 * m) = 4 + 252 * op114_s5_wtTail m := by
+L56 theorem op114_s5_dust_residue_exact
+    theorem op114_s5_dust_residue_exact (m q : Nat) :
+        4 ^ (1 + 3 * m) % (252 * 3 ^ q) = 4 + 252 * (op114_s5_wtTail m % 3 ^ q) :=
+L66 theorem op114_s5_dust_jump
+    theorem op114_s5_dust_jump (m q : Nat) :
+        gstDigitS (op114_s5_wtTail m) q = 2 ↔
+          4 ^ (1 + 3 * m) % (252 * 3 ^ (q + 1)) =
+            4 ^ (1 + 3 * m) % (252 * 3 ^ q) + 2 * (252 * 3 ^ q) :=
+L77 theorem op114_s5_dust_row_shift
+    theorem op114_s5_dust_row_shift (m q : Nat) :
+        gstDigitS (4 ^ (1 + 3 * m)) (q + 2) = gstDigitS (28 * op114_s5_wtTail m) q := by
+L96 theorem op114_s5_mul28_rows_agree
+    theorem op114_s5_mul28_rows_agree (H : Nat) {q : Nat} (hq : q ≤ 2) :
+        gstDigitS (28 * H) q = gstDigitS H q := by
+L115 theorem op114_s5_dust_row_iff_jump
+    theorem op114_s5_dust_row_iff_jump (m : Nat) {q : Nat} (hq : q ≤ 2) :
+        gstDigitS (4 ^ (1 + 3 * m)) (q + 2) = 2 ↔
+          4 ^ (1 + 3 * m) % (252 * 3 ^ (q + 1)) =
+            4 ^ (1 + 3 * m) % (252 * 3 ^ q) + 2 * (252 * 3 ^ q) := by
+L127 theorem op114_s5_dust_jump_kills
+    theorem op114_s5_dust_jump_kills (m : Nat) {q : Nat} (hq : q ≤ 2)
+        (hj : gstDigitS (op114_s5_wtTail m) q = 2) :
+        noTernaryTwo (4 ^ (1 + 3 * m)) = false := by
+L140 theorem op114_s5_dust_row_five_counterexample
+    theorem op114_s5_dust_row_five_counterexample :
+        gstDigitS (op114_s5_wtTail 2) 3 = 2 ∧ gstDigitS (4 ^ (1 + 3 * 2)) 5 ≠ 2 := by
+L149 theorem op114_s5_quad_chart
+    theorem op114_s5_quad_chart (m : Nat) :
+        4 + 252 * m + 15876 * Nat.choose m 2 = 4 + 252 * (m + 63 * Nat.choose m 2) := by
+L157 theorem op114_s5_quad_jump
+    theorem op114_s5_quad_jump (m q : Nat) :
+        gstDigitS (m + 63 * Nat.choose m 2) q = 2 ↔
+          (4 + 252 * m + 15876 * Nat.choose m 2) % (252 * 3 ^ (q + 1)) =
+            (4 + 252 * m + 15876 * Nat.choose m 2) % (252 * 3 ^ q) + 2 * (252 * 3 ^ q) :=
+L167 theorem op114_s5_wtTail_mod81
+    theorem op114_s5_wtTail_mod81 (m : Nat) :
+        op114_s5_wtTail m % 81 = (m + Nat.choose m 2 * 63) % 81 := by
+L182 theorem op114_s5_wtTail_quadratic_rows
+    theorem op114_s5_wtTail_quadratic_rows (m : Nat) {q : Nat} (hq : q ≤ 3) :
+        gstDigitS (op114_s5_wtTail m) q = gstDigitS (m + Nat.choose m 2 * 63) q := by
+L196 theorem op114_s5_quad_jump_agrees
+    theorem op114_s5_quad_jump_agrees (m : Nat) {q : Nat} (hq : q ≤ 3) :
+        gstDigitS (op114_s5_wtTail m) q = 2 ↔ gstDigitS (m + Nat.choose m 2 * 63) q = 2 := by
+L205 theorem op114_s5_dust_rows_read_quadratic_blade
+    theorem op114_s5_dust_rows_read_quadratic_blade (m : Nat) {q : Nat} (hq : q ≤ 2) :
+        gstDigitS (4 ^ (1 + 3 * m)) (q + 2) = 2 ↔ gstDigitS (m + Nat.choose m 2 * 63) q = 2 := by
+L216 theorem op114_s5_quadratic_blade_rows
+    theorem op114_s5_quadratic_blade_rows (m : Nat) {p : Nat} (hp : p ≤ 5) :
+        GSTCanonicalSevenAxisBridge.digit3 (4 ^ (1 + 3 * m)) p
+          = GSTCanonicalSevenAxisBridge.digit3 (4 + 252 * m + 15876 * Nat.choose m 2) p := by
+L237 theorem op114_s5_prefix_mod_lt
+    theorem op114_s5_prefix_mod_lt (E n : Nat) : E % 3 ^ (2 * n) < 9 ^ n := by
+L247 theorem op114_s5_dust_prefix_ceiling
+    theorem op114_s5_dust_prefix_ceiling (m q : Nat) (hno : GSTNo22S (4 ^ (1 + 3 * m) % 3 ^ (2 * q))) :
+        8 * (4 ^ (1 + 3 * m) % 3 ^ (2 * q)) ≤ 7 * (9 ^ q - 1) :=
+L254 theorem op114_s5_dust_prefix_ceiling_of_seeded_bad
+    theorem op114_s5_dust_prefix_ceiling_of_seeded_bad (D m q : Nat) (hD : D < 4)
+        (hbad : ∀ j, GSTBadPairS (gstAffineMulCarryS 4 D (4 ^ (1 + 3 * m) % 3 ^ (2 * q)) j)
+          (gstDigitS (4 ^ (1 + 3 * m) % 3 ^ (2 * q)) j)) :
+        8 * (4 ^ (1 + 3 * m) % 3 ^ (2 * q)) ≤ 7 * (9 ^ q - 1) :=
+L264 theorem op114_s5_digit_of_prefix
+    theorem op114_s5_digit_of_prefix (E n j : Nat) (hj : j < n) :
+        gstDigitS (E % 3 ^ n) j = gstDigitS E j := by
+L276 theorem op114_s5_prefix_ceiling_forces_two
+    theorem op114_s5_prefix_ceiling_forces_two (E n : Nat)
+        (hviol : 7 * (9 ^ n - 1) < 8 * (E % 3 ^ (2 * n))) :
+        ∃ j, j < 2 * n ∧ gstDigitS E j = 2 := by
+L307 theorem op114_s5_dust_prefix_ceiling_kill
+    theorem op114_s5_dust_prefix_ceiling_kill (m q : Nat)
+        (hviol : 7 * (9 ^ q - 1) < 8 * (4 ^ (1 + 3 * m) % 3 ^ (2 * q))) :
+        noTernaryTwo (4 ^ (1 + 3 * m)) = false := by
+L321 theorem op114_s5_one_add_mul_pow_mod
+    theorem op114_s5_one_add_mul_pow_mod (k n : Nat) : (1 + 27 * k) ^ n % 27 = 1 := by
+L332 theorem op114_s5_four_pow_mod27_of_mod_nine_four
+    theorem op114_s5_four_pow_mod27_of_mod_nine_four (T : Nat) (hT : T % 9 = 4) :
+        (4:Nat) ^ T % 27 = 13 := by
+L356 theorem op114_s5_four_pow_mod9_of_mod_nine_four
+    theorem op114_s5_four_pow_mod9_of_mod_nine_four (T : Nat) (hT : T % 9 = 4) :
+        (4:Nat) ^ T % 9 = 4 := by
+L364 theorem op114_s5_mod9_alone_is_not_enough
+    theorem op114_s5_mod9_alone_is_not_enough :
+        (4 * 16) % 27 = 10 ∧ (13 * 16) % 27 = 19 ∧ (22 * 16) % 27 = 1 := by
+L373 theorem op114_s5_trunk_four_fire
+    theorem op114_s5_trunk_four_fire (T j : Nat) (hT : T % 9 = 4) (hj : 4 ≤ j)
+        (hsmall : 4 ^ T < 3 ^ (j + 2)) :
+        GSTCanonicalSevenAxisBridge.digit3 (4 ^ (T + 3 ^ (j + 1))) (j + 4) = 2 := by
+L387 theorem op114_s5_trunk_four_kill
+    theorem op114_s5_trunk_four_kill (T j : Nat) (hT : T % 9 = 4) (hj : 4 ≤ j)
+        (hsmall : 4 ^ T < 3 ^ (j + 2)) :
+        noTernaryTwo (4 ^ (T + 3 ^ (j + 1))) = false :=
+L398 theorem op114_s5_trunk_four_branch_fire
+    theorem op114_s5_trunk_four_branch_fire (T u j : Nat) (hT : T % 9 = 4)
+        (hu : u = 1 ∨ u = 4 ∨ u = 7) (hj : 4 ≤ j) (hsmall : 4 ^ T < 3 ^ (j + 2)) :
+        GSTCanonicalSevenAxisBridge.digit3 (4 ^ (T + 3 ^ (j + 1) * u)) (j + 4) = 2 := by

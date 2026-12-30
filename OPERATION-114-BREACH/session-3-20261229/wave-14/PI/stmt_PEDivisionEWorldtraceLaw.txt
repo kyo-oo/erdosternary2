@@ -1,0 +1,146 @@
+L30 def op114_pe_quietTo
+    def op114_pe_quietTo (K R : Nat) : Prop := ∀ r, r ≤ R → digit3 (4^K) r ≠ 2
+L36 theorem op114_pe_head_is_product_residue
+    theorem op114_pe_head_is_product_residue (u : Nat) (s : Nat) (hs : 1 ≤ s) :
+        (u * GSTTowerFire.c s) % 9 = GSTWorldtraceMahler.worldtraceHead u := by
+L48 theorem op114_pe_witness_row_form
+    theorem op114_pe_witness_row_form (u : Nat) (s : Nat) (hs : 1 ≤ s) :
+        GSTWorldtraceMahler.worldtraceWitness u s =
+          (3 : Int)^(s+3) * (2 * ((u * GSTTowerFire.c s / 9 : Nat) : Int) + 1) := by
+L77 theorem op114_pe_witness_automatic
+    theorem op114_pe_witness_automatic (u : Nat) (s : Nat) (hs : 1 ≤ s) :
+        (3 : Int)^(s+3) ∣ GSTWorldtraceMahler.worldtraceWitness u s :=
+L82 theorem op114_pe_automatic_split
+    theorem op114_pe_automatic_split (u : Nat) (s : Nat) (_hs : 1 ≤ s) :
+        (3 : Int)^(s+3) = (3 : Int)^(s+1) * 9 ∧
+        (3 : Int)^(s+1) ∣ GSTWorldtraceMahler.worldtraceWitness u s := by
+L91 theorem op114_pe_automatic_floor_sharp
+    theorem op114_pe_automatic_floor_sharp :
+        (3 : Int)^(2+3) ∣ GSTWorldtraceMahler.worldtraceWitness 2 2 ∧
+        ¬ (3 : Int)^(2+4) ∣ GSTWorldtraceMahler.worldtraceWitness 2 2 := by
+L104 theorem op114_pe_three_dvd_two_add_one
+    theorem op114_pe_three_dvd_two_add_one (y : Nat) : (3 ∣ 2 * y + 1) ↔ y % 3 = 1 := by
+L113 theorem op114_pe_digit_div_three
+    theorem op114_pe_digit_div_three (y i : Nat) : digit3 (y / 3) i = digit3 y (i + 1) := by
+L119 theorem op114_pe_row_factor_precision
+    theorem op114_pe_row_factor_precision (n : Nat) : ∀ y : Nat,
+        ((3:Nat)^n ∣ 2 * y + 1) ↔ ∀ i, i < n → digit3 y i = 1 := by
+L180 theorem op114_pe_row_factor_precision_from_two
+    theorem op114_pe_row_factor_precision_from_two (x n : Nat) :
+        ((3:Nat)^n ∣ 2 * (x / 9) + 1) ↔ ∀ i, i < n → digit3 x (i + 2) = 1 := by
+L191 theorem op114_pe_mul_factor
+    theorem op114_pe_mul_factor (k q n : Nat) :
+        ((3:Nat)^k * (3:Nat)^n) * q = (3:Nat)^k * (q * (3:Nat)^n) := by
+L196 theorem op114_pe_dvd_cancel_pow
+    theorem op114_pe_dvd_cancel_pow (F n k : Nat) :
+        ((3:Nat)^(k+n) ∣ (3:Nat)^k * F) ↔ ((3:Nat)^n ∣ F) := by
+L213 theorem op114_pe_witness_precision_nat
+    theorem op114_pe_witness_precision_nat (v : Nat) (s n : Nat) (hs : 1 ≤ s) :
+        ((3 : Int)^(s+3+n) ∣ GSTWorldtraceMahler.worldtraceWitness v s)
+          ↔ ((3:Nat)^n ∣ 2 * (v * GSTTowerFire.c s / 9) + 1) := by
+L227 theorem op114_pe_witness_precision
+    theorem op114_pe_witness_precision (v : Nat) (s n : Nat) (hs : 1 ≤ s) :
+        ((3 : Int)^(s+3+n) ∣ GSTWorldtraceMahler.worldtraceWitness v s)
+          ↔ ∀ i, i < n → digit3 (v * GSTTowerFire.c s) (i + 2) = 1 := by
+L236 theorem op114_pe_sq
+    theorem op114_pe_sq (X c : Nat) : (X * c) * (X * c) = X * (X * (c * c)) := by
+L239 theorem op114_pe_cube
+    theorem op114_pe_cube (X c : Nat) : (X * c) * (X * c) * (X * c) = X * (X * (X * (c * c * c))) := by
+L242 theorem op114_pe_mul_sq
+    theorem op114_pe_mul_sq (p X c : Nat) : p * ((X * c) * (X * c)) = X * (X * (p * (c * c))) := by
+L245 theorem op114_pe_mul_cube
+    theorem op114_pe_mul_cube (p X c r : Nat) :
+        p * ((X * c) * (X * c) * (X * c) * r) = X * (X * (X * (p * (c * c * c * r)))) := by
+L249 theorem op114_pe_mul_lin
+    theorem op114_pe_mul_lin (A u X c : Nat) : A * (u * (X * c)) = X * (A * u * c) := by
+L253 theorem op114_pe_regroup
+    theorem op114_pe_regroup (X P Q S A : Nat) :
+        X * P + X * (X * Q) + X * (X * (X * S)) + A = X * (P + X * (Q + X * S)) + A := by
+L263 theorem op114_pe_prefaced_tower_read
+    theorem op114_pe_prefaced_tower_read (T u s k : Nat) (hk : k ≤ s) (hT : 4^T < 3^(s+1)) :
+        digit3 (4^(T + 3^s * u)) (s+1+k) = digit3 (4^T * u * GSTTowerFire.c s) k := by
+L311 theorem op114_pe_worldtrace_witness_law
+    theorem op114_pe_worldtrace_witness_law (T u s n : Nat) (hs : 1 ≤ s) (hn : n + 1 ≤ s)
+        (hT : 4^T < 3^(s+1)) :
+        ((3 : Int)^(s+3+n) ∣ GSTWorldtraceMahler.worldtraceWitness (4^T * u) s)
+          ↔ ∀ i, i < n → digit3 (4^(T + 3^s * u)) (s + 3 + i) = 1 := by
+L329 theorem op114_pe_witness_row_dichotomy
+    theorem op114_pe_witness_row_dichotomy (T u s : Nat) (hs : 2 ≤ s) (hT : 4^T < 3^(s+1))
+        (hq : digit3 (4^(T + 3^s * u)) (s + 3) ≠ 2) :
+        (digit3 (4^(T + 3^s * u)) (s + 3) = 1
+            ∧ (3 : Int)^(s+4) ∣ GSTWorldtraceMahler.worldtraceWitness (4^T * u) s)
+          ∨ (digit3 (4^(T + 3^s * u)) (s + 3) = 0
+            ∧ ¬ (3 : Int)^(s+4) ∣ GSTWorldtraceMahler.worldtraceWitness (4^T * u) s) := by
+L364 theorem op114_pe_quiet_precision_exact
+    theorem op114_pe_quiet_precision_exact (T u s n : Nat) (hs : 1 ≤ s) (hT : 4^T < 3^(s+1))
+        (hq : op114_pe_quietTo (T + 3^s * u) (s + 3 + n + 1)) (hn : n + 3 ≤ s) :
+        ((3 : Int)^(s+3+n+1) ∣ GSTWorldtraceMahler.worldtraceWitness (4^T * u) s
+            ∧ ¬ (3 : Int)^(s+3+n+2) ∣ GSTWorldtraceMahler.worldtraceWitness (4^T * u) s)
+          ↔ ((∀ i, i ≤ n → digit3 (4^(T + 3^s * u)) (s + 3 + i) = 1)
+              ∧ digit3 (4^(T + 3^s * u)) (s + 3 + n + 1) = 0) := by
+L400 theorem op114_pe_row_two_quiet_iff
+    theorem op114_pe_row_two_quiet_iff (x r : Nat) (h : x % 27 = r % 27) :
+        digit3 x 2 ≠ 2 ↔ r % 27 < 18 := by
+L414 theorem op114_pe_rows_two_three_of_residue
+    theorem op114_pe_rows_two_three_of_residue (x r : Nat) (h : x % 81 = r % 81) (hge : 72 ≤ r % 81) :
+        digit3 x 2 = 2 ∧ digit3 x 3 = 2 := by
+L422 theorem op114_pe_product_residue_mod27
+    theorem op114_pe_product_residue_mod27 (T u s : Nat) (hs : 3 ≤ s) :
+        (4^T * u * GSTTowerFire.c s) % 27 = (4^T * u * 16) % 27 := by
+L431 theorem op114_pe_witness_row_kill
+    theorem op114_pe_witness_row_kill (T u s : Nat) (hs : 3 ≤ s) (hT : 4^T < 3^(s+1))
+        (hkill : 18 ≤ (4^T * u * 16) % 27) :
+        digit3 (4^(T + 3^s * u)) (s + 3) = 2 ∧
+        ¬ (3 : Int)^(s+4) ∣ GSTWorldtraceMahler.worldtraceWitness (4^T * u) s := by
+L448 theorem op114_pe_witness_row_quiet_iff
+    theorem op114_pe_witness_row_quiet_iff (T u s : Nat) (hs : 3 ≤ s) (hT : 4^T < 3^(s+1)) :
+        digit3 (4^(T + 3^s * u)) (s + 3) ≠ 2 ↔ (4^T * u * 16) % 27 < 18 := by
+L454 theorem op114_pe_witness_row_kills
+    theorem op114_pe_witness_row_kills (T u s : Nat) (hs : 3 ≤ s) (hT : 4^T < 3^(s+1))
+        (hkill : 18 ≤ (4^T * u * 16) % 27) :
+        noTernaryTwo (4^(T + 3^s * u)) = false :=
+L461 theorem op114_pe_pair_read_agrees
+    theorem op114_pe_pair_read_agrees (T u s : Nat) (hs : 5 ≤ s) (hT : 4^T < 3^(s+1)) :
+        digit3 (4^(T + 3^s * u)) (s + 3) = digit3 (4^T * u * GSTTowerFire.c s) 2 ∧
+        (18 ≤ (4^T * u * 16) % 27 → digit3 (4^(T + 3^s * u)) (s + 3) = 2) := by
+L476 theorem op114_pe_double_witness_row
+    theorem op114_pe_double_witness_row (T u s : Nat) (hs : 3 ≤ s) (hT : 4^T < 3^(s+1))
+        (h : 72 ≤ (4^T * u * 16) % 81) :
+        digit3 (4^(T + 3^s * u)) (s + 3) = 2 ∧ digit3 (4^(T + 3^s * u)) (s + 4) = 2 := by
+L491 theorem op114_pe_two_sheets_two_witness_rows
+    theorem op114_pe_two_sheets_two_witness_rows (T1 u1 s1 T2 u2 s2 : Nat) (hs1 : 3 ≤ s1) (hs2 : 3 ≤ s2)
+        (hne : s1 ≠ s2) (hT1 : 4^T1 < 3^(s1+1)) (hT2 : 4^T2 < 3^(s2+1))
+        (h1 : 18 ≤ (4^T1 * u1 * 16) % 27) (h2 : 18 ≤ (4^T2 * u2 * 16) % 27)
+        (hK : T1 + 3^s1 * u1 = T2 + 3^s2 * u2) :
+        digit3 (4^(T1 + 3^s1 * u1)) (s1 + 3) = 2 ∧
+        digit3 (4^(T1 + 3^s1 * u1)) (s2 + 3) = 2 ∧ s1 + 3 ≠ s2 + 3 := by
+L506 theorem op114_pe_quiet_row_two
+    theorem op114_pe_quiet_row_two (K : Nat) (hq : op114_pe_quietTo K 2) : (4^K) % 27 < 18 := by
+L512 theorem op114_pe_quiet_row_eight
+    theorem op114_pe_quiet_row_eight (m : Nat) (hq : op114_pe_quietTo (1 + 3*m) 8) :
+        digit3 (4 + 252*m + 15876*Nat.choose m 2 + 1000188*Nat.choose m 3
+          + 63011844*Nat.choose m 4) 8 ≠ 2 := by
+L520 theorem op114_pe_quiet_dust_family
+    theorem op114_pe_quiet_dust_family (s core : Nat) (hcore : ¬ 3 ∣ core)
+        (hq : op114_pe_quietTo (3^s * core) (max (s + 2) 2)) :
+        core % 9 = 4 ∨ (s = 0 ∧ core % 9 = 1) ∨ (1 ≤ s ∧ core % 9 = 7) := by
+L547 theorem op114_pe_quiet_exponent_family
+    theorem op114_pe_quiet_exponent_family (K : Nat) (hK : 0 < K)
+        (hq : ∀ s core, K = 3^s * core → ¬ 3 ∣ core → op114_pe_quietTo K (max (s + 2) 2)) :
+        ∃ s core, K = 3^s * core ∧ ¬ 3 ∣ core ∧
+          (core % 9 = 4 ∨ (s = 0 ∧ core % 9 = 1) ∨ (1 ≤ s ∧ core % 9 = 7)) := by
+L557 theorem op114_pe_c_one
+    theorem op114_pe_c_one : GSTTowerFire.c 1 = 7 := by decide
+L564 theorem op114_pe_dust_rows_exact
+    theorem op114_pe_dust_rows_exact (m k : Nat) :
+        digit3 (4^(1 + 3*m)) (2 + k) = digit3 (4 * op114_s5_wtTail m * GSTTowerFire.c 1) k := by
+L580 theorem op114_pe_dust_witness_law
+    theorem op114_pe_dust_witness_law (m n : Nat) :
+        ((3 : Int)^(4+n) ∣ GSTWorldtraceMahler.worldtraceWitness (4 * op114_s5_wtTail m) 1)
+          ↔ ∀ i, i < n → digit3 (4^(1 + 3*m)) (4 + i) = 1 := by
+L597 theorem op114_pe_quiet_does_not_force_precision
+    theorem op114_pe_quiet_does_not_force_precision :
+        (∀ r, r < 10 → digit3 (4^(3^2 * 7)) r ≠ 2) ∧
+        digit3 (4^(3^2 * 7)) 5 = 0 ∧
+        (3 : Int)^(2+3) ∣ GSTWorldtraceMahler.worldtraceWitness 7 2 ∧
+        ¬ (3 : Int)^(2+4) ∣ GSTWorldtraceMahler.worldtraceWitness 7 2 := by

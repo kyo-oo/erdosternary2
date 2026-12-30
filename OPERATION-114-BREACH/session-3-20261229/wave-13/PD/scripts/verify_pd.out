@@ -1,0 +1,38 @@
+PASS V1 Nav(s,b) % 3^(s+1) = (b*u*) % 3^(s+1), s=0..7, b<3^(s+2)
+PASS V2 prefix law: rows<s of Nav(s,a+3^s t) = rows<s of Nav(s,a), s<=7, a<3^(s+1), t<3
+PASS V3 odometer: digit_s Nav(s,a+3^s t) = (digit_s Nav(s,a)+t)%3
+PASS V4 decimation: NavFree(s,a+3^s t) <-> base free rows<s ∧ (d_s+t)%3<>2
+S_1 = [0, 1]  S_2 = [0, 3, 4, 7]  S_3 = [0, 4, 7, 9, 12, 16, 21, 22]
+PASS V5 |S_(s+1)| = 2^(s+1), classes mod 3^(s+1), two lifts each (s<=7)
+counts: [2, 4, 8, 16, 32, 64, 128, 256]
+PASS V5b forbidden trit = (2+2*d_s)%3 where d_s = digit_s Nav(s,a) (one trit of memory)
+  memory trit distribution among level 0 survivors: [1, 0, 1]
+  memory trit distribution among level 1 survivors: [2, 1, 1]
+  memory trit distribution among level 2 survivors: [3, 3, 2]
+  memory trit distribution among level 3 survivors: [5, 5, 6]
+  memory trit distribution among level 4 survivors: [12, 9, 11]
+  memory trit distribution among level 5 survivors: [23, 17, 24]
+  memory trit distribution among level 6 survivors: [43, 38, 47]
+PASS V6 rows<s of Nav(s,a) = rows<s of Nav(s-1,a), s=1..6
+PASS V7 wave_word_freeze: c_w %% 3^(v+1) = c_v %% 3^(v+1), v<=w<=7
+PASS V7b Nav(s,b) %% 3^(s+1) = (b*c_s) %% 3^(s+1) (omega_cut_diagonal), s<=7
+PASS V7c rows<=v of Nav(s,b) = rows<=v of Nav(v,b) for all s>=v (v<=5)
+PASS V8 every quiet K>=5 (K<3^6) lies in omegaShadow (core%%9=4 | s=0&core%%9=1 | s>=1&core%%9=7)
+quiet K < 3^6 (full integer check): [0, 1, 4]
+shadow exponents 5<=K<3^6: 240  of which pass the decimation rows 0..s: 230
+core mod 27 allowed for s>=2 (S_3 ∩ 1 mod 3): [4, 7, 16, 22]
+  s=2: classes mod 3^(s+1) with core≡1 mod 3 passing rows 0..s: 4 of 9; mod 27: [4, 7, 16, 22]
+  s=3: classes mod 3^(s+1) with core≡1 mod 3 passing rows 0..s: 8 of 27; mod 27: [4, 7, 16, 22]
+  s=4: classes mod 3^(s+1) with core≡1 mod 3 passing rows 0..s: 16 of 81; mod 27: [4, 7, 16, 22]
+  s=5: classes mod 3^(s+1) with core≡1 mod 3 passing rows 0..s: 32 of 243; mod 27: [4, 7, 16, 22]
+  s=6: classes mod 3^(s+1) with core≡1 mod 3 passing rows 0..s: 64 of 729; mod 27: [4, 7, 16, 22]
+PASS V8b for every s>=2 the allowed classes mod 27 are exactly S_3 ∩ (1 mod 3)
+PASS V8c quiet rows s+1..2s+1 of 4^(3^s core) <=> Nav(s,core) free rows 0..s (s=2,3; core<200)
+PASS V9 c_(N-1) % 3^N = ustar_mod(N) (N=60)
+  head a=1: x%9=4  digits of x*u* (first 12): [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  all digits in {0,1}: True  digits>=2 all 1: True
+  head a=2: x%9=8  digits of x*u* (first 12): [2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  all digits in {0,1}: False  digits>=2 all 1: True
+  head a=4: x%9=7  digits of x*u* (first 12): [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  all digits in {0,1}: True  digits>=2 all 1: True
+  head a=5: x%9=2  digits of x*u* (first 12): [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  all digits in {0,1}: False  digits>=2 all 1: True
+  head a=7: x%9=1  digits of x*u* (first 12): [1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  all digits in {0,1}: False  digits>=2 all 1: True
+  head a=8: x%9=5  digits of x*u* (first 12): [2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  all digits in {0,1}: False  digits>=2 all 1: True
+ALL OK

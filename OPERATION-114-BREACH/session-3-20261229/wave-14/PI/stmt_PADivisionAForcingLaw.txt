@@ -1,0 +1,192 @@
+L30 theorem op114_pa_digit_ne_two_of_no_two
+    theorem op114_pa_digit_ne_two_of_no_two (n q : Nat) (h : noTernaryTwo n = true) :
+        gstDigit n q ≠ 2 := by
+L39 theorem op114_pa_no_two_of_digits
+    theorem op114_pa_no_two_of_digits (n : Nat) (h : ∀ q, gstDigit n q ≠ 2) :
+        noTernaryTwo n = true :=
+L45 theorem op114_pa_prefix_digit
+    theorem op114_pa_prefix_digit (X N p : Nat) (hp : p < N) :
+        gstDigit (X % 3^N) p = gstDigit X p := by
+L57 theorem op114_pa_no_two_prefix_of_digits
+    theorem op114_pa_no_two_prefix_of_digits (X R : Nat) (h : ∀ p, p ≤ R → gstDigit X p ≠ 2) :
+        noTernaryTwo (X % 3^(R+1)) = true := by
+L73 theorem op114_pa_digits_of_no_two_prefix
+    theorem op114_pa_digits_of_no_two_prefix (X R : Nat) (h : noTernaryTwo (X % 3^(R+1)) = true) :
+        ∀ p, p ≤ R → gstDigit X p ≠ 2 := by
+L81 theorem op114_pa_quiet_mod_pow
+    theorem op114_pa_quiet_mod_pow (X : Nat) (hQ : ∀ i, gstDigit X i ≠ 2) (N : Nat) :
+        ∀ i, gstDigit (X % 3^N) i ≠ 2 := by
+L95 theorem op114_pa_cantorian_power_quiet
+    theorem op114_pa_cantorian_power_quiet (K : Nat) (hC : CantorianPower K) :
+        ∀ j, gstDigit (4^K) j ≠ 2 :=
+L102 theorem op114_pa_no_witness_of_quiet
+    theorem op114_pa_no_witness_of_quiet (T : Nat) (hQ : ∀ i, gstDigit T i ≠ 2) :
+        ¬ GSTNavigationWitness T := fun h =>
+L108 theorem op114_pa_complete_bad_of_quiet
+    theorem op114_pa_complete_bad_of_quiet (T : Nat) (hQ : ∀ i, gstDigit T i ≠ 2) :
+        GSTCompleteBadTrace T :=
+L113 theorem op114_pa_navigation_quiet_of_cantorian
+    theorem op114_pa_navigation_quiet_of_cantorian (s b : Nat) (hC : CantorianPower (3^s * b)) :
+        ∀ i, gstDigit (gstNavigationConstant s b) i ≠ 2 := by
+L124 theorem op114_pa_cantorian_complete_bad
+    theorem op114_pa_cantorian_complete_bad (s b : Nat) (hC : CantorianPower (3^s * b)) :
+        GSTCompleteBadTrace (gstNavigationConstant s b) :=
+L132 theorem op114_pa_omega_bad_of_quiet
+    theorem op114_pa_omega_bad_of_quiet (s k m : Nat) (hs : 1 ≤ s)
+        (hQ : ∀ i, gstDigit (gstNavigationConstant s (1 + 3^k * m)) i ≠ 2) :
+        GSTOmegaInfiniteBadTrace s k m := by
+L143 theorem op114_pa_cantorian_omega_bad
+    theorem op114_pa_cantorian_omega_bad (s k m : Nat) (hs : 1 ≤ s)
+        (hC : CantorianPower (3^s * (1 + 3^k * m))) :
+        GSTOmegaInfiniteBadTrace s k m :=
+L152 theorem op114_pa_cantorian_forbids_origin_two
+    theorem op114_pa_cantorian_forbids_origin_two (s b : Nat) (hs : 1 ≤ s) (hb : 1 ≤ b) (hb2 : b % 3 = 2) :
+        ¬ CantorianPower (3^s * b) := fun hC =>
+L158 theorem op114_pa_cantorian_forbids_origin_one
+    theorem op114_pa_cantorian_forbids_origin_one (s : Nat) (hs : 2 ≤ s) :
+        ¬ CantorianPower (3^s * 1) := fun hC =>
+L164 theorem op114_pa_cantorian_forbids_origin_four
+    theorem op114_pa_cantorian_forbids_origin_four (s : Nat) (hs : 1 ≤ s) :
+        ¬ CantorianPower (3^s * 4) := by
+L175 theorem op114_pa_cantorian_forbids_second_trit
+    theorem op114_pa_cantorian_forbids_second_trit (s m : Nat) (hs : 2 ≤ s) (hm : m % 9 = 4) :
+        ¬ CantorianPower (3^s * (1 + 3 * m)) := by
+L186 theorem op114_pa_cantorian_second_trit_not_one
+    theorem op114_pa_cantorian_second_trit_not_one (s m : Nat) (hs : 2 ≤ s)
+        (hC : CantorianPower (3^s * (1 + 3 * m))) :
+        m % 3 ≠ 1 ∨ (m / 3) % 3 ≠ 1 := by
+L197 theorem op114_pa_cantorian_forces_deeper_origin
+    theorem op114_pa_cantorian_forces_deeper_origin (s n : Nat) (hs : 1 ≤ s) (hn : 1 ≤ n) (hn1 : n % 3 = 1)
+        (hC : CantorianPower (3^s * (1 + 3 * n))) : 1 ≤ n / 3 :=
+L202 theorem op114_pa_exists_digit_two_of_not_cantorian
+    theorem op114_pa_exists_digit_two_of_not_cantorian (K : Nat) (h : ¬ CantorianPower K) :
+        ∃ p, 1 ≤ p ∧ digit3 (4^K) p = 2 := by
+L214 theorem op114_pa_digit_two_of_origin_two
+    theorem op114_pa_digit_two_of_origin_two (s b : Nat) (hs : 1 ≤ s) (hb : 1 ≤ b) (hb2 : b % 3 = 2) :
+        ∃ p, 1 ≤ p ∧ digit3 (4^(3^s * b)) p = 2 :=
+L219 theorem op114_pa_digit_two_of_origin_one
+    theorem op114_pa_digit_two_of_origin_one (s : Nat) (hs : 2 ≤ s) :
+        ∃ p, 1 ≤ p ∧ digit3 (4^(3^s * 1)) p = 2 :=
+L224 theorem op114_pa_digit_two_of_origin_four
+    theorem op114_pa_digit_two_of_origin_four (s : Nat) (hs : 1 ≤ s) :
+        ∃ p, 1 ≤ p ∧ digit3 (4^(3^s * 4)) p = 2 :=
+L229 theorem op114_pa_digit_two_of_second_trit
+    theorem op114_pa_digit_two_of_second_trit (s m : Nat) (hs : 2 ≤ s) (hm : m % 9 = 4) :
+        ∃ p, 1 ≤ p ∧ digit3 (4^(3^s * (1 + 3 * m))) p = 2 :=
+L237 theorem op114_pa_cantorian_forces_core_trit
+    theorem op114_pa_cantorian_forces_core_trit (a core : Nat) (hC : CantorianPower (3^a * core)) :
+        core % 3 ≠ 2 := by
+L245 theorem op114_pa_cantorian_no_gate_happy
+    theorem op114_pa_cantorian_no_gate_happy (a core : Nat) (hC : CantorianPower (3^a * core)) :
+        ¬ HappyCell (carry4 (4^(3^a * core)) (a + 1)) (digit3 (4^(3^a * core)) (a + 1)) := by
+L253 theorem op114_pa_odometer_forces_lift
+    theorem op114_pa_odometer_forces_lift (p m a : Nat) (ha : a < 3)
+        (h : noTernaryTwo (4^(m + a * 3^p)) = true) :
+        (gstDigit (4^m) (p + 1) + a) % 3 ≠ 2 := by
+L264 theorem op114_pa_cut_forces_origin_trit
+    theorem op114_pa_cut_forces_origin_trit (s a k m : Nat)
+        (h : ∀ i, gstDigit (gstNavigationConstant s (a + 3^k * m)) i ≠ 2) :
+        (gstDigit (gstNavigationConstant s a) k + m % 3) % 3 ≠ 2 := by
+L275 theorem op114_pa_seeded_bad_of_quiet
+    theorem op114_pa_seeded_bad_of_quiet (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (D : Nat) (j : Nat) :
+        GSTBadPairS (gstAffineMulCarryS 4 D X j) (gstDigitS X j) := by
+L283 theorem op114_pa_quiet_u_potential_bound
+    theorem op114_pa_quiet_u_potential_bound (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (D : Nat) (hD : D < 4)
+        (K : Nat) :
+        24 * (X % 3^K) + gstHandwrittenUChargeS D ≤
+          3^K * gstHandwrittenUChargeS (gstAffineMulCarryS 4 D X K) :=
+L291 theorem op114_pa_quiet_u_terminal_bound
+    theorem op114_pa_quiet_u_terminal_bound (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (D : Nat) (hD : D < 4)
+        (K : Nat) (hempty : D + 4 * X < 3^K) :
+        24 * X + gstHandwrittenUChargeS D ≤ 5 * 3^K :=
+L297 theorem op114_pa_quiet_u_terminal_bound_seed_one
+    theorem op114_pa_quiet_u_terminal_bound_seed_one (X K : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2)
+        (hempty : 1 + 4 * X < 3^K) :
+        24 * X + 15 ≤ 5 * 3^K :=
+L303 theorem op114_pa_quiet_no22
+    theorem op114_pa_quiet_no22 (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) : GSTNo22S X := by
+L310 theorem op114_pa_quiet_nine_power_bound
+    theorem op114_pa_quiet_nine_power_bound (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (m : Nat) (hX : X < 9^m) :
+        8 * X ≤ 7 * (9^m - 1) :=
+L315 theorem op114_pa_quiet_nine_power_bound_suffix
+    theorem op114_pa_quiet_nine_power_bound_suffix (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (q m : Nat)
+        (hX : X / 3^q < 9^m) :
+        8 * (X / 3^q) ≤ 7 * (9^m - 1) :=
+L324 theorem op114_pa_quiet_carry_lt_three
+    theorem op114_pa_quiet_carry_lt_three (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) :
+        ∀ j, ∀ D : Nat, D < 3 → gstAffineMulCarryS 4 D X j < 3 := by
+L347 theorem op114_pa_quiet_u_charge_le_fifteen
+    theorem op114_pa_quiet_u_charge_le_fifteen (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (D : Nat) (hD : D < 3)
+        (j : Nat) : gstHandwrittenUChargeS (gstAffineMulCarryS 4 D X j) ≤ 15 := by
+L357 theorem op114_pa_quiet_u_potential_bound_sharp
+    theorem op114_pa_quiet_u_potential_bound_sharp (X : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (D : Nat) (hD : D < 3)
+        (K : Nat) :
+        24 * (X % 3^K) + gstHandwrittenUChargeS D ≤ 15 * 3^K := by
+L369 theorem op114_pa_quiet_ceiling
+    theorem op114_pa_quiet_ceiling (X K : Nat) (hQ : ∀ i, gstDigitS X i ≠ 2) (hX : X < 3^K) :
+        2 * X + 1 ≤ 3^K := by
+L398 theorem op114_pa_quiet_ceiling_implies_u
+    theorem op114_pa_quiet_ceiling_implies_u (X K : Nat) (h : 2 * (X % 3^K) + 1 ≤ 3^K) :
+        24 * (X % 3^K) + 5 ≤ 15 * 3^K := by
+L404 theorem op114_pa_quiet_ceiling_implies_no22
+    theorem op114_pa_quiet_ceiling_implies_no22 (X : Nat) (m : Nat) (h : 2 * X + 1 ≤ 9^m) :
+        8 * X ≤ 7 * (9^m - 1) := by
+L415 theorem op114_pa_cantorian_two_ceilings
+    theorem op114_pa_cantorian_two_ceilings (K : Nat) (hC : CantorianPower K) :
+        (∀ P, 24 * (4^K % 3^P) + 5 ≤ 15 * 3^P) ∧
+        (∀ P, 24 * (4^K % 3^P) + 5 ≤ 21 * 3^P) ∧
+        (∀ m, 4^K < 9^m → 8 * 4^K ≤ 7 * (9^m - 1)) ∧
+        (∀ P, 2 * (4^K % 3^P) + 1 ≤ 3^P) := by
+L440 theorem op114_pa_past_packet_prefix
+    theorem op114_pa_past_packet_prefix (s : Nat) (T K : Nat) :
+        gstParadoxPast s T K / 3^(s+1) = T % 3^K := by
+L447 theorem op114_pa_quiet_past_packet_no22
+    theorem op114_pa_quiet_past_packet_no22 (s : Nat) (T : Nat) (hQ : ∀ i, gstDigit T i ≠ 2) (K : Nat) :
+        GSTNo22S (gstParadoxPast s T K / 3^(s+1)) ∧
+        ∀ m, gstParadoxPast s T K / 3^(s+1) < 9^m →
+          8 * (gstParadoxPast s T K / 3^(s+1)) ≤ 7 * (9^m - 1) := by
+L457 theorem op114_pa_quiet_add_shift
+    theorem op114_pa_quiet_add_shift (Y : Nat) (N : Nat) (hN : 1 ≤ N) (hY : ∀ j, gstDigitS Y j ≠ 2) :
+        ∀ i, gstDigitS (1 + 3^N * Y) i ≠ 2 := by
+L491 theorem op114_pa_quiet_past_packet_quiet
+    theorem op114_pa_quiet_past_packet_quiet (s : Nat) (T K : Nat) (hQ : ∀ i, gstDigit T i ≠ 2) :
+        ∀ i, gstDigitS (1 + gstParadoxPast s T K) i ≠ 2 := by
+L501 theorem op114_pa_quiet_power_residue_of_origin_prefix
+    theorem op114_pa_quiet_power_residue_of_origin_prefix (s b K : Nat) (hs : 1 ≤ s)
+        (hQ : ∀ i, gstDigit (gstNavigationConstant s b) i ≠ 2) :
+        ∀ i, gstDigit (4^(3^s * (b % 3^K)) % 3^(s+1+K)) i ≠ 2 := by
+L510 theorem op114_pa_quiet_future_packet
+    theorem op114_pa_quiet_future_packet (s : Nat) (T K : Nat) (hQ : ∀ i, gstDigit T i ≠ 2) :
+        gstParadoxFuture s T K / 3^(s+1+K) = T / 3^K ∧
+        ∀ i, gstDigitS (gstParadoxFuture s T K / 3^(s+1+K)) i ≠ 2 := by
+L526 theorem op114_pa_cantorian_forces_worldtrace_row_five
+    theorem op114_pa_cantorian_forces_worldtrace_row_five (m : Nat) (hC : CantorianPower (1 + 3 * m)) :
+        digit3 (4 + 252 * m + 15876 * Nat.choose m 2) 5 ≠ 2 := by
+L535 theorem op114_pa_digit_zero_of_lt
+    theorem op114_pa_digit_zero_of_lt (X i N : Nat) (hX : X < 3^N) (hi : N ≤ i) :
+        gstDigit X i = 0 := by
+L542 theorem op114_pa_quiet_one
+    theorem op114_pa_quiet_one : ∀ i, gstDigit 1 i ≠ 2 := by
+L553 theorem op114_pa_quiet_eighty_five
+    theorem op114_pa_quiet_eighty_five : ∀ i, gstDigit 85 i ≠ 2 := by
+L564 theorem op114_pa_quiet_navigation_states_exist
+    theorem op114_pa_quiet_navigation_states_exist :
+        gstNavigationConstant 0 1 = 1 ∧ gstNavigationConstant 0 4 = 85 ∧
+        (∀ i, gstDigit (gstNavigationConstant 0 1) i ≠ 2) ∧
+        (∀ i, gstDigit (gstNavigationConstant 0 4) i ≠ 2) := by
+L579 theorem op114_pa_cantorian_one_and_four
+    theorem op114_pa_cantorian_one_and_four : CantorianPower 1 ∧ CantorianPower 4 := by
+L603 theorem op114_pa_ceilings_hold_on_quiet_power_four
+    theorem op114_pa_ceilings_hold_on_quiet_power_four :
+        (∀ P, 24 * (4^4 % 3^P) + 5 ≤ 15 * 3^P) ∧
+        (∀ m, 4^4 < 9^m → 8 * 4^4 ≤ 7 * (9^m - 1)) ∧
+        (∀ P, 2 * (4^4 % 3^P) + 1 ≤ 3^P) :=
+L612 theorem op114_pa_forced_configuration_realized
+    theorem op114_pa_forced_configuration_realized :
+        GSTCompleteBadTrace (gstNavigationConstant 0 4) ∧
+        GSTNo22S (gstNavigationConstant 0 4) ∧
+        (∀ D : Nat, D < 4 → ∀ j, GSTBadPairS (gstAffineMulCarryS 4 D (gstNavigationConstant 0 4) j)
+          (gstDigitS (gstNavigationConstant 0 4) j)) ∧
+        ¬ GSTNavigationWitness (gstNavigationConstant 0 4) := by
+L627 theorem op114_pa_bad_language_strictly_larger
+    theorem op114_pa_bad_language_strictly_larger : GSTBadPair 1 2 ∧ GSTBadPair 2 2 := by

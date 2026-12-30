@@ -1,0 +1,15 @@
+C1/C2/C4 checked on 3071 values of R x 42 rows: 128982 cells; fails so far 0
+C3 quiet move table: {(0, 0): 0, (0, 1): 1, (1, 0): 0, (1, 1): 1, (2, 0): 0, (2, 1): 2, (3, 0): 1, (3, 1): 2} fails so far 0
+C8 species by mass: {'SURVIVE': [8, 11], 'CREATE': [2, 5], 'DESTROY': [9, 10], 'NEUTRAL': [0, 1, 3, 4, 6, 7]}
+C5 cells: 6762  C6 first-two rows: 3062  C7 22-words: 13396  fails so far 0
+POW4 K=1..399 except K=1,4: rows below first 2: 1190  max first2: 15
+POW4 visited quiet cells: [(0, 0), (0, 1), (1, 0), (1, 1)]
+POW4 moves (cell -> next carry): [((0, 0), 0), ((0, 1), 1), ((1, 0), 0), ((1, 1), 1)]
+POW4 first-two cells {(carry,2): count}: {(0, 2): 125, (1, 2): 272}
+C9/C10 strip checks: 2160  fails so far 0
+C8: (K,p) with digit 2 on both sheets: 125 ; of which CommonTwo(K+1) holds (hypothesis ¬CommonNext vacuous): 124
+TOTAL FAILS: 0
+REALIZED failed-relocation instance: K = 6 p = 2 | sheet 4^(K+1) cell at row p+1 = (carry, digit) = (3, 0) | mass 3 | digit of 4^(K+2) there = 0 | next carry = 1
+   4^K      = 00000012121201   rows<=13
+   4^(K+1)  = 00000211110211
+   4^(K+2)  = 00010022220021

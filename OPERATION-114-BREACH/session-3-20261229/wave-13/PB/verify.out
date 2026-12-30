@@ -1,0 +1,9 @@
+V1 377
+V2 12
+V3 3600
+V4 (3600, 668, 532)
+V5 9600
+V6 carry reflection (649, 492)
+V6 mirror cell = cell of 4R (649, 492)
+V7 forced two (1200, 387, 1200)
+FAILURES: none | checks: 27

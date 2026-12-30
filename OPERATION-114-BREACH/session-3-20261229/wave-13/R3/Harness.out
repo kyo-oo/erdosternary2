@@ -1,0 +1,173 @@
+'op114_s3_residue63_cells' depends on axioms: [gstSpaceAt_of_carry_one_or_two, propext, Quot.sound]
+'op114_s3_residue_null2_cells' depends on axioms: [gstNavigationWitness_of_digit_carry_zero, propext, Quot.sound]
+'op114_s3_residue_carry1_cells' depends on axioms: [gstSpaceAt_of_carry_one_or_two, propext, Quot.sound]
+'op114_s3_residue23_cells' depends on axioms: [gstNavigationWitness_of_digit_carry_zero, propext, Quot.sound]
+'op114_s3_residue24_cells' depends on axioms: [gstNavigationWitness_of_digit_carry_zero, propext, Quot.sound]
+'op114_s3_altMinus_not_gate' does not depend on any axioms
+'op114_s3_navigation_constant_three_mod27' depends on axioms: [gst_canonical_prefix_offset_mod3S,
+ gst_navigation_constant_mul3,
+ gst_navigation_constant_unit_prefixS,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_nine_mod243' depends on axioms: [c_mod81_stable,
+ gstNavigationConstant_one,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_nine_mod81' depends on axioms: [c_mod81_stable,
+ gstNavigationConstant_one,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_nine_cells' depends on axioms: [c_mod81_stable,
+ gstNavigationConstant_one,
+ gstSpaceAt_of_carry_one_or_two,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_nine_digit4' depends on axioms: [c_mod81_stable,
+ gstNavigationConstant_one,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_nine_cell4' depends on axioms: [c_mod81_stable,
+ gstNavigationConstant_one,
+ gstSpaceAt_of_carry_three,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_nine_not_gate3' depends on axioms: [c_mod81_stable,
+ gstNavigationConstant_one,
+ gstSpaceAt_of_carry_one_or_two,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_nine_witness' depends on axioms: [gst_navigation_constant_mul3_witness,
+ gst_navigation_constant_one_witness_all,
+ propext,
+ Quot.sound]
+'op114_s3_nine_shift' depends on axioms: [gstDigit_mul_three_shift,
+ gstNavigationConstant_one,
+ gstSpace_mul_three_shift,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_residue63_not_witness' depends on axioms: [gstSpaceAt_of_carry_one_or_two,
+ lt_of_lt_of_le,
+ propext,
+ Quot.sound]
+'op114_s3_class_mod27' depends on axioms: [gst_canonical_prefix_residueS, gst_navigation_constant_origin_energyS]
+'op114_s3_class_transport' depends on axioms: [gst_canonical_prefix_residueS, gst_navigation_constant_origin_energyS]
+'op114_s3_three_mul_mod27_aux' depends on axioms: [propext, Quot.sound]
+'op114_s3_three_mul_mod27' depends on axioms: [propext, Quot.sound]
+'op114_s3_three_mul_mod9_aux' depends on axioms: [propext, Quot.sound]
+'op114_s3_three_mul_mod9' depends on axioms: [propext, Quot.sound]
+'op114_s3_block_sq_mod9' depends on axioms: [gst_canonical_block_unit_mod9S,
+ gst_navigation_constant_origin_energyS,
+ propext]
+'op114_s3_navigation_constant_two_formula' depends on axioms: [lt_of_lt_of_le, lte_identity, propext, Quot.sound]
+'op114_s3_navigation_constant_two_mod9' depends on axioms: [c_mod9, lt_of_lt_of_le, lte_identity, propext, Quot.sound]
+'op114_s3_c_mod27' depends on axioms: [c_mod9,
+ gstNavigationConstant_one,
+ gst_canonical_block_unit_mod9S,
+ gst_canonical_prefix_recurrenceS,
+ gst_navigation_constant_four_mod27S,
+ gst_navigation_constant_origin_energyS,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_two_mod27' depends on axioms: [c_mod9,
+ gstNavigationConstant_one,
+ gst_canonical_block_unit_mod9S,
+ gst_canonical_prefix_recurrenceS,
+ gst_navigation_constant_four_mod27S,
+ gst_navigation_constant_origin_energyS,
+ lt_of_lt_of_le,
+ lte_identity,
+ propext,
+ Quot.sound]
+'op114_s3_class3_mod27' depends on axioms: [gst_canonical_prefix_offset_mod3S,
+ gst_canonical_prefix_residueS,
+ gst_navigation_constant_mul3,
+ gst_navigation_constant_origin_energyS,
+ gst_navigation_constant_unit_prefixS,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_eight_mod27' depends on axioms: [c_mod9,
+ gstNavigationConstant_one,
+ gst_canonical_block_unit_mod9S,
+ gst_canonical_prefix_recurrenceS,
+ gst_navigation_constant_four_mod27S,
+ gst_navigation_constant_origin_energyS,
+ lt_of_lt_of_le,
+ lte_identity,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_thirteen_mod27' depends on axioms: [c_mod3,
+ c_mod9,
+ gstNavigationConstant_one,
+ gst_canonical_block_unit_mod9S,
+ gst_canonical_mod27_13_residueS,
+ gst_canonical_prefix_recurrenceS,
+ gst_navigation_constant_four_mod27S,
+ gst_navigation_constant_origin_energyS,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_eighteen_mod27' depends on axioms: [gst_navigation_constant_mod3_allS,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_fifteen_mod27' depends on axioms: [c_mod3,
+ c_mod9,
+ gstNavigationConstant_one,
+ gst_canonical_block_unit_mod3S,
+ gst_canonical_prefix_recurrenceS,
+ gst_navigation_constant_mul3,
+ gst_navigation_constant_origin_energyS,
+ lt_of_lt_of_le,
+ lte_identity,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_twenty_mod27' depends on axioms: [c_mod9,
+ gstNavigationConstant_one,
+ gst_canonical_block_unit_mod9S,
+ gst_canonical_prefix_recurrenceS,
+ gst_navigation_constant_four_mod27S,
+ gst_navigation_constant_mod3_allS,
+ gst_navigation_constant_mul3,
+ gst_navigation_constant_origin_energyS,
+ lt_of_lt_of_le,
+ lte_identity,
+ propext,
+ Quot.sound]
+'op114_s3_navigation_constant_twentyfive_mod27' depends on axioms: [c_mod9,
+ gstNavigationConstant_one,
+ gst_canonical_block_unit_mod9S,
+ gst_canonical_prefix_recurrenceS,
+ gst_navigation_constant_four_mod27S,
+ gst_navigation_constant_origin_energyS,
+ lt_of_lt_of_le,
+ lte_identity,
+ propext,
+ Quot.sound]
+'op114_s3_residue_navigation_law' depends on axioms: [c_mod3,
+ c_mod81_stable,
+ c_mod9,
+ gstNavigationConstant_one,
+ gstNavigationWitness_of_digit_carry_zero,
+ gstSpaceAt_of_carry_one_or_two,
+ gst_canonical_block_unit_mod3S,
+ gst_canonical_block_unit_mod9S,
+ gst_canonical_mod27_13_residueS,
+ gst_canonical_prefix_offset_mod3S,
+ gst_canonical_prefix_recurrenceS,
+ gst_canonical_prefix_residueS,
+ gst_navigation_constant_four_mod27S,
+ gst_navigation_constant_mod3_allS,
+ gst_navigation_constant_mul3,
+ gst_navigation_constant_origin_energyS,
+ gst_navigation_constant_unit_prefixS,
+ gst_residue19_is_null_gate2S,
+ lt_of_lt_of_le,
+ lte_identity,
+ propext,
+ Quot.sound]

@@ -1,0 +1,61 @@
+'pg_lifted_residue_aux' depends on axioms: [propext]
+'pg_lifted_residue' depends on axioms: [propext, Quot.sound]
+'pg_exponent_split' depends on axioms: [propext]
+'pg_mul_mod_right' depends on axioms: [propext]
+'pg_past_add_aux' depends on axioms: [propext]
+'pg_absorb_lift' depends on axioms: [propext, Quot.sound]
+'pg_navigation_unit_zero' depends on axioms: [propext]
+'pg_navigation_decomposition_zero' depends on axioms: [gst_canonical_origin_cut_multiplier_mod3S, propext]
+'pg_navigation_recurrence_all_cuts' depends on axioms: [gstNavigationConstant_one,
+ gst_navigation_constant_b1_recurrence,
+ gst_navigation_decomposition,
+ propext,
+ Quot.sound]
+'pg_past_transport_multiplicative' depends on axioms: [op114_s1_paradox_past_navigation_power_residueS,
+ propext,
+ Quot.sound]
+'pg_past_transport_two_cuts' depends on axioms: [gst_navigation_constant_general_recurrence, propext, Quot.sound]
+'pg_past_transport' depends on axioms: [gst_navigation_constant_general_recurrence, propext, Quot.sound]
+'pg_energy_transport' depends on axioms: [gst_infinite_paradox_energy_conservation,
+ gst_navigation_constant_general_recurrence,
+ lte_identity,
+ propext,
+ Quot.sound]
+'pg_future_plus_past_transport' depends on axioms: [gst_infinite_paradox_energy_conservation,
+ gst_infinite_paradox_energy_split,
+ gst_navigation_constant_general_recurrence,
+ lte_identity,
+ propext,
+ Quot.sound]
+'pg_mirror_twice' depends on axioms: [gst_omega_event_mirror_involutive]
+'pg_mirror_exchange_via_s2' depends on axioms: [gst_mirror_exchanges_create_destroy, pbMirrorCell_event]
+'pg_signed_mirror_return_iff' depends on axioms: [pbMirrorCell_event, pbMirrorCell_returns_event]
+'pg_lifted_event_is_mirror_image_create' depends on axioms: [pb_orbit_mirror_create_to_destroy]
+'pg_lifted_event_is_mirror_image_destroy' depends on axioms: [pb_orbit_mirror_destroy_to_create]
+'pg_lifted_event_is_mirror_image_survive' depends on axioms: [pb_orbit_survive_iff, propext]
+'pg_mirror_returns_original_event' depends on axioms: [gst_omega_active_nonfixed_iff_create_or_destroy,
+ gst_omega_event_mirror_involutive,
+ pb_orbit_mirror_create_to_destroy,
+ pb_orbit_mirror_destroy_to_create]
+'pg_rotation_exchange_iff' depends on axioms: [pbRotate_event, pbRotate_returns_event]
+'pg_past_mul3' depends on axioms: [gst_navigation_constant_mul3, propext, Quot.sound]
+'pg_two_cut_compatibility' depends on axioms: [gst_navigation_constant_general_recurrence,
+ gst_navigation_constant_mul3,
+ propext,
+ Quot.sound]
+'pg_two_cuts_simultaneous' depends on axioms: [op114_s1_paradox_past_navigation_power_residueS, propext, Quot.sound]
+'pg_cut_word_is_navigation_constant' depends on axioms: [gst_navigation_decomposition,
+ propext,
+ GSTGraphV2OmegaWaveLaw.omegaCutWord,
+ GSTGraphV2OmegaWaveLaw.omega_cut_factor]
+'pg_cut_word_unit' depends on axioms: [gstNavigationConstant_one,
+ gst_navigation_decomposition,
+ propext,
+ GSTGraphV2OmegaWaveLaw.omegaCutWord,
+ GSTGraphV2OmegaWaveLaw.omega_cut_factor]
+'pg_cut_word_recurrence' depends on axioms: [gst_navigation_constant_b1_recurrence,
+ gst_navigation_decomposition,
+ propext,
+ GSTGraphV2OmegaWaveLaw.omegaCutWord,
+ GSTGraphV2OmegaWaveLaw.omega_cut_factor,
+ Quot.sound]

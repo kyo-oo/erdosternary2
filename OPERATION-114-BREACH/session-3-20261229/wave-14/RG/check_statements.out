@@ -1,0 +1,50 @@
+OK  gst_navigation_decomposition
+OK  gst_navigation_constant_b1_recurrence
+OK  gst_navigation_constant_general_recurrence
+OK  gstNavigationConstant_one
+OK  lte_identity
+OK  gst_infinite_paradox_energy_conservation
+OK  gst_infinite_paradox_energy_split
+OK  gst_navigation_constant_mul3
+OK  gst_omega_event_mirror_involutive
+OK  gst_omega_active_mirror_fixed_iff_survive
+OK  gst_omega_active_nonfixed_iff_create_or_destroy
+OK  gst_carryS_lt_four_allS
+OK  gst_digitS_lt_three_allS
+OK  gst_canonical_origin_cut_multiplier_mod3S
+OPAQUE omegaCutWord
+OK  omega_cut_factor
+OK  op114_s1_paradox_past_navigation_power_residueS
+OK  gst_mirror_exchanges_create_destroy
+OK  gst_omega_event_create_iff_raw
+OK  gst_omega_event_destroy_iff_raw
+OK  pb_orbit_survive_iff
+OK  pb_orbit_mirror_create_to_destroy
+OK  pb_orbit_mirror_destroy_to_create
+OK  pbMirrorCell_event
+OK  pbMirrorCell_returns_event
+OK  pbRotate_event
+OK  pbRotate_returns_event
+OK  pbRotate_realized_create
+OK  pbRotate_realized_destroy
+MATHLIB Function.Involutive
+OK  copy gstDigitS
+OK  copy gstCarryS
+OK  copy gstOutputDigit
+OK  copy gstNavigationConstant
+OK  copy c
+OK  copy gstInfiniteParadoxEnergy
+OK  copy GSTOmegaState
+OK  copy GSTOmegaEvent
+OK  copy gstOmegaParentOutputDigit
+OK  copy gstOmegaEventOfState
+OK  copy GSTOmegaEvent.mirror
+OK  copy GSTOmegaEvent.Active
+OK  copy gstParadoxOrigin
+OK  copy gstParadoxFuture
+OK  copy gstParadoxPast
+OK  copy pbCell
+OK  copy pbRowEvent
+OK  copy pbMirrorCell
+OK  copy pbRotate
+bad 0 axioms 29 copies 20

@@ -1,0 +1,50 @@
+MATHLIB Function.Involutive
+OK  L-ok copy  gstDigitS  <- ErdosTernary2.lean
+OK  L-ok copy  gstCarryS  <- ErdosTernary2.lean
+OK  L-ok copy  gstOutputDigit  <- ErdosTernary2.lean
+OK  L-ok copy  gstNavigationConstant  <- ErdosTernary2.lean
+OK  L-ok copy  c  <- ErdosTernary2.lean
+OK  L-ok copy  gstInfiniteParadoxEnergy  <- ErdosTernary2.lean
+OK  L-ok copy  GSTOmegaState  <- ErdosTernary2.lean
+OK  L-ok copy  GSTOmegaEvent  <- ErdosTernary2.lean
+OK  L-ok copy  gstOmegaParentOutputDigit  <- ErdosTernary2.lean
+OK  L-ok copy  gstOmegaEventOfState  <- ErdosTernary2.lean
+OK  L-ok copy  GSTOmegaEvent.mirror  <- ErdosTernary2.lean
+OK  L-ok copy  GSTOmegaEvent.Active  <- ErdosTernary2.lean
+OK  L-ok copy  gstParadoxOrigin  <- ErdosTernary2.lean
+OK  L-ok copy  gstParadoxFuture  <- ErdosTernary2.lean
+OK  L-ok copy  gstParadoxPast  <- ErdosTernary2.lean
+OK  L-ok copy  pbCell  <- PBDivisionBTransformationLaw.lean
+OK  L-ok copy  pbRowEvent  <- PBDivisionBTransformationLaw.lean
+OK  L-ok copy  pbMirrorCell  <- PBDivisionBTransformationLaw.lean
+OK  L-ok copy  pbRotate  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom gst_navigation_decomposition  <- ErdosTernary2.lean
+OK  L-ok axiom gst_navigation_constant_b1_recurrence  <- ErdosTernary2.lean
+OK  L-ok axiom gst_navigation_constant_general_recurrence  <- ErdosTernary2.lean
+OK  L-ok axiom gstNavigationConstant_one  <- ErdosTernary2.lean
+OK  L-ok axiom lte_identity  <- ErdosTernary2.lean
+OK  L-ok axiom gst_infinite_paradox_energy_conservation  <- ErdosTernary2.lean
+OK  L-ok axiom gst_infinite_paradox_energy_split  <- ErdosTernary2.lean
+OK  L-ok axiom gst_navigation_constant_mul3  <- ErdosTernary2.lean
+OK  L-ok axiom gst_omega_event_mirror_involutive  <- ErdosTernary2.lean
+OK  L-ok axiom gst_omega_active_mirror_fixed_iff_survive  <- ErdosTernary2.lean
+OK  L-ok axiom gst_omega_active_nonfixed_iff_create_or_destroy  <- ErdosTernary2.lean
+OK  L-ok axiom gst_carryS_lt_four_allS  <- ErdosTernary2.lean
+OK  L-ok axiom gst_digitS_lt_three_allS  <- ErdosTernary2.lean
+OK  L-ok axiom gst_canonical_origin_cut_multiplier_mod3S  <- ErdosTernary2.lean
+OPAQUE omegaCutWord
+OK        axiom omega_cut_factor  <- GSTGraphV2OmegaWaveLaw.lean
+OK  L-ok axiom op114_s1_paradox_past_navigation_power_residueS  <- S1NavigationParadox.lean
+OK  L-ok axiom gst_mirror_exchanges_create_destroy  <- S2MirrorLaw.lean
+OK  L-ok axiom gst_omega_event_create_iff_raw  <- S2MirrorLaw.lean
+OK  L-ok axiom gst_omega_event_destroy_iff_raw  <- S2MirrorLaw.lean
+OK  L-ok axiom pb_orbit_survive_iff  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pb_orbit_mirror_create_to_destroy  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pb_orbit_mirror_destroy_to_create  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pbMirrorCell_event  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pbMirrorCell_returns_event  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pbRotate_event  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pbRotate_returns_event  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pbRotate_realized_create  <- PBDivisionBTransformationLaw.lean
+OK  L-ok axiom pbRotate_realized_destroy  <- PBDivisionBTransformationLaw.lean
+bad 0 axioms 28 copies 19 line-numbers-checked 46

@@ -1,0 +1,14 @@
+L0 U-jump table reproduced; values on the four-cell band (C<=1,d<=1): [0, 6, 10, 16] min = 0 (all nonnegative)
+L1 quiet rows 1..Q, K in 1..399: cells checked 815, CREATE 270, violations 0
+L2 s=2: S3 class residues reproduced, violations 0; b mod 27 with power quiet through row s+3: 8 classes [0, 4, 7, 9, 12, 16, 21, 22]
+L2 s=3: S3 class residues reproduced, violations 0; b mod 27 with power quiet through row s+3: 8 classes [0, 4, 7, 9, 12, 16, 21, 22]
+L2 s=4: S3 class residues reproduced, violations 0; b mod 27 with power quiet through row s+3: 8 classes [0, 4, 7, 9, 12, 16, 21, 22]
+L2 s=5: S3 class residues reproduced, violations 0; b mod 27 with power quiet through row s+3: 8 classes [0, 4, 7, 9, 12, 16, 21, 22]
+L3 U-jump on quiet cells: negative 0, nonnegative 1133  -> "quiet forces a NEGATIVE jump" FAILS; quiet forces a NONNEGATIVE jump
+L3b S6 classes mod 9/27/81 (K in 0..80) force digit 2 + negative jump; violations 0
+L4 s in 3..6, b in 1..399, quiet through s+4: CREATE at row s+4 <=> 3^(s+5) | W_s(b) <=> mirror event DESTROY; violations 0 | precision present 80 absent 232
+L5 run form (s in 3..6): configurations 51 violations 0
+L5' lifted cut k=3 (s in 3..6, a<27, t<3): configurations 64 violations 0 | rotation DESTROY 16 NEITHER 48
+L6 quiet through s+3 (s=2,3, b<200): 118 cores; 58 WITHOUT 3^(s+4) | W  -> "quiet forces new precision" FAILS
+L7 s=2: S3 origin classes whose exponent falls in an S6 row-3 class: [8, 20] (S3 -> S6 is not a link)
+L7 s=3: S3 origin classes whose exponent falls in an S6 row-3 class: [] (S3 -> S6 is not a link)

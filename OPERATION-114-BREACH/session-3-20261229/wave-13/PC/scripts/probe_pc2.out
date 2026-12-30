@@ -1,0 +1,10 @@
+core 1: digit_(s+2)(4^(3^s)) = 2 and rows 0..s+1 quiet, s = 1..12: True
+  c s % 9 for s = 1..6: [7, 7, 7, 7, 7, 7]
+core = 2 mod 3 (cores 2..59, s = 1..7): digit_(s+1) = 2, violations 0
+prefix sharp (anchors a < 120, s = 0..6: dead trit b = (5 - digit_(s+1)(4^a)) % 3 < 3 has digit_(s+1) = 2): checked 840, violations 0
+quiet anchors (rows 0..6 quiet, 15 of a < 120), s = 0..6: dead-trit member quiet in rows 0..s, digit 2 at row s+1: violations 0
+anchor 0, member 3^s * 2: digit_(s+1) = 2, rows 0..s quiet (s = 1..8): violations 0
+classes below row 5+n+1 for anchor 4 at level 5: n=0:1/1 n=1:2/2 n=2:4/4 n=3:8/8 n=4:16/16 n=5:32/32
+Cantorian K = 4: rows 0..s of 4^(4 + 3^s b) equal those of 4^4 (s = 1..6, b < 100): violations 0
+  first digit-2 row of 4^(4 + 3^5 b), b = 1..9: [8, 6, 9, 8, 6, 7, 7, 6, 10]
+happy climb (HappyCell at row >= 3), K = 8..3000: exponents with none 0; with a HappyCell below row 3: 664

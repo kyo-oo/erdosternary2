@@ -1,0 +1,150 @@
+'op114_pc_row_zeroS' depends on axioms: [gst_pow4_mod3_oneS, propext]
+'op114_pc_digit_ltS' does not depend on any axioms
+'op114_pc_digit_periodicS' depends on axioms: [propext, GSTBladeWave.wave_digit_periodic, Quot.sound]
+'op114_pc_rows_below_levelS' depends on axioms: [propext, GSTBladeWave.wave_digit_periodic, Quot.sound]
+'op114_pc_anchor_odometerS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_quiet_lift_iffS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_no_lift_of_loud_anchorS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_surviving_of_liftS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_exactly_two_liftsS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_quietB_iffS' depends on axioms: [propext, Quot.sound]
+'op114_pc_filter_two_of_threeS' depends on axioms: [propext]
+'op114_pc_lift_countS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ Classical.choice,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_quiet_rows_periodicS' depends on axioms: [propext, GSTBladeWave.wave_digit_periodic, Quot.sound]
+'op114_pc_amplificationS' depends on axioms: [propext, GSTBladeWave.wave_digit_periodic, Quot.sound]
+'op114_pc_class_uniformityS' depends on axioms: [propext, GSTBladeWave.wave_digit_periodic, Quot.sound]
+'op114_pc_mod_add_multipleS' depends on axioms: [propext, Quot.sound]
+'op114_pc_truncated_digitS' depends on axioms: [propext, Quot.sound]
+'op114_pc_truncated_digit_zeroS' depends on axioms: [propext]
+'op114_pc_quiet_rows_iff_noTernaryTwoS' depends on axioms: [hasTernaryTwo_of_digit,
+ has_two_imp_not_no_two,
+ propext,
+ GSTClimbInfiniteFamily.noTernaryTwo_of_forall_digit,
+ Quot.sound]
+'op114_pc_cantorian_iffS' depends on axioms: [gst_pow4_mod3_oneS, propext, Quot.sound]
+'op114_pc_cantorian_iff_no_twoS' depends on axioms: [gst_pow4_mod3_oneS,
+ hasTernaryTwo_of_digit,
+ has_two_imp_not_no_two,
+ propext,
+ GSTClimbInfiniteFamily.noTernaryTwo_of_forall_digit,
+ Quot.sound]
+'op114_pc_no_two_false_of_digitS' depends on axioms: [hasTernaryTwo_of_digit,
+ has_two_imp_not_no_two,
+ propext,
+ Quot.sound]
+'op114_pc_quiet_rows_zeroS' depends on axioms: [gst_pow4_mod3_oneS, propext]
+'op114_pc_quiet_rows_oneS' depends on axioms: [gst_pow4_mod3_oneS, propext, Quot.sound]
+'op114_pc_cantorian_amplificationS' depends on axioms: [gst_pow4_mod3_oneS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_cantorian_branchS' depends on axioms: [gst_pow4_mod3_oneS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_unconditional_scale_familyS' depends on axioms: [gst_pow4_mod3_oneS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_climb_digit_above_prefixS' depends on axioms: [propext, Quot.sound]
+'op114_pc_climb_forbids_cantorianS' depends on axioms: [gst_pow4_mod3_oneS, propext, Quot.sound]
+'op114_pc_climb_no_two_falseS' depends on axioms: [gst_pow4_mod3_oneS,
+ hasTernaryTwo_of_digit,
+ has_two_imp_not_no_two,
+ propext,
+ Quot.sound]
+'op114_pc_climb_kills_family_above_prefixS' depends on axioms: [gst_pow4_mod3_oneS,
+ hasTernaryTwo_of_digit,
+ has_two_imp_not_no_two,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_nodup_filterS' depends on axioms: [propext]
+'op114_pc_nodup_flatMapS' depends on axioms: [propext, Quot.sound]
+'op114_pc_sum_map_constS' depends on axioms: [propext]
+'op114_pc_length_eq_of_memS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'op114_pc_nodup_map_of_injS' depends on axioms: [propext, Quot.sound]
+'op114_pc_lift_exponentS' depends on axioms: [propext]
+'op114_pc_liftRes_memS' depends on axioms: [propext, Quot.sound]
+'op114_pc_classes_memS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_liftRes_lengthS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ Classical.choice,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_classes_lengthS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ Classical.choice,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_classes_nodupS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ Classical.choice,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_amplification_countS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ Classical.choice,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_rows_zero_aboveS' depends on axioms: [propext, Quot.sound]
+'op114_pc_prefix_is_maximalS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_core_two_mod_three_loudS' depends on axioms: [op114_s4_odometer_law,
+ op114_s4_trit_splitS,
+ propext,
+ GSTBladeWave.wave_digit_periodic,
+ Quot.sound]
+'op114_pc_core_one_loud_next_scaleS' depends on axioms: [c_mod3,
+ c_mod9,
+ lte_identity,
+ op114_s4_trit_splitS,
+ propext,
+ Quot.sound]
+'op114_pc_cantorian_core_quietS' depends on axioms: [gst_pow4_mod3_oneS,
+ op114_s4_navigation_digit_is_power_digit,
+ propext,
+ Quot.sound]
+'op114_pc_target_iff_no_cantorianS' depends on axioms: [gst_pow4_mod3_oneS,
+ hasTernaryTwo_of_digit,
+ has_two_imp_not_no_two,
+ propext,
+ Classical.choice,
+ GSTClimbInfiniteFamily.noTernaryTwo_of_forall_digit,
+ Quot.sound]

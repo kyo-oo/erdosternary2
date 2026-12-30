@@ -1,0 +1,99 @@
+'op114_s5_digit3_eq_gstDigitS' does not depend on any axioms
+'op114_s5_wtTail_eq' depends on axioms: [propext, GSTWorldtraceArithmetic.one_add_pow_three_term, Quot.sound]
+'op114_s5_dust_chart' depends on axioms: [propext,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_dust_residue_exact' depends on axioms: [gst_prefixed_residue_exactS,
+ propext,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_dust_jump' depends on axioms: [gst_prefixed_digit_two_iff_residue_jumpS,
+ propext,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_dust_row_shift' depends on axioms: [propext,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_mul28_rows_agree' depends on axioms: [propext, GSTFourPowerDirectResidue.digit3_eq_of_mod_next, Quot.sound]
+'op114_s5_dust_row_iff_jump' depends on axioms: [gst_prefixed_digit_two_iff_residue_jumpS,
+ propext,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_dust_jump_kills' depends on axioms: [propext,
+ GSTClimbInfiniteFamily.no22_of_digit_two,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_dust_row_five_counterexample' does not depend on any axioms
+'op114_s5_quad_chart' depends on axioms: [propext, Quot.sound]
+'op114_s5_quad_jump' depends on axioms: [gst_prefixed_digit_two_iff_residue_jumpS, propext, Quot.sound]
+'op114_s5_wtTail_mod81' depends on axioms: [propext, GSTWorldtraceArithmetic.one_add_pow_three_term, Quot.sound]
+'op114_s5_wtTail_quadratic_rows' depends on axioms: [propext,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ Quot.sound]
+'op114_s5_quad_jump_agrees' depends on axioms: [propext,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ Quot.sound]
+'op114_s5_dust_rows_read_quadratic_blade' depends on axioms: [propext,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_quadratic_blade_rows' depends on axioms: [propext,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ GSTWorldtraceArithmetic.wt_quad_mod729,
+ Quot.sound]
+'op114_s5_prefix_mod_lt' depends on axioms: [propext]
+'op114_s5_dust_prefix_ceiling' depends on axioms: [gst_no22_nine_power_boundS, propext]
+'op114_s5_dust_prefix_ceiling_of_seeded_bad' depends on axioms: [gst_no22_nine_power_boundS,
+ gst_no22_of_seeded_badS,
+ propext]
+'op114_s5_digit_of_prefix' depends on axioms: [propext, GSTFourPowerDirectResidue.digit3_eq_of_mod_next]
+'op114_s5_prefix_ceiling_forces_two' depends on axioms: [gst_no22_nine_power_boundS,
+ propext,
+ Classical.choice,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ Quot.sound]
+'op114_s5_dust_prefix_ceiling_kill' depends on axioms: [gst_no22_nine_power_boundS,
+ propext,
+ Classical.choice,
+ GSTClimbInfiniteFamily.no22_of_digit_two,
+ GSTFourPowerDirectResidue.digit3_eq_of_mod_next,
+ Quot.sound]
+'op114_s5_one_add_mul_pow_mod' depends on axioms: [propext]
+'op114_s5_four_pow_mod27_of_mod_nine_four' depends on axioms: [propext, GSTTowerFire.four_pow_three_pow_eq, Quot.sound]
+'op114_s5_four_pow_mod9_of_mod_nine_four' depends on axioms: [propext,
+ GSTWorldtraceArithmetic.four_pow_mod9,
+ Quot.sound]
+'op114_s5_mod9_alone_is_not_enough' does not depend on any axioms
+'op114_s5_trunk_four_fire' depends on axioms: [propext,
+ GSTTowerFire.four_pow_three_pow_eq,
+ GSTWorldtraceArithmetic.pair_read_fire_general,
+ Quot.sound]
+'op114_s5_trunk_four_kill' depends on axioms: [propext,
+ GSTClimbInfiniteFamily.no22_of_digit_two,
+ GSTTowerFire.four_pow_three_pow_eq,
+ GSTWorldtraceArithmetic.pair_read_fire_general,
+ Quot.sound]
+'op114_s5_trunk_four_branch_fire' depends on axioms: [propext,
+ GSTTowerFire.four_pow_three_pow_eq,
+ GSTWorldtraceArithmetic.pair_read_fire_general,
+ Quot.sound]
+'op114_s5_mul28_div_read' depends on axioms: [propext, Quot.sound]
+'op114_s5_dust_row_carry_read' depends on axioms: [propext,
+ GSTWorldtraceArithmetic.one_add_pow_three_term,
+ GSTWorldtraceArithmetic.wt_rebase,
+ Quot.sound]
+'op114_s5_prefix_cut_ceiling' depends on axioms: [gst_no22_div_three_powS,
+ gst_no22_nine_power_boundS,
+ propext,
+ Quot.sound]
