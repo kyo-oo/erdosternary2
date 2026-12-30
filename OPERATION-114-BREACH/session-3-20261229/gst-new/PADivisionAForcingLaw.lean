@@ -350,7 +350,7 @@ theorem op114_pa_quiet_u_charge_le_fifteen (X : Nat) (hQ : ∀ i, gstDigitS X i 
   unfold gstHandwrittenUChargeS
   by_cases h0 : gstAffineMulCarryS 4 D X j = 0
   · rw [if_pos h0]; decide
-  · rw [if_neg h0, if_neg (by omega)]; decide
+  · rw [if_neg h0, if_neg (by omega)];
 
 /-- **CEILING 1, sharpened by quietness**: `24·(X % 3^K) + q(D) ≤ 15·3^K` for every seed `D < 3`
 (the repository's own constant is `21·3^K`, attained only through a carry `3` that a quiet word never has). -/
