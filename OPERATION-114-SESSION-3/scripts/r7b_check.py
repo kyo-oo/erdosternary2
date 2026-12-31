@@ -17,13 +17,15 @@ Lean sources (R4D.level8 in r4d_element.lean, level8Up in r7b_modpow.lean).
 
 Checks (each line prints MATCH/MISMATCH counts):
   1. modPow against pow for 2000 random (a, b, m); modulus 0; the three defining equations; the
-     fuel law `b <= f -> modPowF f a b m = a ^ b % m`; the logarithmic step count.
+     fuel law `b <= f -> modPowF f a b m = a ^ b % m`; the logarithmic step count; the residue
+     lemma `mul_mod_right_cancel`; `digit_of_mod`.
   2. digitMod against the exact digits of 4 ^ K: all K < 3 ^ 12 in the columns 0..12; all K < 729
      and 300 random K < 3 ^ 12 in every column up to 2 K + 1 (or 0..40 for the large ones); the
      two record exponents in the columns 0..60.
   3. quietMod against exact quietness (quietMod_iff) for all K < 3 ^ 12.
   4. The level-7 table: the modular survivors of (List.range 2187) against the exact survivors,
-     the survivor tree, R4D.level8 and level8Up; the refuted form of the table statement.
+     the survivor tree, R4D.level8 and level8Up; the refuted form of the table statement; the
+     level-seven class constraint on the quiet exponents.
   5. The receipts: kill column and digit count of 124984 and 4538457 (and the refuted form
      `D 4538457 = 13`), the record scan of the kill column below 3 ^ 14, and quiet 256.
 
@@ -133,6 +135,17 @@ for _ in range(2000):
           modPow(a, 2 * b + 1, m) == (a * modPow(a, 2 * b, m)) % m)
     check('1g fuel law b <= f -> modPowF f a b m = a ^ b % m [2000 random]',
           modPowF(b + rng.randrange(0, 5), a, b, m) == pow(a, b, m))
+for _ in range(2000):
+    x = rng.randrange(0, 10 ** 12 + 1)
+    y = rng.randrange(0, 10 ** 12 + 1)
+    m = rng.randrange(1, 10 ** 9 + 1)
+    check('1h mul_mod_right_cancel (x * (y % m)) % m = (x * y) % m [2000 random]',
+          mod(x * mod(y, m), m) == mod(x * y, m))
+for _ in range(2000):
+    x = rng.randrange(0, 10 ** 15 + 1)
+    p = rng.randrange(0, 30)
+    check('1i digit_of_mod: digit p of (x % 3 ^ (p + 1)) = digit p of x [2000 random x, p]',
+          digits_low(x % 3 ** (p + 1), p + 1)[p] == digits_low(x, p + 1)[p])
 
 # ----------------------------------------------------------------------------------------------
 print('=== 2. digitMod against the exact digits of 4 ^ K   === 3. quietMod against exact quietness')
@@ -188,6 +201,12 @@ check('4c ascending survivors = level8Up parsed from r7b_modpow.lean', mod_survi
 check('4d level8Up has the members of R4D.level8, 128 of them', sorted(level8) == level8Up and len(level8Up) == 128)
 check('4e REFUTED form: ascending filter = R4D.level8 is false (index 1: 1 against 729)',
       mod_survivors != level8 and mod_survivors[1] == 1 and level8[1] == 729)
+# shadow_survivor_seven: every exponent whose power of 4 is quiet (exact, every column) has its
+# residue modulo 2187 in the table. All K < 729 are checked in full; above, the three known quiet
+# exponents 0, 1, 4 (the data seat found no other below 3 ^ 16).
+quiet_exponents = sorted({K for K in range(729) if 2 not in digits_low(1 << (2 * K), 2 * K + 1)} | {0, 1, 4})
+check('4f shadow_survivor_seven: K % 2187 in R4D.level8 for every quiet exponent checked',
+      quiet_exponents == [0, 1, 4] and all(K % 2187 in level8 for K in quiet_exponents))
 
 # ----------------------------------------------------------------------------------------------
 print('=== 5. receipts')
@@ -204,6 +223,9 @@ check('5e quiet 256: every ternary digit of 256 differs from 2 and 256 < 3 ^ 6',
 check('5f quietMod 6 4 = true (the modular window of 256 = 4 ^ 4)', quietMod(6, 4))
 check('5g digitMod 4 p = digit p of 256 for p < 6',
       all(digitMod(4, p) == digits_low(256, 6)[p] for p in range(6)))
+for K, c, D in ((124984, 36, 11), (4538457, 42, 14)):
+    check(f'5j kill_{K}: 4 ^ K < 3 ^ (2 K) (the search window 0..2 K - 1 is complete) and c <= 3 D + 3',
+          (1 << (2 * K)) < 3 ** (2 * K) and c <= 3 * D + 3)
 if not FAST:
     t0 = time.time()
     best, records = -1, []

@@ -20,8 +20,10 @@ Contents.
      `digitMod_eq : digitMod K p = d p (4 ^ K)`.
   3. Quietness by modular arithmetic: `quietMod n K` and `quietMod_iff : quietMod n K = true ↔ quietN n K`.
   4. Receipts at exponents far beyond the threshold, by kernel evaluation of closed numerals:
-     `record_124984`, `record_4538457` (the first exponents whose kill column reaches 36 and 42),
-     `quiet_256`.
+     `record_124984`, `record_4538457` (the first exponents whose kill column reaches 36 and 42) and
+     `quiet_256`. From the two records the kill columns `kill_124984`, `kill_4538457`, the loudness
+     `loud_124984`, `loud_4538457` and the instances `kill_bound_124984`, `kill_bound_4538457` of
+     the candidate kill bound `R4A.KillBound` are derived without any search.
   5. The level-7 table without any threshold: `surv8_mod` (over the 2187 residue classes modulo
      3 ^ 7 the modular test keeps exactly the members of the level-8 table `R4D.level8`), the table
      in ascending order `level8Up`, and `shadow_survivor_seven` concluded again from the modular table.
@@ -198,6 +200,44 @@ theorem record_4538457 : (∀ p, p < 42 → digitMod 4538457 p ≠ 2) ∧ digitM
     R4A.D 4538457 = 14 :=
   ⟨by decide, by decide, D_4538457⟩
 
+/-- THE KILL COLUMN OF 4 ^ 124984 IS 36. The kill column object `R4A.killColumn` (the search for the
+first digit 2 over the columns 0..2 K − 1) is computed from the modular receipt: no search and no
+power of 4 is evaluated. -/
+theorem kill_124984 : R4A.killColumn 124984 = some 36 := by
+  obtain ⟨hlow, hd, _⟩ := record_124984
+  exact R4A.firstTwoFrom_eq_of_least 0 (2 * 124984) 36 124984 (Nat.zero_le 36) (by decide)
+    ((digitMod_eq 124984 36).symm.trans hd)
+    (fun q _ hq h => hlow q hq ((digitMod_eq 124984 q).trans h))
+
+/-- THE KILL COLUMN OF 4 ^ 4538457 IS 42. -/
+theorem kill_4538457 : R4A.killColumn 4538457 = some 42 := by
+  obtain ⟨hlow, hd, _⟩ := record_4538457
+  exact R4A.firstTwoFrom_eq_of_least 0 (2 * 4538457) 42 4538457 (Nat.zero_le 42) (by decide)
+    ((digitMod_eq 4538457 42).symm.trans hd)
+    (fun q _ hq h => hlow q hq ((digitMod_eq 4538457 q).trans h))
+
+/-- The two record exponents are loud: their powers of 4 carry the digit 2 (in columns 36 and 42). -/
+theorem loud_124984 : ¬ R4D.Shadow 124984 := by
+  obtain ⟨_, hd, _⟩ := record_124984
+  exact fun h => h 36 ((digitMod_eq 124984 36).symm.trans hd)
+
+/-- 4538457 is loud: column 42 of 4 ^ 4538457 carries the digit 2. -/
+theorem loud_4538457 : ¬ R4D.Shadow 4538457 := by
+  obtain ⟨_, hd, _⟩ := record_4538457
+  exact fun h => h 42 ((digitMod_eq 4538457 42).symm.trans hd)
+
+/-- The candidate kill bound `R4A.KillBound` at the exponent 124984: a digit 2 in a column at most
+3 * D(124984) + 3 = 36 (the bound is attained). -/
+theorem kill_bound_124984 : ∃ p, p ≤ 3 * R4A.D 124984 + 3 ∧ d p (4 ^ 124984) = 2 := by
+  obtain ⟨_, hd, hD⟩ := record_124984
+  exact ⟨36, by rw [hD]; decide, (digitMod_eq 124984 36).symm.trans hd⟩
+
+/-- The candidate kill bound `R4A.KillBound` at the exponent 4538457: a digit 2 in a column at most
+3 * D(4538457) + 3 = 45 (the kill column 42 lies below the bound). -/
+theorem kill_bound_4538457 : ∃ p, p ≤ 3 * R4A.D 4538457 + 3 ∧ d p (4 ^ 4538457) = 2 := by
+  obtain ⟨_, hd, hD⟩ := record_4538457
+  exact ⟨42, by rw [hD]; decide, (digitMod_eq 4538457 42).symm.trans hd⟩
+
 open R4D in
 /-- QUIETNESS RECEIPT. The number 256 = 4 ^ 4 = 100111 subscript 3 has no ternary digit 2: the
 columns 0..5 are free of the digit 2 by the modular test `quietMod 6 4` (kernel-evaluated), and 256
@@ -310,6 +350,12 @@ theorem shadow_survivor_seven (m : Nat) (h : R4D.Shadow m) : m % 2187 ∈ R4D.le
 #print axioms D_4538457
 #print axioms record_124984
 #print axioms record_4538457
+#print axioms kill_124984
+#print axioms kill_4538457
+#print axioms loud_124984
+#print axioms loud_4538457
+#print axioms kill_bound_124984
+#print axioms kill_bound_4538457
 #print axioms quiet_256
 #print axioms surv8_mod
 #print axioms level8Up_eq
