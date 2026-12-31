@@ -37,7 +37,11 @@ comments of the theorems:
   * c(K) ≤ 3 * D K + 2 — false at K = 567 (`kill_bound_3D2_refuted`; no smaller exponent
     fails: `kill_bound_3D2_501` and the Python check for 501 ≤ K < 567).
   * "every K ≡ 9 (mod 27) has a digit 2 in a column ≤ 6" (and the same for the residue classes
-    0, 1, 4, 10, 12, 13, 21) — false; see `survive_0` … `survive_21` in the table.
+    0, 1, 4, 10, 12, 13, 21) — false; see `survive_0` … `survive_21` in the table (smallest
+    counterexamples t = 0, 0, 0, 1, 0, 0, 0, 7).  The classes not killed at depth 6 are these 8
+    classes, not only the classes of 0, 1, 4.
+  * "every exponent of a killed class has a digit 2 in a column ≤ 2" — false for the classes
+    3, 18, 19, 22 modulo 27 (smallest counterexamples t = 0: K = 3, 18, 19, 22, kill column 3).
 -/
 
 import spine
@@ -454,8 +458,9 @@ theorem gate_of_sublinear_window (f : Nat → Nat) (hf : ∀ K, 5 ≤ K → f K 
 not proved here. -/
 def KillBound : Prop := ∀ K, 1 ≤ K → ∃ p, p ≤ 3 * D K + 3 ∧ d p (4 ^ K) = 2
 
-/-- Arithmetic: 3 * (n + 3) + 3 ≤ 2 * 3 ^ (n + 2) for every n. -/
-theorem window_arith (n : Nat) : 3 * (n + 3) + 3 ≤ 2 * 3 ^ (n + 2) := by
+/-- Arithmetic: 3 * (n + 3) + 3 < 2 * 3 ^ (n + 2) for every n (12 < 18 at n = 0; each step
+multiplies the right side by 3 and adds 3 to the left side). -/
+theorem window_arith (n : Nat) : 3 * (n + 3) + 3 < 2 * 3 ^ (n + 2) := by
   induction n with
   | zero => decide
   | succ n ih =>
@@ -468,9 +473,10 @@ theorem window_arith (n : Nat) : 3 * (n + 3) + 3 ≤ 2 * 3 ^ (n + 2) := by
       rw [hpow]
       omega
 
-/-- ARITHMETIC OF THE BOUND: 3 * D K + 3 ≤ 2 * K for every K ≥ 5 (D K ≤ 2: K ≥ 5 gives the
-inequality directly; D K ≥ 3: 3 * D K + 3 ≤ 2 * 3 ^ (D K − 1) ≤ 2 * K). -/
-theorem kill_bound_arith (K : Nat) (hK : 5 ≤ K) : 3 * D K + 3 ≤ 2 * K := by
+/-- ARITHMETIC OF THE BOUND: 3 * D K + 3 < 2 * K for every K ≥ 5 (D K ≤ 2: 3 * D K + 3 ≤ 9 < 2 * K;
+D K ≥ 3: 3 * D K + 3 < 2 * 3 ^ (D K − 1) ≤ 2 * K).  The inequality is strict; the closest case is
+K = 5 (D 5 = 2: 9 < 10). -/
+theorem kill_bound_arith (K : Nat) (hK : 5 ≤ K) : 3 * D K + 3 < 2 * K := by
   have h1 := three_pow_digits_le K (show 1 ≤ K by omega)
   have h2 := lt_three_pow_digits K
   by_cases hD : D K ≤ 2
@@ -495,13 +501,13 @@ theorem digit_lt_window (K p : Nat) (hK : 1 ≤ K) (h : d p (4 ^ K) ≠ 0) : p <
   rw [R1C.digit_zero_of_lt h1] at h
   exact h (by decide)
 
-/-- The candidate bound places every witness inside the complete window of columns below 2 * K.
-(The bound only gives p ≤ 3 * D K + 3 ≤ 2 * K; the strict inequality comes from the vanishing of
-the digits of 4 ^ K at the columns ≥ 2 * K, `digit_lt_window`.) -/
+/-- The candidate bound places every witness inside the complete window of columns below 2 * K
+(p ≤ 3 * D K + 3 < 2 * K). -/
 theorem kill_bound_window (h : KillBound) : ∀ K, 5 ≤ K → ∃ p, p < 2 * K ∧ d p (4 ^ K) = 2 := by
   intro K hK
-  obtain ⟨p, _, hd⟩ := h K (show 1 ≤ K by omega)
-  exact ⟨p, digit_lt_window K p (by omega) (by rw [hd]; exact (by decide : (2 : Nat) ≠ 0)), hd⟩
+  obtain ⟨p, hp, hd⟩ := h K (show 1 ≤ K by omega)
+  have har := kill_bound_arith K hK
+  exact ⟨p, by omega, hd⟩
 
 /-- THE GATE FROM THE CANDIDATE KILL BOUND. -/
 theorem gate_of_kill_bound (h : KillBound) : R1D.Gate :=
