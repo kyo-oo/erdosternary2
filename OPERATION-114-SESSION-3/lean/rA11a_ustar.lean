@@ -918,7 +918,7 @@ theorem shadow_core_in_strata (m c k j : Nat) (hcov : CoveredAnchor m c k j)
 `m = c + 3 ^ k * j`, the core `j * 4 ^ c` rides the strata at level `k + 1`. -/
 theorem shadow_core_in_strata_of_shadow (m c k j : Nat) (hcov : CoveredAnchor m c k j)
     (hsh : R4D.Shadow m) : j * 4 ^ c % 3 ^ (k + 1) ∈ MsetList (k + 1) :=
-  shadow_core_in_strata m c k j hcov (fun i _ => hsh _)
+  shadow_core_in_strata m c k j hcov (fun _ _ => hsh _)
 
 /-! ### Part 7 — the head contact of the two trees -/
 
