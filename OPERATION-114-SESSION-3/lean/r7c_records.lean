@@ -469,13 +469,13 @@ theorem kill_lt_of_table (K c : Nat)
   rcases h K' hK' with h0 | h1 | h4 | hq
   · subst h0
     rw [killColumn_zero] at hc'
-    exact Option.noConfusion hc'
+    simp at hc'
   · subst h1
     rw [killColumn_one] at hc'
-    exact Option.noConfusion hc'
+    simp at hc'
   · subst h4
     rw [killColumn_four] at hc'
-    exact Option.noConfusion hc'
+    simp at hc'
   · have hf : R7B.quietMod c K' = false := hq
     have hne : R7B.quietMod c K' ≠ true := by
       rw [hf]
