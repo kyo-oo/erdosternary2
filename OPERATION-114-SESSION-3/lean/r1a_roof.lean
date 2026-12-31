@@ -5,8 +5,10 @@ namespace R1A
 /-
 r1a_roof.lean — SELECTOR ROUND r1a — THE ROOF-CUT DESCENT (BRIDGE A) AND THE LEAST COUNTEREXAMPLE
 
-Lean 4.33.0-rc2 core only (imports `spine`). Every statement is universal and unconditional.
-No placeholders, no new axioms, no kernel-bypass tactics, no options.
+Lean 4.33.0-rc2 core only (imports `spine`). No placeholders, no new axioms, no kernel-bypass
+tactics, no options. Sections 1 to 4 and 7 are closed unconditional statements; section 5
+describes a hypothetical least counterexample; section 6 consists of implications whose
+hypotheses (a selector) are not proved here.
 
 Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed ternary digit.
 `quiet x` : no ternary digit of x equals 2.
@@ -187,10 +189,11 @@ theorem nat_least_witness {p : Nat → Prop} (hex : ∃ n, p n) : ∃ m, p m ∧
   obtain ⟨n, hn⟩ := hex
   exact key n hn
 
-/-- SELECTOR CERTIFICATE.  If every m ≥ 5 that is least among the quiet exponents ≥ 5
-admits a proper cut, then no exponent ≥ 5 is quiet: take the least quiet exponent. -/
+/-- SELECTOR CERTIFICATE.  If every quiet exponent m ≥ 5 that is least among the quiet
+exponents ≥ 5 admits a proper cut, then no exponent ≥ 5 is quiet: take the least quiet exponent.
+The hypothesis is not proved here. -/
 theorem gate_of_cut_selector
-    (hsel : ∀ m, 5 ≤ m → (∀ K, 5 ≤ K → K < m → ¬ quiet (4 ^ K)) → ∃ L, ProperCut m L) :
+    (hsel : ∀ m, 5 ≤ m → quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ quiet (4 ^ K)) → ∃ L, ProperCut m L) :
     ∀ K, 5 ≤ K → ¬ quiet (4 ^ K) := by
   intro K hK hq
   obtain ⟨m, ⟨hm5, hmq⟩, hmin⟩ :=
@@ -198,7 +201,7 @@ theorem gate_of_cut_selector
   have hleast : ∀ k, 5 ≤ k → k < m → ¬ quiet (4 ^ k) := by
     intro k h5 hkm hqk
     exact absurd (hmin k ⟨h5, hqk⟩) (by omega)
-  obtain ⟨L, hL⟩ := hsel m hm5 hleast
+  obtain ⟨L, hL⟩ := hsel m hm5 hmq hleast
   exact cut_selector m hm5 hleast L hL hmq
 
 /-- GENERAL GATE.  Any selector that refutes every least counterexample kills every exponent ≥ 5
@@ -221,7 +224,7 @@ theorem loud_witness (K : Nat) (h : ¬ quiet (4 ^ K)) : ∃ p, d p (4 ^ K) = 2 :
 /-- The Erdős statement for powers of 4 from a cut selector: every exponent K ≥ 5 has a column
 whose digit is 2. -/
 theorem erdos_pow4_of_cut_selector
-    (hsel : ∀ m, 5 ≤ m → (∀ K, 5 ≤ K → K < m → ¬ quiet (4 ^ K)) → ∃ L, ProperCut m L) :
+    (hsel : ∀ m, 5 ≤ m → quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ quiet (4 ^ K)) → ∃ L, ProperCut m L) :
     ∀ K, 5 ≤ K → ∃ p, d p (4 ^ K) = 2 :=
   fun K hK => loud_witness K (gate_of_cut_selector hsel K hK)
 
