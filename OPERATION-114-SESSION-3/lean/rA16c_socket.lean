@@ -814,6 +814,389 @@ def KappaRational (w a : Nat) : Prop :=
     ((∀ s : Nat, 1 ≤ s → q * kappaS w a s % 3 ^ s = p % 3 ^ s) ∨
      (∀ s : Nat, 1 ≤ s → (q * kappaS w a s + p) % 3 ^ s = 0))
 
+/-- Every residue `ustar s` is below `3 ^ s`. -/
+theorem ustar_lt (s : Nat) : ustar s < 3 ^ s := by
+  rw [ustar_eq]
+  exact R11A.uStarMod_lt s
+
+/-- THE COHERENCE OF `u*`: the residue of level `s + 1` reduces to the residue of level `s`
+(`R11A.uStarMod_coherent`). -/
+theorem ustar_coh (s : Nat) (hs : 1 ≤ s) : ustar (s + 1) % 3 ^ s = ustar s := by
+  rw [ustar_eq, ustar_eq, R11A.ustar_eq_uStarMod (s + 1) (by omega), R11A.ustar_eq_uStarMod s hs]
+  exact R11A.uStarMod_coherent s
+
+/-- The residues of `u*` at two levels agree below the lower modulus. -/
+theorem ustar_mod_congr : ∀ (m n : Nat), n ≤ m → 1 ≤ n → ustar m % 3 ^ n = ustar n := by
+  intro m
+  induction m with
+  | zero => intro n hn h1; omega
+  | succ m ih =>
+      intro n hn h1
+      by_cases hnm : n ≤ m
+      · have hdvd : 3 ^ n ∣ 3 ^ m := Nat.pow_dvd_pow 3 hnm
+        rw [Nat.mod_mod_of_dvd (ustar (m + 1)) hdvd, ustar_coh m (by omega)]
+        exact ih n hnm h1
+      · have hnm' : n = m + 1 := by omega
+        subst hnm'
+        exact Nat.mod_eq_of_lt (ustar_lt (m + 1))
+
+/-- The inverses of two consecutive levels agree below the lower modulus (`R13A.ustarInv_succ_congr`). -/
+theorem ustarInv_succ_congr (m : Nat) : ustarInv (m + 1) % 3 ^ m = ustarInv m % 3 ^ m := by
+  by_cases hm : 1 ≤ m
+  · rw [ustarInv_eq, ustarInv_eq]
+    exact (R13A.ustarInv_succ_congr m).symm
+  · have h0 : m = 0 := by omega
+    subst h0
+    simp [Nat.pow_zero, Nat.mod_one]
+
+/-- The inverses of `u*` at two levels agree below the lower modulus. -/
+theorem ustarInv_congr : ∀ (m n : Nat), n ≤ m → 1 ≤ n → ustarInv m % 3 ^ n = ustarInv n % 3 ^ n := by
+  intro m
+  induction m with
+  | zero => intro n hn h1; omega
+  | succ m ih =>
+      intro n hn h1
+      by_cases hnm : n ≤ m
+      · have hdvd : 3 ^ n ∣ 3 ^ m := Nat.pow_dvd_pow 3 hnm
+        rw [Nat.mod_mod_of_dvd (ustarInv (m + 1)) hdvd, ustarInv_succ_congr m,
+          Nat.mod_eq_of_lt (ustarInv_spec m (by omega)).1]
+        exact ih n hnm h1
+      · have hnm' : n = m + 1 := by omega
+        subst hnm'
+        exact Nat.mod_eq_of_lt (ustarInv_spec (m + 1) (by omega)).1
+
+/-- Multiplication preserves a congruence. -/
+theorem mod_mul_congr (M u x y : Nat) (h : x % M = y % M) : u * x % M = u * y % M := by
+  rw [Nat.mul_mod u x M, Nat.mul_mod u y M, h]
+
+/-- Cancelling a unit: if `inv · u ≡ 1` and `u · x ≡ u · y` modulo `M`, then `x ≡ y`. -/
+theorem unit_cancel (M u inv x y : Nat) (hinv : inv * u % M = 1) (h : u * x % M = u * y % M) :
+    x % M = y % M := by
+  have key : inv * (u * x) % M = inv * (u * y) % M := by
+    rw [Nat.mul_mod, Nat.mul_mod, h]
+  have hx : inv * (u * x) % M = x % M := by
+    have hprod : inv * (u * x) = inv * u * x := by nring
+    rw [hprod, Nat.mul_mod, hinv, Nat.one_mul, Nat.mod_mod]
+  have hy : inv * (u * y) % M = y % M := by
+    have hprod : inv * (u * y) = inv * u * y := by nring
+    rw [hprod, Nat.mul_mod, hinv, Nat.one_mul, Nat.mod_mod]
+  rw [key, hx, hy]
+
+/-- Additive cancellation modulo a positive modulus: a common summand may be cancelled. -/
+theorem add_cancel_mod (M x y z : Nat) (hM : 0 < M) (h : (x + z) % M = (y + z) % M) :
+    x % M = y % M := by
+  have key : ∀ t k : Nat, t < M → (t + k) % M = t → k % M = 0 := by
+    intro t k ht hk
+    obtain ⟨Q, r, hr, hk'⟩ : ∃ Q r : Nat, r < M ∧ k = M * Q + r :=
+      ⟨k / M, k % M, Nat.mod_lt k hM, (Nat.div_add_mod k M).symm⟩
+    have hk'' : t + k = M * Q + (t + r) := by rw [hk']; nring
+    have h1 : (t + k) % M = (t + r) % M := by
+      rw [hk'', Nat.add_mod, Nat.mul_mod_right, Nat.zero_add, Nat.mod_mod]
+    rw [hk] at h1
+    rcases Nat.lt_or_ge (t + r) M with h2 | h2
+    · rw [Nat.mod_eq_of_lt h2] at h1
+      have hr0 : r = 0 := by omega
+      rw [hk', hr0, Nat.add_zero, Nat.mul_mod_right]
+    · obtain ⟨u, hu⟩ := Nat.exists_eq_add_of_le h2
+      rw [hu, Nat.add_mod_left, Nat.mod_eq_of_lt (by omega : u < M)] at h1
+      omega
+  rcases Nat.le_total x y with hle | hle
+  · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
+    have h' : ((x + z) % M + k) % M = (x + z) % M := by
+      rw [Nat.mod_add_mod, Nat.add_right_comm, ← hk]
+      exact h
+    have hk0 : k % M = 0 := key ((x + z) % M) k (Nat.mod_lt _ hM) h'
+    rw [hk, Nat.add_mod, hk0, Nat.add_zero, Nat.mod_mod]
+  · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
+    have h' : ((y + z) % M + k) % M = (y + z) % M := by
+      rw [Nat.mod_add_mod, Nat.add_right_comm, ← hk]
+      exact h.symm
+    have hk0 : k % M = 0 := key ((y + z) % M) k (Nat.mod_lt _ hM) h'
+    rw [hk, Nat.add_mod, hk0, Nat.add_zero, Nat.mod_mod]
+
+/-- A summand that changes nothing modulo `M` vanishes modulo `M`. -/
+theorem add_cancel_mod_self (M x z : Nat) (hM : 0 < M) (h : (x + z) % M = z % M) : x % M = 0 := by
+  have h' : (x + z) % M = (0 + z) % M := by rw [Nat.zero_add]; exact h
+  have := add_cancel_mod M x 0 z hM h'
+  rw [Nat.zero_mod] at this
+  exact this
+
+/-- THE CANCELLATION OF A POWER OF THREE: a rational candidate `(P, Q)` for a coherent sequence
+`f` (`f (s + 1) ≡ f s` modulo `3 ^ s`) whose denominator is divisible by 3 has a reduced candidate
+`(P / 3, Q / 3)` (the numerator is divisible by 3 as well).  By induction on a fuel above `Q`. -/
+theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s + 1) % 3 ^ s = f s) :
+    ∀ (fuel Q P : Nat), Q ≤ fuel → 0 < Q →
+      ((∀ s : Nat, 1 ≤ s → Q * f s % 3 ^ s = P % 3 ^ s) ∨
+        (∀ s : Nat, 1 ≤ s → (Q * f s + P) % 3 ^ s = 0)) →
+      ∃ P' Q' : Nat, 0 < Q' ∧ ¬ 3 ∣ Q' ∧
+        ((∀ s : Nat, 1 ≤ s → Q' * f s % 3 ^ s = P' % 3 ^ s) ∨
+          (∀ s : Nat, 1 ≤ s → (Q' * f s + P') % 3 ^ s = 0)) := by
+  intro fuel
+  induction fuel with
+  | zero => intro Q P hQ hpos _; omega
+  | succ fuel ih =>
+      intro Q P hQ hpos h
+      by_cases h3 : 3 ∣ Q
+      · obtain ⟨Q', hQ'⟩ := h3
+        have hQ'pos : 0 < Q' := by
+          rcases Nat.eq_zero_or_pos Q' with h0 | h1
+          · rw [hQ', h0, Nat.mul_zero] at hpos
+            omega
+          · exact h1
+        have hP : 3 ∣ P := by
+          have h1 := h 1 (by omega)
+          rw [hQ', show (3 : Nat) ^ 1 = 3 from Nat.pow_one 3] at h1
+          have hmod0 : 3 * Q' * f 1 % 3 = 0 := by
+            rw [show 3 * Q' * f 1 = 3 * (Q' * f 1) from by nring]
+            exact Nat.mul_mod_right _ _
+          rcases h1 with h0 | h0
+          · rw [hmod0] at h0
+            exact Nat.dvd_of_mod_eq_zero h0.symm
+          · rw [Nat.add_mod, hmod0] at h0
+            exact Nat.dvd_of_mod_eq_zero (by simpa using h0)
+        obtain ⟨P', hP'⟩ := hP
+        have hpow : ∀ s : Nat, (3 : Nat) ^ (s + 1) = 3 * 3 ^ s := by
+          intro s
+          rw [Nat.pow_succ]
+          nring
+        refine ih Q' P' (by omega) hQ'pos ?_
+        rcases h with hA | hB
+        · left
+          intro s hs
+          have h2 := hA (s + 1) (by omega)
+          rw [hQ', hP', hpow s] at h2
+          have e1 : 3 * Q' * f (s + 1) % (3 * 3 ^ s) = 3 * (Q' * f (s + 1) % 3 ^ s) := by
+            rw [show 3 * Q' * f (s + 1) = 3 * (Q' * f (s + 1)) from by nring]
+            exact Nat.mul_mod_mul_left _ _ _
+          have e2 : 3 * P' % (3 * 3 ^ s) = 3 * (P' % 3 ^ s) := Nat.mul_mod_mul_left _ _ _
+          rw [e1, e2] at h2
+          have hred : Q' * f (s + 1) % 3 ^ s = P' % 3 ^ s := Nat.mul_left_cancel (by omega) h2
+          rw [← mod_mul_congr (3 ^ s) Q' (f (s + 1)) (f s) (hcoh s hs)]
+          exact hred
+        · right
+          intro s hs
+          have h2 := hB (s + 1) (by omega)
+          rw [hQ', hP', hpow s] at h2
+          have e3 : (3 * Q' * f (s + 1) + 3 * P') % (3 * 3 ^ s)
+              = 3 * ((Q' * f (s + 1) + P') % 3 ^ s) := by
+            rw [show 3 * Q' * f (s + 1) + 3 * P' = 3 * (Q' * f (s + 1) + P') from by nring]
+            exact Nat.mul_mod_mul_left _ _ _
+          rw [e3] at h2
+          have hred : (Q' * f (s + 1) + P') % 3 ^ s = 0 := by
+            rcases Nat.mul_eq_zero.mp h2 with h | h
+            · omega
+            · exact h
+          have hstep : (Q' * f (s + 1) + P') % 3 ^ s = (Q' * f s + P') % 3 ^ s :=
+            R13A.add_congr_right _ _ _ _ (mod_mul_congr (3 ^ s) Q' (f (s + 1)) (f s) (hcoh s hs))
+          rw [← hstep]
+          exact hred
+      · exact ⟨P, Q, hpos, h3, h⟩
+
+/-- THE Q-EXIT (the monolith's `kappa_irrational`): once `u*` is irrational, every anchor defect
+`κ (w, a)` with `a ≠ 0` is irrational — a rational defect `p / q` would make `u*` the rational
+`q c_a / (q a ± p 3 ^ w)`, where `c_a = u* a mod 3 ^ w`. -/
+theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM : a ∈ Mset w) :
+    ¬ KappaRational w a := by
+  intro hrat
+  apply Hirr
+  obtain ⟨p, q, hq, hq3, hsign⟩ := hrat
+  have hlt : a < 3 ^ w := Mset_lt w a haM
+  have hw : 1 ≤ w := by
+    by_contra h0
+    have h0' : w = 0 := by omega
+    subst h0'
+    have hp0 : (3 : Nat) ^ 0 = 1 := Nat.pow_zero 3
+    rw [hp0] at hlt
+    omega
+  -- the anchor residue c and the defect numerators X s
+  obtain ⟨c, hc⟩ : ∃ c : Nat, c = (ustar (w + 1) * a) % 3 ^ w := ⟨_, rfl⟩
+  obtain ⟨X, hX⟩ : ∃ X : Nat → Nat, ∀ s : Nat, X s = (ustarInv (w + s) * c) % 3 ^ (w + s) :=
+    ⟨_, fun _ => rfl⟩
+  have hc' : c % 3 ^ w = ustar w * a % 3 ^ w := by
+    rw [hc, Nat.mod_mod, Nat.mul_mod, ustar_mod_congr (w + 1) w (by omega) hw, ← Nat.mul_mod]
+  have hinv : ustar w * ustarInv w % 3 ^ w = 1 := (ustarInv_spec w hw).2
+  -- (F2) the residue reads back: u_{w + s} · X s ≡ c
+  have hF2 : ∀ s : Nat, 1 ≤ s → ustar (w + s) * X s % 3 ^ (w + s) = c % 3 ^ (w + s) := by
+    intro s hs
+    have hspec := (ustarInv_spec (w + s) hs).2
+    rw [hX s, R11A.mul_mod_right_cancel]
+    exact R11A.mul_inv_cancel _ _ _ _ hspec
+  -- (F1) X s ≡ a modulo 3 ^ w
+  have hF1 : ∀ s : Nat, 1 ≤ s → X s % 3 ^ w = a % 3 ^ w := by
+    intro s hs
+    have hunit : ustar w * ustarInv (w + s) % 3 ^ w = 1 := by
+      rw [Nat.mul_mod, ustarInv_congr (w + s) w (by omega) hw,
+        Nat.mod_eq_of_lt (ustarInv_spec w hw).1, Nat.mod_eq_of_lt (ustar_lt w hw), hinv]
+    have hstep1 : ustar w * (X s % 3 ^ (w + s)) % 3 ^ w = ustar w * (ustarInv (w + s) * c) % 3 ^ w := by
+      rw [hX s]
+      exact R11A.mul_mod_right_cancel _ _ _
+    have hstep2 : ustar w * (ustarInv (w + s) * c) % 3 ^ w = c % 3 ^ w :=
+      R11A.mul_inv_cancel _ _ _ _ hunit
+    have hdvd : 3 ^ w ∣ 3 ^ (w + s) := Nat.pow_dvd_pow 3 (by omega)
+    have hmodmod : X s % 3 ^ (w + s) % 3 ^ w = X s % 3 ^ w := Nat.mod_mod_of_dvd (X s) hdvd
+    have hcong : ustar w * X s % 3 ^ w = ustar w * a % 3 ^ w := by
+      calc ustar w * X s % 3 ^ w
+          = (ustar w % 3 ^ w * (X s % 3 ^ w)) % 3 ^ w := Nat.mul_mod _ _ _
+        _ = (ustar w % 3 ^ w * (X s % 3 ^ (w + s) % 3 ^ w)) % 3 ^ w := by rw [hmodmod]
+        _ = ustar w * (X s % 3 ^ (w + s)) % 3 ^ w := (Nat.mul_mod _ _ _).symm
+        _ = ustar w * (ustarInv (w + s) * c) % 3 ^ w := hstep1
+        _ = c % 3 ^ w := hstep2
+        _ = ustar w * a % 3 ^ w := hc'
+    have hinv2 : ustarInv w * ustar w % 3 ^ w = 1 := by
+      rw [Nat.mul_comm]
+      exact hinv
+    exact unit_cancel (3 ^ w) (ustar w) (ustarInv w) (X s) a hinv2 hcong
+  -- the defect numerator splits as a + 3 ^ w κ s
+  have hsplit : ∀ s : Nat, 1 ≤ s → X s = a + 3 ^ w * kappaS w a s := by
+    intro s hs
+    have hdm := Nat.div_add_mod (X s) (3 ^ w)
+    have hmod : X s % 3 ^ w = a := by
+      rw [hF1 s hs, Nat.mod_eq_of_lt hlt]
+    have hk : kappaS w a s = X s / 3 ^ w := by
+      rw [hX s, hc]
+      rfl
+    rw [hmod] at hdm
+    rw [hk, Nat.add_comm]
+    exact hdm.symm
+  have hpoww : ∀ s : Nat, (3 : Nat) ^ (w + s) = 3 ^ w * 3 ^ s := fun s => Nat.pow_add 3 w s
+  have hqa : 0 < q * a := (Nat.mul_pos_iff_of_pos_left hq).mpr ha
+  -- the rational candidate for u*
+  obtain ⟨Q, P, hQpos, hmain⟩ :
+      ∃ Q P : Nat, 0 < Q ∧
+        ((∀ s : Nat, 1 ≤ s → Q * ustar (w + s) % 3 ^ (w + s) = P % 3 ^ (w + s)) ∨
+          (∀ s : Nat, 1 ≤ s → (Q * ustar (w + s) + P) % 3 ^ (w + s) = 0)) := by
+    rcases hsign with h0 | h1
+    · refine ⟨q * a + 3 ^ w * p, q * c, Nat.add_pos_left hqa _, Or.inl ?_⟩
+      intro s hs
+      have hXs := hsplit s hs
+      have hqX : q * (a + 3 ^ w * kappaS w a s) = q * a + 3 ^ w * (q * kappaS w a s) := by nring
+      have hcong1 : 3 ^ w * (q * kappaS w a s) % 3 ^ (w + s) = 3 ^ w * p % 3 ^ (w + s) := by
+        rw [hpoww s, Nat.mul_mod_mul_left, h0 s hs, ← Nat.mul_mod_mul_left]
+      have hcong2 : (q * a + 3 ^ w * (q * kappaS w a s)) % 3 ^ (w + s)
+          = (q * a + 3 ^ w * p) % 3 ^ (w + s) :=
+        R13A.add_congr_left _ _ _ _ hcong1
+      have hXc : q * X s % 3 ^ (w + s) = (q * a + 3 ^ w * p) % 3 ^ (w + s) := by
+        rw [hXs, hqX]
+        exact hcong2
+      have hmul1 := mod_mul_congr (3 ^ (w + s)) (ustar (w + s)) (q * X s) (q * a + 3 ^ w * p) hXc
+      have hcomm : ustar (w + s) * (q * X s) = q * (ustar (w + s) * X s) := by nring
+      rw [hcomm] at hmul1
+      have hread : q * (ustar (w + s) * X s) % 3 ^ (w + s) = q * c % 3 ^ (w + s) := by
+        rw [Nat.mul_mod, hF2 s hs, ← Nat.mul_mod]
+      rw [hread] at hmul1
+      rw [show (q * a + 3 ^ w * p) * ustar (w + s) = ustar (w + s) * (q * a + 3 ^ w * p) from by nring]
+      exact hmul1
+    · have hcong' : ∀ s : Nat, 1 ≤ s →
+          (q * c + 3 ^ w * p * ustar (w + s)) % 3 ^ (w + s)
+            = ustar (w + s) * (q * a) % 3 ^ (w + s) := by
+        intro s hs
+        have hXs := hsplit s hs
+        have hqX : q * X s + 3 ^ w * p = q * a + 3 ^ w * (q * kappaS w a s + p) := by
+          rw [hXs]; nring
+        have hzero : 3 ^ w * (q * kappaS w a s + p) % 3 ^ (w + s) = 0 := by
+          rw [hpoww s, Nat.mul_mod_mul_left, h1 s hs, Nat.mul_zero]
+        have hzero' : 3 ^ w * (q * kappaS w a s + p) % 3 ^ (w + s) = (0 : Nat) % 3 ^ (w + s) := by
+          rw [hzero, Nat.zero_mod]
+        have hXc : (q * X s + 3 ^ w * p) % 3 ^ (w + s) = q * a % 3 ^ (w + s) := by
+          rw [hqX, R13A.add_congr_left _ _ _ _ hzero', Nat.zero_add]
+        have hmul1 := mod_mul_congr (3 ^ (w + s)) (ustar (w + s)) (q * X s + 3 ^ w * p) (q * a) hXc
+        have hcomm : ustar (w + s) * (q * X s + 3 ^ w * p)
+            = q * (ustar (w + s) * X s) + 3 ^ w * p * ustar (w + s) := by nring
+        rw [hcomm] at hmul1
+        have hread : q * (ustar (w + s) * X s) % 3 ^ (w + s) = q * c % 3 ^ (w + s) := by
+          rw [Nat.mul_mod, hF2 s hs, ← Nat.mul_mod]
+        rw [Nat.add_mod, hread, ← Nat.add_mod] at hmul1
+        exact hmul1
+      rcases Nat.lt_or_ge (3 ^ w * p) (q * a) with hlt' | hge'
+      · obtain ⟨Q, hQ⟩ : ∃ Q : Nat, q * a = Q + 3 ^ w * p := ⟨_, by omega⟩
+        have hQpos : 0 < Q := by omega
+        refine ⟨Q, q * c, hQpos, Or.inl ?_⟩
+        intro s hs
+        have h := hcong' s hs
+        rw [hQ] at h
+        have hcomm2 : ustar (w + s) * (Q + 3 ^ w * p)
+            = Q * ustar (w + s) + 3 ^ w * p * ustar (w + s) := by nring
+        rw [hcomm2] at h
+        exact add_cancel_mod (3 ^ (w + s)) (Q * ustar (w + s)) (q * c) (3 ^ w * p * ustar (w + s))
+          (three_pow_pos _) h.symm
+      · by_cases heq : q * a = 3 ^ w * p
+        · exfalso
+          have hzero' : ∀ s : Nat, 1 ≤ s → q * c % 3 ^ (w + s) = 0 := by
+            intro s hs
+            have h := hcong' s hs
+            rw [← heq, show q * a * ustar (w + s) = ustar (w + s) * (q * a) from by nring,
+              ← Nat.zero_add (ustar (w + s) * (q * a))] at h
+            have hcancel := add_cancel_mod (3 ^ (w + s)) (q * c) 0 (ustar (w + s) * (q * a))
+              (three_pow_pos _) h
+            rw [Nat.zero_mod] at hcancel
+            exact hcancel
+          have hbig := hzero' (q * c + 1) (by omega)
+          have hltbig : q * c < 3 ^ (w + (q * c + 1)) := by
+            have h1 := lt_three_pow_succ (q * c)
+            have h2 : 3 ^ (q * c + 1) ≤ 3 ^ (w + (q * c + 1)) :=
+              Nat.pow_le_pow_right (by decide) (by omega)
+            omega
+          rw [Nat.mod_eq_of_lt hltbig] at hbig
+          have hc0 : c = 0 := by
+            rcases Nat.mul_eq_zero.mp hbig with h | h
+            · omega
+            · exact h
+          have hca : ustar w * a % 3 ^ w = 0 := by
+            rw [← hc', hc0, Nat.zero_mod]
+          have hstep : ustarInv w * (ustar w * a) % 3 ^ w = ustarInv w * 0 % 3 ^ w :=
+            mod_mul_congr (3 ^ w) (ustarInv w) (ustar w * a) 0 hca
+          rw [Nat.mul_zero, Nat.zero_mod] at hstep
+          have hleft : ustarInv w * (ustar w * a) % 3 ^ w = ustar w * (ustarInv w * a) % 3 ^ w := by
+            rw [show ustarInv w * (ustar w * a) = ustar w * (ustarInv w * a) from by nring]
+          rw [hleft, R11A.mul_inv_cancel _ _ _ _ hinv] at hstep
+          rw [Nat.mod_eq_of_lt hlt] at hstep
+          omega
+        · obtain ⟨Q, hQ⟩ : ∃ Q : Nat, 3 ^ w * p = Q + q * a := ⟨_, by omega⟩
+          have hQpos : 0 < Q := by omega
+          refine ⟨Q, q * c, hQpos, Or.inr ?_⟩
+          intro s hs
+          have h := hcong' s hs
+          rw [hQ] at h
+          have hcomm2 : ustar (w + s) * (Q + q * a)
+              = Q * ustar (w + s) + ustar (w + s) * (q * a) := by nring
+          have hcomm3 : (Q + q * a) * ustar (w + s)
+              = Q * ustar (w + s) + q * a * ustar (w + s) := by nring
+          rw [hcomm2, hcomm3, Nat.mul_comm (ustar (w + s)) (q * a), ← Nat.add_assoc] at h
+          have hcancel := add_cancel_mod_self (3 ^ (w + s)) (q * c + Q * ustar (w + s))
+            (q * a * ustar (w + s)) (three_pow_pos _) h
+          rw [Nat.zero_mod] at hcancel
+          rw [Nat.add_comm]
+          exact hcancel
+  -- the candidate for the levels w + s is a candidate for every level
+  have hall : (∀ s : Nat, 1 ≤ s → Q * ustar s % 3 ^ s = P % 3 ^ s) ∨
+      (∀ s : Nat, 1 ≤ s → (Q * ustar s + P) % 3 ^ s = 0) := by
+    rcases hmain with hA | hB
+    · left
+      intro s hs
+      by_cases hsw : w + 1 ≤ s
+      · rw [show s = w + (s - w) from by omega]
+        exact hA (s - w) (by omega)
+      · have hbig := hA 1 (by omega)
+        have hdvd : 3 ^ s ∣ 3 ^ (w + 1) := Nat.pow_dvd_pow 3 (by omega)
+        have hcoh' : Q * ustar (w + 1) % 3 ^ s = Q * ustar s % 3 ^ s := by
+          rw [Nat.mul_mod, Nat.mul_mod, ustar_mod_congr (w + 1) s (by omega) hs,
+            R11A.mul_mod_right_cancel]
+        rw [← hcoh', Nat.mod_mod_of_dvd (Q * ustar (w + 1)) hdvd, hbig, Nat.mod_mod_of_dvd P hdvd]
+    · right
+      intro s hs
+      by_cases hsw : w + 1 ≤ s
+      · rw [show s = w + (s - w) from by omega]
+        exact hB (s - w) (by omega)
+      · have hbig := hB 1 (by omega)
+        have hdvd : 3 ^ s ∣ 3 ^ (w + 1) := Nat.pow_dvd_pow 3 (by omega)
+        have hcoh' : (Q * ustar (w + 1) + P) % 3 ^ s = (Q * ustar s + P) % 3 ^ s := by
+          rw [Nat.add_mod, Nat.add_mod, Nat.mul_mod, Nat.mul_mod, ustar_mod_congr (w + 1) s (by omega) hs,
+            R11A.mul_mod_right_cancel]
+        rw [← hcoh', ← Nat.mod_mod_of_dvd (Q * ustar (w + 1) + P) hdvd, hbig, Nat.zero_mod]
+  obtain ⟨P', Q', hQ'pos, hQ'3, hfinal⟩ := rational_cancel ustar ustar_coh Q P (Nat.le_refl Q) hQpos hall
+  unfold UstarRational
+  exact ⟨P', Q', hQ'pos, hQ'3, hfinal⟩
+
 /-! ### §5 The m-strata reduction — the Φ_w stabilization -/
 
 /-- The m-strata survivor classes (the monolith's `SurvL L`, as a predicate): the residues
