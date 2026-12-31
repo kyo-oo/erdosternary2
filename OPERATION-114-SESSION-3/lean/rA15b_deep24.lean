@@ -38,7 +38,11 @@ Contents.
      digit 2 in the kill column, digit count), `kill_<K>` (the kill column) and `mem_surv_<K>`
      (membership of the survivor level of the kill column, `R7C.mem_surv_of_kill`).
 
-Exact-arithmetic cross-check: `../scripts/r15b_check.py` (every universal statement on all K < 3 ^ 13).
+Exact-arithmetic cross-check: `../scripts/r15b_check.py` (every universal statement on all members
+of the levels up to surv 13, all below 3 ^ 13: 101 969 matches, 0 mismatches; with `--deep` the
+maximiser claims of the receipts are recomputed by a second construction of the residues of the
+survivors, the lift identity 4 ^ (r + t · 3 ^ n) = 4 ^ r · (4 ^ (3 ^ n)) ^ t modulo 3 ^ m, which
+reproduces the kill-column distributions of the levels 23 and 24 member by member).
 
 Research facts (exact arithmetic, `../scripts/r15b_research.py`; the maximum of the kill column
 over K < 3 ^ D, its smallest maximiser, the number of K < 3 ^ D with c (K) ≥ 3 D and the largest

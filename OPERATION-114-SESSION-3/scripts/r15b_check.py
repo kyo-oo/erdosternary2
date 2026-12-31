@@ -306,8 +306,10 @@ if DEEP:
         res = bytearray()
         for r in table13:
             res += pow(4, r, M).to_bytes(NB, 'little')
-        for j in range(13, D + 1):
-            last = j == D
+        # the table is level 13 (= surv 14); the lift at j produces level j + 1, so the lifts at
+        # j = 13 .. D - 1 produce level D = surv (D + 1)
+        for j in range(13, D):
+            last = j == D - 1
             g = pow(4, 3 ** j, M)
             g2 = g * g % M
             P = 3 ** (j + 1)
