@@ -40,7 +40,9 @@ Part 3 — the level-seven class constraint:
   * `loud_of_residue`             : the other 2059 residue classes mod 2187 contain no shadow;
   * `killed_classes_count`        : the count of the killed classes is 2059.
 Part 4 — the shadows below 3 ^ 7 = 2187, by the window law at depth 13:
-  * `candidates13_eq`             : the level-13 candidates below 2187 are sixteen numbers;
+  * `candidates13_eq`             : the members of the level-8 table that pass column 12 are
+                                    sixteen explicit numbers;
+  * `mem_surv13_iff`              : below 2187 these are exactly the members of level 13;
   * `candidates13_loud`           : thirteen of them are killed by an explicit digit 2.
 Part 5 — the three paid shadows: `shadow_zero`, `shadow_one`, `shadow_four` (and the two loud
 exponents below five: `loud_two`, `loud_three`).
@@ -267,6 +269,29 @@ theorem candidates13_loud : ∀ c ∈ candidates13, c ≠ 0 → c ≠ 1 → c �
   rcases List.mem_singleton.mp hc15 with rfl
   · exact fun hq => hq 14 (by decide)
 
+/-- THE LEVEL-13 CANDIDATES BELOW 2187.  Below 2187 the members of level 13 of the survivor tree
+are exactly the sixteen numbers of `candidates13`: a member of level 13 passes column 12 and
+(m < 3 ^ 7) is a member of level 8, so it is kept by the filter of `candidates13_eq`; conversely
+a candidate passes column 12 and is its own residue modulo 3 ^ 12 (m < 3 ^ 12). -/
+theorem mem_surv13_iff (m : Nat) (hm : m < 2187) : m ∈ surv 13 ↔ m ∈ candidates13 := by
+  have h37 : (3 : Nat) ^ 7 = 2187 := by decide
+  have h312 : (3 : Nat) ^ 12 = 531441 := by decide
+  have hlt7 : m < 3 ^ 7 := Nat.lt_of_lt_of_le hm (Nat.le_of_eq h37.symm)
+  have hlt12 : m < 3 ^ 12 :=
+    Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hm (by decide : 2187 < 531441)) (Nat.le_of_eq h312.symm)
+  constructor
+  · intro h
+    have hq : quietN 13 m := ((surv_mem 12 m).mp h).2
+    have hmem : m ∈ surv 8 := (surv_mem 7 m).mpr ⟨hlt7, fun q hq' => hq q (by omega)⟩
+    have hc : m ∈ (surv 8).filter (fun c => quietB 13 c) :=
+      List.mem_filter.mpr ⟨hmem, (quietB_iff 13 m).mpr hq⟩
+    rw [candidates13_eq] at hc
+    exact hc
+  · intro h
+    have hc : m ∈ (surv 8).filter (fun c => quietB 13 c) := by rw [candidates13_eq]; exact h
+    have hq : quietB 13 m = true := (List.mem_filter.mp hc).2
+    exact (surv_mem 12 m).mpr ⟨hlt12, (quietB_iff 13 m).mp hq⟩
+
 /-! ### Part 5 — the three paid shadows -/
 
 /-- THE FIRST PAID SHADOW.  4 ^ 0 = 1 is quiet: the window of one column (1 < 3) is free of the
@@ -296,21 +321,18 @@ theorem loud_three : ¬ Shadow 3 :=
 
 /-- THE SHADOWS BELOW 3 ^ 7.  The exponents m < 2187 whose power of 4 is quiet are exactly
 0, 1 and 4.  The statement is universal over the 2187 values and is not decided as a whole
-(that would need the columns up to 2 * 2186).  A shadow m < 2187 lies in the level-8 table
-(its residue modulo 2187 is m itself, `shadow_iff_levels`), and it passes column 12, so it is one
-of the sixteen candidates of `candidates13_eq`; thirteen of them are killed by
-`candidates13_loud`, and the other three are 0, 1, 4. -/
+(that would need the columns up to 2 * 2186).  By the window law a shadow m < 2187 is a member
+of level 13 (`shadow_in_level`: its residue modulo 3 ^ 12 is m itself), hence one of the sixteen
+candidates (`mem_surv13_iff`); thirteen of them are killed by `candidates13_loud`, and the
+other three are 0, 1, 4. -/
 theorem shadow_below_three_pow : ∀ m, m < 2187 → (Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4) := by
   intro m hm
-  have h37 : (3 : Nat) ^ 7 = 2187 := by decide
-  have hlt : m < 3 ^ 7 := Nat.lt_of_lt_of_le hm (Nat.le_of_eq h37.symm)
+  have h312 : (3 : Nat) ^ 12 = 531441 := by decide
+  have hlt12 : m < 3 ^ 12 :=
+    Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hm (by decide : 2187 < 531441)) (Nat.le_of_eq h312.symm)
   constructor
   · intro hs
-    have hmem : m % 3 ^ 7 ∈ surv 8 := (shadow_iff_levels m).mp hs 7
-    rw [Nat.mod_eq_of_lt hlt] at hmem
-    have hq : quietB 13 m = true := (quietB_iff 13 m).mpr fun q _ => hs q
-    have hcand : m ∈ (surv 8).filter (fun c => quietB 13 c) := List.mem_filter.mpr ⟨hmem, hq⟩
-    rw [candidates13_eq] at hcand
+    have hcand : m ∈ candidates13 := (mem_surv13_iff m hm).mp (shadow_in_level m 12 hs hlt12)
     by_cases h0 : m = 0
     · exact Or.inl h0
     · by_cases h1 : m = 1
@@ -368,6 +390,7 @@ theorem shadow_set_iff_exhibited :
 #print axioms killed_classes_count
 #print axioms candidates13_eq
 #print axioms candidates13_loud
+#print axioms mem_surv13_iff
 #print axioms shadow_below_three_pow
 #print axioms shadow_zero
 #print axioms shadow_one
