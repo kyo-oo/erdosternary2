@@ -1,6 +1,6 @@
 # ROUNDS-SUMMARY — the selector rounds of Operation 114 on one page
 
-For a reader who opens the repository cold. The Lean sources are in `lean/` (44 modules, Lean 4 core
+For a reader who opens the repository cold. The Lean sources are in `lean/` (45 modules, Lean 4 core
 only, toolchain `leanprover/lean4:v4.33.0-rc2`, compiled by GitHub Actions: see `lean/README.md`).
 The modules are indexed in `LANE-INDEX.md`; the mathematics of each round is recorded in
 `SELECTOR-ROUNDS.md`. Every statement quoted below is a theorem or a definition of the lane, in the
@@ -61,11 +61,11 @@ Counted by `scripts/lane_index.py` over `lean/*.lean` at the lane head of round 
 
 | | |
 |---|---|
-| modules | 44 (8 of the earlier campaign, 36 of the selector rounds 1 to 14) |
-| theorems (`theorem`) | 1939 |
-| definitions (`def`, `abbrev`, `inductive`, `instance`) | 271, of which 82 are named propositions `def … : Prop` |
-| lines | 30917 |
-| audited declarations (`#print axioms` lines) | 1682 |
+| modules | 45 (8 of the earlier campaign, 37 of the selector rounds 1 to 14) |
+| theorems (`theorem`) | 1993 |
+| definitions (`def`, `abbrev`, `inductive`, `instance`) | 276, of which 84 are named propositions `def … : Prop` |
+| lines | 31540 |
+| audited declarations (`#print axioms` lines) | 1736 |
 
 Every module compiles in the lane's workflow with only the axiom lines `does not depend on any
 axioms`, `[propext]`, `[propext, Quot.sound]` and `[propext, Classical.choice, Quot.sound]`; none
@@ -160,4 +160,4 @@ every K < 3 ^ 12 by exact arithmetic and for 8 ≤ K < 200 in the kernel, and
 * The statement, `lean/r1d_statement.lean` (`R1D`): `Gate`, `ErdosTernary2`,
   `erdos_ternary_2_of_gate`; the tree form, `lean/r2b_least.lean` (`R2B.TreeGate`) and
   `lean/quiet_tree.lean`.
-* The thematic guide to all 44 modules with the entry points of each: `LANE-INDEX.md`.
+* The thematic guide to all 45 modules with the entry points of each: `LANE-INDEX.md`.

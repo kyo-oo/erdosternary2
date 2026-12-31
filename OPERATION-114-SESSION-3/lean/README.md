@@ -126,6 +126,7 @@ is compiled as it is and imports nothing.
 | `rA12a_happy.lean` | `R12A` | the Happy cells of `4 ^ K`: universal families, the obstruction language, kernel receipts for 8 ≤ K < 200 |
 | `rA12b_audit.lean` | `R12B` | the audit: every hypothesis equivalent to, stronger than or refuted for the gate; the consistency receipts |
 | `rA13a_stream.lean` | `R13A` | the spine window, the break law, the u*-stream predicate, the socket's static laws |
+| `rA14a_tailiso.lean` | `R14A` | the canonical tail-state isomorphism and the direct-residue module of the monolith; navigation (a Happy cell) of a canonical number is that of its tail |
 | `rA14b_climbfamily.lean` | `R14B` | the receipt module, the Cantorian core, the climb family, the cascade, the never-firing tower |
 | `rA14c_crown2.lean` | `R14C` | the companion of the crown: the corrected equivalences, the full portrait of a shadow, the final ledger |
 | `residue_kills.lean` | root | the earlier campaign's residue-class kills at depths 5 to 10 by kernel evaluation (threshold 1000000) |
