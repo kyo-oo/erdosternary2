@@ -413,7 +413,7 @@ theorem digit_mul_ustar (d i j : Nat) (hd : 1 ≤ d) (hi : i < d) :
   have hmod : ustar d % 3 ^ (i + 1) = e i % 3 ^ (i + 1) := by
     unfold ustar ustarL
     have hdvd : 3 ^ (i + 1) ∣ 3 ^ d := Nat.pow_dvd_pow 3 (by omega)
-    rw [Nat.mod_mod_of_dvd (e (d - 1)) (3 ^ d) hdvd]
+    rw [Nat.mod_mod_of_dvd (e (d - 1)) hdvd]
     exact e_congr_mod i (d - 1) (by omega)
   unfold uStarMulDigit
   refine digit_eq_of_mod (k := i + 1) (p := i) (Nat.le_refl _) ?_

@@ -71,7 +71,11 @@ theorem e_step_mod (s : Nat) : e (s + 1) % 3 ^ (s + 1) = e s % 3 ^ (s + 1) := by
 theorem e_congr_mod (s : Nat) : ∀ L : Nat, s ≤ L → e L % 3 ^ (s + 1) = e s % 3 ^ (s + 1) := by
   intro L
   induction L with
-  | zero => intro h; have hs : s = 0 := by omega; subst hs; rfl
+  | zero =>
+    intro h
+    have hs : s = 0 := by omega
+    subst hs
+    rfl
   | succ L ih =>
     intro h
     by_cases hs : s = L + 1
@@ -89,7 +93,9 @@ modulo `3 ^ s`. -/
 theorem e_congr_pow (s : Nat) : ∀ L : Nat, s ≤ L → e L % 3 ^ s = e s % 3 ^ s := by
   cases s with
   | zero => intro L _; simp only [Nat.pow_zero, Nat.mod_one]
-  | succ s => intro L h; exact e_congr_mod s L h
+  | succ s =>
+    intro L h
+    exact (e_congr_mod s L (by omega)).trans (e_step_mod s).symm
 
 /-- THE COHERENCE ONE LEVEL DOWN.  For `1 ≤ s` and `s − 1 ≤ L` the coefficient `e L` agrees with
 `e (s − 1)` modulo `3 ^ s`: every rung from depth `s − 1` on fixes the precision-`s` value of u*. -/
@@ -137,7 +143,7 @@ theorem uStarMod_unit (n : Nat) (hn : 1 ≤ n) : uStarMod n % 3 = 1 := by
   have hdvd : (3 : Nat) ∣ 3 ^ n := by
     have h : (3 : Nat) ^ 1 ∣ 3 ^ n := Nat.pow_dvd_pow 3 (by omega)
     exact h
-  rw [Nat.mod_mod_of_dvd (e (n - 1)) (3 ^ n) hdvd, e_mod_three]
+  rw [Nat.mod_mod_of_dvd (e (n - 1)) hdvd, e_mod_three]
 
 /-- RECEIPTS (the monolith's `uStarMod 4 = 16`, `uStarMod 5 = 178`), evaluated in the kernel on
 exponents below the default threshold; the receipts at levels 6 and 7 are in the socket file,
@@ -176,6 +182,7 @@ theorem uStarMulDigit_mod (n i : Nat) :
   calc (n * e i) % 3 ^ (i + 1)
       = (n * (e i % 3 ^ (i + 1))) % 3 ^ (i + 1) := (mul_mod_right_cancel n (e i) (3 ^ (i + 1))).symm
     _ = (n * (e (i + 1) % 3 ^ (i + 1))) % 3 ^ (i + 1) := by rw [e_step_mod i]
+    _ = ((n * (e (i + 1) % 3 ^ (i + 1))) % 3 ^ (i + 1)) % 3 ^ (i + 1) := (Nat.mod_mod _ _).symm
 
 /-- The digit 0 of the u*-multiple is the residue of `n` (u* ≡ 1 mod 3). -/
 theorem uStarMulDigit_head (n : Nat) : uStarMulDigit n 0 = n % 3 := by
@@ -242,7 +249,7 @@ theorem mul_inv_unique (u B x y : Nat) (hx : u * x % B = 1) (hy : u * y % B = 1)
       _ = (x * u % B * (y % B)) % B := Nat.mul_mod (x * u) y B
       _ = (1 * (y % B)) % B := by rw [hux]
       _ = y % B := by simp
-  rw [h1, h2]
+  exact h1.symm.trans h2
 
 /-- THE SPEC OF THE SEARCH.  If some `x < k` inverts `u` modulo `B`, the search finds an inverse
 below `k`. -/
@@ -259,10 +266,12 @@ theorem invSearch_spec (u B : Nat) : ∀ k : Nat, (∃ x : Nat, x < k ∧ u * x 
     · rw [invSearch_succ, if_neg hk]
       obtain ⟨x, hx, hux⟩ := h
       have hxk : x < k := by
-        by_contra hc
-        have hxe : x = k := by omega
-        rw [hxe] at hux
-        exact hk hux
+        rcases Nat.lt_or_ge x k with h | hc
+        · exact h
+        · exfalso
+          have hxe : x = k := by omega
+          rw [hxe] at hux
+          exact hk hux
       exact ih ⟨x, hxk, hux⟩
 
 /-- THE SPEC OF THE MODULAR INVERSE.  If `u` has an inverse below `B`, `modInv u B` is an inverse
@@ -281,19 +290,17 @@ theorem exists_add_mult_three (t : Nat) : ∃ s : Nat, s < 3 ∧ (t + s) % 3 = 0
     exact Nat.mod_eq_zero_of_dvd ((Nat.dvd_iff_mod_eq_zero).mpr h)
   · refine ⟨2, by decide, ?_⟩
     rw [Nat.add_mod, h]
-    decide
   · refine ⟨1, by decide, ?_⟩
     rw [Nat.add_mod, h]
-    decide
 
 /-- THE HENSEL STEP.  An inverse `x` of a unit `u ≡ 1 [MOD 3]` below `3 ^ d` lifts to an inverse
 below `3 ^ (d + 1)`: `y = x + 3 ^ d * s` with `s` completing the defect `t` of `u * x` to a
 multiple of 3. -/
 theorem unit_inverse_step (u x d : Nat) (hu : u % 3 = 1) (hux : u * x % 3 ^ d = 1) :
     ∃ y : Nat, y < 3 ^ (d + 1) ∧ u * y % 3 ^ (d + 1) = 1 := by
-  obtain ⟨t, ht⟩ : ∃ t, u * x = 3 ^ d * t + 1 := by
+  obtain ⟨t, ht⟩ : ∃ t, u * x = 3 ^ d * t + 1 := ⟨u * x / 3 ^ d, by
     have hdm := Nat.div_add_mod (u * x) (3 ^ d)
-    omega
+    omega⟩
   obtain ⟨s, hs3, hs⟩ : ∃ s : Nat, s < 3 ∧ (t + s) % 3 = 0 := exists_add_mult_three t
   have hu1 : 1 ≤ u := by omega
   have hd : 3 ∣ u - 1 := ⟨u / 3, by have := Nat.div_add_mod u 3; omega⟩
@@ -305,21 +312,22 @@ theorem unit_inverse_step (u x d : Nat) (hu : u % 3 = 1) (hux : u * x % 3 ^ d = 
   have hdvd : 3 ∣ t + u * s := by
     have heq : t + u * s = (t + s) + (u - 1) * s := by omega
     rw [heq]
-    exact Nat.dvd_add hs' (Nat.dvd_mul_of_dvd_left hd s)
+    exact Nat.dvd_add hs' (Nat.dvd_mul hd s)
   obtain ⟨w, hw⟩ := hdvd
   refine ⟨x + 3 ^ d * s, ?_, ?_⟩
-  · have hp : 3 ^ (d + 1) = 3 * 3 ^ d := Nat.pow_succ 3 d
+  · have hp : 3 ^ (d + 1) = 3 ^ d * 3 := Nat.pow_succ 3 d
     have hmul : 3 ^ d * s ≤ 3 ^ d * 2 := Nat.mul_le_mul_left _ (by omega)
     omega
-  · have hp : 3 ^ (d + 1) = 3 * 3 ^ d := Nat.pow_succ 3 d
+  · have hp : 3 ^ (d + 1) = 3 ^ d * 3 := Nat.pow_succ 3 d
     have hcalc : u * (x + 3 ^ d * s) = 3 ^ d * (t + u * s) + 1 := by
       rw [Nat.mul_add, ht]
       nring
-    have hrew : 3 ^ d * (t + u * s) + 1 = 1 + 3 * 3 ^ d * w := by
+    have hrew : 3 ^ d * (t + u * s) + 1 = 1 + 3 ^ d * 3 * w := by
       calc 3 ^ d * (t + u * s) + 1 = 3 ^ d * (3 * w) + 1 := by rw [hw]
-        _ = 1 + 3 * 3 ^ d * w := by nring
-    have h1M : 1 < 3 * 3 ^ d :=
-      Nat.lt_of_lt_of_le (by decide) (Nat.le_mul_of_pos_right _ (three_pow_pos d))
+        _ = 1 + 3 ^ d * 3 * w := by nring
+    have h1M : 1 < 3 ^ d * 3 := by
+      have hpos := three_pow_pos d
+      omega
     rw [hcalc, hp, hrew, Nat.add_mul_mod_self_left]
     exact Nat.mod_eq_of_lt h1M
 
