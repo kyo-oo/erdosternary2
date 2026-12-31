@@ -537,82 +537,63 @@ def nk (k : Nat) : Nat := 3 ^ (2 * k - 1) + 3 ^ k + 1
 /-- The unit 3 ^ (k - 2) in which the nine powers of n k ^ 3 are measured (k >= 3). -/
 def q3 (k : Nat) : Nat := 3 ^ (k - 2)
 
-/-- The cube of n k (k >= 3) as the sparse number with the gaps above. -/
-theorem nk_cube_sparse (k : Nat) (hk : 3 ≤ k) :
-    nk k ^ 3 = sparse [k + 1, k - 1, 1, k, k - 2, 1, k - 1, k - 2] := by
-  have h3 : (3 : Nat) ^ 3 = 27 := by decide
-  have h2 : (3 : Nat) ^ 2 = 9 := by decide
-  have e1 : 3 ^ (2 * k - 1) = 27 * q3 k * q3 k := by
-    have he : 2 * k - 1 = (k - 2) + (k - 2) + 3 := by omega
-    rw [he, Nat.pow_add, Nat.pow_add, h3]
-    show 3 ^ (k - 2) * (3 ^ (k - 2) * 27) = 27 * q3 k * q3 k
-    unfold q3
-    nring
-  have e2 : 3 ^ k = 9 * q3 k := by
-    have h' : 3 ^ ((k - 2) + 2) = 9 * 3 ^ (k - 2) := by
-      rw [Nat.pow_add, h2]
-      nring
-    rw [show (k - 2) + 2 = k by omega] at h'
-    exact h'
-  have e3 : 3 ^ (k + 1) = 27 * q3 k := by
-    have he : k + 1 = (k - 2) + 3 := by omega
-    rw [he, Nat.pow_add, h3]
-    show 3 ^ (k - 2) * 27 = 27 * q3 k
-    unfold q3
-    nring
-  have e4 : 3 ^ (k - 1) = 3 * q3 k := by
-    have h' : 3 ^ ((k - 2) + 1) = 3 ^ (k - 2) * 3 := Nat.pow_succ 3 (k - 2)
-    rw [show (k - 2) + 1 = k - 1 by omega] at h'
-    show 3 ^ (k - 2) * 3 = 3 * q3 k
-    unfold q3
-    nring
-  unfold nk
-  show (3 ^ (2 * k - 1) + 3 ^ k + 1) ^ 3 =
-    1 + 3 ^ (k + 1) *
-      (1 + 3 ^ (k - 1) *
-        (1 + 3 ^ 1 *
-          (1 + 3 ^ k *
-            (1 + 3 ^ (k - 2) *
-              (1 + 3 ^ 1 *
-                (1 + 3 ^ (k - 1) *
-                  (1 + 3 ^ (k - 2) * 1)))))))
-  rw [e1, e2, e3, e4, Nat.pow_one, pow_three, show 3 ^ (k - 2) = q3 k from rfl]
-  have sq : (27 * q3 k * q3 k + 9 * q3 k + 1) * (27 * q3 k * q3 k + 9 * q3 k + 1) =
-      729 * q3 k * q3 k * q3 k * q3 k + 486 * q3 k * q3 k * q3 k + 135 * q3 k * q3 k +
-        18 * q3 k + 1 := by nring
-  have lhs : (729 * q3 k * q3 k * q3 k * q3 k + 486 * q3 k * q3 k * q3 k + 135 * q3 k * q3 k +
-        18 * q3 k + 1) * (27 * q3 k * q3 k + 9 * q3 k + 1) =
-      19683 * q3 k * q3 k * q3 k * q3 k * q3 k * q3 k + 19683 * q3 k * q3 k * q3 k * q3 k * q3 k +
-        8748 * q3 k * q3 k * q3 k * q3 k + 2187 * q3 k * q3 k * q3 k + 324 * q3 k * q3 k +
-        27 * q3 k + 1 := by nring
-  have r2 : 1 + 3 * q3 k * (1 + q3 k) = 1 + 3 * q3 k + 3 * q3 k * q3 k := by nring
-  have r3 : 1 + 3 * (1 + 3 * q3 k + 3 * q3 k * q3 k) = 4 + 9 * q3 k + 9 * q3 k * q3 k := by nring
-  have r4 : 1 + q3 k * (4 + 9 * q3 k + 9 * q3 k * q3 k) =
-      1 + 4 * q3 k + 9 * q3 k * q3 k + 9 * q3 k * q3 k * q3 k := by nring
-  have r5 : 1 + 9 * q3 k * (1 + 4 * q3 k + 9 * q3 k * q3 k + 9 * q3 k * q3 k * q3 k) =
-      1 + 9 * q3 k + 36 * q3 k * q3 k + 81 * q3 k * q3 k * q3 k +
-        81 * q3 k * q3 k * q3 k * q3 k := by nring
-  have r6 : 1 + 3 * (1 + 9 * q3 k + 36 * q3 k * q3 k + 81 * q3 k * q3 k * q3 k +
-      81 * q3 k * q3 k * q3 k * q3 k) =
-      4 + 27 * q3 k + 108 * q3 k * q3 k + 243 * q3 k * q3 k * q3 k +
-        243 * q3 k * q3 k * q3 k * q3 k := by nring
-  have r7 : 1 + 3 * q3 k * (4 + 27 * q3 k + 108 * q3 k * q3 k + 243 * q3 k * q3 k * q3 k +
-      243 * q3 k * q3 k * q3 k * q3 k) =
-      1 + 12 * q3 k + 81 * q3 k * q3 k + 324 * q3 k * q3 k * q3 k + 729 * q3 k * q3 k * q3 k * q3 k +
-        729 * q3 k * q3 k * q3 k * q3 k * q3 k := by nring
-  have r8 : 1 + 27 * q3 k * (1 + 12 * q3 k + 81 * q3 k * q3 k + 324 * q3 k * q3 k * q3 k +
-      729 * q3 k * q3 k * q3 k * q3 k + 729 * q3 k * q3 k * q3 k * q3 k * q3 k) =
-      1 + 27 * q3 k + 324 * q3 k * q3 k + 2187 * q3 k * q3 k * q3 k + 8748 * q3 k * q3 k * q3 k * q3 k +
-        19683 * q3 k * q3 k * q3 k * q3 k * q3 k +
-        19683 * q3 k * q3 k * q3 k * q3 k * q3 k * q3 k := by nring
-  rw [sq, lhs, r2, r3, r4, r5, r6, r7, r8]
+/-- Powers of 3 with equal exponents are equal. -/
+theorem pow3_congr (e f : Nat) (h : e = f) : 3 ^ e = 3 ^ f := by rw [h]
 
-/-- The nine-power expansion of n k ^ 3 (k >= 3): nine distinct powers of 3, so n k ^ 3 is quiet. -/
+/-- The nine-power expansion of n k ^ 3 (k >= 3). -/
 theorem nk_cube (k : Nat) (hk : 3 ≤ k) :
     nk k ^ 3 = 3 ^ (6 * k - 3) + 3 ^ (5 * k - 1) + 3 ^ (4 * k - 1) + 3 ^ (4 * k) + 3 ^ (3 * k + 1) +
       3 ^ (2 * k + 1) + 3 ^ (2 * k) + 3 ^ (k + 1) + 1 := by
-  rw [nk_cube_sparse k hk]
-  exact sparse_nk_gaps k hk
+  have hA : nk k = 1 + 3 ^ k + 3 ^ (2 * k - 1) := by
+    unfold nk
+    omega
+  have hmain : (1 + 3 ^ k + 3 ^ (2 * k - 1)) * (1 + 3 ^ k + 3 ^ (2 * k - 1)) *
+      (1 + 3 ^ k + 3 ^ (2 * k - 1)) =
+      1 + 3 * 3 ^ k + 3 * 3 ^ (2 * k - 1) + 3 * (3 ^ k * 3 ^ k) +
+        6 * (3 ^ k * 3 ^ (2 * k - 1)) + 3 * (3 ^ (2 * k - 1) * 3 ^ (2 * k - 1)) +
+        3 ^ k * 3 ^ k * 3 ^ k + 3 * (3 ^ k * 3 ^ k * 3 ^ (2 * k - 1)) +
+        3 * (3 ^ k * 3 ^ (2 * k - 1) * 3 ^ (2 * k - 1)) +
+        3 ^ (2 * k - 1) * 3 ^ (2 * k - 1) * 3 ^ (2 * k - 1) := by
+    nring
+  simp only [← Nat.pow_add] at hmain
+  rw [pow3_congr _ _ (show (2 * k - 1) + (2 * k - 1) + (2 * k - 1) = 6 * k - 3 by omega),
+    pow3_congr _ _ (show k + (2 * k - 1) + (2 * k - 1) = 5 * k - 1 by omega),
+    pow3_congr _ _ (show k + k + (2 * k - 1) = 4 * k - 1 by omega),
+    pow3_congr _ _ (show k + k + k = 3 * k by omega),
+    pow3_congr _ _ (show (2 * k - 1) + (2 * k - 1) = 4 * k - 2 by omega),
+    pow3_congr _ _ (show k + (2 * k - 1) = 3 * k - 1 by omega),
+    pow3_congr _ _ (show k + k = 2 * k by omega)] at hmain
+  have f1 : 3 ^ (k + 1) = 3 * 3 ^ k := Nat.pow_succ 3 k
+  have f2 : 3 ^ (2 * k) = 3 * 3 ^ (2 * k - 1) := by
+    have h := Nat.pow_succ 3 (2 * k - 1)
+    rw [show 2 * k - 1 + 1 = 2 * k by omega] at h
+    omega
+  have f3 : 3 ^ (2 * k + 1) = 3 * 3 ^ (2 * k) := Nat.pow_succ 3 (2 * k)
+  have f4 : 3 ^ (3 * k) = 3 * 3 ^ (3 * k - 1) := by
+    have h := Nat.pow_succ 3 (3 * k - 1)
+    rw [show 3 * k - 1 + 1 = 3 * k by omega] at h
+    omega
+  have f5 : 3 ^ (3 * k + 1) = 3 * 3 ^ (3 * k) := Nat.pow_succ 3 (3 * k)
+  have f6 : 3 ^ (4 * k - 1) = 3 * 3 ^ (4 * k - 2) := by
+    have h := Nat.pow_succ 3 (4 * k - 2)
+    rw [show 4 * k - 2 + 1 = 4 * k - 1 by omega] at h
+    omega
+  have f7 : 3 ^ (4 * k) = 3 * 3 ^ (4 * k - 1) := by
+    have h := Nat.pow_succ 3 (4 * k - 1)
+    rw [show 4 * k - 1 + 1 = 4 * k by omega] at h
+    omega
+  have f8 : 3 ^ (5 * k - 1) = 3 * 3 ^ (5 * k - 2) := by
+    have h := Nat.pow_succ 3 (5 * k - 2)
+    rw [show 5 * k - 2 + 1 = 5 * k - 1 by omega] at h
+    omega
+  rw [hA, pow_three, hmain]
+  omega
+
+/-- The cube of n k (k >= 3) as the sparse number with the gaps above. -/
+theorem nk_cube_sparse (k : Nat) (hk : 3 ≤ k) :
+    nk k ^ 3 = sparse [k + 1, k - 1, 1, k, k - 2, 1, k - 1, k - 2] := by
+  rw [nk_cube k hk]
+  exact (sparse_nk_gaps k hk).symm
 
 /-- Every n k with k >= 3 lies in F0. -/
 theorem nk_mem_F0 (k : Nat) (hk : 3 ≤ k) : F0 (nk k) := by
@@ -655,25 +636,22 @@ theorem nk_four_digit (k : Nat) (hk : 3 ≤ k) : d (2 * k + 1) (4 * nk k ^ 3) = 
   have e1 : 3 ^ (k + 1) = 27 * q3 k := by
     have he : k + 1 = (k - 2) + 3 := by omega
     rw [he, Nat.pow_add, h3]
-    show 3 ^ (k - 2) * 27 = 27 * q3 k
     unfold q3
     nring
   have e2 : 3 ^ (k - 1) = 3 * q3 k := by
     have h' : 3 ^ ((k - 2) + 1) = 3 ^ (k - 2) * 3 := Nat.pow_succ 3 (k - 2)
     rw [show (k - 2) + 1 = k - 1 by omega] at h'
-    show 3 ^ (k - 2) * 3 = 3 * q3 k
+    rw [h']
     unfold q3
     nring
   have e3 : 3 ^ (k + 2) = 81 * q3 k := by
     have he : k + 2 = (k - 2) + 4 := by omega
     rw [he, Nat.pow_add, h4]
-    show 3 ^ (k - 2) * 81 = 81 * q3 k
     unfold q3
     nring
   have e4 : 3 ^ (2 * k) = 81 * q3 k * q3 k := by
     have he : 2 * k = (k - 2) + (k - 2) + 4 := by omega
     rw [he, Nat.pow_add, Nat.pow_add, h4]
-    show 3 ^ (k - 2) * (3 ^ (k - 2) * 81) = 81 * q3 k * q3 k
     unfold q3
     nring
   have e5 : 3 ^ (2 * k + 1) = 243 * q3 k * q3 k := by
@@ -1197,14 +1175,13 @@ theorem col_zero (y m : Nat) (hm : 3 * y ≤ m) : col y m = 0 := by
   · rw [if_pos hc]
     show d i y * d j y * d k y = 0
     rcases Nat.lt_or_ge y i with h | h
-    · rcases Nat.lt_or_ge y j with h2 | h2
-      · have hk' : y ≤ k := by omega
-        rw [hd k hk']
-        omega
-      · rw [hd j h2]
-        omega
-    · rw [hd i h]
+    · rw [hd i (by omega)]
       omega
+    · rcases Nat.lt_or_ge y j with h2 | h2
+      · rw [hd j (by omega)]
+        omega
+      · rw [hd k (by omega)]
+        omega
   · rw [if_neg hc]
 
 /-- The carry law: column n of c * y ^ 3 is (c * col y n + k n) % 3 for every carry sequence k
@@ -1251,8 +1228,6 @@ theorem cube_digit_gen (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
   generalize hW : sumTo (fun m => c * col y (n + 1 + m) * 3 ^ m) (3 * y) = W
   have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
   have hA : k (n + 1) * (3 ^ n * 3) + 3 ^ n * 3 * W = 3 ^ n * (3 * (k (n + 1) + W)) := by nring
-  show d n (sumTo (fun m => (c * col y m + k m) % 3 * 3 ^ m) (n + 1) +
-      (k (n + 1) * 3 ^ (n + 1) + 3 ^ (n + 1) * W)) = (c * col y n + k n) % 3
   rw [hp, Nat.add_assoc, hA, digit_add_shift,
     digit_sumTo _ (n + 1) (fun m _ => Nat.mod_lt _ (by decide)) n (by omega)]
   show ((c * col y n + k n) % 3 * 3 ^ n + 3 * (k (n + 1) + W)) % 3 = (c * col y n + k n) % 3
