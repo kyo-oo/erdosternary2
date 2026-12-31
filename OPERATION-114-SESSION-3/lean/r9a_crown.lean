@@ -109,7 +109,8 @@ theorem gate_iff_all :
     have hT : R2B.TreeGate := gate_iff_tree_gate.mp hG
     have hE : R1D.ErdosTernary2 := gate_iff_erdos_ternary_2.mp hG
     have hS : ∀ m, R4D.Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4 := gate_iff_shadow_set.mp hG
-    exact ⟨fun _ => ⟨fun _ => ⟨fun _ => hS, fun _ => hE⟩, fun _ => hE⟩, fun _ => hT⟩
+    -- the goal is `TreeGate ↔ (ErdosTernary2 ↔ set form)`; all three statements hold under hG
+    exact ⟨fun _ => ⟨fun _ => hS, fun _ => hE⟩, fun _ => hT⟩
   · intro h
     apply Classical.byContradiction
     intro hG
@@ -294,8 +295,8 @@ theorem shadow_cube (m : Nat) (hm : 1 ≤ m) (h : R4D.Shadow m) (h9 : m % 9 = 1)
     have hq : (m - 1) / 9 = m / 9 := by omega
     omega
   intro hs3
-  have h1 : R6B.quiet (4 ^ (1 + 9 * ((m - 1) / 9))) := by rw [hsplit]; exact h
-  have h3 : R6B.quiet (4 ^ (3 * (1 + 9 * ((m - 1) / 9)))) := by rw [hsplit]; exact hs3
+  have h1 : R6B.quiet (4 ^ (1 + 9 * ((m - 1) / 9))) := by rw [← hsplit]; exact h
+  have h3 : R6B.quiet (4 ^ (3 * (1 + 9 * ((m - 1) / 9)))) := by rw [← hsplit]; exact hs3
   exact R6B.cube_shadow_nine ((m - 1) / 9) ⟨h1, h3⟩
 
 /-- THE FULL PORTRAIT OF A SHADOW.  If m ≥ 5 is a shadow, then:
@@ -343,8 +344,9 @@ theorem least_counterexample_portrait (m : Nat) (hm : 5 ≤ m) (hq : R4D.Shadow 
       (∀ L, ¬ R1A.ProperCut m L) ∧
       (∃ k, (∀ j ≤ k, R1B.alt (4 ^ m) j = 0 ∨ R1B.alt (4 ^ m) j = 1) ∧ d k (4 ^ (m - 1)) = 2) ∧
       m % 2187 ∈ R4D.level8 ∧ R4A.killColumn m = none ∧ 2187 ≤ m :=
-  ⟨R2B.least_portrait m hm hq hleast,
-    R3A.least_descent_column m (R2B.least_six m hm hq hleast) hq hleast,
+  obtain ⟨h6, hmod3, hsurv, hlevels, hnocut⟩ := R2B.least_portrait m hm hq hleast
+  exact ⟨h6, hmod3, hsurv, hlevels, hnocut,
+    R3A.least_descent_column m h6 hq hleast,
     R4D.shadow_survivor_seven m hm hq, shadow_kill_column m (by omega) hq, shadow_ge_2187 m hm hq⟩
 
 /-! ### Part 4 — the loud majority -/
@@ -366,7 +368,7 @@ theorem loud_off_table (r t : Nat) (hr : r < 2187) (h : r ∉ R4D.level8) :
   have hcase : R6A.ClassKernelCase (r + 2187 * t) := by
     show decide ((r + 2187 * t) % 2187 ∉ R4D.level8) = true
     rw [hres]
-    exact of_decide_eq_true h
+    exact (decide_eq_true_iff).mpr h
   obtain ⟨p, hp1, hp7, hmin, hp2⟩ := R6A.kernel_fire_row (r + 2187 * t) hcase
   exact ⟨p, hp1, hp7, hmin, hp2, R4D.loud_of_residue r hr h t⟩
 
