@@ -36,7 +36,9 @@ theorem digits_below_mod (n K : Nat) (hn : 1 ≤ n) (q : Nat) (hq : q < n) : d q
 theorem gate_of_sublinear_window (f : Nat → Nat) (hf : ∀ K, 5 ≤ K → f K ≤ K)
     (h : ∀ K, 5 ≤ K → ∃ p, p ≤ f K ∧ d p (4 ^ K) = 2) : R1D.Gate
 def KillBound : Prop := ∀ K, 1 ≤ K → ∃ p, p ≤ 3 * D K + 3 ∧ d p (4 ^ K) = 2
-theorem gate_of_kill_bound (h : KillBound) : R1D.Gate
+theorem kill_bound_refuted : ¬ KillBound          -- R7C: false at K = 1 and K = 4 (the paid shadows)
+def KillBound5 : Prop := ∀ K, 5 ≤ K → ∃ p, p ≤ 3 * D K + 3 ∧ d p (4 ^ K) = 2   -- R7C, the corrected form
+theorem gate_of_kill_bound5 (h : KillBound5) : R1D.Gate
 theorem kill_bound_501 : ∀ K, K < 501 → 1 ≤ K → K ≠ 1 → K ≠ 4 → ∃ p, p ≤ 3 * D K + 3 ∧ d p (4 ^ K) = 2 := by decide
 -- R4B
 theorem phi_digits (n : Nat) : ∀ s q, q < n → d (q + 1) (4 ^ phi n s) = bit (s.getD q false)
@@ -54,7 +56,8 @@ theorem shadow_below_three_pow : ∀ m, m < 2187 → (Shadow m ↔ m = 0 ∨ m =
 ```
 
 Facts established in round 4 beyond the statements: the kill column satisfies `c(K) ≤ 3 D(K) + 3` for all K < 501 in the
-kernel (and for K < 20000 plus samples by exact arithmetic), and the sharper `c(K) ≤ 3 D(K) + 2` is false (K = 567, kill
+kernel (`R4A.KillBound` itself is refuted at K = 1; the hypothesis that implies the gate is `R7C.KillBound5`, verified
+by the kernel for 5 ≤ K < 501 and by exact arithmetic below 3 ^ 22) (and for K < 20000 plus samples by exact arithmetic), and the sharper `c(K) ≤ 3 D(K) + 2` is false (K = 567, kill
 column 21); among quiet y only y = 0 has a quiet 16 y, so no two shadows sit at distance 2; the survivor classes at level 7
 are 128 of the 2187 residue classes modulo 2187. Options: `r4a_kill.lean` sets `exponentiation.threshold 1000`;
 `r4d_element.lean` sets `exponentiation.threshold 1000000` for its one kernel evaluation `surv 8 = level8`
