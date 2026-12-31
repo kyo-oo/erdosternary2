@@ -398,10 +398,10 @@ theorem digits_low_block (n a : Nat) (ha : a % 3 = 1) (hlt : a < 7) :
   have hdiv1 : (a + 9 * R6C.rep (n - 2)) / 3 = a / 3 + 3 * R6C.rep (n - 2) := by
     have heq : a + 9 * R6C.rep (n - 2) = a + 3 * R6C.rep (n - 2) * 3 := by nring
     rw [heq]
-    exact Nat.add_mul_div_left (a := a) (b := 3 * R6C.rep (n - 2)) (c := 3) (by decide)
+    exact Nat.add_mul_div_left a (3 * R6C.rep (n - 2)) (show 0 < 3 from by decide)
   have hdiv2 : (a + 9 * R6C.rep (n - 2)) / 3 / 3 = R6C.rep (n - 2) := by
     rw [hdiv1, show a / 3 + 3 * R6C.rep (n - 2) = a / 3 + R6C.rep (n - 2) * 3 from by nring,
-      Nat.add_mul_div_left (a := a / 3) (b := R6C.rep (n - 2)) (c := 3) (by decide)]
+      Nat.add_mul_div_left (a / 3) (R6C.rep (n - 2)) (show 0 < 3 from by decide)]
     omega
   refine ⟨?_, ?_, fun i => ?_⟩
   · rw [R6C.digit_zero, Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.add_zero, Nat.mod_mod, ha]
@@ -1020,8 +1020,7 @@ theorem dispatch_trichotomy (core : Nat) (hfree : ¬ 3 ∣ core) :
     · have hkex : ∃ k : Nat, 1 ≤ k ∧ k ≤ g + 1 ∧ d (g + k) (4 ^ (3 ^ g * core)) = 2 := by
         by_cases hkex : ∃ k : Nat, 1 ≤ k ∧ k ≤ g + 1 ∧ d (g + k) (4 ^ (3 ^ g * core)) = 2
         · exact hkex
-        · exact absurd (fun k hk1 hk2 => Classical.byContradiction (fun hcon => hwc (fun k hk1 hk2 hfire =>
-          absurd ⟨k, hk1, hk2, hfire⟩ hcon))) hwc
+        · exact absurd (fun k hk1 hk2 hfire => absurd ⟨k, hk1, hk2, hfire⟩ hkex) hwc
       obtain ⟨k, hk1, hk2, hkfire⟩ := hkex
       have hk' : (k - 1) + 1 = k := by omega
       rw [← hk'] at hkfire
@@ -1132,8 +1131,7 @@ theorem omega_survivor_two_children (L c : Nat) (_hc : c % 3 = 1)
     · rw [lift_low_position L c t k (by omega)]
       exact bne_iff_ne.mpr (h (k + 1) (by omega) (by omega))
     · have hkE : k = L := by omega
-      subst hkE
-      rw [lift_top_position L c t ht]
+      rw [hkE, lift_top_position L c t ht]
       exact bne_iff_ne.mpr hne
 
 /-! ### Part 8 — the module's final statement -/
