@@ -253,6 +253,6 @@ ok = all(not row[5] for row in rows)
 print('  ' + ('no violation: the candidate bound holds for every 1 <= K < 3 ^ %d' % DMAX if ok
               else 'VIOLATIONS FOUND'))
 print(f'  equality cases c (K) = 3 D (K) + 3 among all K < 3 ^ {DMAX} (first level of appearance): '
-      f'{[(r, c, Dk) for D, r, c, Dk in EQUALS]}')
+      f'{sorted(set((r, c, Dk) for _, r, c, Dk in EQUALS))}')
 print(f'  largest c − 3 D over K < 3 ^ D: {[(row[0], row[6]) for row in rows]}')
 print(f'  largest c − 3 D (K) over K < 3 ^ D: {[(row[0], row[7]) for row in rows]}')

@@ -118,9 +118,10 @@ theorem killColumn_of_hasTwoBelow (K n : Nat) (hK : 1 ≤ K) (h : R4A.hasTwoBelo
   cases hkc : R4A.killColumn K with
   | none => exact absurd hkc hne
   | some c =>
+      -- `cases hkc :` has replaced the kill column by `some c` in the goal, so the equation is `rfl`
       obtain ⟨_, _, hlow⟩ := R4A.killColumn_some K c hkc
       have hle : c ≤ q := Nat.not_lt.mp fun hqc => hlow q hqc hd
-      exact ⟨c, hkc, by omega⟩
+      exact ⟨c, rfl, by omega⟩
 
 /-- THE IDENTITY BEHIND THE RESEARCH SHORTCUT. For K < 3 ^ D:
 K is a member of level D + 1 (the columns 0 .. D of 4 ^ K carry no digit 2) if and only if its kill
@@ -241,9 +242,12 @@ is a member of level c: the columns 0 .. c − 1 are free of 2 (`surv_below` at 
 theorem mem_surv_of_kill (K c : Nat) (hc : R4A.killColumn K = some c) (hK : K < 3 ^ (c - 1)) :
     K ∈ surv c := by
   have hc0 : 0 < c := by
-    obtain ⟨_, hd, _⟩ := R4A.killColumn_some K c hc
-    rw [digit_zero_pow4 K] at hd
-    omega
+    cases c with
+    | zero =>
+        obtain ⟨_, hd, _⟩ := R4A.killColumn_some K 0 hc
+        rw [digit_zero_pow4 K] at hd
+        omega
+    | succ c => exact Nat.succ_pos c
   have h1 : c - 1 + 1 = c := by omega
   rw [← h1]
   refine (surv_below K (c - 1) hK).mpr ?_
@@ -464,11 +468,14 @@ theorem kill_lt_of_table (K c : Nat)
   intro K' hK' c' hc'
   rcases h K' hK' with h0 | h1 | h4 | hq
   · subst h0
-    exact absurd hc' killColumn_zero
+    rw [killColumn_zero] at hc'
+    exact Option.noConfusion hc'
   · subst h1
-    exact absurd hc' killColumn_one
+    rw [killColumn_one] at hc'
+    exact Option.noConfusion hc'
   · subst h4
-    exact absurd hc' killColumn_four
+    rw [killColumn_four] at hc'
+    exact Option.noConfusion hc'
   · have hf : R7B.quietMod c K' = false := hq
     have hne : R7B.quietMod c K' ≠ true := by
       rw [hf]
