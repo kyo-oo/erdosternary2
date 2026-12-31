@@ -1299,7 +1299,8 @@ theorem op114_my34_obstruction_from_bridge_B : ¬ op114_my34_quiet (4 ^ 4 / 4 ^ 
   intro hdiv
   have h64 : op114_my34_quiet (256 / 4) := by
     have h : 4 ^ 4 / 4 ^ 1 = 256 / 4 := by decide
-    rw [h]
+    -- REPAIR (lane run 52945194114): the goal holds `256 / 4`; rewrite it back to the stated form.
+    rw [← h]
     exact hdiv
   exact op114_my34_obstruction_by_runs.1 ((op114_my34_bridge_B 6 256 hlt hQ h4).mp h64)
 

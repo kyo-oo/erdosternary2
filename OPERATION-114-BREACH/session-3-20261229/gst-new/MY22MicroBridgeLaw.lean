@@ -784,7 +784,8 @@ theorem my22_origin_trit_event_physical (t u : Nat) (ht : 1 ≤ t) :
     rw [hnav, Nat.add_mul_mod_self_left] <;> exact Nat.mod_eq_of_lt (by decide)
   have hc : gstCarryS (gstNavigationConstant (t + 1) (3 * u + 1)) 1 = 1 := by
     unfold gstCarryS
-    rw [hN3] <;> decide
+    -- REPAIR (lane run 52946500331): under Mathlib the unfolded goal keeps `3 ^ 1`; reduce it first.
+    rw [Nat.pow_one, hN3] <;> decide
   have hd1 : gstDigitS (gstNavigationConstant (t + 1) (3 * u + 1)) 1 = (2 + u) % 3 := by
     unfold gstDigitS
     rw [Nat.pow_one, hnav, Nat.add_mul_div_left _ _ (show 0 < 3 by decide)]
