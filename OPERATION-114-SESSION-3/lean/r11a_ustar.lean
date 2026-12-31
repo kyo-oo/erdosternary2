@@ -134,7 +134,9 @@ theorem uStarMod_eq (n : Nat) (hn : 1 ≤ n) : uStarMod n = e (n - 1) % 3 ^ n :=
 /-- The truncation is a unit: `uStarMod n % 3 = 1` for `n ≥ 1`. -/
 theorem uStarMod_unit (n : Nat) (hn : 1 ≤ n) : uStarMod n % 3 = 1 := by
   rw [uStarMod_eq n hn]
-  have hdvd : (3 : Nat) ∣ 3 ^ n := Nat.pow_dvd_pow 3 (by omega)
+  have hdvd : (3 : Nat) ∣ 3 ^ n := by
+    have h : (3 : Nat) ^ 1 ∣ 3 ^ n := Nat.pow_dvd_pow 3 (by omega)
+    exact h
   rw [Nat.mod_mod_of_dvd (e (n - 1)) (3 ^ n) hdvd, e_mod_three]
 
 /-- RECEIPTS (the monolith's `uStarMod 4 = 16`, `uStarMod 5 = 178`), evaluated in the kernel on
@@ -297,7 +299,8 @@ theorem unit_inverse_step (u x d : Nat) (hu : u % 3 = 1) (hux : u * x % 3 ^ d = 
   have hd : 3 ∣ u - 1 := ⟨u / 3, by have := Nat.div_add_mod u 3; omega⟩
   have hprod : (u - 1) * s + s = u * s := by
     rw [Nat.sub_mul, Nat.one_mul]
-    exact Nat.sub_add_cancel (Nat.le_mul_of_pos_right s hu1)
+    exact Nat.sub_add_cancel
+      (Nat.le_trans (Nat.le_mul_of_pos_right s hu1) (Nat.le_of_eq (Nat.mul_comm s u)))
   have hs' : 3 ∣ t + s := (Nat.dvd_iff_mod_eq_zero).mpr hs
   have hdvd : 3 ∣ t + u * s := by
     have heq : t + u * s = (t + s) + (u - 1) * s := by omega
