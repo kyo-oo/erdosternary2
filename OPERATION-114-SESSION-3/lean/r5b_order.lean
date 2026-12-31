@@ -119,7 +119,7 @@ theorem four_pow_sub_one_not_dvd (n c : Nat) (hc0 : 0 < c) (hc : c < 3 ^ n) :
     · exact h
     · exfalso
       have hp : 3 ^ n ∣ 3 ^ v3 c := Nat.pow_dvd_pow 3 (by omega)
-      have hp2 : 3 ^ v3 c ∣ c := ⟨_, hm.symm⟩
+      have hp2 : 3 ^ v3 c ∣ c := ⟨_, hm⟩
       have hle := Nat.le_of_dvd (three_pow_pos n) (Nat.dvd_trans hp hp2)
       omega
   obtain ⟨hdvd1, hndvd2⟩ := lte_pow4 c hc0
@@ -182,7 +182,7 @@ theorem four_pow_congr_of_lt (n x y : Nat) (hx : x < 3 ^ n) (hy : y < 3 ^ n)
       have h1 : 3 ^ (n + 1) * (e n + 4 ^ x / 3 ^ (n + 1) * 4 ^ t)
           = 3 ^ (n + 1) * (4 ^ c * e n + 4 ^ y / 3 ^ (n + 1) * 4 ^ t) + (4 ^ c - 1) := by omega
       have hd1 : 3 ^ (n + 1) ∣ 3 ^ (n + 1) * (4 ^ c * e n + 4 ^ y / 3 ^ (n + 1) * 4 ^ t) + (4 ^ c - 1) :=
-        ⟨_, h1⟩
+        ⟨_, h1.symm⟩
       have hd2 : 3 ^ (n + 1) ∣ 3 ^ (n + 1) * (4 ^ c * e n + 4 ^ y / 3 ^ (n + 1) * 4 ^ t) := ⟨_, rfl⟩
       have hd3 : 3 ^ (n + 1) ∣ 4 ^ c - 1 := by
         rw [← Nat.add_sub_cancel_left (3 ^ (n + 1) * (4 ^ c * e n + 4 ^ y / 3 ^ (n + 1) * 4 ^ t))
@@ -191,7 +191,7 @@ theorem four_pow_congr_of_lt (n x y : Nat) (hx : x < 3 ^ n) (hy : y < 3 ^ n)
       exact four_pow_sub_one_not_dvd n c hc0 hcp hd3
   rcases Nat.lt_or_ge y x with hlt | hge
   · exact main x y (by omega) hx hy h
-  · exact main y x hge hy hx h.symm
+  · exact (main y x hge hy hx h.symm).symm
 
 /-- THE CONVERSE OF THE PERIOD.  4 ^ a ≡ 4 ^ b (mod 3 ^ (n + 1)) if and only if a ≡ b (mod 3 ^ n).
 With `four_pow_mod_period` this says that the order of 4 modulo 3 ^ (n + 1) is exactly 3 ^ n. -/
@@ -258,7 +258,7 @@ theorem e_mod_nine_step (s : Nat) (hs : 1 ≤ s) : e (s + 1) % 9 = e s % 9 := by
   have h1 : 3 ^ (s + 1) % 9 = 0 := pow3_mod_nine (s + 1) (by omega)
   have h2 : 3 ^ (2 * s + 1) % 9 = 0 := pow3_mod_nine (2 * s + 1) (by omega)
   have hG : (1 + 3 ^ (s + 1) * e s + 3 ^ (2 * s + 1) * e s * e s) % 9 = 1 := by
-    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_mul, Nat.zero_add, Nat.add_zero,
+    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_add, Nat.add_zero,
       Nat.zero_mod, h1, h2] <;> omega
   rw [e_succ, Nat.mul_mod, hG, Nat.mul_one, Nat.mod_mod]
 
@@ -280,7 +280,7 @@ theorem e_mod_27_step (s : Nat) (hs : 2 ≤ s) : e (s + 1) % 27 = e s % 27 := by
   have h1 : 3 ^ (s + 1) % 27 = 0 := pow3_mod_27 (s + 1) (by omega)
   have h2 : 3 ^ (2 * s + 1) % 27 = 0 := pow3_mod_27 (2 * s + 1) (by omega)
   have hG : (1 + 3 ^ (s + 1) * e s + 3 ^ (2 * s + 1) * e s * e s) % 27 = 1 := by
-    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_mul, Nat.zero_add, Nat.add_zero,
+    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_add, Nat.add_zero,
       Nat.zero_mod, h1, h2] <;> omega
   rw [e_succ, Nat.mul_mod, hG, Nat.mul_one, Nat.mod_mod]
 
@@ -345,7 +345,7 @@ theorem le_v3_of_dvd {x k : Nat} (hx : 0 < x) (h1 : 3 ^ k ∣ x) : k ≤ v3 x :=
     have hlt : v3 x + 1 ≤ k := by omega
     obtain ⟨q, hq⟩ : 3 ^ (v3 x + 1) ∣ x := Nat.dvd_trans (Nat.pow_dvd_pow 3 hlt) h1
     have hq' : x = 3 ^ v3 x * (3 * q) := by
-      calc x = 3 ^ (v3 x + 1) * q := hq.symm
+      calc x = 3 ^ (v3 x + 1) * q := hq
         _ = 3 ^ v3 x * (3 * q) := by rw [Nat.pow_succ]; nring
     have hdiv := Nat.div_eq_of_eq_mul_right (three_pow_pos (v3 x)) hq'
     rw [hdiv] at h3m
@@ -359,7 +359,7 @@ theorem v3_le_of_not_dvd {x k : Nat} (hx : 0 < x) (h2 : ¬ 3 ^ (k + 1) ∣ x) : 
   · exact hle
   · exfalso
     have hlt : k + 1 ≤ v3 x := by omega
-    exact h2 (Nat.dvd_trans (Nat.pow_dvd_pow 3 hlt) ⟨_, hm.symm⟩)
+    exact h2 (Nat.dvd_trans (Nat.pow_dvd_pow 3 hlt) ⟨_, hm⟩)
 
 /-- A valuation is determined by one divisibility and one non-divisibility: for a positive x with
 3 ^ k ∣ x and 3 ^ (k + 1) ∤ x one has v3 x = k. -/
@@ -388,7 +388,7 @@ theorem three_pow_succ_dvd_iff (n k : Nat) (hn : 1 ≤ n) : 3 ^ (k + 1) ∣ 4 ^ 
     have h1 : k + 1 ≤ v3 (4 ^ n - 1) := le_v3_of_dvd (four_pow_sub_one_pos n hn) hd
     rw [v3_four_pow_sub_one n hn] at h1
     obtain ⟨hm, -⟩ := v3_spec n hn
-    exact Nat.dvd_trans (Nat.pow_dvd_pow 3 (by omega)) ⟨_, hm.symm⟩
+    exact Nat.dvd_trans (Nat.pow_dvd_pow 3 (by omega)) ⟨_, hm⟩
   · intro hd
     have h1 : k ≤ v3 n := le_v3_of_dvd (by omega : 0 < n) hd
     exact Nat.dvd_trans (Nat.pow_dvd_pow 3 (by omega : k + 1 ≤ v3 n + 1)) (lte_pow4 n hn).1
