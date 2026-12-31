@@ -5,8 +5,8 @@ THE LOW DIGITS, THE DIGIT COUNT OF THE EXPONENT AND THE GATE FROM A BOUNDED WIND
 
 Lean 4.33.0-rc2 core only (imports `spine`, `quiet_tree`, `r1a_roof`, `r1b_runs`, `r1c_tree_gate`,
 `r1d_statement`, `r2a_guarded`, `r2b_least`, `r3a_descent`).
-No placeholders, no new axioms, no kernel-bypass tactics, no options. Kernel evaluation
-(`decide`) only on closed numerals, with at most 501 cases.
+No placeholders, no new axioms, no kernel-bypass tactics. Kernel evaluation (`decide`) only on
+closed numerals, with at most 501 cases. The only option is `exponentiation.threshold` (see below).
 
 Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed ternary digit.
 `R1D.quiet x` : no ternary digit of x equals 2. The gate is
@@ -14,9 +14,11 @@ Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed ternar
 
 Contents.
   1. `firstTwoFrom s n K` : the search for the first digit 2 of 4 ^ K in the columns s, …, n − 1
-     (structural recursion, `Option Nat`) with its specification `firstTwoFrom_some` and
-     `firstTwoFrom_none`; `killColumn K := firstTwoFrom 0 (2 * K) K` is the kill column of 4 ^ K
-     (the least column carrying a digit 2), and it is `none` exactly when 4 ^ K is quiet (K ≥ 1).
+     (the core `firstTwoUp K s c` scans c columns by structural recursion; `Option Nat`) with its
+     specification `firstTwoFrom_some`, `firstTwoFrom_none`, `firstTwoFrom_isSome`,
+     `firstTwoFrom_eq_of_least`; `killColumn K := firstTwoFrom 0 (2 * K) K` is the kill column of
+     4 ^ K (the least column carrying a digit 2), and it is `none` exactly when 4 ^ K is quiet
+     (K ≥ 1).
   2. Window law: for q ≤ m the digit of 4 ^ K in column q depends only on K modulo 3 ^ m
      (`digits_below_mod'`, `digits_below_mod`), so "a digit 2 below column n" is a property of the
      residue class of K modulo 3 ^ (n − 1) (`has_two_below_mod`).
@@ -48,96 +50,126 @@ import r2a_guarded
 import r2b_least
 import r3a_descent
 
+-- Lean 4.33 refuses to evaluate a power `a ^ b` with b above `exponentiation.threshold` (256 by
+-- default) while checking a closed proposition; the kernel receipts below evaluate 4 ^ K for
+-- K ≤ 567, so the threshold is raised for this file (it only allows a bigger kernel evaluation;
+-- it changes no rule of inference).
+set_option exponentiation.threshold 1024
+
 namespace R4A
 
 /-! ### 1. The search for the first digit 2 -/
 
+/-- THE SEARCH CORE.  `firstTwoUp K s c` scans the c columns s, s + 1, …, s + c − 1 of `4 ^ K` from
+below and returns the first one whose ternary digit is 2 (`some p`); it returns `none` when none of
+them does. -/
+def firstTwoUp (K : Nat) : Nat → Nat → Option Nat
+  | _, 0 => none
+  | s, c + 1 => if d s (4 ^ K) = 2 then some s else firstTwoUp K (s + 1) c
+
 /-- THE SEARCH.  `firstTwoFrom s n K` scans the columns s, s + 1, …, n − 1 of `4 ^ K` from below
 and returns the first one whose ternary digit is 2 (`some p`); it returns `none` when no column of
-the range carries a 2. -/
-def firstTwoFrom : Nat → Nat → Nat → Option Nat
-  | _, 0, _ => none
-  | s, m + 1, K =>
-      if s < m + 1 ∧ d s (4 ^ K) = 2 then some s else firstTwoFrom (s + 1) m K
+the range carries a 2 (also when s ≥ n). -/
+def firstTwoFrom (s n K : Nat) : Option Nat := firstTwoUp K s (n - s)
+
+/-- SPECIFICATION OF A MISS (core).  If `firstTwoUp K s c` returns `none`, no column q with
+s ≤ q < s + c carries the digit 2 in 4 ^ K. -/
+theorem firstTwoUp_none (K : Nat) : ∀ (c s : Nat), firstTwoUp K s c = none →
+    ∀ q, s ≤ q → q < s + c → d q (4 ^ K) ≠ 2 := by
+  intro c
+  induction c with
+  | zero =>
+      intro s _ q _ hq
+      omega
+  | succ c ih =>
+      intro s h q hs hq
+      rw [firstTwoUp] at h
+      by_cases hd : d s (4 ^ K) = 2
+      · rw [if_pos hd] at h
+        simp at h
+      · rw [if_neg hd] at h
+        by_cases hqs : s = q
+        · rw [hqs]
+          exact hd
+        · exact ih (s + 1) h q (by omega) (by omega)
+
+/-- SPECIFICATION OF A HIT (core).  If `firstTwoUp K s c` returns `some p`, then p lies in the
+search range (s ≤ p < s + c), the digit of 4 ^ K in column p is 2, and no column q with
+s ≤ q < p carries a 2. -/
+theorem firstTwoUp_some (K : Nat) : ∀ (c s p : Nat), firstTwoUp K s c = some p →
+    s ≤ p ∧ p < s + c ∧ d p (4 ^ K) = 2 ∧ ∀ q, s ≤ q → q < p → d q (4 ^ K) ≠ 2 := by
+  intro c
+  induction c with
+  | zero =>
+      intro s p h
+      rw [firstTwoUp] at h
+      simp at h
+  | succ c ih =>
+      intro s p h
+      rw [firstTwoUp] at h
+      by_cases hd : d s (4 ^ K) = 2
+      · rw [if_pos hd] at h
+        cases h
+        exact ⟨Nat.le_refl _, by omega, hd, fun q _ hq => by omega⟩
+      · rw [if_neg hd] at h
+        obtain ⟨h1, h2, h3, h4⟩ := ih (s + 1) p h
+        refine ⟨by omega, by omega, h3, ?_⟩
+        intro q hs hq
+        by_cases hqs : s = q
+        · rw [hqs]
+          exact hd
+        · exact h4 q (by omega) hq
+
+/-- A successful search (core) returns a column. -/
+theorem firstTwoUp_isSome (K s c : Nat) (h : (firstTwoUp K s c).isSome = true) :
+    ∃ p, firstTwoUp K s c = some p := by
+  cases hf : firstTwoUp K s c with
+  | none =>
+      rw [hf] at h
+      simp at h
+  | some p => exact ⟨p, hf⟩
+
+/-- THE SEARCH IS EXACT (core).  If column p with s ≤ p < s + c carries a digit 2 and no column
+q with s ≤ q < p does, then the search returns `some p`. -/
+theorem firstTwoUp_eq_of_least (K : Nat) : ∀ (c s p : Nat), s ≤ p → p < s + c → d p (4 ^ K) = 2 →
+    (∀ q, s ≤ q → q < p → d q (4 ^ K) ≠ 2) → firstTwoUp K s c = some p := by
+  intro c
+  induction c with
+  | zero =>
+      intro s p _ hp
+      omega
+  | succ c ih =>
+      intro s p hs hp hd hlow
+      rw [firstTwoUp]
+      by_cases hsp : s = p
+      · rw [hsp, if_pos hd]
+      · rw [if_neg (hlow s (Nat.le_refl s) (by omega))]
+        exact ih (s + 1) p (by omega) (by omega) hd (fun q hq hpq => hlow q (by omega) hpq)
 
 /-- SPECIFICATION OF A HIT.  If `firstTwoFrom s n K` returns `some p`, then p lies in the search
 range (s ≤ p < n), the digit of 4 ^ K in column p is 2, and no column q with s ≤ q < p carries a
 digit 2. -/
 theorem firstTwoFrom_some (s n K : Nat) (p : Nat) (h : firstTwoFrom s n K = some p) :
     s ≤ p ∧ p < n ∧ d p (4 ^ K) = 2 ∧ ∀ q, s ≤ q → q < p → d q (4 ^ K) ≠ 2 := by
-  induction n generalizing s p with
-  | zero =>
-      rw [firstTwoFrom] at h
-      simp at h
-  | succ m ih =>
-      rw [firstTwoFrom] at h
-      by_cases hc : s < m + 1 ∧ d s (4 ^ K) = 2
-      · rw [if_pos hc] at h
-        have hp : p = s := Option.some.inj h
-        subst hp
-        exact ⟨Nat.le_refl _, hc.1, hc.2, fun q _ hq => by omega⟩
-      · rw [if_neg hc] at h
-        obtain ⟨h1, h2, h3, h4⟩ := ih (s + 1) p h
-        refine ⟨by omega, by omega, h3, ?_⟩
-        intro q hs hq
-        by_cases hqs : q = s
-        · subst hqs
-          by_cases hlt : s < m + 1
-          · exact fun hd => hc ⟨hlt, hd⟩
-          · omega
-        · exact h4 q (by omega) hq
+  obtain ⟨h1, h2, h3, h4⟩ := firstTwoUp_some K (n - s) s p h
+  exact ⟨h1, by omega, h3, h4⟩
 
 /-- SPECIFICATION OF A MISS.  If `firstTwoFrom s n K` returns `none`, no column q with s ≤ q < n
 carries the digit 2 in 4 ^ K. -/
 theorem firstTwoFrom_none (s n K : Nat) (h : firstTwoFrom s n K = none) :
-    ∀ q, s ≤ q → q < n → d q (4 ^ K) ≠ 2 := by
-  induction n generalizing s with
-  | zero =>
-      intro q _ hq
-      omega
-  | succ m ih =>
-      rw [firstTwoFrom] at h
-      by_cases hc : s < m + 1 ∧ d s (4 ^ K) = 2
-      · rw [if_pos hc] at h
-        simp at h
-      · rw [if_neg hc] at h
-        have ih' := ih (s + 1) h
-        intro q hs hq
-        by_cases hqs : q = s
-        · subst hqs
-          by_cases hlt : s < m + 1
-          · exact fun hd => hc ⟨hlt, hd⟩
-          · omega
-        · exact ih' q (by omega) (by omega)
+    ∀ q, s ≤ q → q < n → d q (4 ^ K) ≠ 2 := fun q hs hq =>
+  firstTwoUp_none K (n - s) s h q hs (by omega)
 
 /-- A successful search returns a column. -/
 theorem firstTwoFrom_isSome (s n K : Nat) (h : (firstTwoFrom s n K).isSome = true) :
-    ∃ p, firstTwoFrom s n K = some p := by
-  cases hf : firstTwoFrom s n K with
-  | none =>
-      rw [hf] at h
-      simp at h
-  | some p => exact ⟨p, hf⟩
+    ∃ p, firstTwoFrom s n K = some p :=
+  firstTwoUp_isSome K s (n - s) h
 
-/-- THE SEARCH IS EXACT.  If column c with s ≤ c < n carries a digit 2 and no column below c in the
-range does, then the search returns `some c`. -/
-theorem firstTwoFrom_eq_of_least (K : Nat) : ∀ (n s c : Nat), s ≤ c → c < n → d c (4 ^ K) = 2 →
-    (∀ q, s ≤ q → q < c → d q (4 ^ K) ≠ 2) → firstTwoFrom s n K = some c := by
-  intro n
-  induction n with
-  | zero =>
-      intro s c _ hc
-      omega
-  | succ m ih =>
-      intro s c hs hc hd hlow
-      rw [firstTwoFrom]
-      by_cases hsc : s < m + 1 ∧ d s (4 ^ K) = 2
-      · by_cases hse : s = c
-        · subst hse
-          rw [if_pos hsc]
-        · exact absurd hsc.2 (hlow s (Nat.le_refl s) (by omega))
-      · rw [if_neg hsc]
-        exact ih (s + 1) c (by omega) (by omega) hd (fun q hs hq => hlow q (by omega) hq)
+/-- THE SEARCH IS EXACT.  If column c with s ≤ c < n carries a digit 2 and no column q with
+s ≤ q < c does, then the search returns `some c`. -/
+theorem firstTwoFrom_eq_of_least (s n c K : Nat) (hs : s ≤ c) (hc : c < n) (hd : d c (4 ^ K) = 2)
+    (hlow : ∀ q, s ≤ q → q < c → d q (4 ^ K) ≠ 2) : firstTwoFrom s n K = some c :=
+  firstTwoUp_eq_of_least K (n - s) s c hs (by omega) hd hlow
 
 /-- THE KILL COLUMN.  `killColumn K` is the least column of 4 ^ K carrying the digit 2, as an
 option; the search runs over the complete window of columns 0..2 * K − 1. -/
@@ -248,7 +280,7 @@ theorem Dfuel_fuel : ∀ (f g K : Nat), K < 3 ^ f → Dfuel f K = Dfuel (f + g) 
       exact (Dfuel_zero 0).trans (Dfuel_zero (0 + g)).symm
   | succ f ih =>
       intro g K hK
-      have hpow : 3 ^ (f + 1) = 3 * 3 ^ f := Nat.pow_succ 3 f
+      have hpow : 3 ^ (f + 1) = 3 ^ f * 3 := Nat.pow_succ 3 f
       rw [hpow] at hK
       have hg : f + 1 + g = (f + g) + 1 := by omega
       rw [hg, Dfuel_succ, Dfuel_succ]
@@ -293,7 +325,7 @@ theorem lt_three_pow_digits_fuel : ∀ (f K : Nat), K < 3 ^ f → K < 3 ^ Dfuel 
       exact Nat.zero_lt_one
   | succ f ih =>
       intro K hK
-      have hpow : 3 ^ (f + 1) = 3 * 3 ^ f := Nat.pow_succ 3 f
+      have hpow : 3 ^ (f + 1) = 3 ^ f * 3 := Nat.pow_succ 3 f
       rw [hpow] at hK
       rw [Dfuel_succ]
       by_cases hK0 : K = 0
@@ -314,6 +346,14 @@ theorem lt_three_pow_digits_fuel : ∀ (f K : Nat), K < 3 ^ f → K < 3 ^ Dfuel 
 theorem lt_three_pow_digits (K : Nat) : K < 3 ^ D K :=
   lt_three_pow_digits_fuel (K + 1) K (three_pow_succ_le K)
 
+/-- A positive exponent has at least one ternary digit. -/
+theorem digits_pos (K : Nat) (hK : 1 ≤ K) : 1 ≤ D K := by
+  have h := lt_three_pow_digits K
+  refine Classical.byContradiction fun h0 => ?_
+  have hD : D K = 0 := by omega
+  rw [hD, Nat.pow_zero] at h
+  omega
+
 /-- Auxiliary bound without subtraction: for K ≥ 1 and every fuel, 3 ^ Dfuel f K ≤ 3 * K. -/
 theorem three_pow_le_three_mul_fuel : ∀ (f K : Nat), 1 ≤ K → 3 ^ Dfuel f K ≤ 3 * K := by
   intro f
@@ -324,7 +364,8 @@ theorem three_pow_le_three_mul_fuel : ∀ (f K : Nat), 1 ≤ K → 3 ^ Dfuel f K
       omega
   | succ f ih =>
       intro K hK
-      rw [Dfuel_succ, if_neg (show K ≠ 0 by omega), Nat.pow_succ]
+      rw [Dfuel_succ, if_neg (show K ≠ 0 by omega),
+        show 1 + Dfuel f (K / 3) = Dfuel f (K / 3) + 1 from Nat.add_comm _ _, Nat.pow_succ]
       have ih' := ih (K / 3) (by omega)
       have hmod : 3 * (K / 3) + K % 3 = K := Nat.div_add_mod K 3
       omega
@@ -337,14 +378,9 @@ theorem three_pow_digits_le (K : Nat) (hK : 1 ≤ K) : 3 ^ (D K - 1) ≤ K := by
   rw [hD, Nat.pow_succ] at hA
   omega
 
-/-- A positive exponent has at least one ternary digit. -/
-theorem digits_pos (K : Nat) (hK : 1 ≤ K) : 1 ≤ D K := by
-  have h := lt_three_pow_digits K
-  omega
-
 /-- D K is the LEAST n with K < 3 ^ n: if K < 3 ^ n then D K ≤ n. -/
 theorem digits_least (K n : Nat) (h : K < 3 ^ n) : D K ≤ n := by
-  by_contra hcon
+  refine Classical.byContradiction fun hcon => ?_
   have hlt : n < D K := by omega
   by_cases hK0 : K = 0
   · subst hK0
@@ -439,12 +475,25 @@ theorem kill_bound_arith (K : Nat) (hK : 5 ≤ K) : 3 * D K + 3 ≤ 2 * K := by
     rw [show D K - 3 + 3 = D K from by omega, show D K - 3 + 2 = D K - 1 from by omega] at hle
     omega
 
-/-- The candidate bound places every witness inside the complete window of columns below 2 * K. -/
+/-- Every column that carries a nonzero digit of 4 ^ K lies below 2 * K (K ≥ 1), because
+4 ^ K < 3 ^ (2 * K). -/
+theorem digit_lt_window (K p : Nat) (hK : 1 ≤ K) (h : d p (4 ^ K) ≠ 0) : p < 2 * K := by
+  refine Classical.byContradiction fun hc => ?_
+  have hle : 2 * K ≤ p := by omega
+  have h1 : 4 ^ K < 3 ^ p := by
+    have h2 := R1C.four_pow_lt K hK
+    have h3 := R1C.three_pow_le_of_le hle
+    omega
+  rw [R1C.digit_zero_of_lt h1] at h
+  exact h (by decide)
+
+/-- The candidate bound places every witness inside the complete window of columns below 2 * K.
+(The bound only gives p ≤ 3 * D K + 3 ≤ 2 * K; the strict inequality comes from the vanishing of
+the digits of 4 ^ K at the columns ≥ 2 * K, `digit_lt_window`.) -/
 theorem kill_bound_window (h : KillBound) : ∀ K, 5 ≤ K → ∃ p, p < 2 * K ∧ d p (4 ^ K) = 2 := by
   intro K hK
-  obtain ⟨p, hp, hd⟩ := h K (show 1 ≤ K by omega)
-  have har := kill_bound_arith K hK
-  exact ⟨p, by omega, hd⟩
+  obtain ⟨p, _, hd⟩ := h K (show 1 ≤ K by omega)
+  exact ⟨p, digit_lt_window K p (by omega) (by rw [hd]; exact (by decide : (2 : Nat) ≠ 0)), hd⟩
 
 /-- THE GATE FROM THE CANDIDATE KILL BOUND. -/
 theorem gate_of_kill_bound (h : KillBound) : R1D.Gate :=
@@ -499,7 +548,7 @@ theorem kill_bound_tight_567 : (∀ p, p < 21 → d p (4 ^ 567) ≠ 2) ∧ d 21 
 theorem kill_567 : killColumn 567 = some 21 := by
   unfold killColumn
   obtain ⟨hlow, hd, _⟩ := kill_bound_tight_567
-  exact firstTwoFrom_eq_of_least 567 (2 * 567) 0 21 (Nat.zero_le 21) (by decide) hd
+  exact firstTwoFrom_eq_of_least 0 (2 * 567) 21 567 (Nat.zero_le 21) (by decide) hd
     (fun q _ hq => hlow q hq)
 
 /-- REFUTED: the candidate bound cannot be sharpened to 3 * D K + 2.  K = 567 is a counterexample
@@ -525,8 +574,8 @@ theorem kill_of_digit (m K r c : Nat) (hc : c ≤ m) (hmod : K % 3 ^ m = r)
 
 /-- The residue of rho + 27 * t modulo 3 ^ 3 = 27 is rho (for rho < 27). -/
 theorem mod_27 (ρ t : Nat) (hρ : ρ < 27) : (ρ + 27 * t) % 3 ^ 3 = ρ := by
-  rw [show (3 : Nat) ^ 3 = 27 from by decide, show ρ + 27 * t = ρ + t * 27 from by omega,
-    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hρ]
+  have h27 : (3 : Nat) ^ 3 = 27 := by decide
+  rw [h27, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hρ]
 
 -- BEGIN TABLE (generated by scripts/r4a_gen.py; do not edit by hand)
 /-!
@@ -798,6 +847,10 @@ theorem survive_21 : ¬ (∀ t, ∃ p, p ≤ 6 ∧ d p (4 ^ (21 + 27 * t)) = 2) 
 
 /-! ### Audit: axioms of every theorem in this file -/
 
+#print axioms firstTwoUp_none
+#print axioms firstTwoUp_some
+#print axioms firstTwoUp_isSome
+#print axioms firstTwoUp_eq_of_least
 #print axioms firstTwoFrom_some
 #print axioms firstTwoFrom_none
 #print axioms firstTwoFrom_isSome
@@ -829,6 +882,7 @@ theorem survive_21 : ¬ (∀ t, ∃ p, p ≤ 6 ∧ d p (4 ^ (21 + 27 * t)) = 2) 
 #print axioms gate_of_sublinear_window
 #print axioms window_arith
 #print axioms kill_bound_arith
+#print axioms digit_lt_window
 #print axioms kill_bound_window
 #print axioms gate_of_kill_bound
 #print axioms kill_bound_501_kernel
