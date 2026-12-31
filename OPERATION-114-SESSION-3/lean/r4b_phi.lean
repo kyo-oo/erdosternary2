@@ -345,7 +345,7 @@ theorem bits_getD : ∀ (n x j : Nat), j < n → (bits x n).getD j false = decid
       rfl
     · obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
       have h := ih (x / 3) j (by omega)
-      rw [digit_shift_down x j]
+      rw [← digit_shift_down x j]
       exact h
 
 /-- The digit string of the class r at level n + 1: the digits of 4 ^ r in columns 1..n
