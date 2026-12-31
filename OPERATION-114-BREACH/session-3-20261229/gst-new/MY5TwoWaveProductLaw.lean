@@ -558,6 +558,8 @@ def my5Cnt {S : Type} (cellB : S → Nat → Bool) (next : S → Nat → S) (s :
 theorem my5Cnt_zero {S : Type} (cellB : S → Nat → Bool) (next : S → Nat → S) (s : S) :
     my5Cnt cellB next s 0 = 1 := by
   show my5Count (fun X => my5WalkBadB cellB next s X 0) (3 ^ 0) = 1
+  -- REPAIR (lane run 52925928228): under Mathlib the goal keeps `3 ^ 0`; reduce it before rewriting.
+  rw [Nat.pow_zero]
   rw [show my5Count (fun X => my5WalkBadB cellB next s X 0) 1 =
     my5Count (fun X => my5WalkBadB cellB next s X 0) 0 + (my5WalkBadB cellB next s 0 0).toNat from rfl]
   rfl

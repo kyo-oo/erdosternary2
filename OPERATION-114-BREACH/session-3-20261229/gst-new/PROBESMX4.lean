@@ -88,7 +88,7 @@ theorem mx4_probe_10  :
       (List.range 4).all (fun C' =>
         decide (((List.range 3).filter (fun e =>
           !(decide (e = 2) && (decide (C = 0) || decide (C = 3))) && decide (gstStepCarry C e = C'))).length =
-            ([[1, 1, 0, 0], [1, 1, 0, 1], [1, 0, 1, 1], [0, 1, 1, 0]] : List (List Nat))[C]![C']!))) = true := by
+            (([[1, 1, 0, 0], [1, 1, 0, 1], [1, 0, 1, 1], [0, 1, 1, 0]] : List (List Nat))[C]!)[C']!))) = true := by
   decide
 
 -- P11: the Navigation-state survivors of PD number `2^(s+1)` and lie below `3^(s+1)`; the quiet classes of PC

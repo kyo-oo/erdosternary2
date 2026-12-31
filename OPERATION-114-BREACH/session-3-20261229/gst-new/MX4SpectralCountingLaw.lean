@@ -89,7 +89,7 @@ theorem mx4_band_iff (K p : Nat) (hp : 1 ≤ p) :
       · exact absurd e (Nat.pos_iff_ne_zero.1 hpos)
       · exact e
     · refine Or.inr ?_
-      have h3 : 3 ≤ gstCarry (4 ^ K) p := by rw [h]; exact Nat.le_refl 3
+      have h3 : 3 ≤ gstCarry (4 ^ K) p := by rw [h]; try exact Nat.le_refl 3
       rw [hq] at h3
       exact (Nat.le_div_iff_mul_le hpos).1 h3
 
@@ -1009,7 +1009,7 @@ theorem mx4_quiet_lt_dodge (s : Nat) : 2 ^ (s + 1) < (mx4Classes s).length := by
 
 theorem mx4_dodge_le_all (s : Nat) : (mx4Classes s).length ≤ 3 ^ (s + 1) := by
   unfold mx4Classes
-  exact Nat.le_trans (List.length_filter_le _ _) (by rw [List.length_range]; exact Nat.le_refl _)
+  exact Nat.le_trans (List.length_filter_le _ _) (by rw [List.length_range]; try exact Nat.le_refl _)
 
 /-- **"DODGING CLASSES <= SURVIVOR CLASSES" IS FALSE** at every level. -/
 theorem mx4_not_dodge_le_pd (s : Nat) : ¬ (mx4Classes s).length ≤ (op114_pd_surv s).length := by
