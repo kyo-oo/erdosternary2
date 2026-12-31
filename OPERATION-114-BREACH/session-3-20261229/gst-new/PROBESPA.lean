@@ -85,7 +85,7 @@ open GSTClimbInfiniteFamily (CantorianPower cantorian_no_two noTernaryTwo_of_for
 #check @GSTGraphV2OmegaWaveLaw.omega_cut_digit         -- GSTGraphV2OmegaWaveLaw.lean L187 (the ν-law behind S7)
 #check @GSTGraphV2OmegaWaveLaw.omega_cut_happy_gate    -- GSTGraphV2OmegaWaveLaw.lean L228 (probe only)
 #check @GSTGraphV2Production.residualGateRow           -- GSTGraphV2Production.lean L273
-#check @GSTGraphV2PerfectPowerBlock.digit3_window      -- GSTGraphV2PerfectPowerBlockProbe.lean L901 (probe only)
+-- removed, name does not exist on this branch: #check @GSTGraphV2PerfectPowerBlock.digit3_window      -- GSTGraphV2PerfectPowerBlockProbe.lean L901 (probe only)
 #check @GSTWorldtraceArithmetic.wt_row_five_read       -- GSTWorldtraceArithmetic.lean L229
 
 -- Kernel-checked law files (gst-new)
