@@ -194,6 +194,49 @@ level D + 1 the excess `c − D` is geometric with ratio 2 / 3 (the random model
 largest valuation of a quiet core with n' digits is 8 at 256 for n' = 6 and stays below 0.9 n' from n' = 11 on, while a
 shadow needs 1.585 n'); the monolith's `four_power_omega_shadow_wave_tailF` is the gate in core Lean.
 
+## Files of rounds 9b to 12 (the monolith's named objects in core Lean, the audit)
+
+| module | namespace | content |
+|---|---|---|
+| `r9b_automaton.lean` | `R9B` | the user's quiet automaton ported verbatim (26 theorems): the division-by-4 pass transducer, the mirror transducer of multiplication by 4, the dihedral monoid of the pass steps, the tiling language, `interface_identity`; identifications with R1B (`alt_eq_pass`) and R5A (`tiling_iff`) |
+| `rA10a_climb.lean` | `R10A` | the monolith's climb primitive in core: `carry4`, `HappyCell`, `Climb`, the exact carry law `digit_mul_four_carry`, `happy_iff_shared_digit` (a Happy cell is a column where `4 ^ K` and `4 ^ (K + 1)` both have digit 2), `gate_of_climb`, `tailF_of_climb`; `ClimbOfEven` is the open implication |
+| `r10b_rider.lean`, `r9z_r10b_rider_lanes.lean` | `R10B` | the rider cores of the selector's two citation lanes as 3-adic Lean objects: `riderCore` (unique per level, coherent, linear), `thin_iff_all_levels`, the lanes restated as "no natural covered core agrees with a rider core at every level" |
+| `rA11a_ustar.lean` | `R11A` | the u* spine ported with full proofs: `e_step_mod`, `lteCoeff_digits_stabilize`, `uStarMod_coherent`, `covered_anchor_unique`, the strata `MsetList`, the bridge `shadow_core_in_strata` |
+| `rA11b_tables.lean` | `R11B` | kernel-evaluated survivor tables at levels 12, 13, 14 (4096, 8192, 16384 classes of 3 ^ L): `shadow_survivor_twelve/thirteen/fourteen`, `loud_of_residue_*`, `fire_row_twelve`, the counts of killed classes |
+| `rA12b_audit.lean` | `R12B` | the vacuity audit: `TwoadicLaw` refuted, the selectors, the lanes and the two faces proved equivalent to the gate, consistency receipts for every live hypothesis |
+
+```lean
+-- R9B
+theorem mirror_quiet_iff_no_adjacent (X : Nat) (hQ : Quiet X) : Quiet (4 * X) ↔ NoAdjOnes X
+theorem interface_identity (X p : Nat) : passState (4 * X) p = carry4 X p
+-- R10A
+theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (carry4 N p + d p N) % 3
+theorem happy_iff_shared_digit (N p : Nat) : HappyCell (carry4 N p) (d p N) ↔ d p N = 2 ∧ d p (4 * N) = 2
+theorem gate_of_climb (h : Climb) : R1D.Gate
+-- R10B
+theorem thin_iff_all_levels (s m' u : Nat) (hs : s = 0 ∨ s = 1) : R6A.Thin s m' u ↔ ∀ n, u % 3 ^ n = riderCore s m' n
+-- R11A
+theorem e_step_mod (s : Nat) : e (s + 1) % 3 ^ (s + 1) = e s % 3 ^ (s + 1)
+theorem covered_anchor_unique (m : Nat) (hm : 5 ≤ m) : ∃ c, IsDeepestCovered m c ∧ ∀ c', IsDeepestCovered m c' → c' = c
+-- R11B
+theorem shadow_survivor_fourteen (m : Nat) (hm : R4D.Shadow m) : m % 3 ^ 14 ∈ levelUp 14
+theorem loud_of_residue_fourteen (r : Nat) (hr : r < 3 ^ 14) (h : r ∉ levelUp 14) (t : Nat) : ¬ R4D.Shadow (r + 3 ^ 14 * t)
+-- R12B
+theorem twoadic_law_refuted : ¬ R8A.TwoadicLaw
+theorem cut_selector_iff_gate : (∀ m, 5 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) → ∃ L, R1A.ProperCut m L) ↔ R1D.Gate
+theorem lanes_iff_gate : (R6A.SixExclusionLane ∧ R6A.ParityStaircaseLane ∧ R6A.UstarLane) ↔ R1D.Gate
+theorem faces_iff_gate : ((∀ v, 2 ≤ v → v ≠ 4 → ¬ quiet (4 ^ (3 * v + 1))) ∧ (∀ v, 1 ≤ v → ¬ quiet (4 ^ (3 * v)))) ↔ R1D.Gate
+```
+
+Audit (seat r12b): all 22 check scripts of the lane pass (180,215,529 matches, 0 mismatches, exit 0 each). Two
+hypotheses that implied the gate were false and are now refuted in Lean: `R4A.KillBound` (at K = 1) and
+`R8A.TwoadicLaw` (quiet x = 711830699769856 with 32 ternary digits and 2-adic valuation 35); the live sufficient
+conditions are `KillBound5`, the sub-linear window, `TwoadicRatio`, `Climb`, the three lanes (conjunction equivalent
+to the gate), the selectors (each equivalent to the gate), the two faces (equivalent), `TailF` (equivalent), the socket
+(equivalent) and the clean-word equation (equivalent). Natural covered cores agree with a rider core at most through
+level 14 (deepest: the pin −7 with 187168 = 46792 · 4). Every 8 ≤ K < 3 ^ 12 owns a Happy column (largest first one:
+81, at K = 181406); the first digit-2 column is Happy in 33 % of the cases.
+
 ## Closed statements (no unproved hypothesis)
 
 ```lean
