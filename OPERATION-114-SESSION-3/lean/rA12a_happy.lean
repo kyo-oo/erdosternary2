@@ -635,7 +635,7 @@ theorem lang_of_digits : ∀ (l : List Nat), (∀ a ∈ l, a = 0 ∨ a = 1) → 
   | cons a l ih =>
       intro h c
       rw [Lang_cons]
-      obtain ⟨ha, _⟩ := h a (List.mem_cons_self a l)
+      have ha : a = 0 ∨ a = 1 := h a (List.mem_cons_self a l)
       exact ⟨Or.inl (by omega), ih (fun b hb => h b (List.mem_cons_of_mem a hb)) _⟩
 
 /-- Reading a string of digits 0 and 1, then the digits 1 and 2, from a carry below four ends in
@@ -650,11 +650,11 @@ theorem lang_ones_two : ∀ (u : List Nat), (∀ a ∈ u, a = 0 ∨ a = 1) → �
       rw [List.nil_append, Lang_cons, Lang_cons]
       have e : ((c + 4 * 1) / 3 + 4 * 2) / 3 = 3 := by omega
       rw [e]
-      exact ⟨Or.inl (by decide), Or.inr (Or.inl (by omega)), hl⟩
+      exact ⟨Or.inl (by decide), by omega, hl⟩
   | cons a u ih =>
       intro h c hc l hl
       rw [List.cons_append, Lang_cons]
-      obtain ⟨ha, _⟩ := h a (List.mem_cons_self a u)
+      have ha : a = 0 ∨ a = 1 := h a (List.mem_cons_self a u)
       exact ⟨Or.inl (by omega),
         ih (fun b hb => h b (List.mem_cons_of_mem a hb)) ((c + 4 * a) / 3) (by omega) l hl⟩
 
@@ -674,14 +674,14 @@ theorem lang_of_obs : ∀ {l : List Nat}, Obs l → Lang 3 l := by
   intro l h
   induction h with
   | nil => exact True.intro
-  | zeroTwo _ ih =>
+  | @zeroTwo l _ ih =>
       rw [Lang_cons, Lang_cons]
       have e : ((3 + 4 * 0) / 3 + 4 * 2) / 3 = 3 := by decide
       rw [e]
-      exact ⟨Or.inl (by decide), Or.inr (Or.inl (by decide)), ih⟩
-  | onesTwo hu _ ih =>
+      exact ⟨Or.inl (by decide), by decide, ih⟩
+  | @onesTwo u l hu _ ih =>
       exact lang_ones_two u hu 3 (by decide) l ih
-  | tail hl => exact lang_of_digits l hl 3
+  | @tail l hl => exact lang_of_digits l hl 3
 
 /-! ### 3. The linked-pair laws -/
 
