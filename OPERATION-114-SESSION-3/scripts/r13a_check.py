@@ -339,9 +339,26 @@ for m in range(5, M_LIMIT):
     ext_fail = all(x <= 1 for x in r[:2 * k + 3]) and umd(j * 4 ** c, k + 1) == 2
     if ext_fail and first_ext is None:
         first_ext = (m, c, k, j)
-check('refuted_window_extension (first failure at m = 10, anchor (1, 2, 1))', first_ext == (10, 1, 2, 1), first_ext)
-check('refuted_window_extension (the instance: rows 0..6 of 4^10 clean, digit 3 of 4 is 2)',
+check('refuted_window_extension_covered (first failure at a covered anchor: m = 10, anchor (1, 2, 1))',
+      first_ext == (10, 1, 2, 1), first_ext)
+check('refuted_window_extension_covered (the instance: rows 0..6 of 4^10 clean, digit 3 of 4 is 2)',
       all(x <= 1 for x in rows(10, 7)) and umd(1 * 4 ** 1, 3) == 2)
+# the smallest counterexample over all paid anchors (any k with 4 ^ c < 3 ^ (k + 1), any j)
+first_paid = None
+for c in (0, 1, 4):
+    for k in range(0, 8):
+        if 4 ** c >= 3 ** (k + 1):
+            continue
+        for j in range(0, 60):
+            m = c + 3 ** k * j
+            if first_paid is not None and m >= first_paid[0]:
+                continue
+            r = rows(m, 2 * k + 3)
+            if all(x <= 1 for x in r[:2 * k + 3]) and any(umd(j * 4 ** c, i) == 2 for i in range(k + 2)):
+                first_paid = (m, c, k, j)
+check('refuted_window_extension (smallest instance over paid anchors: (c, k, j) = (0, 0, 1), m = 1)',
+      first_paid == (1, 0, 0, 1) and all(x <= 1 for x in rows(1, 3)) and umd(1 * 4 ** 0, 1) == 2,
+      first_paid)
 
 # ---------------------------------------------------------------- 5. the socket laws
 

@@ -44,8 +44,9 @@ Contents.
     stratum (`shadow_core_in_mset`); a core that rides the strata at every level has a clean window
     (`window_of_in_strata`), and its ride is the clean u*-stream of the core
     (`in_strata_core_iff_clean`).  The level-by-level extension of the window beyond row `2 k + 1`
-    is REFUTED (`refuted_window_extension`): at `m = 10 = 1 + 3 ^ 2` (covered anchor `(1, 2, 1)`)
-    rows `0 .. 6` of `4 ^ 10` are clean while digit 3 of the core `4` is 2.  So the ride of the
+    is REFUTED (`refuted_window_extension`, smallest instance `(c, k, j) = (0, 0, 1)`; at a covered
+    anchor `refuted_window_extension_covered`: `m = 10 = 1 + 3 ^ 2`, anchor `(1, 2, 1)`, rows
+    `0 .. 6` of `4 ^ 10` clean while digit 3 of the core `4` is 2).  So the ride of the
     core at the levels above `k + 1` is not a consequence of the clean rows of the power, and no
     equivalence between `Shadow m` and `InStrata (j * 4 ^ c)` is claimed or proved here.
   Part 5 — the socket's static laws: `multiple_ifs` (the level-local IFS
@@ -398,21 +399,29 @@ theorem window_cantor_of_in_strata (c k j : Nat) (hc : R4D.quiet (4 ^ c)) (h : 4
   have hlt : d p (4 ^ (c + 3 ^ k * j)) < 3 := digit_lt p _
   omega
 
-/-- REFUTED FORM (exact arithmetic; smallest counterexample `c = 1`, `k = 2`, `j = 1`, i.e.
-`m = 10 = 1 + 3 ^ 2`, whose covered anchor is `(1, 2, 1)`).  "Clean rows `0 .. 2 k + 2` of
-`4 ^ (c + 3 ^ k * j)` force the core `j * 4 ^ c` to be Cantor-clean through digit `k + 1`" is false:
-rows `0 .. 6` of `4 ^ 10 = 1110101 1₃` are clean, while digit 3 of the core `1 * 4 ^ 1` is 2.  The
-window law stops at row `2 k + 1`; above it the power carries the corrections of the stream. -/
+/-- REFUTED FORM (exact arithmetic; smallest counterexample `(c, k, j) = (0, 0, 1)`, the
+exponent 1).  "Clean rows `0 .. 2 k + 2` of `4 ^ (c + 3 ^ k * j)` force the core `j * 4 ^ c` to be
+Cantor-clean through digit `k + 1`" is false: rows `0 .. 2` of `4 ^ (0 + 3 ^ 0 * 1) = 11₃` are clean,
+while digit 1 of the core `1 * 4 ^ 0 * u*` is 2.  The smallest counterexample at a covered anchor is
+`(1, 2, 1)`, the exponent `10 = 1 + 3 ^ 2` (rows `0 .. 6` of `4 ^ 10 = 1110101 1₃` are clean, digit 3
+of the core `4` is 2; `../scripts/r13a_check.py`).  The window law stops at row `2 k + 1`; above it
+the power carries the corrections of the stream. -/
 theorem refuted_window_extension :
     ¬ (∀ c k j : Nat, 4 ^ c < 3 ^ (k + 1) →
       (∀ p : Nat, p ≤ 2 * k + 2 → d p (4 ^ (c + 3 ^ k * j)) ≤ 1) →
       ∀ i : Nat, i ≤ k + 1 → R11A.uStarMulDigit (j * 4 ^ c) i ≤ 1) := by
   intro h
-  have h1 : 4 ^ 1 < 3 ^ (2 + 1) := by decide
-  have h2 : ∀ p : Nat, p ≤ 2 * 2 + 2 → d p (4 ^ (1 + 3 ^ 2 * 1)) ≤ 1 := by decide
-  have h3 := h 1 2 1 h1 h2 3 (by decide)
-  have h4 : R11A.uStarMulDigit (1 * 4 ^ 1) 3 = 2 := by decide
+  have h1 : 4 ^ 0 < 3 ^ (0 + 1) := by decide
+  have h2 : ∀ p : Nat, p ≤ 2 * 0 + 2 → d p (4 ^ (0 + 3 ^ 0 * 1)) ≤ 1 := by decide
+  have h3 := h 0 0 1 h1 h2 1 (by decide)
+  have h4 : R11A.uStarMulDigit (1 * 4 ^ 0) 1 = 2 := by decide
   omega
+
+/-- THE COVERED-ANCHOR INSTANCE of the refuted level extension: at `m = 10 = 1 + 3 ^ 2` (covered
+anchor `(1, 2, 1)`) rows `0 .. 6` of `4 ^ 10` are clean while digit 3 of the core `4` is 2. -/
+theorem refuted_window_extension_covered :
+    (∀ p : Nat, p ≤ 2 * 2 + 2 → d p (4 ^ (1 + 3 ^ 2 * 1)) ≤ 1) ∧ R11A.uStarMulDigit (1 * 4 ^ 1) 3 = 2 := by
+  decide
 
 /-! ### Part 5 — the socket's static laws -/
 
@@ -420,7 +429,7 @@ theorem refuted_window_extension :
 `ustarInv n` and `ustarInv (n + 1)` agree modulo `3 ^ n`. -/
 theorem ustarInv_succ_congr (n : Nat) : R11A.ustarInv n % 3 ^ n = R11A.ustarInv (n + 1) % 3 ^ n := by
   rcases Nat.eq_zero_or_pos n with hn | hn
-  · rw [hn, Nat.pow_zero, Nat.mod_one]
+  · rw [hn, Nat.pow_zero, Nat.mod_one, Nat.mod_one]
   · have h1 := R11A.ustarInv_spec n hn
     have h2 := R11A.ustarInv_spec (n + 1) (by omega)
     have hlt1 : 1 < 3 ^ n := by
@@ -429,7 +438,7 @@ theorem ustarInv_succ_congr (n : Nat) : R11A.ustarInv n % 3 ^ n = R11A.ustarInv 
     have hdvd : 3 ^ n ∣ 3 ^ (n + 1) := Nat.pow_dvd_pow 3 (by omega)
     have hmod : R11A.ustar (n + 1) * R11A.ustarInv (n + 1) % 3 ^ n = 1 := by
       have h := Nat.mod_mod_of_dvd (R11A.ustar (n + 1) * R11A.ustarInv (n + 1)) hdvd
-      rw [h2.2, Nat.mod_eq_of_lt (R5B.three_pow_succ_gt_one n), Nat.mod_eq_of_lt hlt1] at h
+      rw [h2.2, Nat.mod_eq_of_lt hlt1] at h
       exact h.symm
     have hcoh : R11A.ustar n % 3 ^ n = R11A.ustar (n + 1) % 3 ^ n := by
       rw [R11A.ustar_eq_uStarMod n hn, R11A.ustar_eq_uStarMod (n + 1) (by omega)]
@@ -576,7 +585,7 @@ theorem multiple_ifs (n : Nat) :
           show R11A.ustarInv (n + 1) * (3 * c'') = 3 * (R11A.ustarInv (n + 1) * c'') from by nring]
         calc 3 * (R11A.ustarInv (n + 1) * c'') % 3 ^ (n + 1)
             = 3 * (R11A.ustarInv n * c'') % 3 ^ (n + 1) := hcore
-          _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) % 3 ^ (n + 1) := (mul_three_mod _ n).symm
+          _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) % 3 ^ (n + 1) := mul_three_mod _ n
           _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) := Nat.mod_eq_of_lt (by omega)
       · refine Or.inr ⟨_, hxmem, ?_⟩
         rw [← hyc'', hs1,
@@ -585,7 +594,7 @@ theorem multiple_ifs (n : Nat) :
         apply add_congr_left
         calc 3 * (R11A.ustarInv (n + 1) * c'') % 3 ^ (n + 1)
             = 3 * (R11A.ustarInv n * c'') % 3 ^ (n + 1) := hcore
-          _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) % 3 ^ (n + 1) := (mul_three_mod _ n).symm
+          _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) % 3 ^ (n + 1) := mul_three_mod _ n
     · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩)
       · exact (himg x hx).1
       · exact (himg x hx).2
@@ -650,9 +659,9 @@ theorem decimation_recursion (j w : Nat) :
   rw [udigit_eq, udigit_eq]
   unfold R11A.uStarMulDigit
   have hdm := Nat.div_add_mod j (3 ^ w)
-  have hsplit : j * e w = j % 3 ^ w * e w + (j / 3 ^ w * e w) * 3 ^ w := by
+  have hsplit : j * e w = j % 3 ^ w * e w + 3 ^ w * (j / 3 ^ w * e w) := by
     calc j * e w = (3 ^ w * (j / 3 ^ w) + j % 3 ^ w) * e w := by rw [hdm]
-      _ = j % 3 ^ w * e w + (j / 3 ^ w * e w) * 3 ^ w := by nring
+      _ = j % 3 ^ w * e w + 3 ^ w * (j / 3 ^ w * e w) := by nring
   have hdiv : j * e w / 3 ^ w = j % 3 ^ w * e w / 3 ^ w + j / 3 ^ w * e w := by
     rw [hsplit]
     exact Nat.add_mul_div_left _ _ (three_pow_pos w)
@@ -738,6 +747,7 @@ end R13A
 #print axioms R13A.uStarMulDigit_of_in_strata
 #print axioms R13A.window_cantor_of_in_strata
 #print axioms R13A.refuted_window_extension
+#print axioms R13A.refuted_window_extension_covered
 #print axioms R13A.ustarInv_succ_congr
 #print axioms R13A.ustarInv_succ_mul_congr
 #print axioms R13A.mul_three_mod
