@@ -118,8 +118,8 @@ theorem ustar_eq (s : Nat) : ustar s = R11A.ustar s := by
 
 /-- At precision zero the value is zero (`3 ^ 0 = 1`). -/
 theorem ustar_zero : ustar 0 = 0 := by
-  unfold ustar ustarL
-  simp
+  unfold ustar
+  rw [Nat.pow_zero, Nat.mod_one]
 
 /-- `u*` is a unit: `ustar n % 3 = 1` for `n ≥ 1`. -/
 theorem ustar_mod_three (n : Nat) (hn : 1 ≤ n) : ustar n % 3 = 1 := by
@@ -153,7 +153,7 @@ theorem modInv_eq (u B : Nat) (h : ∃ x : Nat, x < B ∧ u * x % B = 1) :
   have hmy := List.mem_of_find?_eq_some hy
   have hyB : y < B := List.mem_range.mp hmy
   have huy : u * y % B = 1 := by simpa using hpy
-  have hR := R11A.modInv_spec u B h
+  have hR := R11A.modInv_spec u B ⟨x, hx, hux⟩
   unfold modInv
   rw [hy, Option.getD_some]
   have hco := R11A.mul_inv_unique u B y (R11A.modInv u B) huy hR.2
@@ -192,7 +192,7 @@ def udigitMod (j w : Nat) : Nat := d w (ustarMod (w + 1) * j)
 theorem udigit_eq (j w : Nat) : udigit j w = R13A.udigit j w := by
   unfold udigit R13A.udigit
   rw [ustar_eq]
-  exact (digit_eq_of_mod (k := w + 1) (p := w) (Nat.le_refl _) (Nat.mod_mod _ _)).symm
+  exact digit_eq_of_mod (k := w + 1) (p := w) (Nat.le_refl _) (Nat.mod_mod _ _)
 
 /-- Digit `w` of `j · u*` is the u*-multiple digit `R11A.uStarMulDigit j w = d w (j * e w)`. -/
 theorem udigit_mul (j w : Nat) : udigit j w = R11A.uStarMulDigit j w :=
@@ -202,7 +202,7 @@ theorem udigit_mul (j w : Nat) : udigit j w = R11A.uStarMulDigit j w :=
 theorem udigitMod_eq (j w : Nat) : udigitMod j w = udigit j w := by
   unfold udigitMod udigit
   rw [ustarMod_eq (w + 1) (by omega)]
-  exact digit_eq_of_mod (k := w + 1) (p := w) (Nat.le_refl _) (Nat.mod_mod _ _)
+  exact (digit_eq_of_mod (k := w + 1) (p := w) (Nat.le_refl _) (Nat.mod_mod _ _)).symm
 
 /-- The anchor coupling (the monolith's `gammaW`): `γ_w (a) = digit_w (u* · a)`. -/
 def gammaW (w a : Nat) : Nat := d w ((ustar (w + 1) * a) % 3 ^ (w + 1))
@@ -232,6 +232,24 @@ theorem digit_mul_e_cut (a i n : Nat) (hi : i + 1 ≤ n + 1) :
     d i (a * e n) = d i (a * R8C.cutModB (3 ^ n) n (n + 1)) := by
   refine digit_eq_of_mod (k := n + 1) (p := i) hi ?_
   rw [← R8C.e_mod_modPow n (n + 1) (by omega), R11A.mul_mod_right_cancel]
+
+/-- The ladder rung of this file is the cascade unit `e L`. -/
+theorem ustarL_e (L : Nat) : ustarL L = e L := by
+  rw [ustarL_eq]
+  exact (R11A.ustarL_eq L).trans (R8C.lteCoeff_eq L)
+
+/-- Multiplication preserves a congruence. -/
+theorem mod_mul_congr (M u x y : Nat) (h : x % M = y % M) : u * x % M = u * y % M := by
+  rw [Nat.mul_mod u x M, Nat.mul_mod u y M, h]
+
+/-- Coherence of the ladder inside a product: for `i ≤ n`, digit `i` of `a · e i` is digit `i`
+of `a · e n`. -/
+theorem digit_mul_e_stable (a i n : Nat) (hi : i ≤ n) : d i (a * e i) = d i (a * e n) := by
+  refine digit_eq_of_mod (k := i + 1) (p := i) (Nat.le_refl _) ?_
+  have h1 := ustar_coherent (i + 1) i (by omega) (by omega)
+  have h2 := ustar_coherent (i + 1) n (by omega) (by omega)
+  rw [ustarL_e] at h1 h2
+  exact mod_mul_congr (3 ^ (i + 1)) a (e i) (e n) (h1.trans h2.symm)
 
 /-! ### §2 The shifted Cantor set, the strata and the multiple IFS -/
 
@@ -291,10 +309,8 @@ theorem multiple_ifs (n : Nat) :
     (∀ x : Nat, Mset n x → 3 * x % 3 = 0) ∧
     (∀ x : Nat, Mset n x → (ustarInv (n + 1) + 3 * x) % 3 ^ (n + 1) % 3 = 1) := by
   have h := R13A.multiple_ifs n
-  refine ⟨fun y => ?_, fun x hx => h.2.1 x ((mem_Mset_iff n x).mp hx),
-    fun x hx => h.2.2 x ((mem_Mset_iff n x).mp hx)⟩
   simp only [mem_Mset_iff, ustarInv_eq]
-  exact h.1 y
+  exact ⟨h.1, h.2.1, h.2.2⟩
 
 /-- THE DESCENT LAW (the monolith's `strata_descent`): a strata rider divisible by 3 descends —
 `j / 3` rides too. -/
@@ -331,14 +347,14 @@ theorem strata_pow_descent (j : Nat) (h : InStrata j) :
       have h3 : 3 ∣ j := ⟨3 ^ n * k, hk'⟩
       have hd3 : j % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
       have hj3 : j / 3 = 3 ^ n * k := by
-        rw [hk']
+        rw [hk', Nat.mul_comm (3 ^ n * k) 3]
         exact Nat.mul_div_right _ (by decide)
       have hdiv : 3 ^ n ∣ j / 3 := ⟨k, hj3⟩
       have hride : InStrata (j / 3) := strata_descent j h hd3
       have hnext := ih hdiv hride
       have heq : j / 3 / 3 ^ n = j / 3 ^ (n + 1) := by
-        rw [Nat.div_div_eq_div_mul, ← hp, Nat.mul_comm 3 (3 ^ n)]
-      rw [heq]
+        rw [Nat.div_div_eq_div_mul, Nat.mul_comm 3 (3 ^ n), ← hp]
+      rw [heq] at hnext
       exact hnext
 
 /-- THE STRATA RIDE IS THE CLEAN STREAM (the monolith's `in_strata_iff_clean`): `j` rides exactly
@@ -353,7 +369,7 @@ theorem in_strata_iff_clean (j : Nat) : InStrata j ↔ ∀ w : Nat, udigit j w �
     apply (in_strata_eq j).mpr
     apply (R11A.in_strata_iff_clean j).mpr
     intro w
-    rw [udigit_mul]
+    rw [← udigit_mul j w]
     exact h w
 
 /-- THE RIDER HAS CANTOR DIGITS: `j` rides exactly when every digit of `j · u*` is at most 1. -/
@@ -361,7 +377,9 @@ theorem in_strata_iff_cantor (j : Nat) : InStrata j ↔ ∀ w : Nat, udigit j w 
   rw [in_strata_iff_clean]
   constructor
   · intro h w
-    have hlt : udigit j w < 3 := by rw [udigit_mul]; exact R11A.uStarMulDigit_lt j w
+    have hlt := R11A.uStarMulDigit_lt j w
+    rw [← udigit_mul j w] at hlt
+    have hne := h w
     omega
   · intro h w hw
     have := h w
@@ -376,7 +394,7 @@ theorem mset_clean_digits (n a : Nat) (hn : 1 ≤ n) (ha : Mset n a) :
   have hd := (R11A.mem_MsetList_iff n hn a).mp (by rw [Nat.mod_eq_of_lt hlt]; exact hmem)
   refine ⟨hlt, fun v hv hval => ?_⟩
   have h2 := hd v hv
-  rw [udigit_mul, hval] at h2
+  rw [← udigit_mul a v, hval] at h2
   omega
 
 /-- Every positive integer dies below some level (the socket) → for every bound `B` there is a
@@ -404,7 +422,6 @@ theorem lt_three_pow_succ : ∀ n : Nat, n < 3 ^ (n + 1) := by
   | zero => decide
   | succ n ih =>
       have h : 3 ^ (n + 1 + 1) = 3 * 3 ^ (n + 1) := Nat.pow_succ 3 (n + 1)
-      have hle := Nat.le_mul_of_pos_right (3 ^ (n + 1)) (show 0 < 3 by decide)
       rw [h]
       omega
 
@@ -430,13 +447,15 @@ theorem socket_iff_gap :
     by_cases h0 : a = 0
     · exact Or.inl h0
     · right
-      by_contra hB
+      apply Classical.byContradiction
+      intro hB
       have hle : a ≤ B := by omega
       obtain ⟨v, hv, hval⟩ := hw a (by omega) hle
       have hd := mset_clean_digits (max w 1) a (by omega) ha
-      exact hd.2 v hv hval
+      exact hd.2 v (by omega) hval
   · intro H j hj
-    by_contra hc
+    apply Classical.byContradiction
+    intro hc
     have hride : R11A.InStrata j :=
       (in_strata_eq j).mpr ((in_strata_iff_clean j).mpr fun w hw' => fun hv => hc ⟨w, hv⟩)
     obtain ⟨W, hW1, hW⟩ := H j
@@ -453,7 +472,7 @@ theorem socket_iff_gap :
             rcases hW' with h | h
             · exact h
             · exfalso
-              have hmod := Nat.mod_lt (j / 3 ^ (n * W)) (three_pow_pos W)
+              have hmod := Nat.mod_le (j / 3 ^ (n * W)) (3 ^ W)
               omega
           have hdvdW : 3 ^ W ∣ j / 3 ^ (n * W) := Nat.dvd_of_mod_eq_zero hz
           have hpow : 3 ^ ((n + 1) * W) = 3 ^ (n * W) * 3 ^ W := by
@@ -470,7 +489,7 @@ theorem socket_iff_gap :
     have hge : 3 ^ (j + 1) ≤ 3 ^ ((j + 1) * W) :=
       Nat.pow_le_pow_right (by decide) (Nat.le_mul_of_pos_right (j + 1) hW1)
     have hlt := lt_three_pow_succ j
-    have hle := Nat.le_of_dvd (three_pow_pos _) hdvd
+    have hle := Nat.le_of_dvd (by omega : 0 < j) hdvd
     omega
 
 /-- The monolith's own equivalence (without the level condition) is exactly the open socket, since
@@ -481,7 +500,9 @@ theorem socket_iff_gap_monolith :
       ∀ j : Nat, 1 ≤ j → ∃ w : Nat, udigit j w = 2 := by
   constructor
   · intro h
-    exact h.mp gap_form_trivial
+    have hG : (∀ B : Nat, ∃ w : Nat, ∀ a : Nat, Mset w a → a = 0 ∨ B < a) ↔ True :=
+      ⟨fun _ => trivial, fun _ => gap_form_trivial⟩
+    exact (h.trans hG).mpr trivial
   · intro h
     exact ⟨fun _ => gap_form_trivial, fun _ => h⟩
 
@@ -514,13 +535,13 @@ theorem find_range_some (p : Nat → Bool) : ∀ (n x : Nat), x < n → p x = tr
   | zero => intro x hx _; omega
   | succ n ih =>
       intro x hx hpx
-      have hr : List.range (n + 1) = List.range n ++ [n] := List.range_succ n
+      have hr : List.range (n + 1) = List.range n ++ [n] := List.range_succ (n := n)
       by_cases hxn : x < n
       · rw [hr, find?_append_singleton]
         obtain ⟨y, hy, hpy, hle, hmin⟩ := ih x hxn hpx
         rw [hy]
         exact ⟨y, rfl, hpy, hle, hmin⟩
-      · have hxne : x = n := by omega
+      · have hxne : n = x := by omega
         subst hxne
         rw [hr, find?_append_singleton]
         cases hf : (List.range n).find? p with
@@ -536,8 +557,11 @@ theorem find_range_some (p : Nat → Bool) : ∀ (n x : Nat), x < n → p x = tr
             exact ⟨y, rfl, List.find?_some hf, hyx, by rw [← hyy]; exact hmin'⟩
         | none =>
             rw [hf, hpx]
-            exact ⟨x, rfl, hpx, Nat.le_refl x, fun z hz =>
-              List.find?_eq_none.mp hf z (List.mem_range.mpr hz)⟩
+            refine ⟨x, rfl, hpx, Nat.le_refl x, fun z hz => ?_⟩
+            have hb := List.find?_eq_none.mp hf z (List.mem_range.mpr hz)
+            cases hbz : (fun w => udigit j w == 2) z with
+            | false => exact hbz
+            | true => exact absurd hbz hb
 
 /-- The death level (the monolith's `deathLevel`): the first level `w < 200` with
 `digit_w (j · u*) = 2`, and `200` if there is none. -/
@@ -577,15 +601,15 @@ theorem deathLevel_none (j : Nat) (h : ∀ w : Nat, w < 200 → udigit j w ≠ 2
 theorem deathLevel_eq_of_first (j w : Nat) (hw : w < 200) (h : udigit j w = 2)
     (hmin : ∀ v : Nat, v < w → udigit j v ≠ 2) : deathLevel j = w := by
   obtain ⟨hle, -, hy, hminy⟩ := deathLevel_spec j w hw h
-  by_contra hne
-  have hlt : deathLevel j < w := by omega
-  exact hminy w hlt hy
+  exact Nat.eq_of_le_of_not_lt hle (fun hlt => hmin (deathLevel j) hlt hy)
 
 /-- The value at the death level, for a rider that dies inside the horizon. -/
 theorem deathLevel_value (j : Nat) (h : deathLevel j < 200) : udigit j (deathLevel j) = 2 := by
-  by_contra hne
+  apply Classical.byContradiction
+  intro hne
   have hdie : ∃ w : Nat, w < 200 ∧ udigit j w = 2 := by
-    by_contra hno
+    apply Classical.byContradiction
+    intro hno
     have hnone := deathLevel_none j (fun w hw hval => hno ⟨w, hw, hval⟩)
     rw [hnone] at h
     omega
@@ -621,8 +645,15 @@ sum misses 2; digit `w` of `j` is the quotient `q_w` modulo 3, so the monolith's
 `digit_w (j)` is the recursion. -/
 theorem death_law (j w : Nat) :
     udigit j w ≠ 2 ↔ (d w j + gammaW w (j % 3 ^ w)) % 3 ≠ 2 := by
-  rw [decimation_recursion, show d w j = j / 3 ^ w % 3 from rfl]
-  rw [Nat.add_mod, Nat.add_mod, Nat.mod_mod]
+  have key : (j / 3 ^ w + gammaW w (j % 3 ^ w)) % 3 = (d w j + gammaW w (j % 3 ^ w)) % 3 := by
+    rw [show d w j = j / 3 ^ w % 3 from rfl, Nat.add_mod, Nat.add_mod, Nat.mod_mod]
+  constructor
+  · intro hne hval
+    exact hne (by rw [decimation_recursion j w, key]; exact hval)
+  · intro hne hval
+    apply hne
+    rw [decimation_recursion j w, ← key]
+    exact hval
 
 /-- THE ANCHOR-DESCENT UPDATE (the monolith's `anchor_descent_step`):
 `a_{w + 1} = a_w + 3 ^ w · digit_w (j)` and `(q_w − digit_w (j)) / 3 = q_{w + 1}`. -/
@@ -630,12 +661,22 @@ theorem anchor_descent_step (j w : Nat) :
     j % 3 ^ (w + 1) = (j % 3 ^ w) + 3 ^ w * d w j ∧ (j / 3 ^ w - d w j) / 3 = j / 3 ^ (w + 1) := by
   have hp : 3 ^ (w + 1) = 3 ^ w * 3 := Nat.pow_succ 3 w
   have hd : d w j = j / 3 ^ w % 3 := rfl
-  have hq := Nat.div_add_mod (j / 3 ^ w) 3
+  have hsplit : 3 ^ w * (j / 3 ^ w) + j % 3 ^ w = j := (Nat.div_add_mod j (3 ^ w)).symm
+  have key : j % (3 ^ w * 3) = (3 ^ w * (j / 3 ^ w % 3) + j % 3 ^ w) % (3 ^ w * 3) := by
+    conv_lhs => rw [← hsplit]
+    refine R13A.add_congr_left _ _ _ _ ?_
+    rw [Nat.mul_mod_mul_left, Nat.mul_mod_mul_left, Nat.mod_mod]
+  have hlt : j % 3 ^ w + 3 ^ w * d w j < 3 ^ w * 3 := by
+    have h1 := digit_lt w j
+    have h2 : j % 3 ^ w < 3 ^ w := Nat.mod_lt j (three_pow_pos w)
+    have h3 : 3 ^ w * d w j ≤ 3 ^ w * 2 := Nat.mul_le_mul_left _ (by omega)
+    omega
   constructor
-  · rw [hp, Nat.mod_add_mod, hd]
-    nring
+  · rw [hp, key, hd, Nat.mod_eq_of_lt hlt]
   · have hsub : j / 3 ^ w - d w j = 3 * (j / 3 ^ w / 3) := by
-      rw [hd]; omega
+      rw [hd]
+      have hq := Nat.div_add_mod (j / 3 ^ w) 3
+      omega
     rw [hsub, Nat.mul_div_right _ (by decide), Nat.div_div_eq_div_mul, ← hp]
 
 /-- Digit 0 of the u*-multiple is the residue of `j` (`u* ≡ 1 [MOD 3]`). -/
@@ -669,7 +710,7 @@ theorem udigit_pow_mul (t w : Nat) : udigit (3 ^ w * t) w = t % 3 := by
 horizon — the digits of `3 j · u*` are those of `j · u*` shifted one level up. -/
 theorem div3_chain (j : Nat) (h : deathLevel j < 199) : deathLevel (3 * j) = deathLevel j + 1 := by
   have hval := deathLevel_value j (by omega)
-  have hmin := (deathLevel_spec j (deathLevel j) h hval).2.2.2
+  have hmin := (deathLevel_spec j (deathLevel j) (by omega) hval).2.2.2
   have hfirst : udigit (3 * j) (deathLevel j + 1) = 2 := by
     rw [udigit_mul_three]
     exact hval
@@ -677,7 +718,8 @@ theorem div3_chain (j : Nat) (h : deathLevel j < 199) : deathLevel (3 * j) = dea
   intro v hv
   rcases Nat.eq_zero_or_pos v with hv0 | hvpos
   · subst hv0
-    exact udigit_mul_three_zero j
+    rw [udigit_mul_three_zero j]
+    decide
   · obtain ⟨i, rfl⟩ : ∃ i, v = i + 1 := ⟨v - 1, by omega⟩
     rw [udigit_mul_three]
     exact hmin i (by omega)
@@ -691,23 +733,21 @@ theorem gamma_memory_verdict :
   intro s _
   refine ⟨6, 0, 243, by omega, by omega, ?_, ?_, ?_, ?_⟩
   · apply (mem_Mset_iff 6 0).mpr
-    have h : (0 : Nat) % 3 ^ 6 ∈ R11A.MsetList 6 := by
-      rw [R11A.mem_MsetList_iff 6 (by omega) 0]
-      intro i _
-      rw [R11A.uStarMulDigit_zero]
-    rwa [Nat.zero_mod] at h
+    rw [Nat.zero_mod, R11A.mem_MsetList_iff 6 (by omega) 0]
+    intro i _
+    rw [R11A.uStarMulDigit_zero]
+    exact Nat.zero_le 1
   · have hc : ∀ i : Nat, i < 6 → d i (243 * R8C.cutModB (3 ^ 6) 6 7) ≤ 1 := by decide
     apply (mem_Mset_iff 6 243).mpr
-    have h : (243 : Nat) % 3 ^ 6 ∈ R11A.MsetList 6 := by
-      rw [R11A.mem_MsetList_iff 6 (by omega) 243]
-      intro i hi
-      unfold R11A.uStarMulDigit
-      rw [digit_mul_e_cut 243 i 6 (by omega)]
-      exact hc i hi
-    rwa [Nat.mod_eq_of_lt (by decide : (243 : Nat) < 3 ^ 6)] at h
+    rw [Nat.mod_eq_of_lt (by decide : (243 : Nat) < 3 ^ 6), R11A.mem_MsetList_iff 6 (by omega) 243]
+    intro i hi
+    unfold R11A.uStarMulDigit
+    rw [digit_mul_e_stable 243 i 6 (by omega), digit_mul_e_cut 243 i 6 (by omega)]
+    exact hc i hi
   · by_cases hs : 6 ≤ s
     · have h6 : 6 - s = 0 := by omega
-      rw [h6, Nat.pow_zero, Nat.mod_one, Nat.mod_one]
+      rw [h6]
+      simp
     · have hle : 6 - s ≤ 5 := by omega
       have hdvd : 3 ^ (6 - s) ∣ 243 := by
         have h : 3 ^ (6 - s) ∣ 3 ^ 5 := Nat.pow_dvd_pow 3 hle
@@ -738,7 +778,8 @@ theorem decimation_receipt (j : Nat) (h1 : 1 ≤ j) (hj : j < 501) :
   have hk := decimation_receipt_kernel j hj h1
   rw [deathLevelMod_eq, udigitMod_eq] at hk
   refine ⟨hk.2, ?_⟩
-  by_contra hne
+  apply Classical.byContradiction
+  intro hne
   have hkill := (death_law j (deathLevel j)).mpr hne
   omega
 
@@ -796,7 +837,7 @@ theorem ustar_irrational (H : UstarIrrational) : ¬ UstarRational := H
 `q ≤ 20` (in lowest terms with `3 ∤ q`) matches `u*` through the first seven digits — the
 monolith's receipt "no rational of height ≤ 3 ^ 20" on the range the kernel can evaluate. -/
 theorem ustar_not_rational_small :
-    ¬ ∃ p q : Nat, p ≤ 20 ∧ q ≤ 20 ∧ 0 < q ∧ ¬ 3 ∣ q ∧
+    ¬ ∃ q p : Nat, q ≤ 20 ∧ p ≤ 20 ∧ 0 < q ∧ ¬ 3 ∣ q ∧
       ((∀ s : Nat, s < 8 → 1 ≤ s → q * ustarMod s % 3 ^ s = p % 3 ^ s) ∨
        (∀ s : Nat, s < 8 → 1 ≤ s → (q * ustarMod s + p) % 3 ^ s = 0)) := by decide
 
@@ -834,7 +875,7 @@ theorem ustar_mod_congr : ∀ (m n : Nat), n ≤ m → 1 ≤ n → ustar m % 3 ^
       intro n hn h1
       by_cases hnm : n ≤ m
       · have hdvd : 3 ^ n ∣ 3 ^ m := Nat.pow_dvd_pow 3 hnm
-        rw [Nat.mod_mod_of_dvd (ustar (m + 1)) hdvd, ustar_coh m (by omega)]
+        rw [← Nat.mod_mod_of_dvd (ustar (m + 1)) hdvd, ustar_coh m (by omega)]
         exact ih n hnm h1
       · have hnm' : n = m + 1 := by omega
         subst hnm'
@@ -858,29 +899,21 @@ theorem ustarInv_congr : ∀ (m n : Nat), n ≤ m → 1 ≤ n → ustarInv m % 3
       intro n hn h1
       by_cases hnm : n ≤ m
       · have hdvd : 3 ^ n ∣ 3 ^ m := Nat.pow_dvd_pow 3 hnm
-        rw [Nat.mod_mod_of_dvd (ustarInv (m + 1)) hdvd, ustarInv_succ_congr m,
+        rw [← Nat.mod_mod_of_dvd (ustarInv (m + 1)) hdvd, ustarInv_succ_congr m,
           Nat.mod_eq_of_lt (ustarInv_spec m (by omega)).1]
         exact ih n hnm h1
       · have hnm' : n = m + 1 := by omega
         subst hnm'
-        exact Nat.mod_eq_of_lt (ustarInv_spec (m + 1) (by omega)).1
-
-/-- Multiplication preserves a congruence. -/
-theorem mod_mul_congr (M u x y : Nat) (h : x % M = y % M) : u * x % M = u * y % M := by
-  rw [Nat.mul_mod u x M, Nat.mul_mod u y M, h]
+        rfl
 
 /-- Cancelling a unit: if `inv · u ≡ 1` and `u · x ≡ u · y` modulo `M`, then `x ≡ y`. -/
 theorem unit_cancel (M u inv x y : Nat) (hinv : inv * u % M = 1) (h : u * x % M = u * y % M) :
     x % M = y % M := by
-  have key : inv * (u * x) % M = inv * (u * y) % M := by
-    rw [Nat.mul_mod, Nat.mul_mod, h]
-  have hx : inv * (u * x) % M = x % M := by
-    have hprod : inv * (u * x) = inv * u * x := by nring
-    rw [hprod, Nat.mul_mod, hinv, Nat.one_mul, Nat.mod_mod]
-  have hy : inv * (u * y) % M = y % M := by
-    have hprod : inv * (u * y) = inv * u * y := by nring
-    rw [hprod, Nat.mul_mod, hinv, Nat.one_mul, Nat.mod_mod]
-  rw [key, hx, hy]
+  have hx : x % M = inv * (u * x) % M := by
+    rw [show inv * (u * x) = inv * u * x from by nring, Nat.mul_mod, hinv, Nat.one_mul, Nat.mod_mod]
+  have hy : y % M = inv * (u * y) % M := by
+    rw [show inv * (u * y) = inv * u * y from by nring, Nat.mul_mod, hinv, Nat.one_mul, Nat.mod_mod]
+  rw [hx, hy, Nat.mul_mod, Nat.mul_mod, h]
 
 /-- Additive cancellation modulo a positive modulus: a common summand may be cancelled. -/
 theorem add_cancel_mod (M x y z : Nat) (hM : 0 < M) (h : (x + z) % M = (y + z) % M) :
@@ -904,13 +937,13 @@ theorem add_cancel_mod (M x y z : Nat) (hM : 0 < M) (h : (x + z) % M = (y + z) %
   · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
     have h' : ((x + z) % M + k) % M = (x + z) % M := by
       rw [Nat.mod_add_mod, Nat.add_right_comm, ← hk]
-      exact h
+      exact h.symm
     have hk0 : k % M = 0 := key ((x + z) % M) k (Nat.mod_lt _ hM) h'
     rw [hk, Nat.add_mod, hk0, Nat.add_zero, Nat.mod_mod]
   · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
     have h' : ((y + z) % M + k) % M = (y + z) % M := by
       rw [Nat.mod_add_mod, Nat.add_right_comm, ← hk]
-      exact h.symm
+      exact h
     have hk0 : k % M = 0 := key ((y + z) % M) k (Nat.mod_lt _ hM) h'
     rw [hk, Nat.add_mod, hk0, Nat.add_zero, Nat.mod_mod]
 
@@ -943,17 +976,17 @@ theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s 
           · rw [hQ', h0, Nat.mul_zero] at hpos
             omega
           · exact h1
+        have hmod0 : 3 * Q' * f 1 % 3 = 0 := by
+          rw [show 3 * Q' * f 1 = 3 * (Q' * f 1) from by nring]
+          exact Nat.mul_mod_right _ _
         have hP : 3 ∣ P := by
-          have h1 := h 1 (by omega)
-          rw [hQ', show (3 : Nat) ^ 1 = 3 from Nat.pow_one 3] at h1
-          have hmod0 : 3 * Q' * f 1 % 3 = 0 := by
-            rw [show 3 * Q' * f 1 = 3 * (Q' * f 1) from by nring]
-            exact Nat.mul_mod_right _ _
-          rcases h1 with h0 | h0
-          · rw [hmod0] at h0
-            exact Nat.dvd_of_mod_eq_zero h0.symm
-          · rw [Nat.add_mod, hmod0] at h0
-            exact Nat.dvd_of_mod_eq_zero (by simpa using h0)
+          rcases h with hA | hB
+          · have h1 := hA 1 (by omega)
+            rw [hQ', show (3 : Nat) ^ 1 = 3 from Nat.pow_one 3, hmod0] at h1
+            exact Nat.dvd_of_mod_eq_zero h1.symm
+          · have h1 := hB 1 (by omega)
+            rw [hQ', show (3 : Nat) ^ 1 = 3 from Nat.pow_one 3, Nat.add_mod, hmod0] at h1
+            exact Nat.dvd_of_mod_eq_zero (by simpa using h1)
         obtain ⟨P', hP'⟩ := hP
         have hpow : ∀ s : Nat, (3 : Nat) ^ (s + 1) = 3 * 3 ^ s := by
           intro s
@@ -971,7 +1004,7 @@ theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s 
           have e2 : 3 * P' % (3 * 3 ^ s) = 3 * (P' % 3 ^ s) := Nat.mul_mod_mul_left _ _ _
           rw [e1, e2] at h2
           have hred : Q' * f (s + 1) % 3 ^ s = P' % 3 ^ s := Nat.mul_left_cancel (by omega) h2
-          rw [← mod_mul_congr (3 ^ s) Q' (f (s + 1)) (f s) (hcoh s hs)]
+          rw [← R11A.mul_mod_right_cancel Q' (f (s + 1)) (3 ^ s), hcoh s hs]
           exact hred
         · right
           intro s hs
@@ -986,8 +1019,10 @@ theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s 
             rcases Nat.mul_eq_zero.mp h2 with h | h
             · omega
             · exact h
+          have hcoh' : Q' * f (s + 1) % 3 ^ s = Q' * f s % 3 ^ s := by
+            rw [← R11A.mul_mod_right_cancel Q' (f (s + 1)) (3 ^ s), hcoh s hs]
           have hstep : (Q' * f (s + 1) + P') % 3 ^ s = (Q' * f s + P') % 3 ^ s :=
-            R13A.add_congr_right _ _ _ _ (mod_mul_congr (3 ^ s) Q' (f (s + 1)) (f s) (hcoh s hs))
+            R13A.add_congr_right _ _ _ _ hcoh'
           rw [← hstep]
           exact hred
       · exact ⟨P, Q, hpos, h3, h⟩
@@ -995,7 +1030,7 @@ theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s 
 /-- THE Q-EXIT (the monolith's `kappa_irrational`): once `u*` is irrational, every anchor defect
 `κ (w, a)` with `a ≠ 0` is irrational — a rational defect `p / q` would make `u*` the rational
 `q c_a / (q a ± p 3 ^ w)`, where `c_a = u* a mod 3 ^ w`. -/
-theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM : a ∈ Mset w) :
+theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM : Mset w a) :
     ¬ KappaRational w a := by
   intro hrat
   apply Hirr
@@ -1003,7 +1038,8 @@ theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM 
   obtain ⟨p, q, hq, hq3, hsign⟩ := hrat
   have hlt : a < 3 ^ w := Mset_lt w a haM
   have hw : 1 ≤ w := by
-    by_contra h0
+    apply Classical.byContradiction
+    intro h0
     have h0' : w = 0 := by omega
     subst h0'
     have hp0 : (3 : Nat) ^ 0 = 1 := Nat.pow_zero 3
@@ -1176,7 +1212,7 @@ theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM 
         have hcoh' : Q * ustar (w + 1) % 3 ^ s = Q * ustar s % 3 ^ s := by
           rw [Nat.mul_mod, Nat.mul_mod, ustar_mod_congr (w + 1) s (by omega) hs,
             R11A.mul_mod_right_cancel]
-        rw [← hcoh', Nat.mod_mod_of_dvd (Q * ustar (w + 1)) hdvd, hbig, Nat.mod_mod_of_dvd P hdvd]
+        rw [← hcoh', ← Nat.mod_mod_of_dvd (Q * ustar (w + 1)) hdvd, hbig, Nat.mod_mod_of_dvd P hdvd]
     · right
       intro s hs
       by_cases hsw : w + 1 ≤ s
@@ -1240,16 +1276,16 @@ level-local exp window, independent of the ladder depth; (ii) the head contact; 
 law. -/
 def StabilizedDecimation : Prop :=
   (∀ w s : Nat, 1 ≤ w → w ≤ s → ∀ m : Nat,
-     d w (4 ^ m) w = PhiExp w ((ustarL s * m) % 3 ^ (w + 1))) ∧
+     d w (4 ^ m) = PhiExp w ((ustarL s * m) % 3 ^ (w + 1))) ∧
   (∀ m : Nat, d 1 (4 ^ m) = udigit m 0) ∧
   (∀ w r t : Nat, 1 ≤ w → t < 3 →
-    d w (4 ^ (r + t * 3 ^ (w - 1))) w = (d w (4 ^ r) w + t) % 3)
+    d w (4 ^ (r + t * 3 ^ (w - 1))) = (d w (4 ^ r) + t) % 3)
 
 /-- THE NAMED CLAUSE (i) of the stabilized decimation: row `w` of `4 ^ m` is the truncated-
 exponential read of the `u*`-window, from any ladder depth `s ≥ w`. -/
 def ExpWindowLaw : Prop :=
   ∀ w s : Nat, 1 ≤ w → w ≤ s → ∀ m : Nat,
-    d w (4 ^ m) w = PhiExp w ((ustarL s * m) % 3 ^ (w + 1))
+    d w (4 ^ m) = PhiExp w ((ustarL s * m) % 3 ^ (w + 1))
 
 /-- HEAD CONTACT (the monolith's `head_contact`): row 1 of `4 ^ m` is digit 0 of the u*-multiple
 `m · u*`. -/
@@ -1275,7 +1311,7 @@ theorem step_law (w r t : Nat) (hw : 1 ≤ w) (ht : t < 3) :
     exact h1
   · subst h2'
     have hidx : r + 2 * 3 ^ n = (r + 3 ^ n) + 3 ^ n := by nring
-    rw [show (3 : Nat) ^ (n + 1 - 1) = 3 ^ n from rfl, hidx, h2, h1]
+    rw [show (3 : Nat) ^ (n + 1 - 1) = 3 ^ n from rfl, hidx, h2]
     omega
 
 /-- **(4) THE m-STRATA DECIMATION, STABILIZED** (the monolith's
@@ -1292,6 +1328,7 @@ theorem exp_window_receipt : ∀ m : Nat, m < 27 →
 
 /-- THE CENSUS (the monolith's `surv_census`, in filter form): exactly `2 ^ L` residues below
 `3 ^ L` lie in `SurvL L`. -/
+open Classical in
 theorem surv_census (L : Nat) :
     ((List.range (3 ^ L)).filter (fun r => decide (SurvL L r))).length = 2 ^ L := by
   have h := quiet_classes_count L
@@ -1335,7 +1372,6 @@ theorem msetList_seven_kernel :
   unfold R11A.MsetList R11A.ustarInv R11A.modInv
   rw [show R11A.ustar 7 = 664 from by
     rw [R11A.ustar_eq_uStarMod 7 (by omega), R11A.uStarMod_receipts_seven.2]]
-  rfl
 
 /-- KERNEL RECEIPT: exactly 25 of the 128 survivor classes of level 7 lie in the socket set
 `Mset 7`. -/
@@ -1397,9 +1433,10 @@ theorem ustar_socket_iff_no_rider : UstarSocket ↔ ¬ ∃ j : Nat, 1 ≤ j ∧ 
   · intro h hex
     obtain ⟨j, hj, hr⟩ := hex
     obtain ⟨w, hw⟩ := h j hj
-    exact ((in_strata_iff_clean j).mp hr) w hw hw
+    exact ((in_strata_iff_clean j).mp hr) w hw
   · intro h j hj
-    by_contra hc
+    apply Classical.byContradiction
+    intro hc
     exact h ⟨j, hj, (in_strata_iff_clean j).mpr fun w hw' => fun hv => hc ⟨w, hv⟩⟩
 
 /-- THE SOCKET IS THE CLEAN-STREAM FORM OF THE MONOLITH: no positive integer has all digits of
@@ -1440,13 +1477,13 @@ theorem shadow_of_riding_core (Hsocket : UstarSocket) (m : Nat) (hm : 5 ≤ m)
   intro hsh
   obtain ⟨-, -, -, -, hj⟩ := hcov
   have hj1 : 1 ≤ j := by
-    by_contra h0
+    apply Classical.byContradiction
+    intro h0
     have hz : j = 0 := by omega
     subst hz
     exact hj (by decide)
-  have hcore : 1 ≤ j * 4 ^ c := by
-    have hpos : 0 < 4 ^ c := Nat.pow_pos (by decide)
-    omega
+  have hcore : 1 ≤ j * 4 ^ c :=
+    (Nat.mul_pos_iff_of_pos_right (Nat.pow_pos (by decide : 0 < 4) : 0 < 4 ^ c)).mpr hj1
   obtain ⟨w, hw⟩ := Hsocket (j * 4 ^ c) hcore
   exact ((in_strata_iff_clean (j * 4 ^ c)).mp hride) w hw hw
 
@@ -1460,12 +1497,12 @@ theorem ustar_socket_hypothesis (Hstab : StabilizedDecimation) (Hsocket : UstarS
   intro m hm hsh
   have hshadow : R4D.Shadow m := (R14B.eternally_shadowed_iff_shadow m).mp hsh
   obtain ⟨c, k, j, hcov, hrider⟩ := Hride m hm hshadow
-  exact shadow_of_riding_core Hsocket m hm c k j hcov ((in_strata_eq _).mpr hrider)
+  exact shadow_of_riding_core Hsocket m hm c k j hcov hrider
 
 /-- The stamp form (the monolith's `erdos_ternary_stamp_of_ustar_socket`, with the bridge): under
 the socket and the bridge every power `2 ^ n` with `n ≥ 9` has a ternary digit 2. -/
 theorem erdos_ternary_stamp_of_ustar_socket (Hstab : StabilizedDecimation) (Hsocket : UstarSocket)
-    (Hride : ShadowCoreRides) : ∀ n : Nat, 9 ≤ n → noTernaryTwo (2 ^ n) = false := by
+    (Hride : ShadowCoreRides) : ∀ n : Nat, 9 ≤ n → R1D.noTernaryTwo (2 ^ n) = false := by
   have hns := ustar_socket_hypothesis Hstab Hsocket Hride
   have hgate : R1D.Gate := by
     intro K hK hq
@@ -1526,7 +1563,7 @@ theorem gate_of_socket_of_bridge (Hride : ShadowCoreRides) (Hsocket : UstarSocke
   intro K hK hq
   have hsh : R4D.Shadow K := hq
   obtain ⟨c, k, j, hcov, hrider⟩ := Hride K hK hsh
-  exact shadow_of_riding_core Hsocket K hK c k j hcov ((in_strata_eq _).mpr hrider) hsh
+  exact shadow_of_riding_core Hsocket K hK c k j hcov hrider hsh
 
 /-! ### Audit: axioms of the theorems of this file -/
 
