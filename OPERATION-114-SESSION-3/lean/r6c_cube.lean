@@ -174,8 +174,10 @@ theorem quiet_one : quiet 1 := by
     rw [digit_zero]
     exact (by decide : (1 : Nat) ≠ 2)
   | succ p =>
-    have h1 : (1 : Nat) < 3 ^ (p + 1) :=
-      Nat.lt_of_lt_of_le (by decide) (Nat.one_le_pow (p + 1) 3 (by decide))
+    have h1 : (1 : Nat) < 3 ^ (p + 1) := by
+      have hp : 3 ^ (p + 1) = 3 * 3 ^ p := Nat.pow_succ 3 p
+      have hpos := three_pow_pos p
+      omega
     rw [digit_small 1 (p + 1) h1]
     exact (by decide : (0 : Nat) ≠ 2)
 
@@ -416,7 +418,8 @@ theorem rep_odd_quiet (m : Nat) : quiet (rep (2 * m + 1) ^ 3) := by
       Nat.pow_le_pow_right (by decide) (by omega)
     omega
   rw [rep_odd_cube]
-  exact (quiet_add_block _ _ _ hlt).mpr ⟨geo_quiet _, (quiet_mul_pow _ _).mpr (geo_quiet _)⟩
+  exact (quiet_add_block (geo (m + 1)) (geo m) (4 * m + 3) hlt).mpr
+    ⟨geo_quiet (m + 1), (quiet_mul_pow (4 * m + 3) (geo m)).mpr (geo_quiet m)⟩
 
 /-- The cube of an even-indexed repunit for m >= 1:
 r (2 m) ^ 3 = Q (m + 1) + 3 ^ (2 m + 1) * (2 Q m + 3 ^ (2 m + 1) * Q (m - 1)). -/
@@ -428,9 +431,9 @@ theorem rep_even_cube (m : Nat) (hm : 1 ≤ m) :
     have h : 2 * m - 1 = 2 * (m - 1) + 1 := by omega
     rw [h]
     exact rep_odd (m - 1)
-  have h1 : 2 * (2 * m) + 1 = 2 * m + 2 * m + 1 := by omega
-  have p1 : 2 * (2 * m) + 1 = 3 * (3 ^ (2 * m) * 3 ^ (2 * m)) := by
-    rw [h1, Nat.pow_add, Nat.pow_add, Nat.pow_one]
+  have p1 : 2 * (2 * m) + 1 = 2 * m + 2 * m + 1 := by omega
+  have q : 3 ^ (2 * m + 2 * m + 1) = 3 * (3 ^ (2 * m) * 3 ^ (2 * m)) := by
+    rw [Nat.pow_succ, ← Nat.pow_add]
     nring
   have p2 : 3 ^ (2 * m + 1) = 3 * 3 ^ (2 * m) := by
     rw [Nat.pow_succ]
@@ -438,7 +441,7 @@ theorem rep_even_cube (m : Nat) (hm : 1 ≤ m) :
   have hG : 3 ^ (2 * m) = 8 * geo m + 1 := by
     rw [pow3_two_mul]
     exact (geo_eq m).symm
-  rw [e1, e2, p1] at hb
+  rw [e1, e2, p1, q] at hb
   rw [p2]
   have key : 4 * (geo (m + 1) + 3 * 3 ^ (2 * m) * (2 * geo m + 3 * 3 ^ (2 * m) * geo (m - 1))) =
       (12 * geo m + 1) + 3 * (3 ^ (2 * m) * 3 ^ (2 * m)) * (12 * geo (m - 1) + 1) := by
@@ -449,7 +452,8 @@ theorem rep_even_cube (m : Nat) (hm : 1 ≤ m) :
 /-- For m >= 1 the cube of r (2 m) carries the digit 2 in column 2 m + 1. -/
 theorem rep_even_digit_two (m : Nat) (hm : 1 ≤ m) : d (2 * m + 1) (rep (2 * m) ^ 3) = 2 := by
   rw [rep_even_cube m hm]
-  rw [digit_add_block_ge _ _ (2 * m + 1) (2 * m + 1) (geo_lt_block m) (by omega), digit_zero]
+  rw [digit_add_block_ge (geo (m + 1)) _ (2 * m + 1) (2 * m + 1) (geo_lt_block m) (by omega),
+    Nat.sub_self, digit_zero]
   have hp : 3 ^ (2 * m + 1) = 3 * 3 ^ (2 * m) := by
     rw [Nat.pow_succ]
     nring
@@ -491,7 +495,7 @@ theorem sparse_quiet : ∀ (gs : List Nat), (∀ g ∈ gs, 1 ≤ g) → quiet (s
   | cons g gs ih =>
     intro h
     have hg : 1 ≤ g := h g List.mem_cons_self
-    have hrest : ∀ g' ∈ gs, 1 ≤ g := fun g' hg' => h g' (List.mem_cons_of_mem _ hg')
+    have hrest : ∀ g' ∈ gs, 1 ≤ g' := fun g' hg' => h g' (List.mem_cons_of_mem _ hg')
     show quiet (1 + 3 ^ g * sparse gs)
     exact (quiet_add_block 1 (sparse gs) g (one_lt_pow3 g hg)).mpr ⟨quiet_one, ih hrest⟩
 
@@ -537,16 +541,18 @@ theorem nk_cube_sparse (k : Nat) (hk : 3 ≤ k) :
     rw [he, Nat.pow_add, Nat.pow_add, h3]
     nring
   have e2 : 3 ^ k = 9 * 3 ^ (k - 2) := by
-    have he : k = (k - 2) + 2 := by omega
-    rw [he, Nat.pow_add, h2]
-    nring
+    have h' : 3 ^ ((k - 2) + 2) = 9 * 3 ^ (k - 2) := by
+      rw [Nat.pow_add, h2]
+      nring
+    rw [show (k - 2) + 2 = k by omega] at h'
+    exact h'
   have e3 : 3 ^ (k + 1) = 27 * 3 ^ (k - 2) := by
     have he : k + 1 = (k - 2) + 3 := by omega
     rw [he, Nat.pow_add, h3]
     nring
   have e4 : 3 ^ (k - 1) = 3 * 3 ^ (k - 2) := by
-    have he : k - 1 = (k - 2) + 1 := by omega
-    rw [he, Nat.pow_add, Nat.pow_one]
+    have h' : 3 ^ ((k - 2) + 1) = 3 ^ (k - 2) * 3 := Nat.pow_succ 3 (k - 2)
+    rw [show (k - 2) + 1 = k - 1 by omega] at h'
     nring
   unfold nk
   show (3 ^ (2 * k - 1) + 3 ^ k + 1) ^ 3 =
@@ -559,7 +565,29 @@ theorem nk_cube_sparse (k : Nat) (hk : 3 ≤ k) :
                 (1 + 3 ^ (k - 1) *
                   (1 + 3 ^ (k - 2) * 1)))))))
   rw [e1, e2, e3, e4, Nat.pow_one, pow_three]
-  nring
+  obtain ⟨w, hw⟩ : ∃ w, 3 ^ (k - 2) = w := ⟨_, rfl⟩
+  rw [hw]
+  have sq : (27 * w * w + 9 * w + 1) * (27 * w * w + 9 * w + 1) =
+      729 * w * w * w * w + 486 * w * w * w + 135 * w * w + 18 * w + 1 := by nring
+  have lhs : (729 * w * w * w * w + 486 * w * w * w + 135 * w * w + 18 * w + 1) *
+      (27 * w * w + 9 * w + 1) =
+      19683 * w * w * w * w * w * w + 19683 * w * w * w * w * w + 8748 * w * w * w * w +
+        2187 * w * w * w + 324 * w * w + 27 * w + 1 := by nring
+  have r2 : 1 + 3 * w * (1 + w) = 1 + 3 * w + 3 * w * w := by nring
+  have r3 : 1 + 3 * (1 + 3 * w + 3 * w * w) = 4 + 9 * w + 9 * w * w := by nring
+  have r4 : 1 + w * (4 + 9 * w + 9 * w * w) = 1 + 4 * w + 9 * w * w + 9 * w * w * w := by nring
+  have r5 : 1 + 9 * w * (1 + 4 * w + 9 * w * w + 9 * w * w * w) =
+      1 + 9 * w + 36 * w * w + 81 * w * w * w + 81 * w * w * w * w := by nring
+  have r6 : 1 + 3 * (1 + 9 * w + 36 * w * w + 81 * w * w * w + 81 * w * w * w * w) =
+      4 + 27 * w + 108 * w * w + 243 * w * w * w + 243 * w * w * w * w := by nring
+  have r7 : 1 + 3 * w * (4 + 27 * w + 108 * w * w + 243 * w * w * w + 243 * w * w * w * w) =
+      1 + 12 * w + 81 * w * w + 324 * w * w * w + 729 * w * w * w * w + 729 * w * w * w * w * w := by
+    nring
+  have r8 : 1 + 27 * w * (1 + 12 * w + 81 * w * w + 324 * w * w * w + 729 * w * w * w * w +
+      729 * w * w * w * w * w) =
+      1 + 27 * w + 324 * w * w + 2187 * w * w * w + 8748 * w * w * w * w +
+        19683 * w * w * w * w * w + 19683 * w * w * w * w * w * w := by nring
+  rw [sq, lhs, r2, r3, r4, r5, r6, r7, r8]
 
 /-- The nine-power expansion of n k ^ 3 (k >= 3): nine distinct powers of 3, so n k ^ 3 is quiet. -/
 theorem nk_cube (k : Nat) (hk : 3 ≤ k) :
@@ -574,18 +602,32 @@ theorem nk_mem_F0 (k : Nat) (hk : 3 ≤ k) : F0 (nk k) := by
   rw [nk_cube_sparse k hk]
   apply sparse_quiet
   intro g hg
-  simp only [List.mem_cons, List.mem_nil_iff] at hg
-  omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  rcases List.mem_cons.1 hg with h | hg
+  · omega
+  cases hg
 
 /-- Column 2 k + 1 of 4 * n k ^ 3 carries the digit 2 (k >= 3). -/
 theorem nk_four_digit (k : Nat) (hk : 3 ≤ k) : d (2 * k + 1) (4 * nk k ^ 3) = 2 := by
   have hH : sparse [k, k - 2, 1, k - 1, k - 2] % 3 = 1 := by
     show (1 + 3 ^ k * sparse [k - 2, 1, k - 1, k - 2]) % 3 = 1
-    have hk1 : 3 ^ k = 3 * 3 ^ (k - 1) := by
-      have he : k = (k - 1) + 1 := by omega
-      rw [he, Nat.pow_succ]
-      nring
-    rw [hk1]
+    have h' : 3 ^ ((k - 1) + 1) = 3 ^ (k - 1) * 3 := Nat.pow_succ 3 (k - 1)
+    rw [show (k - 1) + 1 = k by omega] at h'
+    have hk1 : 3 ^ k = 3 * 3 ^ (k - 1) := by rw [h']; nring
+    rw [hk1, Nat.mul_assoc]
     omega
   have hsplit : nk k ^ 3 =
       1 + 3 ^ (k + 1) * (1 + 3 ^ (k - 1) * (1 + 3 * sparse [k, k - 2, 1, k - 1, k - 2])) :=
@@ -597,8 +639,8 @@ theorem nk_four_digit (k : Nat) (hk : 3 ≤ k) : d (2 * k + 1) (4 * nk k ^ 3) = 
     rw [he, Nat.pow_add, h3]
     nring
   have e2 : 3 ^ (k - 1) = 3 * 3 ^ (k - 2) := by
-    have he : k - 1 = (k - 2) + 1 := by omega
-    rw [he, Nat.pow_add, Nat.pow_one]
+    have h' : 3 ^ ((k - 2) + 1) = 3 ^ (k - 2) * 3 := Nat.pow_succ 3 (k - 2)
+    rw [show (k - 2) + 1 = k - 1 by omega] at h'
     nring
   have e3 : 3 ^ (k + 2) = 81 * 3 ^ (k - 2) := by
     have he : k + 2 = (k - 2) + 4 := by omega
@@ -608,13 +650,17 @@ theorem nk_four_digit (k : Nat) (hk : 3 ≤ k) : d (2 * k + 1) (4 * nk k ^ 3) = 
     have he : 2 * k = (k - 2) + (k - 2) + 4 := by omega
     rw [he, Nat.pow_add, Nat.pow_add, h4]
     nring
-  have e5 : 3 ^ (2 * k + 1) = 3 * (81 * 3 ^ (k - 2) * 3 ^ (k - 2)) := by
+  have e5 : 3 ^ (2 * k + 1) = 243 * 3 ^ (k - 2) * 3 ^ (k - 2) := by
     rw [Nat.pow_succ, e4]
     nring
   have hfive : 4 * (1 + 3 ^ (k + 1) * (1 + 3 ^ (k - 1) * (1 + 3 * sparse [k, k - 2, 1, k - 1, k - 2]))) =
       (1 + 3 + 3 ^ (k + 1) + 3 ^ (k + 2) + 3 ^ (2 * k)) +
         3 ^ (2 * k + 1) * (1 + 4 * sparse [k, k - 2, 1, k - 1, k - 2]) := by
     rw [e1, e2, e3, e4, e5]
+    obtain ⟨w, hw⟩ : ∃ w, 3 ^ (k - 2) = w := ⟨_, rfl⟩
+    rw [hw]
+    obtain ⟨h, hh⟩ : ∃ h, sparse [k, k - 2, 1, k - 1, k - 2] = h := ⟨_, rfl⟩
+    rw [hh]
     nring
   have hu : 1 + 3 + 3 ^ (k + 1) + 3 ^ (k + 2) + 3 ^ (2 * k) < 3 ^ (2 * k + 1) := by
     have p1 : 3 ^ (k + 1) = 3 * 3 ^ k := by
@@ -636,7 +682,8 @@ theorem nk_four_digit (k : Nat) (hk : 3 ≤ k) : d (2 * k + 1) (4 * nk k ^ 3) = 
     have hmul : 27 * 3 ^ k ≤ 3 ^ k * 3 ^ k := Nat.mul_le_mul_right _ h27
     have hpos := three_pow_pos k
     omega
-  rw [hsplit, hfive, digit_add_block_ge _ _ (2 * k + 1) (2 * k + 1) hu (by omega), digit_zero]
+  rw [hsplit, hfive, digit_add_block_ge _ _ (2 * k + 1) (2 * k + 1) hu (by omega), Nat.sub_self,
+    digit_zero]
   omega
 
 /-- No n k with k >= 3 lies in F1. -/
@@ -732,7 +779,7 @@ theorem sumTo_shift (f : Nat → Nat) (N r : Nat) :
   | zero => simp [sumTo_zero]
   | succ r ih =>
     have he : N + (r + 1) = (N + r) + 1 := by omega
-    conv_lhs => rw [he]
+    conv => lhs => rw [he]
     rw [sumTo_succ, ih, sumTo_succ]
     show sumTo f N + sumTo (fun i => f (N + i)) r + f (N + r) =
       sumTo f N + (sumTo (fun i => f (N + i)) r + f (N + r))
@@ -799,13 +846,15 @@ theorem colB_bound (a : Nat → Nat) (N N' n : Nat) (hN : N ≤ N')
   rw [h1]
   apply sumTo_congr
   intro i hi
+  have hiN : i < N' := by omega
   show sumTo (fun j => sumTo (fun k => ind a n i j k) N') N' =
     sumTo (fun j => sumTo (fun k => ind a n i j k) N) N
   rw [sumTo_extend (fun j => sumTo (fun k => ind a n i j k) N') N N' hN
-      (fun j hj hjN => hmid i j hj hi hjN)]
+      (fun j hj hjN => hmid i j hj hiN hjN)]
   apply sumTo_congr
   intro j hj
-  exact sumTo_extend (fun k => ind a n i j k) N N' hN (fun k hk hkN => hzk i j k hk hi hj hkN)
+  have hjN : j < N' := by omega
+  exact sumTo_extend (fun k => ind a n i j k) N N' hN (fun k hk hkN => hzk i j k hk hiN hjN hkN)
 
 /-- The digit expansion of y: 3 ^ L * (y / 3 ^ L) + Σ_{i < L} d i y * 3 ^ i = y. -/
 theorem digit_expansion (y L : Nat) : 3 ^ L * (y / 3 ^ L) + sumTo (fun i => d i y * 3 ^ i) L = y := by
@@ -868,7 +917,7 @@ theorem cube_triple (y L : Nat) (hy : y < 3 ^ L) :
     rw [Nat.div_eq_of_lt hy, Nat.mul_zero, Nat.zero_add] at h
     exact h
   have h : y * y * y = sumTo (fun i => sumTo (fun j => sumTo (fun k =>
-        d i y * 3 ^ i * (d j y * 3 ^ j) * (d k y * 3 ^ k)) L) L) L) := by
+        d i y * 3 ^ i * (d j y * 3 ^ j) * (d k y * 3 ^ k)) L) L) L := by
     have h' := sumTo_mul3 (fun i => d i y * 3 ^ i) (fun i => d i y * 3 ^ i)
       (fun i => d i y * 3 ^ i) L L L
     rw [hexp] at h'
@@ -915,7 +964,7 @@ theorem sumTo_group (g : Nat → Nat → Nat → Nat) (L N : Nat) :
     simp only [hsplit, sumTo_add]
 
 /-- Below the range L the column coefficient of y is `col y m` (y < 3 ^ L, m < 3 L). -/
-theorem colB_eq_col (y L m : Nat) (hy : y < 3 ^ L) (hm : m < 3 * L) :
+theorem colB_eq_col (y L m : Nat) (hy : y < 3 ^ L) (_hm : m < 3 * L) :
     colB (fun i => d i y) L m = col y m := by
   unfold col
   by_cases h : L ≤ m + 1
@@ -1040,7 +1089,7 @@ theorem carry_identity (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
     sumTo (fun m => c * col y m * 3 ^ m) N =
       sumTo (fun m => (c * col y m + k m) % 3 * 3 ^ m) N + k N * 3 ^ N := by
   induction N with
-  | zero => rw [sumTo_zero, sumTo_zero, hk0]; omega
+  | zero => rw [sumTo_zero, sumTo_zero, hk0]
   | succ N ih =>
     have hdm := Nat.div_add_mod (c * col y N + k N) 3
     rw [← hks] at hdm
@@ -1083,8 +1132,8 @@ theorem digit_sumTo (z : Nat → Nat) (N : Nat) : (∀ m, m < N → z m < 3) →
     rcases Nat.lt_or_ge n N with hlt | hge
     · obtain ⟨q, hq⟩ : ∃ q, N = n + 1 + q := ⟨N - n - 1, by omega⟩
       subst hq
-      have hp : 3 ^ (n + 1 + q) * z (n + 1 + q) = 3 ^ n * (3 * (3 ^ q * z (n + 1 + q))) := by
-        rw [Nat.pow_add, Nat.pow_add]
+      have hp : z (n + 1 + q) * 3 ^ (n + 1 + q) = 3 ^ n * (3 * (3 ^ q * z (n + 1 + q))) := by
+        rw [Nat.pow_add, Nat.pow_succ]
         nring
       rw [hp, digit_add_shift, ih (fun m hm => hz m (by omega)) n hlt]
       have hzn := hz n hlt
@@ -1093,7 +1142,7 @@ theorem digit_sumTo (z : Nat → Nat) (N : Nat) : (∀ m, m < N → z m < 3) →
       rw [hne]
       have hs : sumTo (fun m => z m * 3 ^ m) N < 3 ^ N :=
         sumTo_digits_lt z N (fun m hm => hz m (by omega))
-      rw [digit_add_shift, digit_small _ _ hs, Nat.zero_add]
+      rw [Nat.mul_comm (z N) (3 ^ N), digit_add_shift, digit_small _ _ hs, Nat.zero_add]
       have hzN := hz N (by omega)
       omega
 
@@ -1113,38 +1162,24 @@ theorem cube_digit_gen (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
     (hks : ∀ n, k (n + 1) = (c * col y n + k n) / 3) (n : Nat) :
     d n (c * y ^ 3) = (c * col y n + k n) % 3 := by
   have hy : y < 3 ^ y := lt_pow3 y
+  have h1 : sumTo (fun m => c * col y m * 3 ^ m) (3 * y) =
+      c * sumTo (fun m => col y m * 3 ^ m) (3 * y) := by
+    have e1 : sumTo (fun m => c * col y m * 3 ^ m) (3 * y) =
+        sumTo (fun i => c * (col y i * 3 ^ i)) (3 * y) := by
+      apply sumTo_congr
+      intro m _
+      show c * col y m * 3 ^ m = c * (col y m * 3 ^ m)
+      nring
+    rw [e1, sumTo_mul_const (fun i => col y i * 3 ^ i) c (3 * y)]
   have hscale : c * y ^ 3 = sumTo (fun m => c * col y m * 3 ^ m) (3 * y) := by
-    rw [cube_columns y hy, ← sumTo_mul_const (fun m => col y m * 3 ^ m) c (3 * y)]
-    apply sumTo_congr
-    intro m _
-    show c * (col y m * 3 ^ m) = c * col y m * 3 ^ m
-    nring
-  have hs := sumTo_shift (fun m => c * col y m * 3 ^ m) (n + 1) (3 * y - (n + 1))
-  have hsplit : sumTo (fun m => c * col y m * 3 ^ m) (3 * y) =
-      sumTo (fun m => c * col y m * 3 ^ m) (n + 1) +
-        sumTo (fun m => c * col y (n + 1 + m) * 3 ^ (n + 1 + m)) (3 * y - (n + 1)) := by
-    have he : 3 * y = (n + 1) + (3 * y - (n + 1)) := by omega
-    rw [he] at hs
-    exact hs
-  have htail : sumTo (fun m => c * col y (n + 1 + m) * 3 ^ (n + 1 + m)) (3 * y - (n + 1)) =
-      3 ^ (n + 1) * sumTo (fun m => c * col y (n + 1 + m) * 3 ^ m) (3 * y - (n + 1)) := by
-    rw [← sumTo_mul_const (fun m => col y (n + 1 + m) * 3 ^ m) (3 ^ (n + 1)) (3 * y - (n + 1))]
-    apply sumTo_congr
-    intro m _
-    show c * col y (n + 1 + m) * 3 ^ (n + 1 + m) = 3 ^ (n + 1) * (col y (n + 1 + m) * 3 ^ m)
-    rw [Nat.pow_add]
-    nring
+    rw [cube_columns y hy, ← h1]
   have hci := carry_identity c y k hk0 hks (n + 1)
-  rw [hscale, hsplit, htail, hci]
-  generalize hW : sumTo (fun m => c * col y (n + 1 + m) * 3 ^ m) (3 * y - (n + 1)) = W
+  rw [hscale, hci]
   have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
-  show d n (sumTo (fun m => (c * col y m + k m) % 3 * 3 ^ m) (n + 1) +
-      (k (n + 1) * 3 ^ (n + 1) + 3 ^ (n + 1) * W)) = (c * col y n + k n) % 3
-  rw [hp, Nat.add_assoc]
-  have hsum : k (n + 1) * (3 ^ n * 3) + 3 ^ n * 3 * W = 3 ^ n * (3 * (k (n + 1) + W)) := by nring
-  rw [hsum, digit_add_shift,
+  have hA : k (n + 1) * (3 ^ n * 3) = 3 ^ n * (3 * k (n + 1)) := by nring
+  rw [hp, hA, digit_add_shift,
     digit_sumTo _ (n + 1) (fun m _ => Nat.mod_lt _ (by decide)) n (by omega)]
-  show ((c * col y n + k n) % 3 * 3 ^ n + 3 * (k (n + 1) + W)) % 3 = (c * col y n + k n) % 3
+  show ((c * col y n + k n) % 3 * 3 ^ n + 3 * k (n + 1)) % 3 = (c * col y n + k n) % 3
   omega
 
 /-- Column n of y ^ 3 is (col y n + kappa y n) % 3 (the carry law). -/
@@ -1243,12 +1278,14 @@ theorem col_three (y i : Nat) : col y (3 * i) % 3 = d i y % 3 := by
 
 /-- Column n (3 ∤ n) of y ^ 3 is the carry alone, modulo 3. -/
 theorem cube_digit_nonmult (y n : Nat) (hn : ¬ 3 ∣ n) : d n (y ^ 3) = kappa y n % 3 := by
-  rw [cube_digit, col_mod y n hn]
+  rw [cube_digit]
+  have h := col_mod y n hn
   omega
 
 /-- Column 3 i of y ^ 3 is d i y plus the carry, modulo 3. -/
 theorem cube_digit_mult (y i : Nat) : d (3 * i) (y ^ 3) = (d i y + kappa y (3 * i)) % 3 := by
-  rw [cube_digit, col_three]
+  rw [cube_digit]
+  have h := col_three y i
   omega
 
 /-! ### 6. The low-digit conditions (Corollary C1) -/
@@ -1259,7 +1296,7 @@ theorem F0_shift (a n : Nat) : F0 (3 ^ a * n) ↔ F0 n := by
   have h : (3 ^ a * n) ^ 3 = 3 ^ (3 * a) * n ^ 3 := by
     rw [pow_three, pow_three]
     have he : 3 * a = a + a + a := by omega
-    rw [he, ← Nat.pow_add, ← Nat.pow_add]
+    rw [he, Nat.pow_add, Nat.pow_add]
     nring
   rw [h, quiet_mul_pow]
 
@@ -1269,7 +1306,7 @@ theorem F1_shift (a n : Nat) : F1 (3 ^ a * n) ↔ F1 n := by
   have h : 4 * (3 ^ a * n) ^ 3 = 3 ^ (3 * a) * (4 * n ^ 3) := by
     rw [pow_three, pow_three]
     have he : 3 * a = a + a + a := by omega
-    rw [he, ← Nat.pow_add, ← Nat.pow_add]
+    rw [he, Nat.pow_add, Nat.pow_add]
     nring
   rw [h, quiet_mul_pow]
 
@@ -1318,12 +1355,19 @@ theorem cube_low (y : Nat) (h1 : d 0 y = 1) :
   have hm : y = 1 + 3 * (y / 3) := by
     have := Nat.div_add_mod y 3
     omega
-  have hsplit : y / 3 = d 1 y + 3 * d 2 y + 9 * ((y / 3) / 3 / 3) := by
-    have h1' := Nat.div_add_mod (y / 3) 3
-    have h2' := Nat.div_add_mod ((y / 3) / 3) 3
-    have hd1 : d 1 y = (y / 3) % 3 := rfl
-    have hd2 : d 2 y = y / 9 % 3 := rfl
-    have h9 : (y / 3) / 3 = y / 9 := by omega
+  have hdiv1 : y / 3 / 3 = y / 9 := Nat.div_div_eq_div_mul y 3 3
+  have hdiv2 : y / 9 / 3 = y / 27 := Nat.div_div_eq_div_mul y 9 3
+  have h1' : 3 * (y / 9) + (y / 3) % 3 = y / 3 := by
+    have h := Nat.div_add_mod (y / 3) 3
+    rw [hdiv1] at h
+    exact h
+  have h2' : 3 * (y / 27) + (y / 9) % 3 = y / 9 := by
+    have h := Nat.div_add_mod (y / 9) 3
+    rw [hdiv2] at h
+    exact h
+  have hd1 : d 1 y = (y / 3) % 3 := rfl
+  have hd2 : d 2 y = (y / 9) % 3 := rfl
+  have hsplit : y / 3 = d 1 y + 3 * d 2 y + 9 * (y / 27) := by
     omega
   have hcube : (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) =
       1 + 9 * (y / 3) + 27 * ((y / 3) * (y / 3) + (y / 3) * (y / 3) * (y / 3)) := by
@@ -1331,10 +1375,9 @@ theorem cube_low (y : Nat) (h1 : d 0 y = 1) :
   have hy3 : y ^ 3 = (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) := by
     rw [← hm]
     exact pow_three y
-  have h9 : 9 * (y / 3) = 9 * d 1 y + 27 * d 2 y + 81 * ((y / 3) / 3 / 3) := by
-    conv_lhs => rw [hsplit]
-    nring
-  refine ⟨(y / 3) / 3 / 3, ?_⟩
+  have h9 : 9 * (y / 3) = 9 * d 1 y + 27 * d 2 y + 81 * (y / 27) := by
+    omega
+  refine ⟨y / 27, ?_⟩
   rw [hy3, hcube, h9]
   nring
 
@@ -1370,7 +1413,7 @@ theorem member_digit_one_F1 (y : Nat) (h : F1 y) (h1 : d 0 y = 1) : d 1 y ≠ 2 
 theorem mod_nine (y : Nat) : y % 9 = d 0 y + 3 * d 1 y := by
   have h1 := Nat.div_add_mod y 3
   have h2 := Nat.div_add_mod (y / 3) 3
-  have hd0 : d 0 y = y % 3 := rfl
+  have hd0 : d 0 y = y % 3 := digit_zero y
   have hd1 : d 1 y = (y / 3) % 3 := rfl
   omega
 
@@ -1405,7 +1448,8 @@ theorem face_zero (y : Nat) (h1 : d 0 y = 1) (h2 : d 1 y ≠ 2) :
     omega
   show (y ^ 3) / 3 ^ 3 % 3 = (2 * d 1 y + d 2 y) % 3
   rw [show (3 : Nat) ^ 3 = 27 from rfl, hm']
-  rcases (show d 1 y = 0 ∨ d 1 y = 1 by omega) with h | h <;> rw [h] <;> omega
+  rcases (show d 1 y = 0 ∨ d 1 y = 1 by omega) with h | h <;>
+    rw [h] at hm2 hm3 ⊢ <;> omega
 
 /-- The face of F1 at depth 4: for y with digit 1 in column 0 and digit 0 or 1 in column 1,
 column 3 of 4 * y ^ 3 is d 2 y modulo 3.  (y = 7 is a counterexample without the second
@@ -1422,7 +1466,8 @@ theorem face_four (y : Nat) (h1 : d 0 y = 1) (h2 : d 1 y ≠ 2) :
     omega
   show (4 * y ^ 3) / 3 ^ 3 % 3 = d 2 y % 3
   rw [show (3 : Nat) ^ 3 = 27 from rfl, hm']
-  rcases (show d 1 y = 0 ∨ d 1 y = 1 by omega) with h | h <;> rw [h] <;> omega
+  rcases (show d 1 y = 0 ∨ d 1 y = 1 by omega) with h | h <;>
+    rw [h] at hm2 hm3 ⊢ <;> omega
 
 /-- Every positive integer is a power of 3 times a number not divisible by 3. -/
 theorem three_free_decomp (n : Nat) (hn : 1 ≤ n) : ∃ a n', n = 3 ^ a * n' ∧ ¬ 3 ∣ n' := by
