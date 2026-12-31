@@ -780,7 +780,7 @@ theorem digit_mul_ustar (n i j : Nat) (hn : 1 ≤ n) (hi : i < n) :
     exact e_congr_mod i (n - 1) (by omega)
   unfold uStarMulDigit
   refine digit_eq_of_mod (k := i + 1) (p := i) (Nat.le_refl _) ?_
-  rw [Nat.mul_mod, Nat.mul_mod, hmod]
+  rw [Nat.mul_mod (ustar n) j (3 ^ (i + 1)), Nat.mul_mod (j) (e i) (3 ^ (i + 1)), hmod]
   exact congrArg (fun x => x % 3 ^ (i + 1)) (by nring)
 
 /-- THE CLEAN-STREAM CHARACTERISATION OF `Mset d` (with `d ≥ 1`): the residue of `j` modulo
@@ -949,7 +949,6 @@ theorem head_contact (m : Nat) : d 1 (4 ^ m) = uStarMulDigit m 0 := by
   rw [h1, uStarMulDigit_head]
   unfold d
   rw [show (3 : Nat) ^ 1 = 3 from rfl]
-  rw [show 1 + 3 * (m % 3) = 1 + (m % 3) * 3 from by nring]
   rw [Nat.add_mul_div_left 1 (m % 3) (by decide)]
   rw [Nat.div_eq_of_lt (show (1 : Nat) < 3 from by decide)]
   rw [Nat.zero_add, Nat.mod_eq_of_lt hr]
