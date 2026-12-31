@@ -914,9 +914,12 @@ def quiet16_check (y : Nat) : Bool :=
     ((List.range 9).all (fun p => d p (16 * y) != 2)) == decide (y = 0)
 
 /-- Receipt for the rigidity theorem: for every y < 501 with no digit 2 below column 9
-(16 · y < 3 ^ 9), the digits of 16 * y below column 9 avoid 2 exactly when y = 0. -/
+(16 · y < 3 ^ 9), the digits of 16 * y below column 9 avoid 2 exactly when y = 0.  The range
+is covered by four blocks of 125 or 126 values. -/
 theorem sixteen_instances :
-    ((List.range 250).all quiet16_check) && ((List.range 251).all (fun y => quiet16_check (y + 250))) = true := by
+    ((List.range 125).all quiet16_check) && ((List.range 125).all (fun y => quiet16_check (y + 125))) &&
+      ((List.range 125).all (fun y => quiet16_check (y + 250))) &&
+      ((List.range 126).all (fun y => quiet16_check (y + 375))) = true := by
   decide
 
 /-- Receipt for the multiplier 64: for quiet y < 100 (64 · y < 3 ^ 8), the digits of 64 * y below
