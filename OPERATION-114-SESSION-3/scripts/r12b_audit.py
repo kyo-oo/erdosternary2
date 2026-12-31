@@ -37,8 +37,8 @@ B. THE 2-ADIC LAWS on every quiet x with at most 22 ternary digits (x < 3 ^ 22, 
   B6. the counterexample itself (quiet, 32 digits, valuation 35) and the ratio law at it.
 C. THE SELECTOR LANES (R6A) and the rider cores (R10B):
   C1. the rider cores of the six riders through level 60 by the lift recursion of r10b_rider.lean,
-      checked against the level congruence 2 * u * e (n - 1) = target [MOD 3 ^ n]; the cores change
-      at every level (no natural thin core through level 60);
+      checked against the level congruence 2 * u * e (n - 1) = target [MOD 3 ^ n]; no core
+      stabilises (the level-60 core differs from every earlier core);
   C2. the depth receipts: the deepest level at which a natural core j * 4 ^ c (j < 3 ^ 12, 3 |/ j,
       c in {0, 1, 4}) agrees with a rider core (the lane's "lanes consistent below 14");
   C3. the small covered cores 1, 2, 4 fail the level-4 congruence of every rider (R10B);
@@ -479,10 +479,12 @@ def section_c():
                   level_ok(*r, n, cs[n]) and cs[n] < 3 ** n, (r, n))
             check('C1 riderCore coherence: core (n + 1) % 3 ^ n = core n (six riders)',
                   cs[n] % 3 ** (n - 1) == cs[n - 1], (r, n))
-        changes = [n for n in range(0, LEVELS) if cs[n] != cs[n + 1]]
-        check(f'C1 the rider core of {r} changes at every level below {LEVELS} (no natural thin core)',
-              changes == list(range(0, LEVELS)), (r, changes))
-        print(f'  rider (s, m\') = {r}: riderCore {LEVELS} = {cs[LEVELS]} (ternary {"".join(map(str, ter(cs[LEVELS])[::-1]))})')
+        zero = [n for n in range(1, LEVELS + 1) if cs[n] == cs[n - 1]]
+        check(f'C1 the rider core of {r} does not stabilise below level {LEVELS} (the level-{LEVELS} core '
+              f'differs from every earlier core)', all(cs[LEVELS] != cs[n] for n in range(LEVELS)), r)
+        print(f"  rider (s, m') = {r}: riderCore {LEVELS} = {cs[LEVELS]} "
+              f'(ternary {"".join(map(str, ter(cs[LEVELS])[::-1]))}); {len(zero)} levels in 1..{LEVELS} carry a '
+              f'zero trit (no change); the level-{LEVELS} core differs from every core below level {LEVELS}')
     # C3. the small covered cores fail level 4
     for r in RIDERS:
         for u in (1, 2, 4):
@@ -546,7 +548,7 @@ def main():
     section_c()
     print()
     print('=== MATCH / MISMATCH per check')
-    for name in sorted(MATCH):
+    for name in sorted(set(MATCH) | set(MISMATCH)):
         print(f'  {name}: MATCH {MATCH[name]} MISMATCH {MISMATCH[name]}'
               + (f'  (first: {FIRST_BAD[name]})' if name in FIRST_BAD else ''))
     total_m = sum(MISMATCH.values())

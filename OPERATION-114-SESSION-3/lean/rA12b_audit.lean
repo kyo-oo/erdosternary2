@@ -84,7 +84,8 @@ Exact arithmetic (`../scripts/r12b_audit.py`; all checks MATCH, 0 MISMATCH):
      x = 256.  The meet-in-the-middle search through D x ≤ 44: the linear law fails from D x = 32 on
      (one counterexample with 32 digits, then the multiples by 3 of three cores with 38, 38 and 43
      digits), the ratio law has no violation.
-  C. the rider cores of the six riders change at every level through 60; no natural core j · 4 ^ c
+  C. the rider cores of the six riders do not stabilise through level 60 (the level-60 core of
+     each rider differs from its core at every level below 60); no natural core j · 4 ^ c
      (j < 3 ^ 12, 3 ∤ j, c ∈ {0, 1, 4}) agrees with a rider core beyond level 14; every covered core
      of an exponent m < 3 ^ 12 (710 772 covered anchors) fails the level-15 congruence of all six
      riders (the comment `lanes_consistent_below_14` below).
@@ -239,7 +240,8 @@ theorem lanes_iff_gate :
 any of its six riders.  By `R10B.thin_iff_all_levels` this says that no rider core `R10B.riderCore s m'`
 stabilises to a natural number: the 3-adic number ± m' / (2 Λ), with Λ the tower limit of the cascade
 units e s, is not a natural number.  Not proved.  Exact arithmetic (`../scripts/r12b_audit.py`, part
-C): the six rider cores change at every level through level 60. -/
+C): through level 60 no rider core stabilises — the level-60 core of each rider differs from its core
+at every level below 60. -/
 def NoThinCore : Prop :=
   ∀ s m' u : Nat, (R6A.SixRider s m' ∨ R6A.PinnedRider s m') → ¬ R6A.Thin s m' u
 
@@ -543,8 +545,10 @@ No Lean statement is cheap here (the range 3 ^ 12 = 531 441 exceeds the 501 kern
 allows), so the receipt is the exact-arithmetic one of `../scripts/r12b_audit.py` (part C, all MATCH):
 
   * the rider cores `R10B.riderCore s m' n` of the six riders (s, m') ∈ {(0,1), (0,7), (1,5), (0,5),
-    (1,7), (1,1)} solve the level congruence at every level 1 .. 60 and change at every level
-    0 → 1, 1 → 2, …, 59 → 60: no natural thin core is in sight through level 60;
+    (1,7), (1,1)} solve the level congruence at every level 1 .. 60 and do not stabilise: the
+    level-60 core of each rider differs from its core at every level 0 .. 59 (the new trit vanishes
+    at some levels, but never from some level on), so no natural number below 3 ^ 60 satisfies the
+    thin lock of any rider through level 60;
   * the deepest level at which a natural core j · 4 ^ c (j < 3 ^ 12, 3 ∤ j, c ∈ {0, 1, 4}) agrees with
     a rider core modulo 3 ^ n is 14 (riders (1, 7) at c = 0 and c = 1); the table
     (rider | c = 0 | c = 1 | c = 4) is
