@@ -15,7 +15,7 @@ Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3` (LSB-indexed ternar
 `quiet x` : no ternary digit of x equals 2 (definition `quiet` of round r1a).
 
 Contents.
-  1. Paid roofs: 4 ^ r < 3 ^ (L + 1) for r ∈ {0, 1, 4} (r = 0, 1 at every depth; r = 4 from depth 5 on).
+  1. Paid roofs: 4 ^ r < 3 ^ (L + 1) for r ∈ {0, 1, 4} (r = 0 at every depth, r = 1 from depth 1 on, r = 4 from depth 5 on).
   2. Block law: Theorem I of spine.lean at a paid roof.  The digits of 4 ^ (r + 3 ^ L * t) in
      columns L + 1 .. 2 L + 1 are the digits 0 .. L of the block (4 ^ r * t * e L) % 3 ^ (L + 1).
   3. Block descent: quietness of the power descends to the block.

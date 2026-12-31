@@ -6,8 +6,8 @@ namespace R1B
 r1b_runs.lean — SELECTOR ROUND r1b — THE DIGIT LAWS OF MULTIPLICATION AND DIVISION BY 4 ON QUIET
 NUMBERS (BRIDGE B OF THE BYPASS PLAN: REVERSE TRANSPORT)
 
-Lean 4.33.0-rc2 core only (imports `spine`). Every statement is universal; the only hypotheses are the
-mathematical ones of the statement. No placeholders, no new axioms, no kernel-bypass tactics, no options.
+Lean 4.33.0-rc2 core only (imports `spine`). The only hypotheses of the statements are the mathematical
+ones written in each statement. No placeholders, no new axioms, no kernel-bypass tactics, no options.
 
 Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed ternary digit.
 `quiet x` : no ternary digit of x equals 2 (all digits lie in {0, 1}).
@@ -21,7 +21,10 @@ Contents.
      The states are the digits of y (alt x (k + 1) = d k y) when y is quiet, and the first state
      outside {0, 1} forces a digit 2 in y, in the column of the last state inside {0, 1}.
 
-Every statement was checked with an exact Python script before it was proved (see the comments).
+Every statement was checked with an exact Python script before it was proved (the script is kept in the
+session workspace, not in this directory). The run form of the division law (blocks of nonzero digits of x
+with an even number of digits 1 and an odd number of digits 1 before every digit 2) was checked on all
+y < 20000 and is not formalised in this file.
 -/
 
 /-- All ternary digits of x lie in {0, 1}. -/
@@ -154,8 +157,8 @@ theorem digit_mul_four (y : Nat) (hy : quiet y) (i : Nat) :
   rw [h4, h2, h3]
   omega
 
-/-- Every digit of 4 * y is at most 2: column 0 carries the digit of y, column i + 1 a sum of two
-digits that are not both 1. -/
+/-- Every digit of 4 * y is at most 2: column 0 carries the digit of y, column i + 1 the sum of two
+digits of y, each at most 1. -/
 theorem digit_mul_four_le (y : Nat) (hy : quiet y) (i : Nat) : d i (4 * y) ≤ 2 := by
   cases i with
   | zero =>
@@ -537,6 +540,7 @@ theorem div_four_iff (x y : Nat) (hx : x = 4 * y) : quiet y ↔ ∀ k, alt x k =
 #print axioms mul_pow_succ
 #print axioms pow_succ_mul
 #print axioms int_cancel_four
+#print axioms B_succ
 #print axioms four_B
 #print axioms master
 #print axioms y_decomp

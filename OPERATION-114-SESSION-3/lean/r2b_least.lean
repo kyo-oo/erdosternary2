@@ -19,7 +19,7 @@ through their qualified names only.
 
 Part 1 — the portrait of a least counterexample (a quiet exponent m ≥ 5 with no quiet
 exponent K with 5 ≤ K < m):
-  * `loud_five`            : 4 ^ 5 = 1024 = 1102211₃ is loud (column 1 carries the digit 2);
+  * `loud_five`            : 4 ^ 5 = 1024 = 1101221₃ is loud (column 1 carries the digit 2);
   * `least_six`            : m is at least 6;
   * `least_mod_three`      : m is not ≡ 2 (mod 3): every exponent ≡ 2 (mod 3) dies at column 1
                              (`four_pow_3q_mod9`, `four_pow_3q2`, `d1_of_mod9`);
@@ -39,7 +39,7 @@ Part 3 — sparsity:
 
 /-! ### Part 1 — the portrait of a least counterexample -/
 
-/-- 4 ^ 5 = 1024 = 1102211₃ is loud: column 1 carries the digit 2. -/
+/-- 4 ^ 5 = 1024 = 1101221₃ is loud: column 1 carries the digit 2. -/
 theorem loud_five : ¬ R1A.quiet (4 ^ 5) := by
   intro hq
   exact hq 1 (by decide)
