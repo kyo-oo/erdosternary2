@@ -1,6 +1,6 @@
 import r3a_descent
+import r4c2_modpow
 
-set_option exponentiation.threshold 1000000
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 500000
 
@@ -9,10 +9,13 @@ r4d_element.lean — SELECTOR ROUND r4d — THE ELEMENT LAWS OF THE ETERNAL SHAD
 (Operation 114, session 3).
 
 Lean 4.33.0-rc2 core only (imports `spine`, `quiet_tree`, `r1a_roof`, `r1b_runs`, `r1c_tree_gate`,
-`r2a_guarded`, `r2b_least`, `r3a_descent` through `r3a_descent`).  No placeholders, no new axioms,
-no kernel-bypass tactics.  Kernel evaluation is used on closed constants only: the level-8 table
-of the survivor tree (`surv 8`), the level-13 candidates filtered from it, the count of the killed
-classes, and one explicit digit per killed candidate.
+`r2a_guarded`, `r2b_least`, `r3a_descent` through `r3a_descent`, and `r4c2_modpow` since round r8b).
+No placeholders, no new axioms, no kernel-bypass tactics.  Kernel evaluation is used on closed
+constants only: the level-8 table of the survivor tree (`surv 8`), the level-13 candidates filtered
+from it, the count of the killed classes, and one explicit digit per killed candidate.  Since round
+r8b every kernel evaluation reads the digits of 4 ^ K through modular exponentiation
+(`R4C2.survM`, the modular mirror of the tree, and `R4C2.digitMod`); no power 4 ^ K is formed and
+this file sets no `exponentiation.threshold` (its former value 1000000 is withdrawn).
 
 Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed.
 `quiet x` : no ternary digit of x equals 2 (the expression `quiet` of R1A, R1C, R1D).
@@ -179,10 +182,14 @@ def level8 : List Nat :=
 /-- The table has 128 entries. -/
 theorem level8_length : level8.length = 128 := by rfl
 
-/-- THE LEVEL-SEVEN TABLE.  Level 8 of the survivor tree is the explicit list `level8`
-(the kernel evaluates the closed term `surv 8`: 3 lifts for each of the 2 ^ 7 classes of level 7
-and below). -/
-theorem surv8_eq : surv 8 = level8 := by rfl
+/-- THE LEVEL-SEVEN TABLE.  Level 8 of the survivor tree is the explicit list `level8`.
+The kernel evaluates the modular mirror `R4C2.survM 8` of the table, which is the table itself
+(`R4C2.survM_eq 8`): 8 modular digits per lift, each read from the residue of 4 ^ K modulo
+3 ^ 9 by modular exponentiation, for the 3 lifts of each of the 64 classes of level 7 and below.
+No power 4 ^ K is formed and no `exponentiation.threshold` is needed. -/
+theorem surv8_eq : surv 8 = level8 := by
+  have h : R4C2.survM 8 = level8 := by rfl
+  exact (R4C2.survM_eq 8).trans h
 
 /-- THE LEVEL-SEVEN CLASS CONSTRAINT (the monolith's `shadow_survivor_seven`).  Every shadow
 m ≥ 5 has its residue modulo 2187 in the level-8 table.  The hypothesis 5 ≤ m belongs to the
@@ -227,47 +234,51 @@ def candidates13 : List Nat :=
   [0, 567, 432, 630, 1227, 93, 822, 939, 1668, 1, 496, 4, 166, 1732, 1228, 1741]
 
 /-- THE WINDOW LAW AT DEPTH 13.  The members of level 8 that pass column 12 are exactly the
-sixteen numbers of `candidates13` (the kernel evaluates the closed term: thirteen fixed columns
-for each of the 128 fixed exponents of the table). -/
-theorem candidates13_eq : (surv 8).filter (fun c => quietB 13 c) = candidates13 := by rfl
+sixteen numbers of `candidates13`.  The digit filter on the tree is the modular filter on the
+mirror (`R4C2.filter_quietMod`); the kernel evaluates the closed list: thirteen fixed modular
+digits for each of the 128 fixed exponents of the table (moduli up to 3 ^ 14). -/
+theorem candidates13_eq : (surv 8).filter (fun c => quietB 13 c) = candidates13 := by
+  have h : (R4C2.survM 8).filter (fun c => R4C2.quietMod 13 c) = candidates13 := by rfl
+  exact (R4C2.filter_quietMod 8 13).trans h
 
 /-- THE THIRTEEN KILLS.  Every candidate other than 0, 1, 4 is loud: its power of 4 carries the
-digit 2 at an explicit column (one kernel evaluation per constant). -/
+digit 2 at an explicit column (one kernel evaluation of a modular digit per constant,
+`R4C2.digit_two_of_mod`). -/
 theorem candidates13_loud : ∀ c ∈ candidates13, c ≠ 0 → c ≠ 1 → c ≠ 4 → ¬ quiet (4 ^ c) := by
   intro c hc h0 h1 h4
   unfold candidates13 at hc
   rcases List.mem_cons.mp hc with rfl | hc1
   · exact absurd rfl h0
   rcases List.mem_cons.mp hc1 with rfl | hc2
-  · exact fun hq => hq 21 (by decide)
+  · exact fun hq => hq 21 (R4C2.digit_two_of_mod 567 21 (by decide))
   rcases List.mem_cons.mp hc2 with rfl | hc3
-  · exact fun hq => hq 14 (by decide)
+  · exact fun hq => hq 14 (R4C2.digit_two_of_mod 432 14 (by decide))
   rcases List.mem_cons.mp hc3 with rfl | hc4
-  · exact fun hq => hq 13 (by decide)
+  · exact fun hq => hq 13 (R4C2.digit_two_of_mod 630 13 (by decide))
   rcases List.mem_cons.mp hc4 with rfl | hc5
-  · exact fun hq => hq 13 (by decide)
+  · exact fun hq => hq 13 (R4C2.digit_two_of_mod 1227 13 (by decide))
   rcases List.mem_cons.mp hc5 with rfl | hc6
-  · exact fun hq => hq 13 (by decide)
+  · exact fun hq => hq 13 (R4C2.digit_two_of_mod 93 13 (by decide))
   rcases List.mem_cons.mp hc6 with rfl | hc7
-  · exact fun hq => hq 15 (by decide)
+  · exact fun hq => hq 15 (R4C2.digit_two_of_mod 822 15 (by decide))
   rcases List.mem_cons.mp hc7 with rfl | hc8
-  · exact fun hq => hq 15 (by decide)
+  · exact fun hq => hq 15 (R4C2.digit_two_of_mod 939 15 (by decide))
   rcases List.mem_cons.mp hc8 with rfl | hc9
-  · exact fun hq => hq 16 (by decide)
+  · exact fun hq => hq 16 (R4C2.digit_two_of_mod 1668 16 (by decide))
   rcases List.mem_cons.mp hc9 with rfl | hc10
   · exact absurd rfl h1
   rcases List.mem_cons.mp hc10 with rfl | hc11
-  · exact fun hq => hq 13 (by decide)
+  · exact fun hq => hq 13 (R4C2.digit_two_of_mod 496 13 (by decide))
   rcases List.mem_cons.mp hc11 with rfl | hc12
   · exact absurd rfl h4
   rcases List.mem_cons.mp hc12 with rfl | hc13
-  · exact fun hq => hq 15 (by decide)
+  · exact fun hq => hq 15 (R4C2.digit_two_of_mod 166 15 (by decide))
   rcases List.mem_cons.mp hc13 with rfl | hc14
-  · exact fun hq => hq 13 (by decide)
+  · exact fun hq => hq 13 (R4C2.digit_two_of_mod 1732 13 (by decide))
   rcases List.mem_cons.mp hc14 with rfl | hc15
-  · exact fun hq => hq 13 (by decide)
+  · exact fun hq => hq 13 (R4C2.digit_two_of_mod 1228 13 (by decide))
   rcases List.mem_singleton.mp hc15 with rfl
-  · exact fun hq => hq 14 (by decide)
+  · exact fun hq => hq 14 (R4C2.digit_two_of_mod 1741 14 (by decide))
 
 /-- THE LEVEL-13 CANDIDATES BELOW 2187.  Below 2187 the members of level 13 of the survivor tree
 are exactly the sixteen numbers of `candidates13`: a member of level 13 passes column 12 and
