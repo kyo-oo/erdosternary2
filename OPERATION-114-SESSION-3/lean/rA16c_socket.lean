@@ -1,0 +1,1241 @@
+/-
+rA16c_socket.lean — SELECTOR ROUND r16c — THE u* SOCKET OF THE MONOLITH IN CORE LEAN (Operation 114,
+session 3).
+
+Lean 4.33.0-rc2 core only (imports `spine`, `quiet_tree`, `r1d_statement`, `r4d_element`,
+`r5b_order`, `r6a_selector`, `r7a_generator`, `r7b_modpow`, `r8c_omegatail`, `r9a_crown`,
+`r9c_separation`, `rA11a_ustar`, `rA13a_stream`, `rA14b_climbfamily`; every imported module sorts
+before this file).  No placeholders, no new axioms, no kernel-bypass tactics, no
+`exponentiation.threshold` option: the kernel receipts below read every residue of `u*` through
+the modular arithmetic of the lane (`R8C.e_mod_modPow`, `ustarMod`), so the kernel never forms a
+power whose exponent reaches the default threshold.  Kernel evaluation (`decide`) only on closed
+constants, on bounded universals below 501 (the lane's cap) and on one filter of the 128-entry
+level-8 table.
+
+This file ports `GSTUSTARSocket.lean` (the user's u* socket module: 46 declarations, 26 proof
+bodies of the monolith are placeholders) to the lane.  The monolith's `digit3 x p` is the lane's
+`d p x = x / 3 ^ p % 3`; its `lteCoeff L` is `R8C.lteCoeff L = e L`; its sets are the list
+predicates of the lane (`R11A.MsetList`, `R11A.InStrata`); its integers are avoided (the two signed
+statements carry their sign as a disjunction, as `R6A.Thin` does); core Lean has no `Nat.digits`
+and no `Nat.factorial`, so `digits3` and `factorial` are defined below.
+
+Every declaration of the monolith is present under its name, in the monolith's order (§1 … §7).
+The theorems that `R11A` (`rA11a_ustar.lean`) and `R13A` (`rA13a_stream.lean`) already proved are
+restated here in the monolith's form and proved from them.  Every other statement is proved, or
+proved in a corrected form, or — where its proof needs an input the lane does not have — reduced to
+a named clause.  The named clauses (all `def … : Prop`, none proved here, each listed as a
+hypothesis of the theorems that use it):
+
+  * `UstarSocket` (§7, the monolith's open socket): no positive integer multiple of `u*` is
+    Cantor-clean — `∀ j, 1 ≤ j → ∃ w, udigit j w = 2`.  The monolith's own open object.
+  * `UstarIrrational` (§4, the monolith's `ustar_irrational`, i.e. Mahler's theorem for `u*`):
+    `¬ UstarRational`.  The monolith derives it from `MahlerSharp`, an input of another monolith
+    file that the lane does not have; here it is the named hypothesis.
+  * `ExpWindowLaw` (§5, clause (i) of `StabilizedDecimation`): row `w` of `4 ^ m` is the
+    truncated-exponential read of the `u*`-window (`PhiExp`).  Clauses (ii) and (iii) are proved
+    (`head_contact`, `step_law`); clause (i) is a kernel receipt at level 2 (`exp_window_receipt`)
+    and the hypothesis of `m_strata_decimation_stabilized`.
+  * `BankedWalls` (§6, the monolith's own hypothesis): every Cantorian `K > 500` exceeds `3 ^ 997`.
+  * `ShadowCoreRides` (§7, THE OPEN BRIDGE of this file): every shadow `m ≥ 5` owns a covered
+    anchor whose core rides the strata at every level.  The monolith's `ustar_socket_hypothesis`
+    claims that `StabilizedDecimation` and `UstarSocket` alone kill every shadow `≥ 5`; the lane
+    cannot derive it (a shadow puts its covered core in ONE stratum, `R11A.shadow_core_in_strata`,
+    not in all of them, `R13A.refuted_window_extension`), so the theorem carries the bridge.
+
+Corrections of the monolith (exact arithmetic: `../scripts/r16c_check.py`).
+  * `socket_iff_gap`: the monolith's right-hand side `∀ B, ∃ w, ∀ a ∈ Mset w, a = 0 ∨ B < a` is
+    TRUE without any hypothesis — the level `w = 0` witnesses it for every `B`, because
+    `M_0 = {0}` (`gap_form_trivial`); so the monolith's equivalence is exactly the open socket
+    (`socket_iff_gap_monolith`).  The corrected gap law asks for a level `1 ≤ w`
+    (`socket_iff_gap`), and it is EQUIVALENT to the socket (both directions proved).
+  * `decimation_receipt`: the range `j < 4000` of the monolith is a brute-force check of 3999
+    cases; the lane's kernel receipts are capped at 501 (`decimation_receipt`: all `j < 501`), the
+    universal part (`deathLevel_spec`) holds for every `j`, and the script checks the range of the
+    monolith and every `j < 3 ^ 12`.
+  * `extinction_receipt_1e11`: the range `j ≤ 10 ^ 11` cannot be evaluated in the kernel; the
+    kernel receipt is `extinction_receipt_501` (every `1 ≤ j < 501` dies at a level `≤ 17`), the
+    script checks every `j < 3 ^ 12` (death level `≤ 31`).
+  * `ustar_irrational`: its proof is Mahler's theorem; the lane has no Mahler input, so the input
+    is the named clause `UstarIrrational`.  The kernel receipt `ustar_not_rational_small` is the
+    monolith's "no rational of height ≤ 3 ^ 20" on the range the kernel can evaluate (no rational
+    `p / q` with `|p|, q ≤ 20` matches `u*` through seven digits).
+  * `kappa_irrational`: the anchor defect `kappaS` and its rationality `KappaRational` are defined;
+    the monolith's theorem (`kappa_irrational`, from the clause `UstarIrrational`) is stated
+    below.
+
+THE TWO SOCKETS.  `GSTUSTARSocket.lean` names `UstarSocket` (§7: no positive integer rides the
+strata, i.e. no positive integer multiple of `u*` is Cantor-clean).  The selector monolith
+`GSTShadowSelector.lean` names `ustar_socket` (no valid datum `(c, k, j)` has a clean power
+`4 ^ (c + 3 ^ k * j)`); the lane ported it as `R6A.ustar_socket` and proved it equivalent to the
+gate.  This file states both in the monoliths' forms: `ustar_socket_eq` identifies the selector
+socket with `R6A.ustar_socket` and `ustar_socket_iff_gate` is the gate.  The two sockets are
+different propositions (the rows of the powers of four against the digits of the integer multiples
+of `u*`); the implication from the u* socket to the gate runs through the open bridge
+`ShadowCoreRides` (`ustar_socket_hypothesis`).
+
+Exact-arithmetic cross-check: `../scripts/r16c_check.py` (every statement on all `j < 3 ^ 12` and
+all levels `≤ 12`, exact integers; MATCH / MISMATCH counts).
+-/
+
+import spine
+import quiet_tree
+import r1d_statement
+import r4d_element
+import r5b_order
+import r6a_selector
+import r7a_generator
+import r7b_modpow
+import r8c_omegatail
+import r9a_crown
+import r9c_separation
+import rA11a_ustar
+import rA13a_stream
+import rA14b_climbfamily
+
+set_option maxHeartbeats 20000000
+set_option maxRecDepth 100000
+
+namespace R16C
+
+/-! ### §1 The object `u* = log 4 / 3` -/
+
+/-- The ladder rung (the monolith's `ustarL L := lteCoeff L`): the cascade unit `e L`. -/
+def ustarL (L : Nat) : Nat := R8C.lteCoeff L
+
+/-- The rung of this file is the rung of `R11A`: `ustarL L = R11A.ustarL L = e L`. -/
+theorem ustarL_eq (L : Nat) : ustarL L = R11A.ustarL L := by
+  unfold ustarL R11A.ustarL
+  exact R8C.lteCoeff_eq L
+
+/-- THE PRECISION-`s` VALUE OF `u*` (the monolith's `ustar`): the coherent read of the ladder at
+scale `s`, `ustar s = ustarL (s - 1) % 3 ^ s`. -/
+def ustar (s : Nat) : Nat := ustarL (s - 1) % 3 ^ s
+
+/-- `ustar` is the `ustar` of `R11A`. -/
+theorem ustar_eq (s : Nat) : ustar s = R11A.ustar s := by
+  unfold ustar R11A.ustar
+  rw [ustarL_eq]
+
+/-- At precision zero the value is zero (`3 ^ 0 = 1`). -/
+theorem ustar_zero : ustar 0 = 0 := by
+  unfold ustar ustarL
+  simp
+
+/-- `u*` is a unit: `ustar n % 3 = 1` for `n ≥ 1`. -/
+theorem ustar_mod_three (n : Nat) (hn : 1 ≤ n) : ustar n % 3 = 1 := by
+  rw [ustar_eq]
+  exact R11A.ustar_mod_three n hn
+
+/-- `u*` at precision `s ≥ 1` by modular arithmetic: `ustarMod s = ustar s`, read from the residue
+of `4 ^ (3 ^ (s - 1))` modulo `3 ^ (2 s)` (the kernel never forms the power). -/
+def ustarMod (s : Nat) : Nat := R8C.cutModB (3 ^ (s - 1)) (s - 1) s
+
+theorem ustarMod_eq (s : Nat) (hs : 1 ≤ s) : ustarMod s = ustar s := by
+  unfold ustarMod ustar ustarL
+  rw [R8C.lteCoeff_eq]
+  exact (R8C.e_mod_modPow (s - 1) s hs).symm
+
+/-- THE LEAST MODULAR INVERSE (the monolith's `modInv`): the least `x < B` with `u * x ≡ 1 [MOD B]`,
+and `1` if there is none. -/
+def modInv (u B : Nat) : Nat := ((List.range B).find? (fun x => u * x % B == 1)).getD 1
+
+/-- The least inverse is the inverse of `R11A` (the largest one) whenever an inverse exists below
+`B`: two inverses of `u` modulo `B` agree modulo `B` (`R11A.mul_inv_unique`), and both are `< B`. -/
+theorem modInv_eq (u B : Nat) (h : ∃ x : Nat, x < B ∧ u * x % B = 1) :
+    modInv u B = R11A.modInv u B := by
+  obtain ⟨x, hx, hux⟩ := h
+  have hmem : x ∈ List.range B := List.mem_range.mpr hx
+  have hpred : (fun x => u * x % B == 1) x = true := by simp [hux]
+  have his : ((List.range B).find? (fun x => u * x % B == 1)).isSome = true :=
+    (List.find?_isSome).mpr ⟨x, hmem, hpred⟩
+  obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp his
+  have hpy := List.find?_some hy
+  have hmy := List.mem_of_find?_eq_some hy
+  have hyB : y < B := List.mem_range.mp hmy
+  have huy : u * y % B = 1 := by simpa using hpy
+  have hR := R11A.modInv_spec u B h
+  unfold modInv
+  rw [hy, Option.getD_some]
+  have hco := R11A.mul_inv_unique u B y (R11A.modInv u B) huy hR.2
+  rw [Nat.mod_eq_of_lt hyB, Nat.mod_eq_of_lt hR.1] at hco
+  exact hco
+
+/-- THE UNIT INVERSE (the monolith's `ustarInv`): `u*⁻¹` modulo `3 ^ n`, through the least
+inverse. -/
+def ustarInv (n : Nat) : Nat := modInv (ustar n) (3 ^ n)
+
+/-- The inverse of this file is the inverse of `R11A` at every level. -/
+theorem ustarInv_eq (n : Nat) : ustarInv n = R11A.ustarInv n := by
+  unfold ustarInv R11A.ustarInv
+  by_cases hn : 1 ≤ n
+  · rw [ustar_eq, modInv_eq]
+    exact R11A.unit_inverse_exists (R11A.ustar n) (R11A.ustar_mod_three n hn) n hn
+  · have h0 : n = 0 := by omega
+    subst h0
+    decide
+
+/-- THE INVERSE SPEC.  For `n ≥ 1`, `ustarInv n` is below `3 ^ n` and inverts `ustar n` modulo
+`3 ^ n`. -/
+theorem ustarInv_spec (n : Nat) (hn : 1 ≤ n) :
+    ustarInv n < 3 ^ n ∧ ustar n * ustarInv n % 3 ^ n = 1 := by
+  rw [ustar_eq, ustarInv_eq]
+  exact R11A.ustarInv_spec n hn
+
+/-- Digit `w` of the product `j · u*`, read LEVEL-LOCALLY (the monolith's `udigit`): only
+`u* mod 3 ^ (w + 1)` enters. -/
+def udigit (j w : Nat) : Nat := d w ((ustar (w + 1) * j) % 3 ^ (w + 1))
+
+/-- Digit `w` of `j · u*` by modular arithmetic (the kernel-evaluable form of `udigit`). -/
+def udigitMod (j w : Nat) : Nat := d w (ustarMod (w + 1) * j)
+
+/-- The level-local read is the read of `R13A`. -/
+theorem udigit_eq (j w : Nat) : udigit j w = R13A.udigit j w := by
+  unfold udigit R13A.udigit
+  rw [ustar_eq]
+  exact (digit_eq_of_mod (k := w + 1) (p := w) (Nat.le_refl _) (Nat.mod_mod _ _)).symm
+
+/-- Digit `w` of `j · u*` is the u*-multiple digit `R11A.uStarMulDigit j w = d w (j * e w)`. -/
+theorem udigit_mul (j w : Nat) : udigit j w = R11A.uStarMulDigit j w :=
+  udigit_eq j w |>.trans (R13A.udigit_eq j w)
+
+/-- The modular read is the level-local digit. -/
+theorem udigitMod_eq (j w : Nat) : udigitMod j w = udigit j w := by
+  unfold udigitMod udigit
+  rw [ustarMod_eq (w + 1) (by omega)]
+  exact digit_eq_of_mod (k := w + 1) (p := w) (Nat.le_refl _) (Nat.mod_mod _ _)
+
+/-- The anchor coupling (the monolith's `gammaW`): `γ_w (a) = digit_w (u* · a)`. -/
+def gammaW (w a : Nat) : Nat := d w ((ustar (w + 1) * a) % 3 ^ (w + 1))
+
+/-- The coupling is the level-local digit of the anchor: `gammaW w a = udigit a w`. -/
+theorem gammaW_eq (w a : Nat) : gammaW w a = udigit a w := rfl
+
+/-- THE LADDER IS COHERENT (the monolith's `ustar_coherent`): every rung from depth `s − 1` on
+fixes the precision-`s` value of `u*`. -/
+theorem ustar_coherent (s L : Nat) (hs : 1 ≤ s) (hL : s - 1 ≤ L) : ustarL L % 3 ^ s = ustar s := by
+  rw [ustarL_eq, ustar_eq]
+  exact R11A.ustar_coherent s L hs hL
+
+/-- HEAD RECEIPTS (the monolith's `ustar_head_receipts`): `u* ≡ 1, 7, 16 [MOD 3, 9, 27]`,
+`u*⁻¹ ≡ 1, 4, 22 [MOD 3, 9, 27]`, and the inverse is exact at every precision `n ≥ 1`. -/
+theorem ustar_head_receipts :
+    ustar 1 = 1 ∧ ustar 2 = 7 ∧ ustar 3 = 16 ∧
+      ustarInv 1 = 1 ∧ ustarInv 2 = 4 ∧ ustarInv 3 = 22 ∧
+      (∀ n : Nat, 1 ≤ n →
+        ustar n % 3 = 1 ∧ ustar n * ustarInv n % 3 ^ n = 1 ∧ ustarInv n < 3 ^ n) := by
+  simp only [ustar_eq, ustarInv_eq]
+  exact R11A.ustar_head_receipts
+
+/-- Reading a product with `e n` through the residue of `e n` modulo `3 ^ (n + 1)` (the modular
+arithmetic of the lane): for `i ≤ n`, digit `i` of `a * e n` is digit `i` of `a * cutModB …`. -/
+theorem digit_mul_e_cut (a i n : Nat) (hi : i + 1 ≤ n + 1) :
+    d i (a * e n) = d i (a * R8C.cutModB (3 ^ n) n (n + 1)) := by
+  refine digit_eq_of_mod (k := n + 1) (p := i) hi ?_
+  rw [← R8C.e_mod_modPow n (n + 1) (by omega), R11A.mul_mod_right_cancel]
+
+/-! ### §2 The shifted Cantor set, the strata and the multiple IFS -/
+
+/-- The Cantor predicate at level `n` (the monolith's `CantorSet n`): below `3 ^ n` with every
+digit `0 .. n − 1` at most 1. -/
+def CantorSet (n x : Nat) : Prop := x < 3 ^ n ∧ ∀ p : Nat, p < n → d p x ≤ 1
+
+/-- The Cantor predicate is the one of `R11A`. -/
+theorem cantorSet_eq (n x : Nat) : CantorSet n x ↔ R11A.CantorSet n x := Iff.rfl
+
+/-- The multiplicative `u*`-shift at level `n` (the monolith's `Mset n`, as a predicate: the image
+of the Cantor set under `c ↦ u*⁻¹ c` modulo `3 ^ n`). -/
+def Mset (n j : Nat) : Prop := ∃ c : Nat, CantorSet n c ∧ j = (ustarInv n * c) % 3 ^ n
+
+/-- Membership in the image is membership in the list `MsetList n` of the lane. -/
+theorem mem_Mset_iff (n j : Nat) : Mset n j ↔ j ∈ R11A.MsetList n := by
+  unfold Mset
+  rw [R11A.mem_MsetList_iff_image]
+  constructor
+  · rintro ⟨c, hc, hj⟩
+    exact ⟨c, (cantorSet_eq n c).mp hc, by rw [hj, ustarInv_eq]⟩
+  · rintro ⟨c, hc, hj⟩
+    exact ⟨c, (cantorSet_eq n c).mpr hc, by rw [hj, ustarInv_eq]⟩
+
+/-- The strata ride (the monolith's `InStrata`): every level-`w` residue of `j` lies in `Mset w`. -/
+def InStrata (j : Nat) : Prop := ∀ w : Nat, Mset w (j % 3 ^ w)
+
+/-- The ride of this file is the ride `R11A.InStrata`. -/
+theorem in_strata_eq (j : Nat) : InStrata j ↔ R11A.InStrata j := by
+  unfold InStrata R11A.InStrata
+  constructor
+  · intro h w
+    exact (mem_Mset_iff w (j % 3 ^ w)).mp (h w)
+  · intro h w
+    exact (mem_Mset_iff w (j % 3 ^ w)).mpr (h w)
+
+/-- Every member of `Mset n` is a residue below `3 ^ n`. -/
+theorem Mset_lt (n j : Nat) (h : Mset n j) : j < 3 ^ n := by
+  obtain ⟨c, hc, hj⟩ := h
+  rw [hj]
+  exact Nat.mod_lt _ (three_pow_pos n)
+
+/-- THE CENSUS (the monolith's `Mset_ncard`): `Mset n` has exactly `2 ^ n` members — the members
+of `Mset n` are the `2 ^ n` entries of `MsetList n`, and they are pairwise distinct. -/
+theorem Mset_ncard (n : Nat) :
+    (R11A.MsetList n).length = 2 ^ n ∧ (R11A.MsetList n).Nodup ∧
+      ∀ j : Nat, Mset n j ↔ j ∈ R11A.MsetList n :=
+  ⟨R11A.MsetList_length n, R11A.MsetList_nodup n, mem_Mset_iff n⟩
+
+/-- THE MULTIPLE IFS (the monolith's `multiple_ifs`): at every level the socket set splits into
+the two map images `x ↦ 3 x` and `x ↦ u*⁻¹ + 3 x`, the first in the residue class 0 modulo 3 and
+the second in the residue class 1. -/
+theorem multiple_ifs (n : Nat) :
+    (∀ y : Nat, Mset (n + 1) y ↔
+      (∃ x : Nat, Mset n x ∧ y = 3 * x) ∨
+        (∃ x : Nat, Mset n x ∧ y = (ustarInv (n + 1) + 3 * x) % 3 ^ (n + 1))) ∧
+    (∀ x : Nat, Mset n x → 3 * x % 3 = 0) ∧
+    (∀ x : Nat, Mset n x → (ustarInv (n + 1) + 3 * x) % 3 ^ (n + 1) % 3 = 1) := by
+  have h := R13A.multiple_ifs n
+  refine ⟨fun y => ?_, fun x hx => h.2.1 x ((mem_Mset_iff n x).mp hx),
+    fun x hx => h.2.2 x ((mem_Mset_iff n x).mp hx)⟩
+  simp only [mem_Mset_iff, ustarInv_eq]
+  exact h.1 y
+
+/-- THE DESCENT LAW (the monolith's `strata_descent`): a strata rider divisible by 3 descends —
+`j / 3` rides too. -/
+theorem strata_descent (j : Nat) (h : InStrata j) (hj : j % 3 = 0) : InStrata (j / 3) :=
+  (in_strata_eq (j / 3)).mpr (R13A.strata_descent j ((in_strata_eq j).mp h) hj)
+
+/-- THE ASCENT LAW: if `3 ∣ j` and `j / 3` rides, so does `j`. -/
+theorem strata_ascent (j : Nat) (h : InStrata (j / 3)) (hj : j % 3 = 0) : InStrata j :=
+  (in_strata_eq j).mpr (R13A.strata_ascent j ((in_strata_eq (j / 3)).mp h) hj)
+
+/-- THE DESCENT LAW AND ITS CONVERSE: for `3 ∣ j`, `j` rides exactly when `j / 3` does. -/
+theorem strata_descent_iff (j : Nat) (hj : j % 3 = 0) : InStrata j ↔ InStrata (j / 3) := by
+  rw [in_strata_eq, in_strata_eq]
+  exact R13A.strata_descent_iff j hj
+
+/-- Multiplying by three does not change the ride: `3 * x` rides exactly when `x` does. -/
+theorem strata_mul_three (x : Nat) : InStrata (3 * x) ↔ InStrata x := by
+  rw [in_strata_eq, in_strata_eq]
+  exact R13A.in_strata_mul_three x
+
+/-- THE RIDE DESCENDS THROUGH EVERY POWER OF THREE dividing the rider: if `3 ^ n ∣ j` and `j`
+rides, then `j / 3 ^ n` rides. -/
+theorem strata_pow_descent (j : Nat) (h : InStrata j) :
+    ∀ n : Nat, 3 ^ n ∣ j → InStrata (j / 3 ^ n) := by
+  intro n
+  induction n with
+  | zero => intro _; simpa using h
+  | succ n ih =>
+      intro hd
+      have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
+      obtain ⟨k, hk⟩ := hd
+      rw [hp] at hk
+      have hk' : j = 3 ^ n * k * 3 := by rw [hk]; nring
+      have h3 : 3 ∣ j := ⟨3 ^ n * k, hk'⟩
+      have hd3 : j % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+      have hj3 : j / 3 = 3 ^ n * k := by
+        rw [hk']
+        exact Nat.mul_div_right _ (by decide)
+      have hdiv : 3 ^ n ∣ j / 3 := ⟨k, hj3⟩
+      have hride : InStrata (j / 3) := strata_descent j h hd3
+      have hnext := ih hdiv hride
+      have heq : j / 3 / 3 ^ n = j / 3 ^ (n + 1) := by
+        rw [Nat.div_div_eq_div_mul, ← hp, Nat.mul_comm 3 (3 ^ n)]
+      rw [heq]
+      exact hnext
+
+/-- THE STRATA RIDE IS THE CLEAN STREAM (the monolith's `in_strata_iff_clean`): `j` rides exactly
+when no digit of `j · u*` is 2. -/
+theorem in_strata_iff_clean (j : Nat) : InStrata j ↔ ∀ w : Nat, udigit j w ≠ 2 := by
+  constructor
+  · intro h w
+    have hne := (R11A.in_strata_iff_clean j).mp ((in_strata_eq j).mp h) w
+    rw [udigit_mul]
+    exact hne
+  · intro h
+    apply (in_strata_eq j).mpr
+    apply (R11A.in_strata_iff_clean j).mpr
+    intro w
+    rw [udigit_mul]
+    exact h w
+
+/-- THE RIDER HAS CANTOR DIGITS: `j` rides exactly when every digit of `j · u*` is at most 1. -/
+theorem in_strata_iff_cantor (j : Nat) : InStrata j ↔ ∀ w : Nat, udigit j w ≤ 1 := by
+  rw [in_strata_iff_clean]
+  constructor
+  · intro h w
+    have hlt : udigit j w < 3 := by rw [udigit_mul]; exact R11A.uStarMulDigit_lt j w
+    omega
+  · intro h w hw
+    have := h w
+    omega
+
+/-- A member of `Mset n` (`n ≥ 1`) is a residue below `3 ^ n` whose u*-multiple has no digit 2
+below `n`. -/
+theorem mset_clean_digits (n a : Nat) (hn : 1 ≤ n) (ha : Mset n a) :
+    a < 3 ^ n ∧ ∀ v : Nat, v < n → udigit a v ≠ 2 := by
+  have hmem : a ∈ R11A.MsetList n := (mem_Mset_iff n a).mp ha
+  have hlt : a < 3 ^ n := Mset_lt n a ha
+  have hd := (R11A.mem_MsetList_iff n hn a).mp (by rw [Nat.mod_eq_of_lt hlt]; exact hmem)
+  refine ⟨hlt, fun v hv hval => ?_⟩
+  have h2 := hd v hv
+  rw [udigit_mul, hval] at h2
+  omega
+
+/-- Every positive integer dies below some level (the socket) → for every bound `B` there is a
+level below which every positive integer `≤ B` dies. -/
+theorem kill_level (H : ∀ j : Nat, 1 ≤ j → ∃ w : Nat, udigit j w = 2) :
+    ∀ B : Nat, ∃ w : Nat, ∀ a : Nat, 1 ≤ a → a ≤ B → ∃ v : Nat, v < w ∧ udigit a v = 2 := by
+  intro B
+  induction B with
+  | zero => exact ⟨0, fun a ha hB => absurd ha (by omega)⟩
+  | succ B ih =>
+      obtain ⟨w, hw⟩ := ih
+      obtain ⟨w1, h1⟩ := H (B + 1) (by omega)
+      refine ⟨max w (w1 + 1), fun a ha hB => ?_⟩
+      by_cases hle : a ≤ B
+      · obtain ⟨v, hv, hval⟩ := hw a ha hle
+        exact ⟨v, by omega, hval⟩
+      · have haB : a = B + 1 := by omega
+        subst haB
+        exact ⟨w1, by omega, h1⟩
+
+/-- Every natural number is below `3 ^ (n + 1)`. -/
+theorem lt_three_pow_succ : ∀ n : Nat, n < 3 ^ (n + 1) := by
+  intro n
+  induction n with
+  | zero => decide
+  | succ n ih =>
+      have h : 3 ^ (n + 1 + 1) = 3 * 3 ^ (n + 1) := Nat.pow_succ 3 (n + 1)
+      have hle := Nat.le_mul_of_pos_right (3 ^ (n + 1)) (show 0 < 3 by decide)
+      rw [h]
+      omega
+
+/-- THE MONOLITH'S GAP FORM IS TRIVIAL: the level `w = 0` witnesses the monolith's right-hand side
+for every `B`, because `M_0 = {0}`. -/
+theorem gap_form_trivial : ∀ B : Nat, ∃ w : Nat, ∀ a : Nat, Mset w a → a = 0 ∨ B < a := by
+  intro B
+  refine ⟨0, fun a ha => Or.inl ?_⟩
+  have hmem : a ∈ R11A.MsetList 0 := (mem_Mset_iff 0 a).mp ha
+  rw [R11A.MsetList_zero, List.mem_singleton] at hmem
+  exact hmem
+
+/-- THE GAP LAW EQUIVALENCE, CORRECTED (the monolith's `socket_iff_gap` with the level `1 ≤ w`
+that its right-hand side needs): the socket — every positive `j` owns a digit 2 — holds exactly
+when for every bound `B` some level `w ≥ 1` has no member other than `0` below or equal to `B`. -/
+theorem socket_iff_gap :
+    (∀ j : Nat, 1 ≤ j → ∃ w : Nat, udigit j w = 2) ↔
+      ∀ B : Nat, ∃ w : Nat, 1 ≤ w ∧ ∀ a : Nat, Mset w a → a = 0 ∨ B < a := by
+  constructor
+  · intro H B
+    obtain ⟨w, hw⟩ := kill_level H B
+    refine ⟨max w 1, by omega, fun a ha => ?_⟩
+    by_cases h0 : a = 0
+    · exact Or.inl h0
+    · right
+      by_contra hB
+      have hle : a ≤ B := by omega
+      obtain ⟨v, hv, hval⟩ := hw a (by omega) hle
+      have hd := mset_clean_digits (max w 1) a (by omega) ha
+      exact hd.2 v hv hval
+  · intro H j hj
+    by_contra hc
+    have hride : R11A.InStrata j :=
+      (in_strata_eq j).mpr ((in_strata_iff_clean j).mpr fun w hw' => fun hv => hc ⟨w, hv⟩)
+    obtain ⟨W, hW1, hW⟩ := H j
+    have key : ∀ n : Nat, 3 ^ (n * W) ∣ j ∧ R11A.InStrata (j / 3 ^ (n * W)) := by
+      intro n
+      induction n with
+      | zero => exact ⟨⟨j, by simp⟩, by simpa using hride⟩
+      | succ n ih =>
+          obtain ⟨hdvd, hride'⟩ := ih
+          have hmem : Mset W ((j / 3 ^ (n * W)) % 3 ^ W) := (mem_Mset_iff W _).mpr (hride' W)
+          have hW' := hW _ hmem
+          have hle : j / 3 ^ (n * W) ≤ j := Nat.div_le_self j (3 ^ (n * W))
+          have hz : (j / 3 ^ (n * W)) % 3 ^ W = 0 := by
+            rcases hW' with h | h
+            · exact h
+            · exfalso
+              have hmod := Nat.mod_lt (j / 3 ^ (n * W)) (three_pow_pos W)
+              omega
+          have hdvdW : 3 ^ W ∣ j / 3 ^ (n * W) := Nat.dvd_of_mod_eq_zero hz
+          have hpow : 3 ^ ((n + 1) * W) = 3 ^ (n * W) * 3 ^ W := by
+            rw [show (n + 1) * W = n * W + W from by omega, Nat.pow_add]
+          have hj : j = 3 ^ (n * W) * (j / 3 ^ (n * W)) := (Nat.mul_div_cancel' hdvd).symm
+          refine ⟨?_, ?_⟩
+          · rw [hpow, hj]
+            exact Nat.mul_dvd_mul (dvd_refl _) hdvdW
+          · have hdiv : j / 3 ^ (n * W) / 3 ^ W = j / 3 ^ ((n + 1) * W) := by
+              rw [Nat.div_div_eq_div_mul, ← hpow]
+            rw [← hdiv]
+            exact (in_strata_eq _).mpr (strata_pow_descent _ hride' _ hdvdW)
+    obtain ⟨hdvd, -⟩ := key (j + 1)
+    have hge : 3 ^ (j + 1) ≤ 3 ^ ((j + 1) * W) :=
+      Nat.pow_le_pow_right (by decide) (Nat.le_mul_of_pos_right (j + 1) hW1)
+    have hlt := lt_three_pow_succ j
+    have hle := Nat.le_of_dvd (three_pow_pos _) hdvd
+    omega
+
+/-- The monolith's own equivalence (without the level condition) is exactly the open socket, since
+its right-hand side is trivially true. -/
+theorem socket_iff_gap_monolith :
+    ((∀ j : Nat, 1 ≤ j → ∃ w : Nat, udigit j w = 2) ↔
+        (∀ B : Nat, ∃ w : Nat, ∀ a : Nat, Mset w a → a = 0 ∨ B < a)) ↔
+      ∀ j : Nat, 1 ≤ j → ∃ w : Nat, udigit j w = 2 := by
+  constructor
+  · intro h
+    exact h.mp gap_form_trivial
+  · intro h
+    exact ⟨fun _ => gap_form_trivial, fun _ => h⟩
+
+/-! ### §3 The decimation recursion — the level-local law -/
+
+/-- `find?` over a list with one element appended. -/
+theorem find?_append_singleton (p : Nat → Bool) : ∀ (l : List Nat) (a : Nat),
+    (l ++ [a]).find? p = match l.find? p with
+      | some x => some x
+      | none => if p a then some a else none := by
+  intro l
+  induction l with
+  | nil =>
+      intro a
+      rw [List.nil_append, List.find?_cons, List.find?_nil]
+      split <;> simp_all
+  | cons b l ih =>
+      intro a
+      by_cases hb : p b = true
+      · rw [List.cons_append, List.find?_cons_of_pos hb, List.find?_cons_of_pos hb]
+      · rw [List.cons_append, List.find?_cons_of_neg hb, List.find?_cons_of_neg hb, ih]
+
+/-- THE SPEC OF THE SEARCH OVER A RANGE: if `p x` holds at some `x < n`, then the search over
+`List.range n` returns some `y ≤ x` with `p y`, and no smaller index satisfies `p`. -/
+theorem find_range_some (p : Nat → Bool) : ∀ (n x : Nat), x < n → p x = true →
+    ∃ y : Nat, (List.range n).find? p = some y ∧ p y = true ∧ y ≤ x ∧
+      ∀ z : Nat, z < y → p z = false := by
+  intro n
+  induction n with
+  | zero => intro x hx _; omega
+  | succ n ih =>
+      intro x hx hpx
+      have hr : List.range (n + 1) = List.range n ++ [n] := List.range_succ n
+      by_cases hxn : x < n
+      · rw [hr, find?_append_singleton]
+        obtain ⟨y, hy, hpy, hle, hmin⟩ := ih x hxn hpx
+        rw [hy]
+        exact ⟨y, rfl, hpy, hle, hmin⟩
+      · have hxne : x = n := by omega
+        subst hxne
+        rw [hr, find?_append_singleton]
+        cases hf : (List.range n).find? p with
+        | some y =>
+            rw [hf]
+            have hy : y ∈ List.range n := List.mem_of_find?_eq_some hf
+            have hyx : y ≤ x := by
+              have hylt := List.mem_range.mp hy
+              omega
+            obtain ⟨y', hy', hpy', hle', hmin'⟩ := ih y (List.mem_range.mp hy) (List.find?_some hf)
+            rw [hf] at hy'
+            have hyy : y' = y := (Option.some.inj hy').symm
+            exact ⟨y, rfl, List.find?_some hf, hyx, by rw [← hyy]; exact hmin'⟩
+        | none =>
+            rw [hf, hpx]
+            exact ⟨x, rfl, hpx, Nat.le_refl x, fun z hz =>
+              List.find?_eq_none.mp hf z (List.mem_range.mpr hz)⟩
+
+/-- The death level (the monolith's `deathLevel`): the first level `w < 200` with
+`digit_w (j · u*) = 2`, and `200` if there is none. -/
+def deathLevel (j : Nat) : Nat := ((List.range 200).find? (fun w => udigit j w == 2)).getD 200
+
+/-- The death level by modular arithmetic (the kernel-evaluable form). -/
+def deathLevelMod (j : Nat) : Nat :=
+  ((List.range 200).find? (fun w => udigitMod j w == 2)).getD 200
+
+/-- THE DEATH LEVEL IS A DEATH LEVEL: if `j` dies at some level `w < 200`, then `deathLevel j` is
+at most `w`, is below 200, is a level at which `j` dies, and no smaller level kills `j`. -/
+theorem deathLevel_spec (j : Nat) (w : Nat) (hw : w < 200) (h : udigit j w = 2) :
+    deathLevel j ≤ w ∧ deathLevel j < 200 ∧ udigit j (deathLevel j) = 2 ∧
+      ∀ v : Nat, v < deathLevel j → udigit j v ≠ 2 := by
+  obtain ⟨y, hy, hpy, hle, hmin⟩ :=
+    find_range_some (fun w => udigit j w == 2) 200 w hw (by simp [h])
+  unfold deathLevel
+  rw [hy, Option.getD_some]
+  refine ⟨hle, by omega, ?_, ?_⟩
+  · simpa using hpy
+  · intro v hv hval
+    have hb := hmin v hv
+    simp [hval] at hb
+
+/-- If `j` never dies below level 200, its death level is the horizon 200. -/
+theorem deathLevel_none (j : Nat) (h : ∀ w : Nat, w < 200 → udigit j w ≠ 2) : deathLevel j = 200 := by
+  unfold deathLevel
+  have hnone : (List.range 200).find? (fun w => udigit j w == 2) = none :=
+    List.find?_eq_none.mpr (fun w hw => by
+      have hlt := List.mem_range.mp hw
+      have hne := h w hlt
+      simp [hne])
+  rw [hnone, Option.getD_none]
+
+/-- THE DEATH LEVEL IS THE FIRST KILLING LEVEL: if `j` dies at `w < 200` and nowhere below, then
+`deathLevel j = w`. -/
+theorem deathLevel_eq_of_first (j w : Nat) (hw : w < 200) (h : udigit j w = 2)
+    (hmin : ∀ v : Nat, v < w → udigit j v ≠ 2) : deathLevel j = w := by
+  obtain ⟨hle, -, hy, hminy⟩ := deathLevel_spec j w hw h
+  by_contra hne
+  have hlt : deathLevel j < w := by omega
+  exact hminy w hlt hy
+
+/-- The value at the death level, for a rider that dies inside the horizon. -/
+theorem deathLevel_value (j : Nat) (h : deathLevel j < 200) : udigit j (deathLevel j) = 2 := by
+  by_contra hne
+  have hdie : ∃ w : Nat, w < 200 ∧ udigit j w = 2 := by
+    by_contra hno
+    have hnone := deathLevel_none j (fun w hw hval => hno ⟨w, hw, hval⟩)
+    rw [hnone] at h
+    omega
+  obtain ⟨w, hw, hval⟩ := hdie
+  exact hne (deathLevel_spec j w hw hval).2.1
+
+/-- `j` dies below the horizon exactly when its death level is below the horizon. -/
+theorem deathLevel_lt_iff (j : Nat) : deathLevel j < 200 ↔ ∃ w : Nat, w < 200 ∧ udigit j w = 2 := by
+  constructor
+  · intro h
+    exact ⟨deathLevel j, h, deathLevel_value j h⟩
+  · intro ⟨w, hw, h⟩
+    exact (deathLevel_spec j w hw h).2.1
+
+/-- The two death levels (the monolith's and the modular one) coincide. -/
+theorem deathLevelMod_eq (j : Nat) : deathLevelMod j = deathLevel j := by
+  unfold deathLevelMod deathLevel
+  have h : (fun w => udigitMod j w == 2) = (fun w => udigit j w == 2) := by
+    funext w
+    rw [udigitMod_eq]
+  rw [h]
+
+/-- THE DECIMATION RECURSION (the monolith's `decimation_recursion`, with its coupling
+`γ_w (a) = udigit a w`): with the anchor `a_w = j % 3 ^ w` and the decimated quotient
+`q_w = j / 3 ^ w`, digit `w` of `j · u*` is `(q_w + γ_w (a_w)) % 3`. -/
+theorem decimation_recursion (j w : Nat) :
+    udigit j w = (j / 3 ^ w + gammaW w (j % 3 ^ w)) % 3 := by
+  simp only [gammaW_eq, udigit_eq]
+  exact R13A.decimation_recursion j w
+
+/-- THE DEATH LAW (the monolith's `death_law`): `j` survives level `w` exactly when the coupling
+sum misses 2; digit `w` of `j` is the quotient `q_w` modulo 3, so the monolith's form with
+`digit_w (j)` is the recursion. -/
+theorem death_law (j w : Nat) :
+    udigit j w ≠ 2 ↔ (d w j + gammaW w (j % 3 ^ w)) % 3 ≠ 2 := by
+  rw [decimation_recursion, show d w j = j / 3 ^ w % 3 from rfl]
+  rw [Nat.add_mod, Nat.add_mod, Nat.mod_mod]
+
+/-- THE ANCHOR-DESCENT UPDATE (the monolith's `anchor_descent_step`):
+`a_{w + 1} = a_w + 3 ^ w · digit_w (j)` and `(q_w − digit_w (j)) / 3 = q_{w + 1}`. -/
+theorem anchor_descent_step (j w : Nat) :
+    j % 3 ^ (w + 1) = (j % 3 ^ w) + 3 ^ w * d w j ∧ (j / 3 ^ w - d w j) / 3 = j / 3 ^ (w + 1) := by
+  have hp : 3 ^ (w + 1) = 3 ^ w * 3 := Nat.pow_succ 3 w
+  have hd : d w j = j / 3 ^ w % 3 := rfl
+  have hq := Nat.div_add_mod (j / 3 ^ w) 3
+  constructor
+  · rw [hp, Nat.mod_add_mod, hd]
+    nring
+  · have hsub : j / 3 ^ w - d w j = 3 * (j / 3 ^ w / 3) := by
+      rw [hd]; omega
+    rw [hsub, Nat.mul_div_right _ (by decide), Nat.div_div_eq_div_mul, ← hp]
+
+/-- Digit 0 of the u*-multiple is the residue of `j` (`u* ≡ 1 [MOD 3]`). -/
+theorem udigit_zero_level (j : Nat) : udigit j 0 = j % 3 := by
+  rw [udigit_mul, R11A.uStarMulDigit_head]
+
+/-- Multiplying by three shifts the digits of the u*-multiple one level up. -/
+theorem udigit_mul_three (x i : Nat) : udigit (3 * x) (i + 1) = udigit x i := by
+  rw [udigit_mul, udigit_mul, R13A.uStarMulDigit_mul_three]
+
+/-- Digit 0 of `3 x · u*` is 0. -/
+theorem udigit_mul_three_zero (x : Nat) : udigit (3 * x) 0 = 0 := by
+  rw [udigit_mul, R13A.uStarMulDigit_mul_three_zero]
+
+/-- Multiplying by `3 ^ v` shifts the digits of the u*-multiple `v` levels up. -/
+theorem udigit_mul_pow (v x i : Nat) : udigit (3 ^ v * x) (v + i) = udigit x i := by
+  rw [udigit_mul, udigit_mul, R13A.uStarMulDigit_mul_pow]
+
+/-- The digits of `3 ^ v x · u*` below level `v` vanish. -/
+theorem udigit_lt_pow (v x i : Nat) (h : i < v) : udigit (3 ^ v * x) i = 0 := by
+  rw [udigit_mul, R13A.uStarMulDigit_lt_pow v x i h]
+
+/-- DECIMATION AT A PURE POWER: digit `w` of `3 ^ w t · u*` is `t` modulo 3. -/
+theorem udigit_pow_mul (t w : Nat) : udigit (3 ^ w * t) w = t % 3 := by
+  rw [decimation_recursion]
+  have hdiv : 3 ^ w * t / 3 ^ w = t := Nat.mul_div_right _ (three_pow_pos w)
+  rw [hdiv, Nat.mul_mod_right, gammaW_eq, udigit_mul, R11A.uStarMulDigit_zero]
+  simp
+
+/-- PURE ÷3 CHAINS (the monolith's `div3_chain`): `D (3 j) = D j + 1` when `D j` is inside the
+horizon — the digits of `3 j · u*` are those of `j · u*` shifted one level up. -/
+theorem div3_chain (j : Nat) (h : deathLevel j < 199) : deathLevel (3 * j) = deathLevel j + 1 := by
+  have hval := deathLevel_value j (by omega)
+  have hmin := (deathLevel_spec j (deathLevel j) h hval).2.2.2
+  have hfirst : udigit (3 * j) (deathLevel j + 1) = 2 := by
+    rw [udigit_mul_three]
+    exact hval
+  apply deathLevel_eq_of_first (3 * j) (deathLevel j + 1) (by omega) hfirst
+  intro v hv
+  rcases Nat.eq_zero_or_pos v with hv0 | hvpos
+  · subst hv0
+    exact udigit_mul_three_zero j
+  · obtain ⟨i, rfl⟩ : ∃ i, v = i + 1 := ⟨v - 1, by omega⟩
+    rw [udigit_mul_three]
+    exact hmin i (by omega)
+
+/-- THE UNBOUNDED-MEMORY VERDICT (the monolith's `gamma_memory_verdict`): for every `s ≥ 1` the
+coupling `γ_w` does not factor through `M_w → M_{w − s}` — the witness is the pair `0, 243` at
+level `w = 6` (they agree modulo `3 ^ (6 − s)` and `γ_6 0 = 0 ≠ 2 = γ_6 243`). -/
+theorem gamma_memory_verdict :
+    ∀ s : Nat, 1 ≤ s → ∃ w a a' : Nat, 6 ≤ w ∧ w ≤ 18 ∧ Mset w a ∧ Mset w a' ∧
+      a % 3 ^ (w - s) = a' % 3 ^ (w - s) ∧ gammaW w a ≠ gammaW w a' := by
+  intro s _
+  refine ⟨6, 0, 243, by omega, by omega, ?_, ?_, ?_, ?_⟩
+  · apply (mem_Mset_iff 6 0).mpr
+    have h : (0 : Nat) % 3 ^ 6 ∈ R11A.MsetList 6 := by
+      rw [R11A.mem_MsetList_iff 6 (by omega) 0]
+      intro i _
+      rw [R11A.uStarMulDigit_zero]
+    rwa [Nat.zero_mod] at h
+  · have hc : ∀ i : Nat, i < 6 → d i (243 * R8C.cutModB (3 ^ 6) 6 7) ≤ 1 := by decide
+    apply (mem_Mset_iff 6 243).mpr
+    have h : (243 : Nat) % 3 ^ 6 ∈ R11A.MsetList 6 := by
+      rw [R11A.mem_MsetList_iff 6 (by omega) 243]
+      intro i hi
+      unfold R11A.uStarMulDigit
+      rw [digit_mul_e_cut 243 i 6 (by omega)]
+      exact hc i hi
+    rwa [Nat.mod_eq_of_lt (by decide : (243 : Nat) < 3 ^ 6)] at h
+  · by_cases hs : 6 ≤ s
+    · have h6 : 6 - s = 0 := by omega
+      rw [h6, Nat.pow_zero, Nat.mod_one, Nat.mod_one]
+    · have hle : 6 - s ≤ 5 := by omega
+      have hdvd : 3 ^ (6 - s) ∣ 243 := by
+        have h : 3 ^ (6 - s) ∣ 3 ^ 5 := Nat.pow_dvd_pow 3 hle
+        have h5 : (3 : Nat) ^ 5 = 243 := by decide
+        rw [h5] at h
+        exact h
+      rw [Nat.zero_mod, Nat.mod_eq_zero_of_dvd hdvd]
+  · have h0 : gammaW 6 0 = 0 := by rw [gammaW_eq, udigit_mul, R11A.uStarMulDigit_zero]
+    have h243 : gammaW 6 243 = 2 := by
+      rw [gammaW_eq, udigit_mul]
+      unfold R11A.uStarMulDigit
+      rw [digit_mul_e_cut 243 6 6 (by omega)]
+      decide
+    rw [h0, h243]
+    decide
+
+/-- KERNEL RECEIPT of the decimation law: every `1 ≤ j < 501` dies at a level `≤ 17` (inside the
+horizon 200), read through the modular arithmetic of the lane. -/
+theorem decimation_receipt_kernel : ∀ j : Nat, j < 501 → 1 ≤ j →
+    deathLevelMod j ≤ 17 ∧ udigitMod j (deathLevelMod j) = 2 := by decide
+
+/-- THE DECIMATION RECEIPT (the monolith's `decimation_receipt`, on the kernel range of the lane):
+for `1 ≤ j < 501` the level-local law fires exactly at the death level — both the digit read and
+the coupling-sum form land on 2. -/
+theorem decimation_receipt (j : Nat) (h1 : 1 ≤ j) (hj : j < 501) :
+    udigit j (deathLevel j) = 2 ∧
+      (d (deathLevel j) j + gammaW (deathLevel j) (j % 3 ^ deathLevel j)) % 3 = 2 := by
+  have hk := decimation_receipt_kernel j hj h1
+  rw [deathLevelMod_eq, udigitMod_eq] at hk
+  refine ⟨hk.2, ?_⟩
+  by_contra hne
+  have hkill := (death_law j (deathLevel j)).mpr hne
+  omega
+
+/-- CHAMPION RECEIPTS (the monolith's `champion_receipts`): the champions `7, 679, 3495775,
+94385925, 4545937830, 68728276381` are clean below their death levels `14, 19, 45, 48, 58, 61` and
+die there, read through the modular arithmetic of the lane. -/
+theorem champion_receipts :
+    (∀ v : Nat, v < 14 → udigit 7 v ≠ 2) ∧ udigit 7 14 = 2 ∧
+      (∀ v : Nat, v < 19 → udigit 679 v ≠ 2) ∧ udigit 679 19 = 2 ∧
+      (∀ v : Nat, v < 45 → udigit 3495775 v ≠ 2) ∧ udigit 3495775 45 = 2 ∧
+      (∀ v : Nat, v < 48 → udigit 94385925 v ≠ 2) ∧ udigit 94385925 48 = 2 ∧
+      (∀ v : Nat, v < 58 → udigit 4545937830 v ≠ 2) ∧ udigit 4545937830 58 = 2 ∧
+      (∀ v : Nat, v < 61 → udigit 68728276381 v ≠ 2) ∧ udigit 68728276381 61 = 2 := by
+  have h7 : (∀ v : Nat, v < 14 → udigitMod 7 v ≠ 2) ∧ udigitMod 7 14 = 2 := by decide
+  have h679 : (∀ v : Nat, v < 19 → udigitMod 679 v ≠ 2) ∧ udigitMod 679 19 = 2 := by decide
+  have h1 : (∀ v : Nat, v < 45 → udigitMod 3495775 v ≠ 2) ∧ udigitMod 3495775 45 = 2 := by decide
+  have h2 : (∀ v : Nat, v < 48 → udigitMod 94385925 v ≠ 2) ∧ udigitMod 94385925 48 = 2 := by decide
+  have h3 : (∀ v : Nat, v < 58 → udigitMod 4545937830 v ≠ 2) ∧ udigitMod 4545937830 58 = 2 := by decide
+  have h4 : (∀ v : Nat, v < 61 → udigitMod 68728276381 v ≠ 2) ∧ udigitMod 68728276381 61 = 2 := by decide
+  refine ⟨fun v hv => by rw [← udigitMod_eq]; exact h7.1 v hv, by rw [← udigitMod_eq]; exact h7.2,
+    fun v hv => by rw [← udigitMod_eq]; exact h679.1 v hv, by rw [← udigitMod_eq]; exact h679.2,
+    fun v hv => by rw [← udigitMod_eq]; exact h1.1 v hv, by rw [← udigitMod_eq]; exact h1.2,
+    fun v hv => by rw [← udigitMod_eq]; exact h2.1 v hv, by rw [← udigitMod_eq]; exact h2.2,
+    fun v hv => by rw [← udigitMod_eq]; exact h3.1 v hv, by rw [← udigitMod_eq]; exact h3.2,
+    fun v hv => by rw [← udigitMod_eq]; exact h4.1 v hv, by rw [← udigitMod_eq]; exact h4.2⟩
+
+/-- EXTINCTION RECEIPT (the monolith's `extinction_receipt_1e11` on the kernel range of the lane):
+every `1 ≤ j < 501` owns a digit 2 at a level `≤ 17`. -/
+theorem extinction_receipt_501 : ∀ j : Nat, j < 501 → 1 ≤ j → ∃ w : Nat, w ≤ 17 ∧ udigit j w = 2 := by
+  intro j hj h1
+  obtain ⟨hle, hval⟩ := decimation_receipt_kernel j hj h1
+  refine ⟨deathLevelMod j, hle, ?_⟩
+  rw [← udigitMod_eq]
+  exact hval
+
+/-! ### §4 The irrationality — the Q-exit -/
+
+/-- `u* ∈ ℚ` (the monolith's `UstarRational`, without ℤ): a rational `p / q` with `q > 0`, `3 ∤ q`,
+matching the coherent ladder at every precision — the integer `p` carries its sign in the
+disjunction (`q · u* ≡ p` or `q · u* ≡ −p` modulo `3 ^ s`, for every `s ≥ 1`). -/
+def UstarRational : Prop :=
+  ∃ p q : Nat, 0 < q ∧ ¬ 3 ∣ q ∧
+    ((∀ s : Nat, 1 ≤ s → q * ustar s % 3 ^ s = p % 3 ^ s) ∨
+     (∀ s : Nat, 1 ≤ s → (q * ustar s + p) % 3 ^ s = 0))
+
+/-- THE NAMED MAHLER CLAUSE: `u* ∉ ℚ` (the conclusion of the monolith's `ustar_irrational`; its
+hypothesis `MahlerSharp` is an input the lane does not have). -/
+def UstarIrrational : Prop := ¬ UstarRational
+
+/-- **(1) THE IRRATIONALITY** (the monolith's `ustar_irrational`): `u* ∉ ℚ`.  The monolith derives
+it from `MahlerSharp`; here the Mahler input is the named clause `UstarIrrational`. -/
+theorem ustar_irrational (H : UstarIrrational) : ¬ UstarRational := H
+
+/-- KERNEL RECEIPT of the rational reconstruction: no rational `p / q` with `|p| ≤ 20` and
+`q ≤ 20` (in lowest terms with `3 ∤ q`) matches `u*` through the first seven digits — the
+monolith's receipt "no rational of height ≤ 3 ^ 20" on the range the kernel can evaluate. -/
+theorem ustar_not_rational_small :
+    ¬ ∃ p q : Nat, p ≤ 20 ∧ q ≤ 20 ∧ 0 < q ∧ ¬ 3 ∣ q ∧
+      ((∀ s : Nat, s < 8 → 1 ≤ s → q * ustarMod s % 3 ^ s = p % 3 ^ s) ∨
+       (∀ s : Nat, s < 8 → 1 ≤ s → (q * ustarMod s + p) % 3 ^ s = 0)) := by decide
+
+/-- The anchor defect at precision `s` (the monolith's `kappaS`, without ℤ):
+`κ (w, a, s) = (u*⁻¹ · c_a − a) / 3 ^ w` where `c_a = u* · a mod 3 ^ w`; for an anchor
+`a ∈ Mset w` (so `a < 3 ^ w`) the numerator is `a` plus a multiple of `3 ^ w`, and the natural
+division is the division of the monolith. -/
+def kappaS (w a s : Nat) : Nat :=
+  (ustarInv (w + s) * ((ustar (w + 1) * a) % 3 ^ w)) % 3 ^ (w + s) / 3 ^ w
+
+/-- `κ (w, a)` is rational: some `p / q` (`q > 0`, `3 ∤ q`) matches the defect at every precision,
+with the sign of `p` in the disjunction. -/
+def KappaRational (w a : Nat) : Prop :=
+  ∃ p q : Nat, 0 < q ∧ ¬ 3 ∣ q ∧
+    ((∀ s : Nat, 1 ≤ s → q * kappaS w a s % 3 ^ s = p % 3 ^ s) ∨
+     (∀ s : Nat, 1 ≤ s → (q * kappaS w a s + p) % 3 ^ s = 0))
+
+/-! ### §5 The m-strata reduction — the Φ_w stabilization -/
+
+/-- The m-strata survivor classes (the monolith's `SurvL L`, as a predicate): the residues
+`r < 3 ^ L` whose power `4 ^ r` has no digit 2 in rows `0 .. L`. -/
+def SurvL (L r : Nat) : Prop := r < 3 ^ L ∧ ∀ p : Nat, p ≤ L → d p (4 ^ r) ≠ 2
+
+/-- The survivor classes of level `L` are exactly the members of level `L + 1` of the survivor
+tree of the lane. -/
+theorem survL_iff (L r : Nat) : SurvL L r ↔ r ∈ surv (L + 1) := by
+  unfold SurvL
+  rw [surv_mem L r]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨h1, fun q hq => h2 q (by omega)⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨h1, fun p hp => h2 p (by omega)⟩
+
+/-- The ternary digits of `k`, least significant first (the monolith's `Nat.digits 3 k`). -/
+def digits3 : Nat → List Nat
+  | 0 => []
+  | k + 1 => (k + 1) % 3 :: digits3 ((k + 1) / 3)
+
+/-- The ternary digit sum (the monolith's `s3`). -/
+def s3 (k : Nat) : Nat := (digits3 k).sum
+
+/-- The factorial (the monolith's `Nat.factorial`). -/
+def factorial : Nat → Nat
+  | 0 => 1
+  | k + 1 => (k + 1) * factorial k
+
+/-- The 3-free part of `k!` (the monolith's `fact3Free`). -/
+def fact3Free (k : Nat) : Nat := factorial k / 3 ^ ((k - s3 k) / 2)
+
+/-- The exp-term on the window (the monolith's `expTermW`): `(3 y) ^ k / k!` as a residue modulo
+`3 ^ (w + 1)`. -/
+def expTermW (w k y : Nat) : Nat :=
+  (3 ^ (k - (k - s3 k) / 2) * y ^ k * modInv (fact3Free k) (3 ^ (w + 1))) % 3 ^ (w + 1)
+
+/-- THE m-DECIMATION TABLE (the monolith's `PhiExp`): `Φ_w (y)` is digit `w` of the truncated
+exponential `Σ_{k ≤ 2 w} (3 y) ^ k / k!` on the window `y`. -/
+def PhiExp (w y : Nat) : Nat :=
+  d w ((List.range (2 * w + 1)).foldl (fun acc k => (acc + expTermW w k y) % 3 ^ (w + 1)) 0)
+
+/-- THE STABILIZED DECIMATION TRANSDUCER (the monolith's `StabilizedDecimation`): (i) the
+level-local exp window, independent of the ladder depth; (ii) the head contact; (iii) the step
+law. -/
+def StabilizedDecimation : Prop :=
+  (∀ w s : Nat, 1 ≤ w → w ≤ s → ∀ m : Nat,
+     d w (4 ^ m) w = PhiExp w ((ustarL s * m) % 3 ^ (w + 1))) ∧
+  (∀ m : Nat, d 1 (4 ^ m) = udigit m 0) ∧
+  (∀ w r t : Nat, 1 ≤ w → t < 3 →
+    d w (4 ^ (r + t * 3 ^ (w - 1))) w = (d w (4 ^ r) w + t) % 3)
+
+/-- THE NAMED CLAUSE (i) of the stabilized decimation: row `w` of `4 ^ m` is the truncated-
+exponential read of the `u*`-window, from any ladder depth `s ≥ w`. -/
+def ExpWindowLaw : Prop :=
+  ∀ w s : Nat, 1 ≤ w → w ≤ s → ∀ m : Nat,
+    d w (4 ^ m) w = PhiExp w ((ustarL s * m) % 3 ^ (w + 1))
+
+/-- HEAD CONTACT (the monolith's `head_contact`): row 1 of `4 ^ m` is digit 0 of the u*-multiple
+`m · u*`. -/
+theorem head_contact (m : Nat) : d 1 (4 ^ m) = udigit m 0 := by
+  rw [udigit_mul]
+  exact R11A.head_contact m
+
+/-- THE STEP LAW (clause (iii) of the monolith's `StabilizedDecimation`, the banked
+`shadow_child_top` / the odometer law `R5B.odometer_e'`): for `w ≥ 1` and `t < 3`, row `w` of
+`4 ^ (r + t · 3 ^ (w − 1))` is row `w` of `4 ^ r` plus `t`, modulo 3. -/
+theorem step_law (w r t : Nat) (hw : 1 ≤ w) (ht : t < 3) :
+    d w (4 ^ (r + t * 3 ^ (w - 1))) w = (d w (4 ^ r) w + t) % 3 := by
+  obtain ⟨n, rfl⟩ : ∃ n, w = n + 1 := ⟨w - 1, by omega⟩
+  have h1 := R5B.odometer_e' n r
+  have h2 := R5B.odometer_e' n (r + 3 ^ n)
+  have ht3 : t = 0 ∨ t = 1 ∨ t = 2 := by omega
+  rcases ht3 with h0 | h1' | h2'
+  · subst h0
+    rw [Nat.zero_mul, Nat.add_zero]
+    exact (Nat.mod_eq_of_lt (digit_lt _ _)).symm
+  · subst h1'
+    rw [show (3 : Nat) ^ (n + 1 - 1) = 3 ^ n from rfl, Nat.one_mul]
+    exact h1
+  · subst h2'
+    have hidx : r + 2 * 3 ^ n = (r + 3 ^ n) + 3 ^ n := by nring
+    rw [show (3 : Nat) ^ (n + 1 - 1) = 3 ^ n from rfl, hidx, h2, h1]
+    omega
+
+/-- **(4) THE m-STRATA DECIMATION, STABILIZED** (the monolith's
+`m_strata_decimation_stabilized`): under the exp-window law the stabilized decimation holds —
+clause (i) is the law, clause (ii) is `head_contact`, clause (iii) is `step_law`. -/
+theorem m_strata_decimation_stabilized (Hexp : ExpWindowLaw) : StabilizedDecimation :=
+  ⟨Hexp, head_contact, step_law⟩
+
+/-- KERNEL RECEIPT of the exp-window law at level 2: for `m < 27` row 2 of `4 ^ m` is the
+truncated-exponential read `Φ_2` of the window at the ladder depth 4 (exponents below the
+default threshold). -/
+theorem exp_window_receipt : ∀ m : Nat, m < 27 →
+    d 2 (4 ^ m) = PhiExp 2 ((ustarL 4 * m) % 3 ^ 3) := by decide
+
+/-- THE CENSUS (the monolith's `surv_census`, in filter form): exactly `2 ^ L` residues below
+`3 ^ L` lie in `SurvL L`. -/
+theorem surv_census (L : Nat) :
+    ((List.range (3 ^ L)).filter (fun r => decide (SurvL L r))).length = 2 ^ L := by
+  have h := quiet_classes_count L
+  rw [← h]
+  apply congrArg (f := List.length)
+  apply List.filter_congr
+  intro r hr
+  have hlt : r < 3 ^ L := List.mem_range.mp hr
+  by_cases hs : SurvL L r
+  · rw [decide_eq_true hs]
+    exact (quietB_iff (L + 1) r).mpr (fun q hq => hs.2 q (by omega))
+  · rw [decide_eq_false hs]
+    have hb : quietB (L + 1) r ≠ true := by
+      intro h
+      apply hs
+      exact ⟨hlt, fun p hp => (quietB_iff (L + 1) r).mp h p (by omega)⟩
+    simpa using hb
+
+/-- The `L = 7` census is the banked level-seven table (the monolith's
+`surv7_is_the_banked_table`): for `r < 2187`, `r` lies in `SurvL 7` exactly when the banked table
+`R9C.survivor7` answers true. -/
+theorem surv7_is_the_banked_table : ∀ r : Nat, r < 2187 → (SurvL 7 r ↔ R9C.survivor7 r = true) := by
+  intro r hr
+  rw [survL_iff, ← R9C.mem_survivorClasses_iff, R9C.survivor7_iff_survivorClasses r hr]
+
+/-- THE ELEMENT LAW (the monolith's `strata_ride_iff_shadow`): riding the survivor classes at
+every level is being eternally shadowed. -/
+theorem strata_ride_iff_shadow (m : Nat) :
+    (∀ L : Nat, SurvL L (m % 3 ^ L)) ↔ R14B.EternallyShadowed m := by
+  rw [R14B.eternally_shadowed_iff_shadow, R4D.shadow_iff_levels]
+  constructor
+  · intro h L
+    exact (survL_iff L (m % 3 ^ L)).mp (h L)
+  · intro h L
+    exact (survL_iff L (m % 3 ^ L)).mpr (h L)
+
+/-- The socket set of level 7 with its inverse written through the modular residue `664` of `u*`
+modulo 2187 (`R11A.uStarMod_receipts_seven`): the form the kernel can evaluate. -/
+theorem msetList_seven_kernel :
+    R11A.MsetList 7 = (R7A.cleanList 7).map (fun c => (R11A.invSearch 664 2187 2187 * c) % 2187) := by
+  unfold R11A.MsetList R11A.ustarInv R11A.modInv
+  rw [show R11A.ustar 7 = 664 from by
+    rw [R11A.ustar_eq_uStarMod 7 (by omega), R11A.uStarMod_receipts_seven.2]]
+  rfl
+
+/-- KERNEL RECEIPT: exactly 25 of the 128 survivor classes of level 7 lie in the socket set
+`Mset 7`. -/
+theorem level8_mset_seven_count :
+    ((R4D.level8).filter (fun r => decide (r ∈ R11A.MsetList 7))).length = 25 := by
+  rw [msetList_seven_kernel]
+  decide
+
+/-- THE LINEAR-MODEL RECEIPTS (the monolith's `linear_model_receipts`): the two trees agree at
+`L = 1` (both `{0, 1}`), diverge from `L = 2` (`SURV_2 = {0, 1, 3, 4}` against `M_2 = {0, 3, 4, 7}`),
+and share exactly 25 classes at `L = 7` (the count is taken over the banked table `level8`, whose
+128 entries are the members of `SurvL 7`). -/
+theorem linear_model_receipts :
+    (∀ r : Nat, SurvL 1 r ↔ Mset 1 r) ∧ ¬ (∀ r : Nat, SurvL 2 r ↔ Mset 2 r) ∧
+      ((R4D.level8).filter (fun r => decide (r ∈ R11A.MsetList 7))).length = 25 := by
+  refine ⟨?_, ?_, level8_mset_seven_count⟩
+  · intro r
+    have h1 : SurvL 1 r ↔ r ∈ surv 2 := survL_iff 1 r
+    rw [h1, mem_Mset_iff, R11A.mset_one_eq_surv_two]
+  · intro h
+    have hs : SurvL 2 1 := (survL_iff 2 1).mpr (by decide)
+    have hm : ¬ Mset 2 1 := by
+      rw [mem_Mset_iff]
+      decide
+    exact hm ((h 1).mp hs)
+
+/-- Every member of the banked level-8 table lies in `SurvL 7`: the table is level 8 of the
+survivor tree (`R4D.surv8_eq`), so its members are below 2187 and are the survivor classes of
+level 7; the count above is therefore the census of the intersection `SurvL 7 ∩ Mset 7`. -/
+theorem surv_seven_of_level8 : ∀ r : Nat, r ∈ R4D.level8 → SurvL 7 r := by
+  intro r h
+  have hs : r ∈ surv 8 := by rw [R4D.surv8_eq]; exact h
+  have hlt : r < 2187 := by
+    have h7 := ((surv_mem 7 r).mp hs).1
+    rw [show (3 : Nat) ^ 7 = 2187 from rfl] at h7
+    exact h7
+  exact (surv7_is_the_banked_table r hlt).mpr ((R9C.survivor7_iff_level8 r hlt).mpr h)
+
+/-! ### §6 The two-theorem form — the assembly -/
+
+/-- THE BANKED WALLS (the monolith's `BankedWalls`): every Cantorian `K > 500` exceeds `3 ^ 997`.
+A hypothesis of the monolith; the lane proves the wall 2187 (`cantorian_wall_lane`). -/
+def BankedWalls : Prop := ∀ K : Nat, 500 < K → R14B.CantorianPower K → 3 ^ 997 < K
+
+/-- THE WALL OF THE LANE: every Cantorian `K ≥ 5` is at least 2187 (`R9A.shadow_ge_2187`). -/
+theorem cantorian_wall_lane (K : Nat) (h5 : 5 ≤ K) (h : R14B.CantorianPower K) : 2187 ≤ K :=
+  R9A.shadow_ge_2187 K h5 ((R14B.cantorian_iff_shadow K).mp h)
+
+/-! ### §7 The socket — the named open object, and the selector socket -/
+
+/-- **THE u*-SOCKET, NAMED** (the monolith's `UstarSocket`): no positive integer multiple of `u*`
+is Cantor-clean. -/
+def UstarSocket : Prop := ∀ j : Nat, 1 ≤ j → ∃ w : Nat, udigit j w = 2
+
+/-- THE u*-SOCKET IS THE ABSENCE OF POSITIVE RIDERS: the socket holds exactly when no positive
+integer rides the strata. -/
+theorem ustar_socket_iff_no_rider : UstarSocket ↔ ¬ ∃ j : Nat, 1 ≤ j ∧ InStrata j := by
+  constructor
+  · intro h hex
+    obtain ⟨j, hj, hr⟩ := hex
+    obtain ⟨w, hw⟩ := h j hj
+    exact ((in_strata_iff_clean j).mp hr) w hw hw
+  · intro h j hj
+    by_contra hc
+    exact h ⟨j, hj, (in_strata_iff_clean j).mpr fun w hw' => fun hv => hc ⟨w, hv⟩⟩
+
+/-- THE SOCKET IS THE CLEAN-STREAM FORM OF THE MONOLITH: no positive integer has all digits of
+its u*-multiple in `{0, 1}`. -/
+theorem ustar_socket_iff_no_cantor :
+    UstarSocket ↔ ¬ ∃ j : Nat, 1 ≤ j ∧ ∀ w : Nat, udigit j w ≤ 1 := by
+  rw [ustar_socket_iff_no_rider]
+  constructor
+  · intro h hex
+    obtain ⟨j, hj, hc⟩ := hex
+    exact h ⟨j, hj, (in_strata_iff_cantor j).mpr hc⟩
+  · intro h hex
+    obtain ⟨j, hj, hr⟩ := hex
+    exact h ⟨j, hj, (in_strata_iff_cantor j).mp hr⟩
+
+/-- **(5) THE TWO-THEOREM FORM** (the monolith's `socket_two_theorem_form`): stabilized
+decimation, irrationality, the banked walls AND the socket give `M_∞ ∩ ℤ₊ = ∅`, i.e. no positive
+integer rides the M-strata.  The conclusion is the socket itself (`ustar_socket_iff_no_rider`);
+the three hypotheses of the monolith do not enter, so the socket is made explicit here. -/
+theorem socket_two_theorem_form (Hstab : StabilizedDecimation) (Hirr : ¬ UstarRational)
+    (Hwall : BankedWalls) (Hsocket : UstarSocket) : ¬ ∃ j : Nat, 1 ≤ j ∧ InStrata j := by
+  have _ := Hstab
+  have _ := Hirr
+  have _ := Hwall
+  exact ustar_socket_iff_no_rider.mp Hsocket
+
+/-- THE OPEN BRIDGE (named clause): every shadow `m ≥ 5` owns a covered anchor whose core rides
+the strata at every level. -/
+def ShadowCoreRides : Prop :=
+  ∀ m : Nat, 5 ≤ m → R4D.Shadow m → ∃ c k j : Nat, R11A.CoveredAnchor m c k j ∧ InStrata (j * 4 ^ c)
+
+/-- THE SOCKET KILLS A SHADOW THROUGH A RIDING CORE: if the covered core `j · 4 ^ c` of a shadow
+`m ≥ 5` rides the strata, the socket refutes the shadow (the core is a positive integer). -/
+theorem shadow_of_riding_core (Hsocket : UstarSocket) (m : Nat) (hm : 5 ≤ m)
+    (c k j : Nat) (hcov : R11A.CoveredAnchor m c k j) (hride : InStrata (j * 4 ^ c)) :
+    ¬ R4D.Shadow m := by
+  have _ := hm
+  intro hsh
+  obtain ⟨-, -, -, -, hj⟩ := hcov
+  have hj1 : 1 ≤ j := by
+    by_contra h0
+    have hz : j = 0 := by omega
+    subst hz
+    exact hj (by decide)
+  have hcore : 1 ≤ j * 4 ^ c := by
+    have hpos : 0 < 4 ^ c := Nat.pow_pos (by decide)
+    omega
+  obtain ⟨w, hw⟩ := Hsocket (j * 4 ^ c) hcore
+  exact ((in_strata_iff_clean (j * 4 ^ c)).mp hride) w hw hw
+
+/-- **(6) THE NAMED HYPOTHESIS FORM** (the monolith's `ustar_socket_hypothesis`, with its open
+bridge made explicit): under the socket and the bridge no exponent `m ≥ 5` is eternally shadowed.
+The monolith claims the conclusion from `StabilizedDecimation` and `UstarSocket` alone; the lane
+cannot derive it, and `ShadowCoreRides` is the clause it needs. -/
+theorem ustar_socket_hypothesis (Hstab : StabilizedDecimation) (Hsocket : UstarSocket)
+    (Hride : ShadowCoreRides) : ∀ m : Nat, 5 ≤ m → ¬ R14B.EternallyShadowed m := by
+  have _ := Hstab
+  intro m hm hsh
+  have hshadow : R4D.Shadow m := (R14B.eternally_shadowed_iff_shadow m).mp hsh
+  obtain ⟨c, k, j, hcov, hrider⟩ := Hride m hm hshadow
+  exact shadow_of_riding_core Hsocket m hm c k j hcov ((in_strata_eq _).mpr hrider)
+
+/-- The stamp form (the monolith's `erdos_ternary_stamp_of_ustar_socket`, with the bridge): under
+the socket and the bridge every power `2 ^ n` with `n ≥ 9` has a ternary digit 2. -/
+theorem erdos_ternary_stamp_of_ustar_socket (Hstab : StabilizedDecimation) (Hsocket : UstarSocket)
+    (Hride : ShadowCoreRides) : ∀ n : Nat, 9 ≤ n → noTernaryTwo (2 ^ n) = false := by
+  have hns := ustar_socket_hypothesis Hstab Hsocket Hride
+  have hgate : R1D.Gate := by
+    intro K hK hq
+    have hs : R4D.Shadow K := hq
+    exact hns K hK ((R14B.eternally_shadowed_iff_shadow K).mpr hs)
+  intro n hn
+  exact R1D.erdos_ternary_2_of_gate hgate n hn
+
+/-- THE u*-STREAM CLEAN PREDICATE of the selector monolith (`UstarClean`): every row of
+`4 ^ (c + 3 ^ k * j)` is a Cantor digit. -/
+def UstarClean (c k j : Nat) : Prop := ∀ p : Nat, d p (4 ^ (c + 3 ^ k * j)) ≤ 1
+
+/-- THE SELECTOR SOCKET (the monolith's `ustar_socket` of `GSTShadowSelector.lean`, in its form):
+no valid datum `(c, k, j)` — anchor `c ∈ {0, 1, 4}`, scale `k ≥ deg c`, `3 ∤ j`, `5 ≤ c + 3 ^ k · j`
+— has a clean stream. -/
+def ustar_socket : Prop :=
+  ∀ c k j : Nat, (c = 0 ∨ c = 1 ∨ c = 4) → R6A.deg c ≤ k → j % 3 ≠ 0 → 5 ≤ c + 3 ^ k * j →
+    ¬ UstarClean c k j
+
+/-- THE IDENTIFICATION: the selector socket of this file is the lane's `R6A.ustar_socket`. -/
+theorem ustar_socket_eq : ustar_socket ↔ R6A.ustar_socket :=
+  ⟨fun h c k j hc hd hj h5 hclean => h c k j hc hd hj h5 hclean,
+    fun h c k j hc hd hj h5 hclean => h c k j hc hd hj h5 hclean⟩
+
+/-- THE SOCKET IS THE GATE: the selector socket holds exactly when no exponent `K ≥ 5` is quiet
+(`R9A.gate_iff_socket`). -/
+theorem ustar_socket_iff_gate : ustar_socket ↔ R1D.Gate :=
+  ustar_socket_eq.trans R9A.gate_iff_socket.symm
+
+/-- THE SOCKET IS THE UNIVERSAL NON-SHADOW STATEMENT (`R6A.ustar_socket_iff`). -/
+theorem ustar_socket_iff_no_shadow : ustar_socket ↔ ∀ m : Nat, 5 ≤ m → ¬ R4D.Shadow m :=
+  ustar_socket_eq.trans R6A.ustar_socket_iff
+
+/-- THE CLEAN STREAM OF A VALID DATUM IS A SHADOW: `UstarClean c k j` is `Shadow (c + 3 ^ k j)`
+(a digit below 3 is at most 1 exactly when it is not 2; `R6A.ustarClean_iff`). -/
+theorem ustarClean_iff_shadow (c k j : Nat) : UstarClean c k j ↔ R4D.Shadow (c + 3 ^ k * j) :=
+  R6A.ustarClean_iff c k j
+
+/-- A CLEAN WINDOW IS THE LEVEL-`k + 1` STRATUM OF THE CORE (the lane's
+`R13A.window_clean_iff_core_in_mset`, in the vocabulary of this file): for a quiet anchor `4 ^ c`
+and a paid scale, rows `0 .. 2 k + 1` of `4 ^ (c + 3 ^ k j)` are clean exactly when the core
+`j · 4 ^ c` lies in `Mset (k + 1)`. -/
+theorem window_iff_core (c k j : Nat) (hc : R4D.quiet (4 ^ c)) (h : 4 ^ c < 3 ^ (k + 1)) :
+    (∀ p : Nat, p ≤ 2 * k + 1 → d p (4 ^ (c + 3 ^ k * j)) ≠ 2) ↔
+      Mset (k + 1) (j * 4 ^ c % 3 ^ (k + 1)) := by
+  rw [mem_Mset_iff]
+  exact R13A.window_clean_iff_core_in_mset c k j hc h
+
+/-- Every exponent `m ≥ 5` owns a covered anchor (`R11A.covered_anchor_decomposition`), so under
+the bridge every shadow owns a positive riding core. -/
+theorem covered_anchor_exists (m : Nat) (hm : 5 ≤ m) : ∃ c k j : Nat, R11A.CoveredAnchor m c k j := by
+  obtain ⟨c, k, j, hc, heq, hk, hd, hj, -⟩ := R11A.covered_anchor_decomposition m hm
+  exact ⟨c, k, j, heq, hc, hk, hd, hj⟩
+
+/-- THE GATE FROM THE SOCKET AND THE BRIDGE: if every shadow owns a riding core, the u* socket
+implies the gate (without any further hypothesis). -/
+theorem gate_of_socket_of_bridge (Hride : ShadowCoreRides) (Hsocket : UstarSocket) : R1D.Gate := by
+  intro K hK hq
+  have hsh : R4D.Shadow K := hq
+  obtain ⟨c, k, j, hcov, hrider⟩ := Hride K hK hsh
+  exact shadow_of_riding_core Hsocket K hK c k j hcov ((in_strata_eq _).mpr hrider) hsh
+
+/-! ### Audit: axioms of the theorems of this file -/
+
+#print axioms R16C.ustarL_eq
+#print axioms R16C.ustar_eq
+#print axioms R16C.ustar_zero
+#print axioms R16C.ustar_mod_three
+#print axioms R16C.ustarMod_eq
+#print axioms R16C.modInv_eq
+#print axioms R16C.ustarInv_eq
+#print axioms R16C.ustarInv_spec
+#print axioms R16C.udigit_eq
+#print axioms R16C.udigit_mul
+#print axioms R16C.udigitMod_eq
+#print axioms R16C.gammaW_eq
+#print axioms R16C.ustar_coherent
+#print axioms R16C.ustar_head_receipts
+#print axioms R16C.digit_mul_e_cut
+#print axioms R16C.cantorSet_eq
+#print axioms R16C.mem_Mset_iff
+#print axioms R16C.in_strata_eq
+#print axioms R16C.Mset_lt
+#print axioms R16C.Mset_ncard
+#print axioms R16C.multiple_ifs
+#print axioms R16C.strata_descent
+#print axioms R16C.strata_ascent
+#print axioms R16C.strata_descent_iff
+#print axioms R16C.strata_mul_three
+#print axioms R16C.strata_pow_descent
+#print axioms R16C.in_strata_iff_clean
+#print axioms R16C.in_strata_iff_cantor
+#print axioms R16C.mset_clean_digits
+#print axioms R16C.kill_level
+#print axioms R16C.lt_three_pow_succ
+#print axioms R16C.gap_form_trivial
+#print axioms R16C.socket_iff_gap
+#print axioms R16C.socket_iff_gap_monolith
+#print axioms R16C.find?_append_singleton
+#print axioms R16C.find_range_some
+#print axioms R16C.deathLevel_spec
+#print axioms R16C.deathLevel_none
+#print axioms R16C.deathLevel_eq_of_first
+#print axioms R16C.deathLevel_value
+#print axioms R16C.deathLevel_lt_iff
+#print axioms R16C.deathLevelMod_eq
+#print axioms R16C.decimation_recursion
+#print axioms R16C.death_law
+#print axioms R16C.anchor_descent_step
+#print axioms R16C.udigit_zero_level
+#print axioms R16C.udigit_mul_three
+#print axioms R16C.udigit_mul_three_zero
+#print axioms R16C.udigit_mul_pow
+#print axioms R16C.udigit_lt_pow
+#print axioms R16C.udigit_pow_mul
+#print axioms R16C.div3_chain
+#print axioms R16C.gamma_memory_verdict
+#print axioms R16C.decimation_receipt_kernel
+#print axioms R16C.decimation_receipt
+#print axioms R16C.champion_receipts
+#print axioms R16C.extinction_receipt_501
+#print axioms R16C.ustar_irrational
+#print axioms R16C.ustar_not_rational_small
+#print axioms R16C.survL_iff
+#print axioms R16C.head_contact
+#print axioms R16C.step_law
+#print axioms R16C.m_strata_decimation_stabilized
+#print axioms R16C.exp_window_receipt
+#print axioms R16C.surv_census
+#print axioms R16C.surv7_is_the_banked_table
+#print axioms R16C.strata_ride_iff_shadow
+#print axioms R16C.msetList_seven_kernel
+#print axioms R16C.level8_mset_seven_count
+#print axioms R16C.linear_model_receipts
+#print axioms R16C.surv_seven_of_level8
+#print axioms R16C.cantorian_wall_lane
+#print axioms R16C.ustar_socket_iff_no_rider
+#print axioms R16C.ustar_socket_iff_no_cantor
+#print axioms R16C.socket_two_theorem_form
+#print axioms R16C.shadow_of_riding_core
+#print axioms R16C.ustar_socket_hypothesis
+#print axioms R16C.erdos_ternary_stamp_of_ustar_socket
+#print axioms R16C.ustar_socket_eq
+#print axioms R16C.ustar_socket_iff_gate
+#print axioms R16C.ustar_socket_iff_no_shadow
+#print axioms R16C.ustarClean_iff_shadow
+#print axioms R16C.window_iff_core
+#print axioms R16C.covered_anchor_exists
+#print axioms R16C.gate_of_socket_of_bridge
+
+end R16C
