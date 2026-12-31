@@ -223,9 +223,9 @@ theorem sixteen_decomp (y : Nat) : ∀ i, 16 * (y % 3 ^ (i + 2))
       obtain ⟨S, hS⟩ : ∃ S, col16 y (i + 2) + c16 y (i + 2) = S := ⟨_, rfl⟩
       have hdm : 3 * (S / 3) + S % 3 = S := by
         have h := Nat.div_add_mod (col16 y (i + 2) + c16 y (i + 2)) 3
-        rw [← hS] at h
+        rw [hS] at h
         exact h
-      rw [← hS]
+      rw [hS]
       omega
     calc 16 * (y % 3 ^ (i + 3))
         = 16 * (y % 3 ^ (i + 2)) + 3 ^ (i + 2) * (16 * d (i + 2) y) := by rw [hmod]; nring
@@ -540,9 +540,9 @@ theorem sixty_four_decomp (y : Nat) : ∀ i, 64 * (y % 3 ^ (i + 3))
       obtain ⟨S, hS⟩ : ∃ S, col64 y (i + 3) + c64 y (i + 3) = S := ⟨_, rfl⟩
       have hdm : 3 * (S / 3) + S % 3 = S := by
         have h := Nat.div_add_mod (col64 y (i + 3) + c64 y (i + 3)) 3
-        rw [← hS] at h
+        rw [hS] at h
         exact h
-      rw [← hS]
+      rw [hS]
       omega
     calc 64 * (y % 3 ^ (i + 4))
         = 64 * (y % 3 ^ (i + 3)) + 3 ^ (i + 3) * (64 * d (i + 3) y) := by rw [hmod]; nring
@@ -909,12 +909,14 @@ theorem sixty_four_four_quiet : quiet (64 * 4) := by
 
 /-- Receipt for the rigidity theorem: for quiet y < 501 (16 · y < 3 ^ 9), the digits of 16 * y
 below column 9 avoid 2 exactly when y = 0. -/
-theorem sixteen_instances : (∀ y, y < 100 → (∀ p, p < 9 → d p y ≠ 2) →
-      ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, y < 200 → 100 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, y < 300 → 200 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, y < 400 → 300 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, y < 501 → 400 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) := by
+/-- The finite form of the rigidity receipt for one y: if y is quiet below column 9, then 16 * y
+is quiet below column 9 exactly when y = 0 (16 · y < 3 ^ 9 for y < 501). -/
+abbrev quiet16_digits (y : Nat) : Prop :=
+  (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)
+
+theorem sixteen_instances : (∀ y, y < 100 → quiet16_digits y) ∧ (∀ y, y < 100 → quiet16_digits (y + 100)) ∧
+    (∀ y, y < 100 → quiet16_digits (y + 200)) ∧ (∀ y, y < 100 → quiet16_digits (y + 300)) ∧
+    (∀ y, y < 101 → quiet16_digits (y + 400)) := by
   decide
 
 /-- Receipt for the multiplier 64: for quiet y < 100 (64 · y < 3 ^ 8), the digits of 64 * y below
