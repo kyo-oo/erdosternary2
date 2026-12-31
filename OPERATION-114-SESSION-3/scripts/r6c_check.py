@@ -155,6 +155,134 @@ for L in range(0, 5):
         m[0 if quiet(sparse(list(gs))) else 1] += 1
 report("sparse_quiet (gap lists of length <= 4)", m[0], m[1])
 
+
+# ---------------------------------------------------------------- part 3: column coefficients
+def digits(y):
+    out = []
+    while y:
+        out.append(y % 3)
+        y //= 3
+    return out
+
+
+def conv(a, b):
+    out = [0] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[i + j] += x * y
+    return out
+
+
+def cols(y):
+    """col y n for all n: the coefficients of the cube of the digit polynomial of y."""
+    dg = digits(y)
+    return conv(conv(dg, dg), dg) + [0] * 45
+
+
+def carry(y, c):
+    ks = [0]
+    cs = cols(y)
+    for n in range(0, 40):
+        ks.append((c * cs[n] + ks[n]) // 3)
+    return ks
+
+
+NCOL = 3 * 10 + 2
+m = [0, 0]
+for y in range(NY):
+    cs = cols(y)
+    ks = carry(y, 1)
+    ks4 = carry(y, 4)
+    cube = y ** 3
+    for n in range(0, NCOL):
+        ok = ks[n + 1] == (cs[n] + ks[n]) // 3
+        ok = ok and ks4[n + 1] == (4 * cs[n] + ks4[n]) // 3
+        # cube_digit, cube_digit_four
+        ok = ok and d(n, cube) == (cs[n] + ks[n]) % 3
+        ok = ok and d(n, 4 * cube) == (4 * cs[n] + ks4[n]) % 3
+        # carry identity (scale 1 and 4)
+        ok = ok and sum(cs[q] * 3 ** q for q in range(n + 1)) == \
+            sum((cs[q] + ks[q]) % 3 * 3 ** q for q in range(n + 1)) + ks[n + 1] * 3 ** (n + 1)
+        ok = ok and sum(4 * cs[q] * 3 ** q for q in range(n + 1)) == \
+            sum((4 * cs[q] + ks4[q]) % 3 * 3 ** q for q in range(n + 1)) + ks4[n + 1] * 3 ** (n + 1)
+        # col_mod, col_three, cube_digit_nonmult, cube_digit_mult
+        if n % 3 != 0:
+            ok = ok and cs[n] % 3 == 0
+            ok = ok and d(n, cube) == ks[n] % 3
+        else:
+            ok = ok and cs[n] % 3 == d(n // 3, y) % 3
+            ok = ok and d(n, cube) == (d(n // 3, y) + ks[n]) % 3
+        m[0 if ok else 1] += 1
+report("kappa, carry identity, cube_digit(_four), col_mod, col_three (y < 20000, n <= 31)", m[0], m[1])
+
+# the definition of col (the plain triple sum) and colB_mod on a subsample
+m = [0, 0]
+for y in range(0, 400):
+    cs = cols(y)
+    for n in range(0, 10):
+        plain = sum(d(i, y) * d(j, y) * d(k, y)
+                    for i in range(n + 1) for j in range(n + 1) for k in range(n + 1)
+                    if i + j + k == n)
+        ok = plain == cs[n]
+        for N in (n + 1, n + 2):
+            cb = sum(d(i, y) * d(j, y) * d(k, y)
+                     for i in range(N) for j in range(N) for k in range(N) if i + j + k == n)
+            expected = d(n // 3, y) % 3 if (n % 3 == 0 and n // 3 < N) else 0
+            ok = ok and cb % 3 == expected
+        # cube_columns: y ^ 3 = sum of col y m * 3 ^ m over m < 3 L (L = 10)
+        m[0 if ok else 1] += 1
+    ok = y ** 3 == sum(cs[q] * 3 ** q for q in range(30)) and y < 3 ** 10
+    m[0 if ok else 1] += 1
+report("col definition, colB_mod, cube_columns (y < 400, n < 10)", m[0], m[1])
+
+# ---------------------------------------------------------------- part 4: Corollary C1
+m = [0, 0]
+for y in range(NY):
+    a = (y % 7 + 1) % 5
+    ok = F0(3 ** a * y) == F0(y) and F1(3 ** a * y) == F1(y)
+    ok = ok and d(0, y ** 3) == d(0, y) and d(0, 4 * y ** 3) == d(0, y)
+    ok = ok and y % 9 == d(0, y) + 3 * d(1, y)
+    ok = ok and d(1, y) < 3 and d(2, y) < 3
+    if y % 3 == 1:
+        mm_ = y // 27
+        ok = ok and y ** 3 == 1 + 9 * d(1, y) + 27 * (d(2, y) + (y // 3) ** 2 + (y // 3) ** 3) + 81 * mm_
+        ok = ok and d(2, y ** 3) == d(1, y) and d(2, 4 * y ** 3) == d(1, y)
+        if d(1, y) != 2:
+            ok = ok and d(3, y ** 3) == (2 * d(1, y) + d(2, y)) % 3
+            ok = ok and d(3, 4 * y ** 3) == d(2, y) % 3
+    if y % 3 != 0:
+        if F0(y):
+            ok = ok and d(0, y) == 1 and d(1, y) != 2 and y % 9 in (1, 4)
+        if F1(y):
+            ok = ok and d(0, y) == 1 and d(1, y) != 2 and y % 9 in (1, 4)
+    m[0 if ok else 1] += 1
+report("F0/F1 shift, digit 0/2 laws, mod_nine, member digits, faces (y < 20000)", m[0], m[1])
+
+m = [0, 0]
+for n in range(1, NY):
+    a = 0
+    nn = n
+    while nn % 3 == 0:
+        nn //= 3
+        a += 1
+    ok = n == 3 ** a * nn and nn % 3 != 0
+    if F0(n):
+        ok = ok and F0(nn) and d(0, nn) == 1 and nn % 9 in (1, 4)
+        ok = ok and d(3, nn ** 3) == (2 * d(1, nn) + d(2, nn)) % 3
+    if F1(n):
+        ok = ok and F1(nn) and d(0, nn) == 1 and nn % 9 in (1, 4)
+        ok = ok and d(3, 4 * nn ** 3) == d(2, nn) % 3
+    m[0 if ok else 1] += 1
+report("three_free_decomp, C1_F0, C1_F1 (1 <= n < 20000)", m[0], m[1])
+
+# the refuted forms: the faces without the hypothesis d 1 y <> 2
+y = 7
+assert d(3, y ** 3) == 0 and (2 * d(1, y) + d(2, y)) % 3 == 1
+assert d(3, 4 * y ** 3) == 2 and d(2, y) % 3 == 0
+first_bad = [yy for yy in range(1, NY) if yy % 3 == 1 and (
+    d(3, yy ** 3) != (2 * d(1, yy) + d(2, yy)) % 3 or d(3, 4 * yy ** 3) != d(2, yy) % 3)]
+print(f"faces without 'd 1 y <> 2': smallest counterexample y = {first_bad[0] if first_bad else None}")
+
 print()
 print(f"TOTAL match {total_match}  mismatch {total_mismatch}")
 if failures:
