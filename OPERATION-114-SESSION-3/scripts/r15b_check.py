@@ -329,8 +329,9 @@ if DEEP:
             if last:
                 break
             cur, res = nxt, nres
+        key = lambda kv: (kv[0] is None, kv[0] if kv[0] is not None else 0)
         check('deep level %d: the two constructions give the same kill-column distribution' % D, distA == distB,
-              (sorted(distA.items())[:5], sorted(distB.items())[:5]))
+              (sorted(distA.items(), key=key)[:5], sorted(distB.items(), key=key)[:5]))
         mx = max(k for k in distA if k is not None)
         arg = [r for r, v in zip(S, csA) if v == mx]
         print(f'    D = {D}: maximum of the kill column {mx}, maximisers {arg}, quiet {distA[None]} '
