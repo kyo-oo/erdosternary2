@@ -8,6 +8,8 @@ import S4OdometerCutLaw
 import PBDivisionBTransformationLaw
 import PDDivisionDDecimationLaw
 import QW3DualityCriterionLaw
+
+open GSTU2DEventTransport (HappyCell)  -- REPAIR (wave-18/RX): the name lives in that namespace
 #check @gst_canonical_prefix_residueS
 #check @gst_navigation_constant_origin_energyS
 #check @gst_infinite_paradox_energy_conservation

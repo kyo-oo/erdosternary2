@@ -254,7 +254,8 @@ theorem op114_ax3_zero_sheet (R p : Nat) (hc : carry4 R p % 3 = 0) :
     unfold op114_ax3_twoTrit
     omega
   have hcre : digit3 (4 * op114_ax3_lift R p (op114_ax3_twoTrit R p)) p = 2 := by
-    rw [heq, op114_ax3_creates_iff, Nat.mod_eq_of_lt (op114_ax3_creationTrit_lt R p)]
+    rw [heq]
+    exact (op114_ax3_creates_iff R p _).2 (Nat.mod_eq_of_lt (op114_ax3_creationTrit_lt R p))
   refine ⟨heq, (op114_ax3_event_cell _ p).2.2.2 ⟨hdtwo, hcre⟩, ?_⟩
   intro t ht hne
   have hne' : t % 3 ≠ op114_ax3_creationTrit R p := by
@@ -266,11 +267,13 @@ theorem op114_ax3_zero_sheet (R p : Nat) (hc : carry4 R p % 3 = 0) :
     rw [op114_ax3_lift_digit]
     intro h
     apply hne
-    have h9 := (op114_ax3_creates_iff R p (2 + 3 - digit3 R p)).1 (by
-      rw [op114_ax3_lift_output]
-      omega)
+    have h9 : op114_ax3_twoTrit R p % 3 = op114_ax3_creationTrit R p := (op114_ax3_creates_iff R p _).1 hcre
     rw [Nat.mod_eq_of_lt (op114_ax3_twoTrit_lt R p)] at h9
-    unfold op114_ax3_twoTrit at h9
+    have ht2 : digit3 (4 * op114_ax3_lift R p t) p = 2 := by
+      rw [op114_ax3_lift_output]
+      omega
+    have h9' := (op114_ax3_creates_iff R p t).1 ht2
+    rw [Nat.mod_eq_of_lt ht] at h9'
     omega
   exact (op114_ax3_event_neither _ p).2 ⟨hdne, hdes⟩
 #print axioms op114_ax3_zero_sheet
@@ -283,15 +286,20 @@ theorem op114_ax3_mirror_exchange (R p : Nat) (hc : carry4 R p % 3 ≠ 0) :
     GSTOmegaEvent.mirror (pbRowEvent (op114_ax3_lift R p (op114_ax3_twoTrit R p)) p) =
       pbRowEvent (op114_ax3_lift R p (op114_ax3_creationTrit R p)) p := by
   have h := op114_ax3_signed_sheet R p hc
-  exact ⟨(gst_mirror_exchanges_create_destroy (pbCell _ _ _)).1 h.1,
-    (gst_mirror_exchanges_create_destroy (pbCell _ _ _)).2 h.2.1⟩
+  exact ⟨(congrArg GSTOmegaEvent.mirror h.1).trans (Eq.trans rfl h.2.1.symm),
+    (congrArg GSTOmegaEvent.mirror h.2.1).trans (Eq.trans rfl h.1.symm)⟩
 #print axioms op114_ax3_mirror_exchange
 
 /-- On the carry-zero sheet the mirror fixes the created (SURVIVE) lift. -/
 theorem op114_ax3_mirror_fixed_zero (R p : Nat) (hc : carry4 R p % 3 = 0) :
     GSTOmegaEvent.mirror (pbRowEvent (op114_ax3_lift R p (op114_ax3_twoTrit R p)) p) =
       pbRowEvent (op114_ax3_lift R p (op114_ax3_twoTrit R p)) p := by
-  exact ((gst_omega_active_mirror_fixed_iff_survive _).2 ((op114_ax3_zero_sheet R p hc).2.1)).2
+  have hsu := (op114_ax3_zero_sheet R p hc).2.1
+  have hact : (pbRowEvent (op114_ax3_lift R p (op114_ax3_twoTrit R p)) p).Active := by
+    rw [hsu]
+    trivial
+  have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.survive = GSTOmegaEvent.survive := rfl
+  exact (congrArg GSTOmegaEvent.mirror hsu).trans (hmir.trans hsu.symm)
 #print axioms op114_ax3_mirror_fixed_zero
 
 /-! ## 4. The exponent lifts of a power of four: the same law at row `p + 1` (the odometer) -/
@@ -300,8 +308,8 @@ theorem op114_ax3_mirror_fixed_zero (R p : Nat) (hc : carry4 R p % 3 = 0) :
 theorem op114_ax3_power_lift_carry (K p t : Nat) :
     carry4 (4^(K + t * 3^p)) (p + 1) = carry4 (4^K) (p + 1) := by
   have h := pb_lift_carry 0 K p t
-  simp only [Nat.pow_zero, Nat.one_mul] at h
-  rw [Nat.mul_comm t (3^p)]
+  simp only [Nat.pow_zero, Nat.one_mul, Nat.zero_add] at h
+  rw [Nat.mul_comm (3^p) t, ← op114_pf_carry4_eq_gstCarryS, ← op114_pf_carry4_eq_gstCarryS] at h
   exact h
 #print axioms op114_ax3_power_lift_carry
 
@@ -333,13 +341,12 @@ theorem op114_ax3_pb_create_to_destroy (K p t t' : Nat) (ht : t < 3)
     (h : pbRowEvent (4^(K + t * 3^p)) (p + 1) = GSTOmegaEvent.create) :
     pbRowEvent (4^(K + t' * 3^p)) (p + 1) = GSTOmegaEvent.destroy := by
   have hc : carry4 (4^K) (p + 1) = gstCarryS (4^(3^0 * K)) (0 + p + 1) := by
-    rw [Nat.pow_zero, Nat.one_mul]
-    rfl
+    rw [Nat.pow_zero, Nat.one_mul, Nat.zero_add]
+    exact op114_pf_carry4_eq_gstCarryS (4^K) (p + 1)
   have h' := pb_orbit_mirror_create_to_destroy 0 K p t t' ht (by rw [ht', hc]) (by
-    rw [Nat.pow_zero, Nat.one_mul]
-    rw [Nat.mul_comm t (3^p)]
+    rw [Nat.pow_zero, Nat.one_mul, Nat.zero_add, Nat.mul_comm (3^p) t]
     exact h)
-  rw [Nat.mul_comm t' (3^p)]
+  rw [Nat.pow_zero, Nat.one_mul, Nat.zero_add, Nat.mul_comm (3^p) t'] at h'
   exact h'
 #print axioms op114_ax3_pb_create_to_destroy
 
@@ -350,13 +357,12 @@ theorem op114_ax3_pb_destroy_to_create (K p t t' : Nat) (ht : t < 3)
     (h : pbRowEvent (4^(K + t * 3^p)) (p + 1) = GSTOmegaEvent.destroy) :
     pbRowEvent (4^(K + t' * 3^p)) (p + 1) = GSTOmegaEvent.create := by
   have hc : carry4 (4^K) (p + 1) = gstCarryS (4^(3^0 * K)) (0 + p + 1) := by
-    rw [Nat.pow_zero, Nat.one_mul]
-    rfl
+    rw [Nat.pow_zero, Nat.one_mul, Nat.zero_add]
+    exact op114_pf_carry4_eq_gstCarryS (4^K) (p + 1)
   have h' := pb_orbit_mirror_destroy_to_create 0 K p t t' ht (by rw [ht', hc]) (by
-    rw [Nat.pow_zero, Nat.one_mul]
-    rw [Nat.mul_comm t (3^p)]
+    rw [Nat.pow_zero, Nat.one_mul, Nat.zero_add, Nat.mul_comm (3^p) t]
     exact h)
-  rw [Nat.mul_comm t' (3^p)]
+  rw [Nat.pow_zero, Nat.one_mul, Nat.zero_add, Nat.mul_comm (3^p) t'] at h'
   exact h'
 #print axioms op114_ax3_pb_destroy_to_create
 
@@ -408,7 +414,7 @@ theorem op114_ax3_creationWorld_iff (R : Nat) :
     rw [op114_pf_cell_horizontal, hc.1, hc.2]
     exact op114_ax3_output_mod _ _
   rw [op114_ax3_CreationWorld, (op114_ax3_event_cell R 2).1, hout, hc.1]
-  exact op114_ax3_creation_classes (R % 27) (Nat.mod_lt _ (by decide))
+  exact And.comm.trans (op114_ax3_creation_classes (R % 27) (Nat.mod_lt _ (by decide)))
 #print axioms op114_ax3_creationWorld_iff
 
 theorem op114_ax3_nullgateWorld_iff (R : Nat) :
@@ -448,7 +454,7 @@ theorem op114_ax3_mirrorWorld_cells (R : Nat) :
 /-- The signed-carry identity: the sheet of the mirror world shows, at row 2, the digit of the original world. -/
 theorem op114_ax3_mirrorWorld_output (R : Nat) :
     digit3 (4 * op114_ax3_mirrorWorld R) 2 = digit3 R 2 := by
-  rw [op114_pf_cell_horizontal, op114_ax3_mirrorWorld_cells]
+  rw [op114_pf_cell_horizontal, (op114_ax3_mirrorWorld_cells R).1, (op114_ax3_mirrorWorld_cells R).2]
   have hc := op114_pf_carry4_lt_four R 2
   have hd := op114_pf_digit3_lt_three R 2
   unfold gstOutputDigit
@@ -461,54 +467,58 @@ theorem op114_ax3_mirrorWorld_event (R : Nat) :
     pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.mirror (pbRowEvent R 2) := by
   have h := op114_ax3_event_cell R 2
   have hm := op114_ax3_event_cell (op114_ax3_mirrorWorld R) 2
-  have hme : digit3 (op114_ax3_mirrorWorld R) 2 = digit3 (4 * R) 2 := by
-    rw [op114_ax3_mirrorWorld_cells, op114_pf_cell_horizontal]
-    rfl
+  have hme : digit3 (op114_ax3_mirrorWorld R) 2 = digit3 (4 * R) 2 :=
+    (op114_ax3_mirrorWorld_cells R).1.trans (op114_pf_cell_horizontal R 2).symm
   have hout := op114_ax3_mirrorWorld_output R
   rcases he : pbRowEvent R 2 with _ | _ | _ | _
   · have hd := (h.1).1 he
     have hmde : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.destroy :=
       (hm.2.1).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    rw [hmde, he, GSTOmegaEvent.mirror]
+    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.create = GSTOmegaEvent.destroy := rfl
+    exact hmde.trans hmir.symm
   · have hd := (h.2.1).1 he
     have hmcr : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.create :=
       (hm.1).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    rw [hmcr, he, GSTOmegaEvent.mirror]
+    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.destroy = GSTOmegaEvent.create := rfl
+    exact hmcr.trans hmir.symm
   · have hd := (h.2.2).1 he
     have hmsu : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.survive :=
       (hm.2.2).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    rw [hmsu, he, GSTOmegaEvent.mirror]
+    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.survive = GSTOmegaEvent.survive := rfl
+    exact hmsu.trans hmir.symm
   · have hd := (op114_ax3_event_neither R 2).1 he
     have hmne : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.neither :=
       (op114_ax3_event_neither _ 2).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    rw [hmne, he, GSTOmegaEvent.mirror]
+    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.neither = GSTOmegaEvent.neither := rfl
+    exact hmne.trans hmir.symm
 #print axioms op114_ax3_mirrorWorld_event
 
 /-- **THE MIRROR MAPS CREATION WORLDS TO CANCELLATION WORLDS.** -/
 theorem op114_ax3_mirror_creation_to_cancellation (R : Nat) (h : op114_ax3_CreationWorld R) :
-    op114_ax3_CancellationWorld (op114_ax3_mirrorWorld R) := by
-  rw [op114_ax3_CancellationWorld, op114_ax3_mirrorWorld_event, h, GSTOmegaEvent.mirror]
+    op114_ax3_CancellationWorld (op114_ax3_mirrorWorld R) :=
+  (op114_ax3_mirrorWorld_event R).trans ((congrArg GSTOmegaEvent.mirror h).trans rfl)
 #print axioms op114_ax3_mirror_creation_to_cancellation
 
 /-- **THE MIRROR MAPS CANCELLATION WORLDS TO CREATION WORLDS.** -/
 theorem op114_ax3_mirror_cancellation_to_creation (R : Nat) (h : op114_ax3_CancellationWorld R) :
-    op114_ax3_CreationWorld (op114_ax3_mirrorWorld R) := by
-  rw [op114_ax3_CreationWorld, op114_ax3_mirrorWorld_event, h, GSTOmegaEvent.mirror]
+    op114_ax3_CreationWorld (op114_ax3_mirrorWorld R) :=
+  (op114_ax3_mirrorWorld_event R).trans ((congrArg GSTOmegaEvent.mirror h).trans rfl)
 #print axioms op114_ax3_mirror_cancellation_to_creation
 
 /-- **THE MIRROR FIXES THE NULL-GATE WORLDS.** -/
 theorem op114_ax3_mirror_fixes_nullgate (R : Nat) (h : op114_ax3_NullGateWorld R) :
     op114_ax3_NullGateWorld (op114_ax3_mirrorWorld R) ∧ pbRowEvent R 2 = GSTOmegaEvent.survive := by
+  have hout : digit3 (4 * R) 2 = (0 + 4 * 2) % 3 := by
+    rw [op114_pf_cell_horizontal, h.1, h.2]
   have hsu : pbRowEvent R 2 = GSTOmegaEvent.survive := by
     refine (op114_ax3_event_cell R 2).2.2.2 ⟨h.1, ?_⟩
-    rw [op114_pf_cell_horizontal, h.1, h.2]
-    decide
-  have hme : digit3 (op114_ax3_mirrorWorld R) 2 = 2 := by
-    rw [op114_ax3_mirrorWorld_cells, op114_pf_cell_horizontal, h.1, h.2]
-    decide
-  have hmc : carry4 (op114_ax3_mirrorWorld R) 2 = 0 := by
-    rw [op114_ax3_mirrorWorld_cells, h.2]
-    decide
+    omega
+  have hme0 := (op114_ax3_mirrorWorld_cells R).1
+  rw [op114_ax3_output_mod, h.1, h.2] at hme0
+  have hme : digit3 (op114_ax3_mirrorWorld R) 2 = 2 := by omega
+  have hmc0 := (op114_ax3_mirrorWorld_cells R).2
+  rw [h.2] at hmc0
+  have hmc : carry4 (op114_ax3_mirrorWorld R) 2 = 0 := by omega
   exact ⟨⟨hme, hmc⟩, hsu⟩
 #print axioms op114_ax3_mirror_fixes_nullgate
 
@@ -568,17 +578,16 @@ theorem op114_ax3_quiet_world (X : Nat) (hX : op114_ax3_Quiet X) (p : Nat) :
   have hd := hX p
   have hlt := op114_pf_digit3_lt_three X p
   obtain ⟨t, ht, h2, huniq⟩ := op114_ax3_exactly_once X p
-  have htc : t = op114_ax3_creationTrit X p := by
-    apply huniq
-    · exact op114_ax3_creationTrit_lt X p
-    · rw [op114_ax3_creates_iff, Nat.mod_eq_of_lt (op114_ax3_creationTrit_lt X p)]
+  have htc : t = op114_ax3_creationTrit X p :=
+    (huniq _ (op114_ax3_creationTrit_lt X p)
+      ((op114_ax3_creates_iff X p _).2 (Nat.mod_eq_of_lt (op114_ax3_creationTrit_lt X p)))).symm
   rw [htc] at h2
   have hlift0 : op114_ax3_lift X p 0 = X := by
     unfold op114_ax3_lift
     omega
   refine ⟨by omega, ?_, ⟨?_, ?_⟩, h2, ?_, ?_⟩
   · by_cases ho : digit3 (4 * X) p = 2
-    · exact Or.inl (op114_ax3_event_cell X p).1.2 ⟨hd, ho⟩
+    · exact Or.inl (((op114_ax3_event_cell X p).1).2 ⟨hd, ho⟩)
     · exact Or.inr ((op114_ax3_event_neither X p).2 ⟨hd, ho⟩)
   · unfold op114_ax3_twoTrit
     omega
@@ -594,7 +603,7 @@ theorem op114_ax3_quiet_world (X : Nat) (hX : op114_ax3_Quiet X) (p : Nat) :
       have h0 : digit3 (4 * op114_ax3_lift X p 0) p = 2 := by
         rw [hlift0]; exact ho
       have h9 := (op114_ax3_creates_iff X p 0).1 h0
-      rw [Nat.mod_zero] at h9
+      rw [Nat.zero_mod] at h9
       exact h9.symm
     · intro h0
       have h0' := h2
@@ -645,7 +654,9 @@ theorem op114_ax3_quiet_four : op114_ax3_Quiet 4 := by
   by_cases hq : q < 2
   · have h : ∀ q : Nat, q < 2 → digit3 4 q ≠ 2 := by decide
     exact h q hq
-  · have hlt : 4 < 3^q := Nat.lt_of_lt_of_le (by decide : 4 < 3^2) (Nat.pow_le_pow_left (by omega) 2)
+  · have hq2 : 2 ≤ q := by omega
+    have hlt : 4 < 3^q :=
+      Nat.lt_of_lt_of_le (by decide : 4 < 3^2) (Nat.pow_le_pow_right (by decide : 0 < 3) hq2)
     unfold digit3
     rw [Nat.div_eq_of_lt hlt]
     decide
@@ -656,7 +667,9 @@ theorem op114_ax3_quiet_256 : op114_ax3_Quiet 256 := by
   by_cases hq : q < 6
   · have h : ∀ q : Nat, q < 6 → digit3 256 q ≠ 2 := by decide
     exact h q hq
-  · have hlt : 256 < 3^q := Nat.lt_of_lt_of_le (by decide : 256 < 3^6) (Nat.pow_le_pow_left (by omega) 6)
+  · have hq6 : 6 ≤ q := by omega
+    have hlt : 256 < 3^q :=
+      Nat.lt_of_lt_of_le (by decide : 256 < 3^6) (Nat.pow_le_pow_right (by decide : 0 < 3) hq6)
     unfold digit3
     rw [Nat.div_eq_of_lt hlt]
     decide
@@ -671,8 +684,11 @@ theorem op114_ax3_instance_k1 :
 #print axioms op114_ax3_instance_k1
 
 theorem op114_ax3_instance_k1_tail (p : Nat) (hp : 3 ≤ p) : op114_ax3_creationTrit 4 p = 2 := by
-  have h := op114_ax3_tail 4 p (by have h4 : 4 * 4 = 16 := by decide
-    rw [h4]; exact Nat.lt_of_lt_of_le (by decide : 16 < 3^3) (Nat.pow_le_pow_left (by omega) 3))
+  have h16 : 4 * 4 = 16 := by decide
+  have hlt : 4 * 4 < 3 ^ p := by
+    rw [h16]
+    exact Nat.lt_of_lt_of_le (by decide : 16 < 3^3) (Nat.pow_le_pow_right (by decide : 0 < 3) hp)
+  have h := op114_ax3_tail 4 p hlt
   exact h.2.2.1
 #print axioms op114_ax3_instance_k1_tail
 
@@ -686,12 +702,14 @@ theorem op114_ax3_instance_k4 :
 #print axioms op114_ax3_instance_k4
 
 theorem op114_ax3_instance_k4_tail (p : Nat) (hp : 7 ≤ p) : op114_ax3_creationTrit 256 p = 2 := by
-  have h := op114_ax3_tail 256 p (by have h4 : 4 * 256 = 1024 := by decide
-    rw [h4]; exact Nat.lt_of_lt_of_le (by decide : 1024 < 3^7) (Nat.pow_le_pow_left (by omega) 7))
+  have h4 : 4 * 256 = 1024 := by decide
+  have hlt : 4 * 256 < 3 ^ p := by
+    rw [h4]
+    exact Nat.lt_of_lt_of_le (by decide : 1024 < 3^7) (Nat.pow_le_pow_right (by decide : 0 < 3) hp)
+  have h := op114_ax3_tail 256 p hlt
   exact h.2.2.1
 #print axioms op114_ax3_instance_k4_tail
 
-theorem op114_ax3_k4_is_creation_world : op114_ax3_CreationWorld (4^4) := by
-  rw [op114_ax3_power_creation]
-  decide
+theorem op114_ax3_k4_is_creation_world : op114_ax3_CreationWorld (4^4) :=
+  (op114_ax3_power_creation 4).2 (by decide)
 #print axioms op114_ax3_k4_is_creation_world

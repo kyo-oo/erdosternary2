@@ -405,8 +405,9 @@ theorem op114_qw2_level_one_455_canonical_factor (Q : Nat → Nat → Nat) (hQ :
 
 /-- **THE SIX-WORLD FACTOR OF 455** (`gst_level_one_455_six_world_factorS`). -/
 theorem op114_qw2_level_one_455_six_world_factor (Q : Nat → Nat → Nat) (hQ : GSTCanonicalOriginEnergyS Q) :
-    Q 1 2 = (6^2 - 1) * (2*6 + 1) := by
-  rw [op114_qw2_level_one_Q2_eq_455 Q hQ]
+    Q 1 2 = (6^2 - 1) * (2*6 + 1) :=
+  -- REPAIR (wave-18/RX): the closed-numeral step is supplied by `decide` (under Mathlib `rw` alone left it open).
+  (op114_qw2_level_one_Q2_eq_455 Q hQ).trans (by decide)
 
 /-- **THE LEVEL-ONE BLOCK IS 64 AND THE PREFIX DISPLACEMENT IS 6** (`gst_level_one_block_eq_64S`,
 `gst_handwritten_six_is_level_one_prefix_displacementS`, `gst_level_one_event_factor_thirteenS`). -/

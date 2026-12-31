@@ -9,6 +9,10 @@
 import ErdosTernary2
 import PADivisionAForcingLaw
 
+-- REPAIR (wave-18/RX): `CantorianPower` (GSTClimbInfiniteFamily.lean L390) is declared inside the namespace
+-- `GSTClimbInfiniteFamily`; the `open` of PADivisionAForcingLaw does not propagate to this module.
+open GSTClimbInfiniteFamily (CantorianPower)
+
 /-! ## 0. Definitional bridges (all `rfl` / `Iff.rfl`) -/
 
 /-- `gstAffineMulCarry 4` (ErdosTernary2.lean L6777) and `gstAffineMulCarryS 4` (L8997) are the same function. -/

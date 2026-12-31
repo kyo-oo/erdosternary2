@@ -12,6 +12,10 @@ import S7OmegaObservedDigitLaw
 import S3ResidueNavigationLaw
 import PYResidualFaceLaw
 
+-- REPAIR (wave-18/RX): `omega_cut_digit` (GSTGraphV2OmegaWaveLaw.lean L187) is declared inside the namespace
+-- `GSTGraphV2OmegaWaveLaw`; the `open` of the importing module S7 does not propagate, so the name is opened here.
+open GSTGraphV2OmegaWaveLaw (omega_cut_digit)
+
 /-! ## 0. Horizon, source, physical projection (repository names: `gstNavigationConstant`, `gstDigitS`,
 `op114_pd_free` = PD's "free of digit 2 up to row s", `op114_pd_surv` = PD's survivor classes) -/
 

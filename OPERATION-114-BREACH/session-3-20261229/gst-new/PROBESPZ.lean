@@ -2,6 +2,8 @@
 import ErdosTernary2
 import PADivisionAForcingLaw
 import PZOmegaDescentLaw
+
+open GSTClimbInfiniteFamily (CantorianPower)  -- REPAIR (wave-18/RX): the name lives in that namespace
 #check @gstOmega
 #check @GSTOmegaGatePolynomial
 #check @GSTOmegaBadSet

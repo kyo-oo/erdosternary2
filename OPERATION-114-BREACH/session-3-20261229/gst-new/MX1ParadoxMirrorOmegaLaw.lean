@@ -35,8 +35,8 @@ open GSTClimbInfiniteFamily (CantorianPower)
 
 /-- On the lattice `C < 4`, `d < 3` the output digit of a digit-two cell is two exactly for the NULL carry `0` and the
 GST+ carry `3` (the Happy cells). -/
-theorem mx1_output_two_iff_carry_zero_or_three (C : Nat) (hC : C < 4) :
-    gstOutputDigit C 2 = 2 ↔ C = 0 ∨ C = 3 := by
+theorem mx1_output_two_iff_carry_zero_or_three (C d : Nat) (hC : C < 4) (hd : d = 2) :
+    gstOutputDigit C d = 2 ↔ C = 0 ∨ C = 3 := by
   unfold gstOutputDigit
   omega
 
@@ -68,9 +68,9 @@ theorem mx1_survive_iff_happy_cell (w : GSTOmegaState) (hC : w.parentCarry < 4) 
   unfold HappyCell
   constructor
   · intro h
-    exact ⟨h.1, (mx1_output_two_iff_carry_zero_or_three w.parentCarry hC).mp h.2⟩
+    exact ⟨h.1, (mx1_output_two_iff_carry_zero_or_three w.parentCarry w.parentDigit hC h.1).mp h.2⟩
   · intro h
-    exact ⟨h.1, (mx1_output_two_iff_carry_zero_or_three w.parentCarry hC).mpr h.2⟩
+    exact ⟨h.1, (mx1_output_two_iff_carry_zero_or_three w.parentCarry w.parentDigit hC h.1).mpr h.2⟩
 
 /-- **SECTOR IDENTITY (the law's first part, state form): the active mirror-fixed sector of an Ω state is exactly its
 Happy Gate sector.**  L8083 (ACTIVE ∧ mirror-fixed ↔ SURVIVE) × the identity above. -/
@@ -169,12 +169,12 @@ theorem mx1_bad_trace_iff_no_survive (s k m : Nat) (hs : 1 ≤ s) :
     GSTOmegaInfiniteBadTrace s k m ↔ ∀ j, gstOmegaEvent s k m j ≠ GSTOmegaEvent.survive := by
   constructor
   · intro hBad j hsurv
-    exact hBad j ((mx1_orbit_active_fixed_iff_gate_zero s k m j hs).mpr
+    exact hBad j ((mx1_orbit_active_fixed_iff_gate_zero s k m j hs).mp
       ((gst_omega_active_mirror_fixed_iff_survive _).mpr hsurv))
   · intro h j
     have hne : GSTOmegaGatePolynomial (gstOmega s k m j) ≠ 0 := fun h0 =>
       h j ((gst_omega_active_mirror_fixed_iff_survive _).mp
-        ((mx1_orbit_active_fixed_iff_gate_zero s k m j hs).mp h0))
+        ((mx1_orbit_active_fixed_iff_gate_zero s k m j hs).mpr h0))
     exact hne
 
 /-- **The bad space in mirror language (constructive):** on a bad orbit every active event is a free mirror pair
@@ -191,12 +191,55 @@ theorem mx1_bad_trace_active_is_free (s k m : Nat) (hs : 1 ≤ s)
 theorem mx1_gstDigit_eq_gstDigitS (R p : Nat) : gstDigit R p = gstDigitS R p := rfl
 theorem mx1_gstCarry_eq_gstCarryS (R p : Nat) : gstCarry R p = gstCarryS R p := rfl
 
+/-- The forward carry law at every row, including row 0 (the monolith's L4882 needs `1 ≤ p`). -/
+theorem mx1_carry_forward_zero (R : Nat) : gstCarry R (0+1) = gstStepCarry (gstCarry R 0) (gstDigit R 0) := by
+  unfold gstCarry gstStepCarry gstDigit
+  rw [Nat.pow_zero]
+  omega
+
+theorem mx1_carry_forward (R p : Nat) : gstCarry R (p+1) = gstStepCarry (gstCarry R p) (gstDigit R p) := by
+  cases p with
+  | zero => exact mx1_carry_forward_zero R
+  | succ p => exact gstCarry_forward_exact R (p+1) (by omega)
+
+/-- **CARRY BRIDGE (every origin).**  The carry of the Navigation Constant `Nav(s,b)` at row `j` is the carry of the
+power `4^(3^s·b)` at row `s + 1 + j`.  (The monolith's `gst_navigation_carry_shift` L6067 carries the hypothesis
+`b % 3 ≠ 0`; here the base case is read off the decomposition `4^(3^s·b) = 1 + 3^(s+1)·Nav(s,b)`, which needs only
+`s ≥ 1`, and the step is the forward carry law on both sides.) -/
+theorem mx1_navigation_carry_bridge (s b j : Nat) (hs : 1 ≤ s) :
+    gstCarry (4^(3^s * b)) (s + 1 + j) = gstCarry (gstNavigationConstant s b) j := by
+  induction j with
+  | zero =>
+    unfold gstCarry
+    rw [Nat.add_zero, gst_navigation_decomposition s b hs, Nat.add_mul_mod_self_left]
+    have hpow : 3^(s+1) = 3^s * 3 := Nat.pow_succ 3 s
+    have h3 : 0 < 3^s := Nat.pow_pos (by decide : 0 < 3)
+    have hlt : 1 < 3^(s+1) := by
+      rw [hpow]
+      exact Nat.lt_of_lt_of_le (by decide : 1 < 3) (Nat.le_mul_of_pos_left 3 h3)
+    have h3s : 3 ≤ 3^s := by
+      rw [← Nat.pow_one 3]
+      exact Nat.pow_le_pow_right (by decide : 0 < 3) hs
+    have h4 : 4 < 3^(s+1) := by
+      rw [hpow]
+      exact Nat.lt_of_lt_of_le (by decide : 4 < 3 * 3) (Nat.mul_le_mul_right 3 h3s)
+    rw [Nat.mod_eq_of_lt hlt, Nat.mul_one, Nat.div_eq_of_lt h4, Nat.pow_zero, Nat.mod_one, Nat.mul_zero,
+      Nat.zero_div]
+  | succ j ih =>
+    show gstCarry (4^(3^s * b)) (s + 1 + j + 1) = gstCarry (gstNavigationConstant s b) (j + 1)
+    have hP := mx1_carry_forward (4^(3^s * b)) (s + 1 + j)
+    have hN := mx1_carry_forward (gstNavigationConstant s b) j
+    have hd : gstDigit (4^(3^s * b)) (s + 1 + j) = gstDigit (gstNavigationConstant s b) j := by
+      rw [mx1_gstDigit_eq_gstDigitS, mx1_gstDigit_eq_gstDigitS, op114_s4_navigation_digit_is_power_digit s b j]
+      congr 1
+      omega
+    rw [hP, hN, hd, ih]
+
 /-- **The orbit's parent wave is the physical wave of the power** `4^(3^s·(1 + 3^k·m))` at the rows
-`s + (k + j) + 1` (the parent projection L6925 × the digit bridge S4 L20 × the carry shift L6067). -/
+`s + (k + j) + 1` (the parent projection L6925 × the digit bridge S4 L20 × the carry bridge above). -/
 theorem mx1_orbit_parent_is_physical_cell (s k m j : Nat) (hs : 1 ≤ s) :
     (gstOmega s k m j).parentDigit = gstDigitS (4^(3^s * (1 + 3^k * m))) (s + (k + j) + 1) ∧
       (gstOmega s k m j).parentCarry = gstCarryS (4^(3^s * (1 + 3^k * m))) (s + (k + j) + 1) := by
-  have hb3 : (1 + 3^k * m) % 3 ≠ 0 := by rw [Nat.add_mul_mod_self_left]; decide
   have hrow : s + 1 + (k + j) = s + (k + j) + 1 := by omega
   constructor
   · calc (gstOmega s k m j).parentDigit = gstDigit (gstNavigationConstant s (1 + 3^k * m)) (k + j) :=
@@ -207,7 +250,7 @@ theorem mx1_orbit_parent_is_physical_cell (s k m j : Nat) (hs : 1 ≤ s) :
   · calc (gstOmega s k m j).parentCarry = gstCarry (gstNavigationConstant s (1 + 3^k * m)) (k + j) :=
           (gst_omega_parent_projection s k m j hs).2.symm
       _ = gstCarry (4^(3^s * (1 + 3^k * m))) (s + 1 + (k + j)) :=
-          (gst_navigation_carry_shift s (1 + 3^k * m) (k + j) hs (by omega) hb3).symm
+          (mx1_navigation_carry_bridge s (1 + 3^k * m) (k + j) hs).symm
       _ = gstCarryS (4^(3^s * (1 + 3^k * m))) (s + (k + j) + 1) :=
           (congrArg (gstCarry (4^(3^s * (1 + 3^k * m)))) hrow).trans (mx1_gstCarry_eq_gstCarryS _ _)
 
@@ -251,6 +294,7 @@ theorem mx1_mirror_cell_congr (w v : GSTOmegaState) (hd : w.parentDigit = v.pare
   rw [pbMirrorCell_parentCarry, pbMirrorCell_parentCarry, hC, pbMirrorCell_parentDigit,
     pbMirrorCell_parentDigit, gst_omega_parent_output_digit_eq_cell_outputV2S,
     gst_omega_parent_output_digit_eq_cell_outputV2S, hC, hd]
+  exact ⟨rfl, rfl⟩
 
 /-! ## 4. The Paradox space: the quantum moves FUTURE → PAST by one transfer per Ω step, without loss -/
 
@@ -338,6 +382,7 @@ theorem mx1_transfer_pos_iff (t T j : Nat) : 0 < gstParadoxTransfer t T j ↔ gs
 theorem mx1_transfer_two_units (t T j : Nat) (hd : gstDigit T j = 2) :
     gstParadoxTransfer t T j = 2 * 3^(t+1+j) := by
   rw [mx1_transfer_units, hd]
+  exact Nat.mul_comm _ _
 
 /-- **S1 × TRANSFER: the quantum entering PAST is the increment of the perfect-power residue of the exponent prefix.**
 With `R_j := 4^(3^t·(m % 3^j)) % 3^(t+1+j)` (S1's Paradox-Past law): `R_(j+1) = R_j + quantum_j`. -/
@@ -370,6 +415,15 @@ theorem mx1_mirror_keeps_energy_and_quantum (w : GSTOmegaState) :
 theorem mx1_digit3_eq_gstDigitS (R p : Nat) : digit3 R p = gstDigitS R p := rfl
 theorem mx1_carry4_eq_gstCarryS (R p : Nat) : carry4 R p = gstCarryS R p := rfl
 
+/-- The determinant of a cell against itself is zero (PH's cell determinant L25). -/
+theorem mx1_cellDet_self (C d : Nat) : op114_ph_cellDet C d C d = 0 :=
+  (congrArg (fun x => ((C:Int) * (d:Int)) - x) (Int.mul_comm (d:Int) (C:Int))).trans (Int.sub_self _)
+
+/-- The determinant of the DESTROY exit cell `(1, 2)` against its mirror image, the CREATE cell `(2, 0)`, is `-4`. -/
+theorem mx1_cellDet_one_two_two_zero : op114_ph_cellDet 1 2 2 0 = -4 := by
+  unfold op114_ph_cellDet
+  decide
+
 /-- **PH LAW 5 × THE SECTOR IDENTITY (physical exit row).**  If the first digit two of `R` is at row `p + 2`, the
 parity of the row determinant of the last quiet pair decides the event of the physical exit cell: even (`0` or `2`)
 is SURVIVE, odd (`-1` or `1`) is DESTROY; the exit row is never CREATE and never inactive. -/
@@ -399,20 +453,20 @@ theorem mx1_exit_event_of_det (R p E : Nat) (hf : digit3 R (p+2) = 2)
       gstCarryS R (p+2) ≠ 0 ∧ gstCarryS R (p+2) ≠ 3 := by
     rw [gst_omega_event_destroy_iff_raw, pbCell_parentDigit, pbCell_output, hne]
     exact Iff.intro (fun h => h.2) (fun h => ⟨hd, h⟩)
-  refine ⟨Iff.trans (Iff.symm hHappy) hcell, ?_, ?_, ?_⟩
+  refine ⟨Iff.trans (Iff.symm hHappy) (Iff.symm hcell), ?_, ?_, ?_⟩
   · constructor
     · intro hodd
-      have h1 : gstCarryS R (p+2) = 1 := hone.mp hodd
-      exact hdes.mp ⟨by omega, by omega⟩
+      have h1 : gstCarryS R (p+2) = 1 := hone.mpr hodd
+      exact hdes.mpr ⟨by omega, by omega⟩
     · intro hdestroy
-      have hc := hdes.mpr hdestroy
+      have hc := hdes.mp hdestroy
       have hnotH : ¬ HappyCell (gstCarryS R (p+2)) (gstDigitS R (p+2)) := by
         intro h
         unfold HappyCell at h
         cases h.2 with
         | inl h0 => exact hc.1 h0
         | inr h3 => exact hc.2 h3
-      have hnotE : ¬ (op114_ph_rowDet R (p+1) = 0 ∨ op114_ph_rowDet R (p+1) = 2) := fun h => hnotH (hHappy.mp h)
+      have hnotE : ¬ (op114_ph_rowDet R (p+1) = 0 ∨ op114_ph_rowDet R (p+1) = 2) := fun h => hnotH (hHappy.mpr h)
       cases hph.2.1 with
       | inl h => exact Or.inl h
       | inr h =>
@@ -462,7 +516,7 @@ theorem mx1_exit_mirror_event_of_det (R p E : Nat) (hf : digit3 R (p+2) = 2)
   have hodd := (mx1_exit_event_of_det R p E hf hbelow).2.1
   constructor
   · intro heven
-    have hHappy : HappyCell (gstCarryS R (p+2)) (gstDigitS R (p+2)) := hph.2.2.2.1.mp heven
+    have hHappy : HappyCell (gstCarryS R (p+2)) (gstDigitS R (p+2)) := hph.2.2.2.1.mpr heven
     have h0 : gstCarryS R (p+2) = 0 := by
       unfold HappyCell at hHappy
       cases hHappy.2 with
@@ -472,37 +526,38 @@ theorem mx1_exit_mirror_event_of_det (R p E : Nat) (hf : digit3 R (p+2) = 2)
     have hcell : (pbCell E R (p+2)).parentCarry = gstCarryS R (p+2) := pbCell_parentCarry E R (p+2)
     have hdig' : (pbCell E R (p+2)).parentDigit = 2 := by rw [pbCell_parentDigit]; exact hd
     have hdig : (pbCell E R (p+2)).parentDigit < 3 := by omega
-    have hlt : (pbCell E R (p+2)).parentCarry < 3 := by omega
+    have hmC : (pbMirrorCell (pbCell E R (p+2))).parentCarry = (pbCell E R (p+2)).parentCarry := by
+      rw [pbMirrorCell_parentCarry, hcell, h0]
+    have hmD : (pbMirrorCell (pbCell E R (p+2))).parentDigit = (pbCell E R (p+2)).parentDigit := by
+      rw [pbMirrorCell_parentDigit, pb_output_digit_eq, hcell, h0, hdig']
     have hinv : pbMirrorCell (pbCell E R (p+2)) = pbCell E R (p+2) :=
-      pbMirrorCell_involutive (pbCell E R (p+2)) hlt hdig
+      pbState_eq _ _ rfl rfl rfl rfl rfl hmC hmD rfl rfl
     refine ⟨h0, ?_, hinv, ?_⟩
     · rw [pbMirrorCell_event (pbCell E R (p+2)) hdig, hsurv]
       rfl
     · rw [hinv]
-      unfold op114_ph_cellDet
-      omega
+      exact mx1_cellDet_self _ _
   · intro hoddo
     have h1 : gstCarryS R (p+2) = 1 := by
       rw [← mx1_carry4_eq_gstCarryS]
-      exact (hph.2.2.2.2).mp hoddo
+      exact (hph.2.2.2.2).mpr hoddo
     have hcell : (pbCell E R (p+2)).parentCarry = gstCarryS R (p+2) := pbCell_parentCarry E R (p+2)
     have hdig' : (pbCell E R (p+2)).parentDigit = 2 := by rw [pbCell_parentDigit]; exact hd
     have hdig : (pbCell E R (p+2)).parentDigit < 3 := by omega
     have hmC : (pbMirrorCell (pbCell E R (p+2))).parentCarry = 2 := by
       rw [pbMirrorCell_parentCarry, hcell, h1]
-      rfl
     have hmD : (pbMirrorCell (pbCell E R (p+2))).parentDigit = 0 := by
-      rw [pbMirrorCell_parentDigit, pbCell_output, hcell, hd]
-      rfl
+      rw [pbMirrorCell_parentDigit, pbCell_output, h1, hd]
+      unfold gstOutputDigit
+      decide
     have hcreate : gstOmegaEventOfState (pbMirrorCell (pbCell E R (p+2))) = GSTOmegaEvent.create := by
       rw [gst_omega_event_create_iff_raw, hmD]
       refine ⟨by decide, ?_⟩
       rw [gst_omega_parent_output_digit_eq_cell_outputV2S, hmC, hmD]
       rfl
     refine ⟨h1, hcreate, hmC, hmD, ?_⟩
-    rw [hcell, h1, hmC, hmD]
-    unfold op114_ph_cellDet
-    omega
+    rw [hcell, h1, hdig', hmC, hmD]
+    exact mx1_cellDet_one_two_two_zero
 
 /-- **On the Ω∞ orbit.**  If the first digit two of the parent power `4^(3^s·(1+3^k·m))` lies at the orbit's row
 `s + (k + j0) + 1`, the row determinant of the preceding pair decides the orbit's event at step `j0` and the event
@@ -527,6 +582,10 @@ theorem mx1_orbit_exit_event_of_det (s k m j0 : Nat) (hs : 1 ≤ s)
         (pbMirrorCell (gstOmega s k m j0)).parentCarry = 2 ∧ (pbMirrorCell (gstOmega s k m j0)).parentDigit = 0) := by
   have hcell := mx1_orbit_parent_is_physical_cell s k m j0 hs
   have hD : (gstOmega s k m j0).parentDigit = 2 := by rw [hcell.1]; exact hf
+  have hD' : (gstOmega s k m j0).parentDigit =
+      (pbCell (gstOmega s k m j0).paradoxEnergy (4^(3^s * (1 + 3^k * m))) (s + (k + j0) + 1)).parentDigit := by
+    rw [pbCell_parentDigit, hD]
+    exact hf.symm
   have hf2 : 2 ≤ s + (k + j0) + 1 := by omega
   -- the physical theorem at `p := s + (k + j0) - 1`, whose exit row `p + 2` is the orbit's row
   have hp : s + (k + j0) - 1 + 2 = s + (k + j0) + 1 := by omega
@@ -536,7 +595,7 @@ theorem mx1_orbit_exit_event_of_det (s k m j0 : Nat) (hs : 1 ≤ s)
     (gstOmega s k m j0).paradoxEnergy (by rw [hp]; exact hf) (fun q hq => by rw [hp] at hq; exact hbelow q hq)
   have hDet : op114_ph_rowDet (4^(3^s * (1 + 3^k * m))) (s + (k + j0) - 1 + 1) =
       op114_ph_rowDet (4^(3^s * (1 + 3^k * m))) (s + (k + j0)) := by congr 1; omega
-  rw [hDet] at hphys hphysm
+  rw [hp, hDet] at hphys hphysm
   have hpc : (pbCell (gstOmega s k m j0).paradoxEnergy (4^(3^s * (1 + 3^k * m))) (s + (k + j0) + 1)).parentCarry =
       gstCarryS (4^(3^s * (1 + 3^k * m))) (s + (k + j0) + 1) :=
     pbCell_parentCarry (gstOmega s k m j0).paradoxEnergy (4^(3^s * (1 + 3^k * m))) (s + (k + j0) + 1)
@@ -546,7 +605,7 @@ theorem mx1_orbit_exit_event_of_det (s k m j0 : Nat) (hs : 1 ≤ s)
   have hcong : gstOmegaEventOfState (gstOmega s k m j0) =
       gstOmegaEventOfState (pbCell (gstOmega s k m j0).paradoxEnergy (4^(3^s * (1 + 3^k * m)))
         (s + (k + j0) + 1)) :=
-    mx1_event_congr _ _ hD hC
+    mx1_event_congr _ _ hD' hC
   have hev : gstOmegaEvent s k m j0 = GSTOmegaEvent.survive ↔
       gstOmegaEventOfState (pbCell (gstOmega s k m j0).paradoxEnergy (4^(3^s * (1 + 3^k * m)))
         (s + (k + j0) + 1)) = GSTOmegaEvent.survive := by
@@ -569,22 +628,25 @@ theorem mx1_orbit_exit_event_of_det (s k m j0 : Nat) (hs : 1 ≤ s)
       show gstOmegaEventOfState (gstOmega s k m j0) = GSTOmegaEvent.destroy
       rw [hcong]
       exact h
-  refine ⟨Iff.trans hev hphys.1, Iff.trans hdes hphys.2.1, ?_, ?_⟩
+  refine ⟨Iff.trans hphys.1 (Iff.symm hev), Iff.trans hphys.2.1 (Iff.symm hdes), ?_, ?_⟩
   · intro heven
     have h0 := (hphysm.1 heven).1
-    have hsurv : gstOmegaEvent s k m j0 = GSTOmegaEvent.survive := (Iff.trans hev hphys.1).mp heven
-    have hlt : (gstOmega s k m j0).parentCarry < 3 := by omega
+    have hsurv : gstOmegaEvent s k m j0 = GSTOmegaEvent.survive := (Iff.trans hphys.1 (Iff.symm hev)).mp heven
+    have hmC : (pbMirrorCell (gstOmega s k m j0)).parentCarry = (gstOmega s k m j0).parentCarry := by
+      rw [pbMirrorCell_parentCarry, hC, hpc, h0]
+    have hmD : (pbMirrorCell (gstOmega s k m j0)).parentDigit = (gstOmega s k m j0).parentDigit := by
+      rw [pbMirrorCell_parentDigit, pb_output_digit_eq, hD, hC, hpc, h0]
     have hinv : pbMirrorCell (gstOmega s k m j0) = gstOmega s k m j0 :=
-      pbMirrorCell_involutive (gstOmega s k m j0) hlt (mx1_orbit_digit_lt_three s k m j0)
+      pbState_eq _ _ rfl rfl rfl rfl rfl hmC hmD rfl rfl
     refine ⟨hinv, ?_⟩
     rw [hinv]
     exact hsurv
   · intro hoddo
     have hmc := mx1_mirror_cell_congr (gstOmega s k m j0)
-      (pbCell (gstOmega s k m j0).paradoxEnergy (4^(3^s * (1 + 3^k * m))) (s + (k + j0) + 1)) hD hC
+      (pbCell (gstOmega s k m j0).paradoxEnergy (4^(3^s * (1 + 3^k * m))) (s + (k + j0) + 1)) hD' hC
     have hcreate := (hphysm.2 hoddo).2.1
     have hmC := (hphysm.2 hoddo).2.2.1
-    have hmD := (hphysm.2 hoddo).2.2.2
+    have hmD := (hphysm.2 hoddo).2.2.2.1
     have hevm : gstOmegaEventOfState (pbMirrorCell (gstOmega s k m j0)) =
         gstOmegaEventOfState (pbMirrorCell (pbCell (gstOmega s k m j0).paradoxEnergy
           (4^(3^s * (1 + 3^k * m))) (s + (k + j0) + 1))) :=
@@ -597,7 +659,7 @@ theorem mx1_orbit_exit_event_of_det (s k m j0 : Nat) (hs : 1 ≤ s)
 (PA's Navigation-quietness L113 × the parent projection L6925). -/
 theorem mx1_cantorian_orbit_digit_ne_two (s k m j : Nat) (hs : 1 ≤ s)
     (hC : CantorianPower (3^s * (1 + 3^k * m))) : (gstOmega s k m j).parentDigit ≠ 2 := by
-  rw [(gst_omega_parent_projection s k m j hs).1]
+  rw [← (gst_omega_parent_projection s k m j hs).1]
   exact op114_pa_navigation_quiet_of_cantorian s (1 + 3^k * m) hC (k + j)
 
 /-- **CANTORIAN ORBIT, events:** every orbit event is CREATE or NEITHER -- no DESTROY (no digit two) and no SURVIVE. -/
@@ -629,8 +691,8 @@ theorem mx1_cantorian_orbit_never_fixed (s k m j : Nat) (hs : 1 ≤ s)
   have hsurv : gstOmegaEvent s k m j = GSTOmegaEvent.survive :=
     (gst_omega_active_mirror_fixed_iff_survive _).mp h
   cases mx1_cantorian_orbit_events s k m j hs hC with
-  | inl hcreate => exact GSTOmegaEvent.noConfusion (hsurv.trans hcreate.symm)
-  | inr hneither => exact GSTOmegaEvent.noConfusion (hsurv.trans hneither.symm)
+  | inl hcreate => exact GSTOmegaEvent.noConfusion (hcreate.symm.trans hsurv)
+  | inr hneither => exact GSTOmegaEvent.noConfusion (hneither.symm.trans hsurv)
 
 /-- **The active rows of a Cantorian orbit are exactly its CREATE rows** (free mirror pairs). -/
 theorem mx1_cantorian_active_is_create (s k m j : Nat) (hs : 1 ≤ s)
@@ -681,6 +743,10 @@ theorem mx1_fixed_sector_forbids_cantorian (s k m : Nat) (hs : 1 ≤ s)
 
 /-! ## 7. Infinity controlled: the active sector of a natural-parameter orbit is finite -/
 
+/-- Both ceilings lie below the row (core arithmetic, kept abstract so that `omega` sees atoms only). -/
+theorem mx1_eventually_bound (X Y j : Nat) (hj : X + 1 + Y ≤ j) : X + 1 ≤ j ∧ Y + 1 ≤ j := by
+  omega
+
 /-- **Every Ω∞ orbit with natural parameters is eventually inactive.**  The parent wave of `gstOmega s k m` is the
 digit word of the natural number `c s / 3^k + 4^(3^s) · Nav(s+k, m)`, so beyond its ceiling every parent digit is 0
 (L8435) and the injected carry vanishes: the event is NEITHER from some row on.  Hence an *infinite active* canonical
@@ -689,18 +755,20 @@ theorem mx1_orbit_eventually_neither (s k m : Nat) :
     ∃ J, ∀ j, J ≤ j → gstOmegaEvent s k m j = GSTOmegaEvent.neither := by
   refine ⟨(c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) + 1 +
     (4 * (c s % 3^k) / 3^k + 4 * (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m)), fun j hj => ?_⟩
+  have hb := mx1_eventually_bound (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m)
+    (4 * (c s % 3^k) / 3^k + 4 * (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m)) j hj
   have hdigit : (gstOmega s k m j).parentDigit = 0 :=
-    gstDigit_eq_zero_above_nat_ceiling (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) j (by omega)
+    gstDigit_eq_zero_above_nat_ceiling (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) j hb.1
   have hXj : (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) % 3^j =
       c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m :=
     Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (gst_nat_lt_three_pow_succ _)
-      (Nat.pow_le_pow_right (by decide : 0 < 3) (by omega)))
+      (Nat.pow_le_pow_right (by decide : 0 < 3) hb.1))
   have hcarry : (gstOmega s k m j).parentCarry = 0 := by
     show (4 * (c s % 3^k) / 3^k +
         4 * ((c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) % 3^j)) / 3^j = 0
     rw [hXj]
     exact Nat.div_eq_of_lt (Nat.lt_of_lt_of_le (gst_nat_lt_three_pow_succ _)
-      (Nat.pow_le_pow_right (by decide : 0 < 3) (by omega)))
+      (Nat.pow_le_pow_right (by decide : 0 < 3) hb.2))
   show gstOmegaEventOfState (gstOmega s k m j) = GSTOmegaEvent.neither
   rw [gst_omega_event_of_state_eq_if, if_neg (by rw [hdigit]; decide),
     if_neg (by unfold gstOmegaParentOutputDigit gstOutputDigit; rw [hcarry, hdigit]; decide)]
@@ -760,7 +828,7 @@ theorem mx1_fixed_sector_iff_witness_rows (s k m : Nat) (hs : 1 ≤ s) :
       have hp := gst_omega_parent_projection s k m j hs
       refine ⟨k + j, by omega, hp.1.trans hhappy.1, ?_⟩
       unfold HappyCell at hhappy
-      rw [← hp.2]
+      rw [hp.2]
       exact hhappy.2
   · intro h
     cases h with
@@ -817,6 +885,9 @@ theorem mx1_paradox_mirror_omega_law (s k m : Nat) (hs : 1 ≤ s)
 #print axioms mx1_bad_trace_active_is_free
 #print axioms mx1_gstDigit_eq_gstDigitS
 #print axioms mx1_gstCarry_eq_gstCarryS
+#print axioms mx1_carry_forward_zero
+#print axioms mx1_carry_forward
+#print axioms mx1_navigation_carry_bridge
 #print axioms mx1_orbit_parent_is_physical_cell
 #print axioms mx1_mirror_cell_inverse_edge
 #print axioms mx1_orbit_mirror_inverse_edge
@@ -836,6 +907,8 @@ theorem mx1_paradox_mirror_omega_law (s k m : Nat) (hs : 1 ≤ s)
 #print axioms mx1_mirror_keeps_energy_and_quantum
 #print axioms mx1_digit3_eq_gstDigitS
 #print axioms mx1_carry4_eq_gstCarryS
+#print axioms mx1_cellDet_self
+#print axioms mx1_cellDet_one_two_two_zero
 #print axioms mx1_exit_event_of_det
 #print axioms mx1_exit_mirror_event_of_det
 #print axioms mx1_orbit_exit_event_of_det
@@ -847,6 +920,7 @@ theorem mx1_paradox_mirror_omega_law (s k m : Nat) (hs : 1 ≤ s)
 #print axioms mx1_cantorian_mirror_wave
 #print axioms mx1_quiet_power_quantum_le_one
 #print axioms mx1_fixed_sector_forbids_cantorian
+#print axioms mx1_eventually_bound
 #print axioms mx1_orbit_eventually_neither
 #print axioms mx1_orbit_active_finitely_often
 #print axioms mx1_paradox_mirror_separation

@@ -22,6 +22,10 @@ import PBDivisionBTransformationLaw
 import PDDivisionDDecimationLaw
 import QW3DualityCriterionLaw
 
+-- REPAIR (wave-18/RX): `HappyCell` (unfolded in `ax1_orbit_two_cell`) is declared inside the namespace
+-- `GSTU2DEventTransport` of GSTU2DEventTransport.lean; an `open` of the importing module does not propagate.
+open GSTU2DEventTransport (HappyCell)
+
 /-! ## 1. Worlds, the two moves, the master transformation -/
 
 /-- **WORLD.** A world at a cut is an origin (the exponent index `b` of the Navigation state

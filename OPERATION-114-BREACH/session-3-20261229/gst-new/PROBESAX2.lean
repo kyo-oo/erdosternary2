@@ -7,6 +7,8 @@ import S7OmegaObservedDigitLaw
 import S3ResidueNavigationLaw
 import PYResidualFaceLaw
 
+open GSTGraphV2OmegaWaveLaw (omega_cut_digit)  -- REPAIR (wave-18/RX): the name lives in that namespace
+
 -- The dimension law is PD's full-binary-tree count; the projection is QW1's inverse chart; the gate rows
 -- are S7's LTE cut (through S4's bridge digit_k Nav(s,b) = digit_{s+k+1} 4^(3^s b)) and S3's residues.
 #print axioms op114_pd_surv_length

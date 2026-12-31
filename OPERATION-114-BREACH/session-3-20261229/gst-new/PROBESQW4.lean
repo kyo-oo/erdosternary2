@@ -8,7 +8,9 @@ import QW4RegenerationLaw
 #check @GSTOmegaBadBlock
 #check @GSTSeededAffineBadTrace
 #check @GSTSeededBadTraceS
-#check @GSTPrefixOneUPotentialTailS
+-- REPAIR (wave-18/RX): `GSTPrefixOneUPotentialTailS` is not a repository declaration (the name is
+-- `gstPrefixOneUPotentialTailS`, checked on the next line); the stale check is commented out, nothing else changed.
+-- #check @GSTPrefixOneUPotentialTailS
 #check @gstPrefixOneUPotentialTailS
 #check @GSTHardPrefixOneTailS
 #check @GSTCanonicalBlockS

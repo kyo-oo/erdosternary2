@@ -11,6 +11,9 @@
 -- The composition proofs were checked at 0 errors in core Lean 4.33.0-rc2 with the harness
 -- operation-114/wave-16/QW3/QW3DualityCriterionLaw.harness.lean (verbatim definitions + the ingredient
 -- statements as stand-ins); this file itself needs the repository's Mathlib build (CI lane).
+-- REPAIR (wave-18/RX): the three-world declarations live in the root module GSTHandwrittenBigNThreeWorldFactors,
+-- which ErdosTernary2 does not import transitively (the lane reported them unknown); that module is imported here.
+import GSTHandwrittenBigNThreeWorldFactors
 import PFDivisionFCarryGeometryLaw
 import S2MirrorLaw
 
@@ -298,7 +301,7 @@ theorem op114_qw3_six_world_residue (K j : Nat) (hj : j ≤ 2 * K) :
 
 /-- T5 (c): the triadic shadow of a mixed-world residue is the ternary residue itself. -/
 theorem op114_qw3_six_residue_triadic (X j : Nat) : X % 6 ^ j % 3 ^ j = X % 3 ^ j :=
-  Nat.mod_mod_of_dvd X ⟨2 ^ j, by rw [gst_three_world_factor_rawS j, Nat.mul_comm]⟩
+  Nat.mod_mod_of_dvd X ⟨2 ^ j, by rw [gst_three_world_factor_rawS j]; exact Nat.mul_comm (2 ^ j) (3 ^ j)⟩
 #print axioms op114_qw3_six_residue_triadic
 
 /-- Geometric series (repository L118, `5 * sum_{j<K} 6^j = 6^K - 1`) in step form. -/
