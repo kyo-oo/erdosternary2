@@ -1,5 +1,7 @@
 import spine
 
+namespace R1B
+
 /-
 r1b_runs.lean — SELECTOR ROUND r1b — THE DIGIT LAWS OF MULTIPLICATION AND DIVISION BY 4 ON QUIET
 NUMBERS (BRIDGE B OF THE BYPASS PLAN: REVERSE TRANSPORT)
@@ -777,3 +779,5 @@ theorem quiet_iff_runs (x y n : Nat) (hx : x = 4 * y) (hxn : x < 3 ^ n) :
 #print axioms digit_zero_of_lt
 #print axioms alt_stays_zero
 #print axioms quiet_iff_runs
+
+end R1B
