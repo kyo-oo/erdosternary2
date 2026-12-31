@@ -43,25 +43,35 @@ Contents.
   Part 4 — receipts: the Happy columns of 4 ^ K for 8 ≤ K ≤ 60 (`happy_columns_60`) and the
   first Happy column of 4 ^ K for 8 ≤ K < 200 (`first_happy_200`).
 
-Research (exact arithmetic, `../scripts/r12a_research.py` and `r12a_check.py`): the obstruction
-language is recognised by the four-state carry automaton with the two transitions
-(state 0, digit 2) and (state 3, digit 2) removed; it has growth rate 2.4812 (the largest root of
-x ^ 3 − 2 x ^ 2 − 2 x + 2), and above a non-Happy digit 2 it is the set of strings
-("02" ∪ {0, 1} * "12") * {0, 1} * (the gap law of rA10a_climb.lean in language form).  No power
-4 ^ K with 8 ≤ K < 3 ^ 16 lies in it; the exit delays are geometric with ratio 2.4812 / 3.
+Research (exact arithmetic, `../scripts/r12a_research.py`, cross-check `r12a_check.py`): the
+obstruction language is recognised by the four-state carry automaton with the two transitions
+(state 0, digit 2) and (state 3, digit 2) removed; it has 2.4812 ^ n strings of length n from each
+state (growth rate 2.481194, the largest root of x ^ 3 − 2 x ^ 2 − 2 x + 2; the transition matrix
+has characteristic polynomial (t − 1)(t ^ 3 − 2 t ^ 2 − 2 t + 2)), and above a non-Happy digit 2 it
+is the set of strings ("02" ∪ {0, 1} * "12") * {0, 1} * (the gap law of rA10a_climb.lean in
+language form; verified by exhaustive enumeration up to length 12).  No power 4 ^ K with
+8 ≤ K < 3 ^ 16 lies in the language (6656256 lifts of the 82176 classes modulo 3 ^ 12 that
+survive the columns 3..12 were scanned up to column 102); the exit delays are geometric with
+ratio 2.4812 / 3 = 0.827 (the delay 1, i.e. two adjacent digit 2, is the most frequent exit with
+39386 of 118068 cases, the delay 2 never occurs, the delay 3 has 17436 cases), and the largest
+first Happy column below 3 ^ 16 is 96 (K = 33577220).  No structural reason beyond the digit laws
+was found: every candidate statement about the top of the power or about pairs of digit 2 fails
+at small exponents, and `ClimbOfEven` remains open.
 
-Refuted forms (exact arithmetic; smallest counterexamples):
+Refuted forms (exact arithmetic, `../scripts/r12a_research.py`; smallest counterexamples):
   * "between two digit-2 columns of 4 ^ K at distance ≥ 2 with a zero digit in between one of
-    the two is Happy" — false; smallest counterexample K = 7 (4 ^ 7 = 211110211₃, digit 2 in
-    columns 2 and 8, digit 0 in column 3, no Happy cell at all), and for K ≥ 8 the smallest
-    counterexample is K = 13 (4 ^ 13 = 11200021111001111₃: digit 2 in columns 10 and 14, digit 0
-    in column 11, the cell of column 10 is not Happy).
-  * "the last digit 2 of 4 ^ K is Happy" and "the digit 2 of the largest column is Happy" —
-    false; smallest counterexample K = 7 (the digit 2 of column 8 has carry 1), for K ≥ 8 the
-    smallest counterexample is K = 26 (4 ^ 26 = 210212120220220211102011121012021₃: the digit 2
-    of column 32 has carry 2).
-  * "the leading digit 2 of 4 ^ K is Happy" — false; smallest counterexample K = 7 (the leading
-    digit 2 has carry 1), for K ≥ 8 the smallest counterexample is K = 26.
+    the two is Happy" — false; smallest counterexample K = 7 (4 ^ 7 = 211110211₃: digit 2 in
+    columns 2 and 8, digit 0 in column 3, no Happy cell at all), and with all columns ≥ 3 the
+    smallest counterexample with K ≥ 8 is K = 10 (4 ^ 10 = 1222021101011₃: digit 2 in columns 7
+    and 9, digit 0 in column 8, both cells carry 1).  The pattern "2 0 2" of the obstruction
+    language is the smallest obstruction.
+  * "the last digit 2 of 4 ^ K is Happy", "the digit 2 of the largest column is Happy" and "the
+    leading digit 2 of 4 ^ K is Happy" — false; smallest counterexample K = 7 (the digit 2 of
+    column 8 carries 1), smallest with K ≥ 8: K = 11 (4 ^ 11 = 21220002111121₃: the leading
+    digit 2 of column 13 carries 2; the only Happy cell of 4 ^ 11 is in column 10).
+  * the first digit 2 of 4 ^ K is Happy in 177173 of the 531441 cases K < 3 ^ 12 (33.34 %),
+    and in exactly half of the cases where it lies in a column ≥ 3 (118124 of 236192): it is
+    Happy exactly when the digit below it is 0 (`first_two_happy_iff_zero_below`).
 -/
 
 import spine
@@ -392,15 +402,15 @@ theorem langB_iff : ∀ (l : List Nat) (c : Nat), langB c l = true ↔ Lang c l
           cases hde : decide (a ≠ 2 ∨ c = 1 ∨ c = 2) with
           | true => rfl
           | false =>
-              rw [hde] at h
-              exact absurd h (by decide)
+              rw [hde, Bool.false_and] at h
+              exact Bool.noConfusion h
         have h2 : langB ((c + 4 * a) / 3) l = true := by
           rw [h1] at h
           cases hb : langB ((c + 4 * a) / 3) l with
           | true => rfl
           | false =>
-              rw [hb] at h
-              exact absurd h (by decide)
+              rw [hb, Bool.true_and] at h
+              exact Bool.noConfusion h
         exact ⟨decide_eq_true_iff.1 h1, (langB_iff l _).1 h2⟩
       · intro h
         rw [decide_eq_true_iff.2 h.1, (langB_iff l _).2 h.2]
