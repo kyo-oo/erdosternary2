@@ -166,8 +166,7 @@ theorem dvd_three_of_v3 (x : Nat) (hx : 0 < x) (h : 1 ≤ v3 x) : 3 ∣ x := by
 theorem v3_m_zero_of_one (m : Nat) (hm : 1 ≤ m) (h : 1 ≤ v3 (m - 1)) : v3 m = 0 := by
   have hd : 3 ∣ m - 1 := dvd_three_of_v3 (m - 1) (by omega) h
   have hmod : m % 3 = 1 := by
-    rw [mod_three_of_dvd m 1 (by omega) hd]
-    decide
+    rw [mod_three_of_dvd m 1 (by omega) hd] <;> decide
   exact v3_eq_zero_of_not_dvd hm
     (fun hdvd => by rw [Nat.mod_eq_zero_of_dvd hdvd] at hmod; exact absurd hmod (by decide))
 
@@ -191,9 +190,11 @@ theorem v3_one_of_four (m : Nat) (hm : 5 ≤ m) (h : 5 ≤ v3 (m - 4)) : v3 (m -
     have hB : 3 * s * 3 = 9 * s := by nring
     have hkey : 81 * t + 1 = 3 * s :=
       Nat.eq_of_mul_eq_mul_right (by decide) (by omega)
-    have hmod1 : (81 * t + 1) % 3 = 1 := by
-      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd (show 3 ∣ 81 * t from ⟨27 * t, by nring⟩), Nat.zero_add]
-      decide
+    have hmod1 : (81 * t + 1) % 3 = 1 :=
+      calc (81 * t + 1) % 3 = (81 * t % 3 + 1 % 3) % 3 := Nat.add_mod (81 * t) 1 3
+        _ = (0 + 1 % 3) % 3 := by
+            rw [Nat.mod_eq_zero_of_dvd (show 3 ∣ 81 * t from ⟨27 * t, by nring⟩)]
+        _ = 1 := by decide
     have hmod3 : 3 * s % 3 = 0 := Nat.mul_mod_right 3 s
     rw [hkey] at hmod1
     omega
@@ -389,7 +390,7 @@ theorem MsetList_zero : MsetList 0 = [0] := by decide
 `u*⁻¹` is injective modulo `3 ^ d`). -/
 theorem MsetList_nodup (d : Nat) : (MsetList d).Nodup := by
   cases d with
-  | zero => rw [MsetList_zero]; decide
+  | zero => rw [MsetList_zero] <;> decide
   | succ d =>
     unfold MsetList
     refine nodup_map_of_inj _ _ (R7A.cleanList_nodup (d + 1)) ?_
@@ -505,7 +506,7 @@ theorem mem_surv_iff (d r : Nat) (hr : r < 3 ^ d) :
     refine (surv_mem d r).mpr ⟨hr, ?_⟩
     intro q hq
     cases q with
-    | zero => rw [digit_zero_pow4]; decide
+    | zero => rw [digit_zero_pow4] <;> decide
     | succ p =>
         have hle := hc p (by omega)
         have hlt := digit_lt p ((4 ^ r - 1) / 3 % 3 ^ d)
@@ -571,9 +572,9 @@ theorem pow4_mod_nine (m : Nat) : 4 ^ m % 9 = 1 + 3 * (m % 3) := by
     have := Nat.mod_lt m (show (3 : Nat) > 0 from by decide)
     omega
   rcases hm with h | h | h
-  · rw [h]; decide
-  · rw [h]; decide
-  · rw [h]; decide
+  · rw [h] <;> decide
+  · rw [h] <;> decide
+  · rw [h] <;> decide
 
 /-- HEAD CONTACT (the monolith's `head_contact`): row 1 of `4 ^ m` is digit 0 of the u*-multiple
 `m * u*`, namely `m % 3`. -/
