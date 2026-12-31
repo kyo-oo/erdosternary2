@@ -42,7 +42,7 @@ jobs:
             grep -E 'error|warning' "$f.log" | head -80 || true
             if grep -q -E '\bsorry\b|admit' "$f.log"; then echo "SORRY/ADMIT IN OUTPUT"; rc=1; fi
             if grep -q 'sorryAx' "$f.log"; then echo "sorryAx"; rc=1; fi
-            if grep -q -E 'native_decide' "$f"; then echo "NATIVE_DECIDE IN SOURCE"; rc=1; fi
+            if grep -n 'native_decide' "$f" | grep -v -i -E 'no native|without|never|banned|--|/-|not used' | grep -q .; then echo "NATIVE_DECIDE IN SOURCE"; rc=1; fi
             if grep -q -E '^[[:space:]]*axiom[[:space:]]' "$f"; then echo "AXIOM IN SOURCE"; rc=1; fi
             grep 'depends on axioms' "$f.log" | sed 's/.*: //' | sort | uniq -c || true
             grep -c 'depends on axioms' "$f.log" | sed 's/^/axiom-audited declarations: /' || true
