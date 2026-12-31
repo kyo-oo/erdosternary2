@@ -402,8 +402,10 @@ theorem state_residue_mod (x y n : Nat) (hx : x = 4 * y) (h : ∀ j ≤ n, alt x
     rw [hw1, Int.natCast_add, Int.natCast_mul, hE]
   have hW : W = 3 * (W / 3) + W % 3 := (Nat.div_add_mod W 3).symm
   have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
+  have hstep : 3 ^ n * (3 * (W / 3) + W % 3) = 3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3) := by
+    nringh hp
   have hfull : 3 ^ n * W = 3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3) :=
-    (congrArg (fun z : Nat => 3 ^ n * z) hW).trans (by nringh hp)
+    (congrArg (fun z : Nat => 3 ^ n * z) hW).trans hstep
   have hmul : 3 ^ n * (W % 3) ≤ 3 ^ n * 2 := Nat.mul_le_mul_left _ (Nat.mod_lt W (by decide))
   have hlt : (B x n).toNat + 3 ^ n * (W % 3) < 3 ^ (n + 1) := by
     rw [hp]; omega
@@ -441,6 +443,20 @@ theorem alt_mul_four (y k : Nat) (hy : quiet y) : alt (4 * y) (k + 1) = (d k y :
     rw [ih, digit_mul_four y hy k] at h1
     omega
 
+/-- The two residues of 4 · W modulo 3 that force W ≡ 2 (mod 3). -/
+theorem mod_two_of_four_mul (W Q : Nat) (h : 4 * W = 3 * Q + 2) : W % 3 = 2 := by
+  have h4 : 4 * W % 3 = W % 3 := by
+    rw [Nat.mul_mod]
+    simp [Nat.mod_mod]
+  calc W % 3 = 4 * W % 3 := h4.symm
+    _ = (3 * Q + 2) % 3 := by rw [h]
+    _ = 2 % 3 := Nat.add_mul_mod_self_right 3 Q 2
+    _ = 2 := Nat.mod_eq_of_lt (by decide)
+
+theorem mod_two_of_four_mul_add_one (W Q : Nat) (h : 4 * W + 1 = 3 * Q) : W % 3 = 2 := by
+  have hQ : 1 ≤ Q := by omega
+  exact mod_two_of_four_mul W (Q - 1) (by omega)
+
 /-- LOUDNESS AT THE FIRST NEGATIVE STATE (b). If the states alt x 0, ..., alt x k are 0 or 1 and the
 next state alt x (k + 1) is negative, then column k of y carries the digit 2. -/
 theorem alt_neg_loud (x y : Nat) (hx : x = 4 * y) (k : Nat)
@@ -448,11 +464,15 @@ theorem alt_neg_loud (x y : Nat) (hx : x = 4 * y) (k : Nat)
   obtain ⟨W, _, hd, hw⟩ := state_residue x y k hx h
   have hrec := alt_rec x k
   have hk := h k (Nat.le_refl k)
-  have hdlt := digit_lt k x
   have hd0 : (0 : Int) ≤ (d k x : Int) := Int.natCast_nonneg _
-  have hmod : ((W % 3 : Nat) : Int) = ((W : Nat) : Int) % 3 := Int.natCast_emod W 3
+  have ha : alt x (k + 1) = -1 := by omega
+  rw [ha] at hw
+  have hnat : 4 * W + 1 = 3 * (x / 3 ^ (k + 1)) := by
+    apply Int.ofNat_inj.mp
+    simp only [Int.natCast_add, Int.natCast_mul]
+    omega
   rw [hd]
-  omega
+  exact mod_two_of_four_mul_add_one W _ hnat
 
 /-- LOUDNESS AT THE FIRST STATE OUTSIDE {0, 1}. If the states alt x 0, ..., alt x k are 0 or 1 and
 the next state alt x (k + 1) is neither 0 nor 1, then column k of y carries the digit 2. -/
@@ -464,9 +484,22 @@ theorem alt_bad_loud (x y : Nat) (hx : x = 4 * y) (k : Nat)
   have hk := h k (Nat.le_refl k)
   have hdlt := digit_lt k x
   have hd0 : (0 : Int) ≤ (d k x : Int) := Int.natCast_nonneg _
-  have hmod : ((W % 3 : Nat) : Int) = ((W : Nat) : Int) % 3 := Int.natCast_emod W 3
-  rw [hd]
-  omega
+  have ha : alt x (k + 1) = -1 ∨ alt x (k + 1) = 2 := by omega
+  rcases ha with ha | ha
+  · rw [ha] at hw
+    have hnat : 4 * W + 1 = 3 * (x / 3 ^ (k + 1)) := by
+      apply Int.ofNat_inj.mp
+      simp only [Int.natCast_add, Int.natCast_mul]
+      omega
+    rw [hd]
+    exact mod_two_of_four_mul_add_one W _ hnat
+  · rw [ha] at hw
+    have hnat : 4 * W = 3 * (x / 3 ^ (k + 1)) + 2 := by
+      apply Int.ofNat_inj.mp
+      simp only [Int.natCast_add, Int.natCast_mul]
+      omega
+    rw [hd]
+    exact mod_two_of_four_mul W _ hnat
 
 /-- THE DIVISION LAW (c). For x = 4 · y: y is quiet exactly when every alternating state of x is 0 or 1. -/
 theorem div_four_iff (x y : Nat) (hx : x = 4 * y) : quiet y ↔ ∀ k, alt x k = 0 ∨ alt x k = 1 := by
@@ -508,6 +541,8 @@ theorem div_four_iff (x y : Nat) (hx : x = 4 * y) : quiet y ↔ ∀ k, alt x k =
 #print axioms state_residue_mod
 #print axioms alt_digits
 #print axioms alt_mul_four
+#print axioms mod_two_of_four_mul
+#print axioms mod_two_of_four_mul_add_one
 #print axioms alt_neg_loud
 #print axioms alt_bad_loud
 #print axioms div_four_iff
