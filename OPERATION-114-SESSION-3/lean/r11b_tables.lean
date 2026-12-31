@@ -2,10 +2,10 @@
 r11b_tables.lean — SELECTOR ROUND r11b — DEEP SURVIVOR TABLES AS KERNEL RECEIPTS: THE LEVELS 12, 13
 AND 14 OF THE QUIET TREE IN ASCENDING ORDER (Operation 114, session 3).
 
-Lean 4.33.0-rc2 core only (imports `spine`, `quiet_tree`, `r1c_tree_gate`, `r1d_statement`, all of
-them earlier lane modules; the modules `r4a_kill`, `r4c2_modpow`, `r4d_element`, `r7b_modpow` and
-`r8c_omegatail` sort AFTER this file and cannot be imported, so the modular tools of the lane are
-repeated here in the namespace R11B, with their proofs). No placeholders, no new axioms, no
+Lean 4.33.0-rc2 core only (imports `spine` and `quiet_tree`, the only lane modules sorting before
+this file: in the lane's alphabetical order `r11b_tables` precedes `r1a_roof` and every later
+module, so the tools this file needs from `r1c_tree_gate`, `r1d_statement`, `r4a_kill` and
+`r4c2_modpow` are repeated here in the namespace R11B, with their proofs). No placeholders, no new axioms, no
 kernel-bypass tactics, and no `exponentiation.threshold` option (the default 256 stays in force: no
 power 4 ^ K is formed anywhere; the modular tools form the moduli 3 ^ (p + 1) with p ≤ 14 only).
 
@@ -41,8 +41,6 @@ Exact-arithmetic cross-check: `../scripts/r11b_check.py`.
 
 import spine
 import quiet_tree
-import r1c_tree_gate
-import r1d_statement
 
 -- The kernel receipts of this file evaluate one modular digit per class of the levels below 14
 -- (exponents below 3 ^ 14, moduli below 3 ^ 15) and sort lists of up to 16384 entries; the heartbeat
@@ -433,7 +431,70 @@ theorem length_filter_compl (p q : Nat → Bool) (hpq : ∀ x, p x = true ↔ ¬
       · rw [if_neg hp, if_pos ((hpq a).mpr hp), List.length_cons, List.length_cons]
         omega
 
-/-! ### Part 3 — shadows -/
+/-! ### Part 3 — shadows (the element law of `r4d_element.lean`, with the window laws of
+`r1c_tree_gate.lean` and `r1d_statement.lean`, repeated) -/
+
+/-- A number below 3 ^ p has digit 0 in column p. -/
+theorem digit_zero_of_lt {p x : Nat} (h : x < 3 ^ p) : d p x = 0 := by
+  unfold d
+  rw [Nat.div_eq_of_lt h, Nat.zero_mod]
+  rfl
+
+/-- Powers of three are monotone. -/
+theorem three_pow_le_of_le {m n : Nat} (h : m ≤ n) : 3 ^ m ≤ 3 ^ n :=
+  Nat.le_of_dvd (three_pow_pos m) (Nat.pow_dvd_pow 3 h)
+
+/-- For K ≥ 1 the power 4 ^ K is below 3 ^ (2 * K). -/
+theorem four_pow_lt (K : Nat) (hK : 1 ≤ K) : 4 ^ K < 3 ^ (2 * K) := by
+  induction K with
+  | zero => omega
+  | succ K ih =>
+      by_cases hK0 : K = 0
+      · subst hK0
+        decide
+      · have e1 : 4 ^ (K + 1) = 4 ^ K * 4 := Nat.pow_succ 4 K
+        have e2 : 3 ^ (2 * (K + 1)) = 3 ^ (2 * K) * 9 := by
+          have h3 : 3 ^ 2 = 9 := by decide
+          rw [show 2 * (K + 1) = 2 * K + 2 from by omega, Nat.pow_add, h3]
+        have e3 := ih (by omega)
+        omega
+
+/-- THE BOUNDED-WINDOW COLLAPSE. A number below 3 ^ k is quiet as soon as its columns 0..k-1 avoid
+the digit 2: every column at or above k carries the digit 0. -/
+theorem quiet_of_lt (x k : Nat) (hx : x < 3 ^ k) (h : ∀ p, p < k → d p x ≠ 2) : ∀ p, d p x ≠ 2 := by
+  intro p
+  by_cases hlt : p < k
+  · exact h p hlt
+  · have hdvd : 3 ^ k ∣ 3 ^ p := Nat.pow_dvd_pow 3 (by omega)
+    have hxp : x < 3 ^ p := by
+      calc x < 3 ^ k := hx
+        _ ≤ 3 ^ p := Nat.le_of_dvd (three_pow_pos p) hdvd
+    rw [digit_zero_of_lt hxp]
+    exact (by decide : (0 : Nat) ≠ 2)
+
+/-- The digits of 4 ^ K below column n + 1 depend only on K modulo 3 ^ n. -/
+theorem quietN_mod (n K : Nat) : quietN (n + 1) (K % 3 ^ n) ↔ quietN (n + 1) K := by
+  have hK : K = lift n (K % 3 ^ n) (K / 3 ^ n) := by
+    dsimp [lift]
+    rw [Nat.mul_comm]
+    exact (Nat.mod_add_div K (3 ^ n)).symm
+  have key : ∀ q, q ≤ n → d q (4 ^ K) = d q (4 ^ (K % 3 ^ n)) := by
+    intro q hq
+    have h1 : d q (4 ^ (lift n (K % 3 ^ n) (K / 3 ^ n))) = d q (4 ^ (K % 3 ^ n)) :=
+      digits_lift n _ _ hq
+    rw [← hK] at h1
+    exact h1
+  constructor
+  · intro h q hq
+    rw [key q (by omega)]
+    exact h q hq
+  · intro h q hq
+    rw [← key q (by omega)]
+    exact h q hq
+
+/-- A quiet power of four reduces to a surviving class at every level. -/
+theorem quiet_surv_mod (n K : Nat) (h : ∀ p, d p (4 ^ K) ≠ 2) : K % 3 ^ n ∈ surv (n + 1) :=
+  (surv_mem n _).mpr ⟨Nat.mod_lt _ (three_pow_pos n), (quietN_mod n K).mpr fun q _ => h q⟩
 
 /-- The eternal shadows of the monolith (`R4D.Shadow` of the lane): m is a shadow when its power
 4 ^ m has no ternary digit 2. -/
@@ -444,24 +505,24 @@ theorem four_pow_lt_two_mul_add_one (m : Nat) : 4 ^ m < 3 ^ (2 * m + 1) := by
   by_cases hm : m = 0
   · subst hm
     decide
-  · exact Nat.lt_of_lt_of_le (R1C.four_pow_lt m (by omega)) (R1C.three_pow_le_of_le (by omega))
+  · exact Nat.lt_of_lt_of_le (four_pow_lt m (by omega)) (three_pow_le_of_le (by omega))
 
-/-- THE ELEMENT LAW (the monolith's `shadow_class_all_levels`, as an equivalence; `R4D.shadow_iff_levels`
-of the lane). m is a shadow exactly when its residue modulo 3 ^ L is a member of level L + 1 of the
-survivor tree for every L. From left to right this is `R1C.quiet_surv_mod`; from right to left the
-level L = 2 * m gives the digits of 4 ^ m below column 2 * m + 1, and every digit at or above that
-column vanishes (`R1D.quiet_of_lt`). -/
+/-- THE ELEMENT LAW (the monolith's `shadow_class_all_levels`, as an equivalence;
+`R4D.shadow_iff_levels` of the lane). m is a shadow exactly when its residue modulo 3 ^ L is a
+member of level L + 1 of the survivor tree for every L. From left to right this is
+`quiet_surv_mod`; from right to left the level L = 2 * m gives the digits of 4 ^ m below column
+2 * m + 1, and every digit at or above that column vanishes (`quiet_of_lt`). -/
 theorem shadow_iff_levels (m : Nat) : Shadow m ↔ ∀ L, m % 3 ^ L ∈ surv (L + 1) := by
   constructor
   · intro h L
-    exact R1C.quiet_surv_mod L m h
+    exact quiet_surv_mod L m h
   · intro h
     have hmem := h (2 * m)
     have hq1 : quietN (2 * m + 1) (m % 3 ^ (2 * m)) := ((surv_mem (2 * m) _).mp hmem).2
-    have hq2 : quietN (2 * m + 1) m := (R1C.quietN_mod (2 * m) m).mp hq1
-    exact R1D.quiet_of_lt (4 ^ m) (2 * m + 1) (four_pow_lt_two_mul_add_one m) hq2
+    have hq2 : quietN (2 * m + 1) m := (quietN_mod (2 * m) m).mp hq1
+    exact quiet_of_lt (4 ^ m) (2 * m + 1) (four_pow_lt_two_mul_add_one m) hq2
 
-/-- WINDOW LAW (digits). For q ≤ m the digit of 4 ^ K in column q equals the digit of 4 ^ (K mod 3 ^ m)
+/-- WINDOW LAW (digits; `R4A.digits_below_mod'` of the lane). For q ≤ m the digit of 4 ^ K in column q equals the digit of 4 ^ (K mod 3 ^ m)
 in column q: K is the lift of its residue K mod 3 ^ m by K / 3 ^ m, and a lift leaves the columns
 0..m unchanged (`digits_lift`). -/
 theorem digits_below_mod (m K q : Nat) (hq : q ≤ m) :
