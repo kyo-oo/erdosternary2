@@ -38,7 +38,7 @@ jobs:
           grep -E 'error|warning' quiet_tree.build.log | head -40 || true
           for f in $(ls *.lean | grep -v -E '^(spine|quiet_tree)\.lean$' | sort); do
             echo "=== $f"
-            if timeout 900 env LEAN_PATH=. lean "$f" > "$f.log" 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
+            if timeout 900 env LEAN_PATH=. lean -o "${f%.lean}.olean" "$f" > "$f.log" 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
             grep -E 'error|warning' "$f.log" | head -80 || true
             if grep -q -E '\bsorry\b|admit' "$f.log"; then echo "SORRY/ADMIT IN OUTPUT"; rc=1; fi
             if grep -q 'sorryAx' "$f.log"; then echo "sorryAx"; rc=1; fi
