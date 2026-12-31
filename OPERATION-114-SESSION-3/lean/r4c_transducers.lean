@@ -55,7 +55,7 @@ Refuted forms (exact arithmetic, script `../scripts/r4c_check.py`).
     y = 1 (64 = 2101₃ is loud) and y' = 12 = 110₃ (768 = 1001110₃ is quiet); every block of digits
     of 1 (zero-padded) also occurs in 12, so the right-hand side cannot separate them.
   * "quiet (64 * y) → 64 * y loud for every y with d 0 y = 1, d 1 y = 0 (without quietness of y)":
-    false; smallest counterexample y = 46 = 1201₃ (64 · 46 = 2944 = 11011011₃ is quiet).
+    false; smallest counterexample y = 46 = 1201₃ (64 · 46 = 2944 = 11001001₃ is quiet).
 -/
 
 /-- All ternary digits of x lie in {0, 1}. -/

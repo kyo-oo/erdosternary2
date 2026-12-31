@@ -159,9 +159,12 @@ check('loud_above_lone_one, quiet y < 3^12, t < 14', bad == 0, tested)
 
 def top_column(y):
     """the highest column carrying a nonzero digit"""
-    t = 0
-    while d(t + 1, y) != 0 or d(t + 2, y) != 0 or d(t + 3, y) != 0:
-        t += 1
+    t, x, n = 0, y, 0
+    while x:
+        if x % 3 != 0:
+            t = n
+        x //= 3
+        n += 1
     return t
 
 
