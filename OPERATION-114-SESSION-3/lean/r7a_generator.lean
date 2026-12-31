@@ -191,14 +191,15 @@ theorem pow4_generator_inj (L r r' : Nat) (hr : r < 3 ^ L) (hr' : r' < 3 ^ L)
     (h : 4 ^ r % 3 ^ (L + 1) = 4 ^ r' % 3 ^ (L + 1)) : r = r' :=
   R5B.four_pow_congr_of_lt L r r' hr hr' h
 
-/-- Exactly one of the three lifts of a class realises a given digit `δ < 3` in column `L + 1`
-(`ExistsUnique`: there is such a lift digit, and it is the only one). -/
+/-- Exactly one of the three lifts of a class realises a given digit `δ < 3` in column `L + 1`:
+there is such a lift digit, and every lift digit with this property equals it. -/
 theorem lift_digit_unique (L r δ : Nat) (hδ : δ < 3) :
-    ExistsUnique (fun t => t < 3 ∧ d (L + 1) (4 ^ (lift L r t)) = δ) := by
-  refine ⟨tOf3 (d (L + 1) (4 ^ r)) δ, ⟨tOf3_lt _ _, ?_⟩, ?_⟩
+    ∃ t, t < 3 ∧ d (L + 1) (4 ^ (lift L r t)) = δ ∧
+      ∀ t', t' < 3 ∧ d (L + 1) (4 ^ (lift L r t')) = δ → t' = t := by
+  refine ⟨tOf3 (d (L + 1) (4 ^ r)) δ, ⟨⟨tOf3_lt _ _, ?_⟩, ?_⟩⟩
   · rw [odometer L r _, tOf3_spec _ _ hδ]
-  · rintro t ⟨ht, htdig⟩
-    rw [odometer L r t] at htdig
+  · rintro t' ⟨ht', htdig⟩
+    rw [odometer L r t'] at htdig
     have hc := digit_lt (L + 1) (4 ^ r)
     unfold tOf3
     omega
@@ -344,12 +345,11 @@ theorem cleanList_nodup (n : Nat) : (cleanList n).Nodup := by
       · intro a _ b _ h
         have h' : 3 * a + 1 = 3 * b + 1 := h
         omega
-      · intro x hx
+      · intro x hx y hy hxy
         obtain ⟨a, -, hxa⟩ := List.mem_map.mp hx
+        obtain ⟨b, -, hxb⟩ := List.mem_map.mp hy
         have h1 : 3 * a = x := hxa
-        intro hmem
-        obtain ⟨b, -, hxb⟩ := List.mem_map.mp hmem
-        have h2 : 3 * b + 1 = x := hxb
+        have h2 : 3 * b + 1 = y := hxb
         omega
 
 /-! ### 5. Identification with the parametrisation of the lane -/
@@ -502,7 +502,7 @@ theorem survivors_are_lived_in (L r : Nat) (hr : r < 3 ^ L) (hsurv : quietN (L +
   have hmr' : m % 3 ^ L = r % 3 ^ L := by rw [Nat.mod_eq_of_lt hr]; exact hmr
   have hcls : 4 ^ m % 3 ^ (L + 1) = 4 ^ r % 3 ^ (L + 1) := by
     rw [pow4_mod_window_class L m, hmr', ← pow4_mod_window_class L r]
-  rw [← digit_mod_window (4 ^ m) (L + 1) p hp, hcls, ← digit_mod_window (4 ^ r) (L + 1) p hp]
+  rw [← digit_mod_window (4 ^ m) (L + 1) p hp, hcls, digit_mod_window (4 ^ r) (L + 1) p hp]
   exact hsurv p hp
 
 /-! ### Audit: axioms of the main theorems -/
