@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-r11b_check.py — exact-arithmetic cross-check of OPERATION-114-SESSION-3/lean/r11b_tables.lean (seat r11b:
+r11b_check.py — exact-arithmetic cross-check of OPERATION-114-SESSION-3/lean/rA11b_tables.lean (seat r11b:
 the survivor tables of the levels 12, 13, 14 as kernel receipts).
 
 Everything here is plain Python integer arithmetic (run with `python3 -I`).  The Lean definitions are
@@ -152,11 +152,11 @@ class Counts:
 
 
 def main():
-    src = (LEAN / 'r11b_tables.lean').read_text(encoding='utf-8')
+    src = (LEAN / 'rA11b_tables.lean').read_text(encoding='utf-8')
     tables, levels = parse_tables(src)
     print("levels in the lane file:", levels)
     if not levels:
-        raise SystemExit("no table found in r11b_tables.lean")
+        raise SystemExit("no table found in rA11b_tables.lean")
     full_levels = [L for L in levels if L <= 12 or not FAST]
     bad = 0
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-r11b_gen.py — generator of the survivor tables of OPERATION-114-SESSION-3/lean/r11b_tables.lean.
+r11b_gen.py — generator of the survivor tables of OPERATION-114-SESSION-3/lean/rA11b_tables.lean.
 
 Everything here is exact integer arithmetic (run with `python3 -I`).  The tables of the levels
 L = 12, 13, 14 are the survivor classes of level L + 1 of the survivor tree of quiet_tree.lean:
