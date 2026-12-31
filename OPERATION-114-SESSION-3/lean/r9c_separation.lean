@@ -227,7 +227,7 @@ theorem remaining_content_iff_gate : RemainingContent ↔ R1D.Gate := by
 in its quotient word. -/
 theorem gate_iff_clean_word_equation :
     R1D.Gate ↔ (∀ m : Nat, 5 ≤ m → ∃ q : Nat, d q (cleanQuot m) = 2) :=
-  remaining_content_iff_gate.trans separation_iff_clean_word_equation
+  remaining_content_iff_gate.symm.trans separation_iff_clean_word_equation
 
 /-- The clean-word equation, wired into the crown: solving it for all `m ≥ 5` delivers the
 comparator's unconditional stamp (the monolith's `crown_of_clean_word_equation`). -/
@@ -258,7 +258,7 @@ theorem three_pow_half (k : Nat) : 2 * ((3 ^ k - 1) / 2) = 3 ^ k - 1 := by
 
 /-- **THE WINDOW SPLIT** (the monolith's `mod_pow_split`): the window at scale `k + 1` is the window
 at scale `k` plus `3 ^ k` times row `k`. -/
-theorem mod_pow_split (n k : Nat) : n % 3 ^ (k + 1) = n % 3 ^ k + 3 ^ k * d n k := by
+theorem mod_pow_split (n k : Nat) : n % 3 ^ (k + 1) = n % 3 ^ k + 3 ^ k * d k n := by
   have h1 : (n / 3 ^ k) / 3 = n / 3 ^ (k + 1) := by
     rw [Nat.div_div_eq_div_mul, Nat.mul_comm, ← three_pow_succ_mul]
   have h2 : n / 3 ^ k = 3 * (n / 3 ^ (k + 1)) + (n / 3 ^ k) % 3 := by
@@ -277,7 +277,7 @@ theorem mod_pow_split (n k : Nat) : n % 3 ^ (k + 1) = n % 3 ^ k + 3 ^ k * d n k 
   have hassoc : 3 ^ k * (3 * (n / 3 ^ (k + 1))) = 3 ^ (k + 1) * (n / 3 ^ (k + 1)) := by
     rw [← Nat.mul_assoc, Nat.mul_comm (3 ^ k) 3, ← three_pow_succ_mul]
   rw [hsplit2, hassoc] at h3
-  have hd : d n k = (n / 3 ^ k) % 3 := rfl
+  have hd : d k n = (n / 3 ^ k) % 3 := rfl
   rw [hd]
   omega
 
