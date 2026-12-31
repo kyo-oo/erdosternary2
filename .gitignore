@@ -6,3 +6,7 @@
 *.trace
 *.log
 .lean_history
+
+# built modules of the core Lean lane (continuous integration cache)
+OPERATION-114-SESSION-3/lean/.lbuild/
+OPERATION-114-SESSION-3/lean/*.log
