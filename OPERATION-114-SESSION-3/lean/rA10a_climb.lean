@@ -170,6 +170,7 @@ theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (carry4 N p + d p N) % 
   have hdiv : 4 * N / 3 ^ p = 4 * (N / 3 ^ p) + carry4 N p := Nat.div_eq_of_lt_le hlo hhi
   unfold d
   rw [hdiv]
+  generalize hu : N / 3 ^ p = u
   omega
 
 /-- The prefix of `N` below column `p` is a quiet number when the digits of `N` below `p`
@@ -398,11 +399,15 @@ theorem no_happy_above_iff_gap_law (N q : Nat) (hq : d q N = 2)
       omega
   · intro hgap p hp hcell
     unfold HappyCell at hcell
-    obtain ⟨hd, h0 | h3⟩ := hcell
-    have hkey := carry_two_above_of_gap_law N q hq hc hgap (p - q + 1) p hp (by omega) hd
-    rcases hkey with h1 | h2
-    · rw [h0] at h1; omega
-    · rw [h3] at h2; omega
+    rcases hcell with ⟨hd, hc0 | hc3⟩
+    · have hkey := carry_two_above_of_gap_law N q hq hc hgap (p - q + 1) p hp (by omega) hd
+      rcases hkey with h1 | h2
+      · rw [hc0] at h1; omega
+      · rw [hc0] at h2; omega
+    · have hkey := carry_two_above_of_gap_law N q hq hc hgap (p - q + 1) p hp (by omega) hd
+      rcases hkey with h1 | h2
+      · rw [hc3] at h1; omega
+      · rw [hc3] at h2; omega
 
 /-- The obstruction to the climb at one exponent, in words: if `4 ^ K` carries the digit 2 in
 a column q with carry 1 or 2 and owns no Happy cell above q, then every digit 2 of `4 ^ K`
