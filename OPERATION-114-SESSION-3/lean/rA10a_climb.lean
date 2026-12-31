@@ -3,11 +3,11 @@ rA10a_climb.lean — SELECTOR ROUND r10a — THE THIRD-WAVE CLIMB OF THE MONOLIT
 (Operation 114, session 3).
 
 FILE NAME.  The seat's module was announced as `r10a_climb.lean`.  Under the lane's `sort`
-the character `0` precedes every letter, so `r10a_climb.lean` is compiled right after
+the character `0` precedes every letter, so `r10a_climb.lean` would be compiled right after
 `quiet_tree.lean`, before `r1a_roof.lean`, and it could import none of the round files
-(`R1B`, `R1D`, `R3A`, `R8C`).  The module is therefore named `rA10a_climb.lean`: the capital
-`A` sorts after every digit and before `residue_kills.lean`, so the file is compiled after
-every module of rounds 1–9 and imports only modules sorting before it.
+(`R1A`, `R1B`, `R1D`, `R3A`, `R7A`, `R8C`).  The module is therefore named `rA10a_climb.lean`:
+the capital `A` sorts after every digit and before `residue_kills.lean`, so the file is
+compiled after every module of rounds 1–9 and imports only modules sorting before it.
 
 Lean 4.33.0-rc2 core only (imports `spine`, `r1a_roof`, `r1b_runs`, `r1d_statement`,
 `r3a_descent`, `r7a_generator`, `r8c_omegatail`).  No placeholders, no new axioms, no
@@ -16,7 +16,7 @@ kernel-bypass tactics, no `exponentiation.threshold` option (the kernel receipts
 
 Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed (the monolith's
 `digit3 x p`).  The monolith's objects (GSTCanonicalTailStateIso.lean):
-  carry4 N p   := (4 * (N % 3 ^ p)) / 3 ^ p      the carry of 4 * N at column p
+  carry4 N p    := (4 * (N % 3 ^ p)) / 3 ^ p      the carry of 4 * N at column p
   HappyCell C d := d = 2 ∧ (C = 0 ∨ C = 3)
   four_power_happy_climb := ∀ K ≥ 8, ∃ p ≥ 3, HappyCell (carry4 (4 ^ K) p) (digit3 (4 ^ K) p)
 
@@ -28,26 +28,28 @@ Contents.
   prefix (`carry4 N p = d (p - 1) N`, at most 1; `carry4_of_quiet_prefix`), the two Happy
   carries in terms of the prefix, and the link with the lane's multiplication law
   `R1B.digit_mul_four`.  A Happy cell is exactly a digit 2 shared by N and 4 * N
-  (`happy_iff_shared_digit`); `happy_cell_two_iff` reads it off the digit below the column
-  and the carry two columns below (a digit 1 below forbids it: `not_happy_of_one_below`).
+  (`happy_iff_shared_digit`).  `happy_cell_two_iff` reads a Happy cell off the digit below
+  the column and the carry two columns below; a digit 1 below forbids it
+  (`not_happy_of_one_below`).  `no_happy_above_iff_gap_law` is the exact form of the
+  obstruction "no Happy cell" above a digit 2 with carry 1 or 2: every further digit 2 is
+  preceded by a 1 or by the pair "2 0".
   Part 2 — the climb.  `Climb` is the monolith's `four_power_happy_climb`.  Proved:
   `climb_of_lowest_two` (every exponent whose lowest nonzero ternary digit is a 2 in a column
   ≥ 2 owns a Happy cell, at the column of that digit plus one) and
   `climb_of_carry_zero_at_first_digit_two` (every exponent whose first digit 2 sits at a column
-  ≥ 3 with carry 0 climbs).
-  NOT proved (open, see `climb_of_even` below): the implication from the even-exponent
-  statement to the climb for every exponent.  It is verified for every K < 3 ^ 12 by exact
-  arithmetic (`../scripts/r10a_check.py`) and for 8 ≤ K < 200 in the kernel
-  (`happy_first_two`).
+  ≥ 3 with carry 0 climbs).  NOT proved (open, `ClimbOfEven`): the implication from the
+  even-exponent statement to the climb for every exponent.  It holds for every K < 3 ^ 12
+  (exact arithmetic, 531433 exponents, `../scripts/r10a_check.py`) and in the kernel for
+  8 ≤ K < 200 (`happy_first_two`).
   Part 3 — the identification.  `EvenLoud` (the monolith's even-exponent statement
   `∀ K ≥ 8, noTernaryTwo (4 ^ K) = false`) is equivalent to `R1D.Gate` and to `R8C.TailF`
-  (`even_iff_gate`, `even_iff_tailF`: the lane's port of the monolith's
+  (`even_iff_gate`, `even_iff_tailF`: the lane's form of the monolith's
   `erdos_even_conjecture_iff_tailF`).  From the climb follow `R1D.Gate`, `EvenLoud`,
   `R8C.TailF` and `R1D.ErdosTernary2` (`gate_of_climb`, `even_of_climb`, `tailF_of_climb`,
   `erdos_ternary_2_of_climb`: the monolith's `hTailF`, `even_conjecture_of_climb`).
   `climb_iff_gate` and `climb_iff_tailF` are proved under the single open hypothesis
-  `climb_of_even_statement`; the receipts show that the climb fails at K = 5, 6, 7, which is
-  why it ranges over K ≥ 8 while the gate ranges over K ≥ 5.
+  `ClimbOfEven`; the receipts show that the climb fails at K = 5, 6, 7, which is why it
+  ranges over K ≥ 8 while the gate ranges over K ≥ 5.
   Part 4 — receipts: the kernel search `happyUp`, the Happy column of 4 ^ K for 8 ≤ K < 200
   (`happy_kernel_200`, `happy_first_two`), the exponents 5, 6, 7 (`loud_five_six_seven`,
   `happy_five_six_seven`, `no_happy_seven`).
@@ -63,9 +65,13 @@ Refuted forms (exact arithmetic, `../scripts/r10a_check.py`):
     in column 1 has carry 1).
   * "the first digit 2 of 4 ^ K is Happy" — false in general (first counterexample K = 2:
     4 ^ 2 = 121₃, the digit 2 of column 1 has carry 1); below 3 ^ 12 the first digit-2 column
-    is Happy for 33.33 % of the exponents (177173 of 531436).
-  * "a digit 2 preceded by a digit 2 is Happy" — false; smallest counterexample N = 8 = 22₃
+    is Happy for 177173 of the 531441 exponents (33.34 %).
+  * "a digit 2 of N preceded by a digit 2 is Happy" — false; smallest counterexample N = 8 = 22₃
     (the digit 2 of column 0 has carry 0, so the carry into column 1 is 2).
+  * "a digit 2 of N is Happy unless it is preceded by a 1 or by the pair "2 0"" — false;
+    smallest counterexample N = 20 = 202₃ (the digit 2 of column 2 is preceded by "2 0" and
+    has carry 0, because the digit 2 of column 0 has carry 0).  The law holds above a digit 2
+    with carry 1 or 2 (`no_happy_above_iff_gap_law`).
 -/
 
 import spine
@@ -92,6 +98,11 @@ def carry4 (N p : Nat) : Nat := (4 * (N % 3 ^ p)) / 3 ^ p
 `HappyCell` and the complement of its `GSTBadPair`). -/
 def HappyCell (C d : Nat) : Prop := d = 2 ∧ (C = 0 ∨ C = 3)
 
+/-- A cell is decidable (needed by the kernel search `happyUp` and the receipts). -/
+instance (C d : Nat) : Decidable (HappyCell C d) := by
+  unfold HappyCell
+  exact inferInstance
+
 /-- THE THIRD-WAVE CLIMB (the monolith's `four_power_happy_climb`): every exponent from 8
 onward owns a Happy cell of `4 ^ K` at a column at least 3. -/
 def Climb : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K))
@@ -105,16 +116,9 @@ def EvenLoud : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, d p (4 ^ K) = 2
 /-- The carry is below four: four times a prefix below `3 ^ p` is below `4 * 3 ^ p`. -/
 theorem carry4_lt_four (N p : Nat) : carry4 N p < 4 := by
   unfold carry4
-  by_contra h
-  have h4 : 4 ≤ 4 * (N % 3 ^ p) / 3 ^ p := by omega
-  have hmul : 3 ^ p * 4 ≤ 3 ^ p * (4 * (N % 3 ^ p) / 3 ^ p) := Nat.mul_le_mul_left _ h4
-  have hdm : 3 ^ p * (4 * (N % 3 ^ p) / 3 ^ p) + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
-    Nat.div_add_mod _ _
-  have h2 : 4 * (N % 3 ^ p) < 3 ^ p * 4 := by
-    rw [Nat.mul_comm (4 : Nat) (N % 3 ^ p)]
-    exact Nat.mul_lt_mul_of_lt_of_le (Nat.mod_lt _ (three_pow_pos p)) (Nat.le_refl 4)
-  generalize hA : 3 ^ p * (4 * (N % 3 ^ p) / 3 ^ p) = A at hdm hmul
-  omega
+  apply Nat.div_lt_of_lt_mul
+  rw [Nat.mul_comm (4 : Nat) (3 ^ p)]
+  exact Nat.mul_lt_mul_of_lt_of_le (Nat.mod_lt _ (three_pow_pos p)) (Nat.le_refl 4)
 
 /-- THE CARRY BOUND: the carry of `4 * N` is at most three. -/
 theorem carry4_le (N p : Nat) : carry4 N p ≤ 3 := by
@@ -139,16 +143,17 @@ theorem carry4_succ (N p : Nat) : carry4 N (p + 1) = (carry4 N p + 4 * d p N) / 
 
 /-- THE EXACT DIGIT LAW: the digit of `4 * N` in column `p` is the digit of `N` plus the
 carry, modulo 3.  (`carry4 N p` is the carry INTO column `p`.) -/
-theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (d p N + carry4 N p) % 3 := by
+theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (carry4 N p + d p N) % 3 := by
   have hp : 0 < 3 ^ p := three_pow_pos p
   have hdm : 3 ^ p * (N / 3 ^ p) + N % 3 ^ p = N := Nat.div_add_mod N (3 ^ p)
-  have h4 : 4 * N = 3 ^ p * (4 * (N / 3 ^ p)) + 4 * (N % 3 ^ p) := by
+  have h4 : 4 * N = 4 * (N % 3 ^ p) + 3 ^ p * (4 * (N / 3 ^ p)) := by
     calc 4 * N = 4 * (3 ^ p * (N / 3 ^ p) + N % 3 ^ p) := by rw [hdm]
-      _ = 3 ^ p * (4 * (N / 3 ^ p)) + 4 * (N % 3 ^ p) := by nring
-  have hdiv : 4 * N / 3 ^ p = 4 * (N / 3 ^ p) + 4 * (N % 3 ^ p) / 3 ^ p := by
+      _ = 4 * (N % 3 ^ p) + 3 ^ p * (4 * (N / 3 ^ p)) := by nring
+  have hdiv : 4 * N / 3 ^ p = 4 * (N % 3 ^ p) / 3 ^ p + 4 * (N / 3 ^ p) := by
     rw [h4, Nat.add_mul_div_left _ _ hp]
   have hm : 4 * (N / 3 ^ p) % 3 = N / 3 ^ p % 3 := by
-    rw [Nat.mul_mod, show (4 : Nat) % 3 = 1 from by decide, Nat.one_mul, Nat.mod_mod]
+    rw [Nat.mul_mod]
+    simp
   unfold d carry4
   rw [hdiv, Nat.add_mod_right, hm]
 
@@ -156,7 +161,7 @@ theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (d p N + carry4 N p) % 
 avoid the digit 2. -/
 theorem quiet_mod_of_quiet_prefix (N p : Nat) (h : ∀ q < p, d q N ≠ 2) : R1B.quiet (N % 3 ^ p) := by
   intro q
-  by_cases hq : q < p
+  rcases Nat.lt_or_ge q p with hq | hq
   · rw [R7A.digit_mod_window N p q hq]; exact h q hq
   · have hlt : N % 3 ^ p < 3 ^ q :=
       Nat.lt_of_lt_of_le (Nat.mod_lt _ (three_pow_pos p)) (R1A.three_pow_le (show p ≤ q by omega))
@@ -166,15 +171,16 @@ theorem quiet_mod_of_quiet_prefix (N p : Nat) (h : ∀ q < p, d q N ≠ 2) : R1B
 column `p` is at most one (the prefix is at most `(3 ^ p - 1) / 2`). -/
 theorem carry4_of_quiet_prefix (N p : Nat) (h : ∀ q < p, d q N ≠ 2) : carry4 N p ≤ 1 := by
   have hb := R1B.quiet_mod_bound p (N % 3 ^ p) (quiet_mod_of_quiet_prefix N p h)
-  rw [Nat.mod_mod_of_dvd (3 ^ p) N (Nat.dvd_refl _)] at hb
-  by_contra hcon
-  have h2 : 2 ≤ carry4 N p := by omega
-  have hdm : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
-    Nat.div_add_mod _ _
-  have hmul : 3 ^ p * 2 ≤ 3 ^ p * carry4 N p := Nat.mul_le_mul_left _ h2
-  have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
-  generalize hA : 3 ^ p * carry4 N p = A at hdm hmul
-  omega
+  rw [Nat.mod_mod_of_dvd N (Nat.dvd_refl (3 ^ p))] at hb
+  rcases Nat.lt_or_ge (carry4 N p) 2 with hlt | hge
+  · omega
+  · exfalso
+    have hdm : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
+      Nat.div_add_mod _ _
+    have hmul : 3 ^ p * 2 ≤ 3 ^ p * carry4 N p := Nat.mul_le_mul_left _ hge
+    have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
+    generalize hA : 3 ^ p * carry4 N p = A at hdm hmul
+    omega
 
 /-- On a quiet prefix the carry into column `i + 1` is the digit of column `i`: the carry of
 `4 * y` at column `i + 1` is `d i y` for a quiet `y`. -/
@@ -182,8 +188,10 @@ theorem carry4_succ_of_quiet (y : Nat) (hy : R1B.quiet y) (i : Nat) : carry4 y (
   have hc := carry4_of_quiet_prefix y (i + 1) (fun q _ => hy q)
   have hl := R1B.digit_mul_four y hy i
   have hlaw := digit_mul_four_carry y (i + 1)
-  have hd1 : d (i + 1) y ≤ 1 := by have := R1B.digit_lt (i + 1) y; omega
-  have hd0 : d i y ≤ 1 := by have := R1B.digit_lt i y; omega
+  have hlt1 := R1B.digit_lt (i + 1) y
+  have hlt0 := R1B.digit_lt i y
+  have hne1 := hy (i + 1)
+  have hne0 := hy i
   omega
 
 /-- THE LINK WITH THE LANE'S MULTIPLICATION LAW: `R1B.digit_mul_four` is the exact digit law
@@ -191,14 +199,23 @@ with the carry of a quiet prefix. -/
 theorem digit_mul_four_of_carry (y : Nat) (hy : R1B.quiet y) (i : Nat) :
     d (i + 1) (4 * y) = d (i + 1) y + d i y := by
   rw [digit_mul_four_carry, carry4_succ_of_quiet y hy i]
-  have hd1 : d (i + 1) y ≤ 1 := by have := R1B.digit_lt (i + 1) y; omega
-  have hd0 : d i y ≤ 1 := by have := R1B.digit_lt i y; omega
+  have hlt1 := R1B.digit_lt (i + 1) y
+  have hlt0 := R1B.digit_lt i y
+  have hne1 := hy (i + 1)
+  have hne0 := hy i
   omega
 
 /-- Carry zero: the fourfold prefix stays below the modulus. -/
 theorem carry4_eq_zero_iff (N p : Nat) : carry4 N p = 0 ↔ 4 * (N % 3 ^ p) < 3 ^ p := by
   unfold carry4
-  exact Nat.div_eq_zero_iff (three_pow_pos p)
+  rcases Nat.lt_or_ge (4 * (N % 3 ^ p)) (3 ^ p) with hlt | hge
+  · exact ⟨fun _ => hlt, fun _ => Nat.div_eq_of_lt hlt⟩
+  · have hdm : 3 ^ p * (4 * (N % 3 ^ p) / 3 ^ p) + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
+      Nat.div_add_mod _ _
+    have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
+    have hpos : 0 < 3 ^ p := three_pow_pos p
+    generalize hA : 3 ^ p * (4 * (N % 3 ^ p) / 3 ^ p) = A at hdm
+    exact ⟨fun h0 => by omega, fun hcon => by omega⟩
 
 /-- Carry three: the fourfold prefix reaches three times the modulus. -/
 theorem carry4_eq_three_iff (N p : Nat) : carry4 N p = 3 ↔ 3 * 3 ^ p ≤ 4 * (N % 3 ^ p) := by
@@ -207,19 +224,21 @@ theorem carry4_eq_three_iff (N p : Nat) : carry4 N p = 3 ↔ 3 * 3 ^ p ≤ 4 * (
     have hdm : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
       Nat.div_add_mod _ _
     rw [h] at hdm
-    have hle := Nat.le_add_right (3 ^ p * 3) ((4 * (N % 3 ^ p)) % 3 ^ p)
+    have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
     rw [Nat.mul_comm 3 (3 ^ p)]
     omega
   · intro h
-    by_contra hcon
-    have h2 : carry4 N p ≤ 2 := by omega
-    have hdm : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
-      Nat.div_add_mod _ _
-    have hmul : 3 ^ p * carry4 N p ≤ 3 ^ p * 2 := Nat.mul_le_mul_left _ h2
-    have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
-    rw [Nat.mul_comm 3 (3 ^ p)] at h
-    generalize hA : 3 ^ p * carry4 N p = A at hdm hmul
-    omega
+    have hle := carry4_le N p
+    rcases Nat.lt_or_ge (carry4 N p) 3 with hlt | hge
+    · exfalso
+      have hdm : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
+        Nat.div_add_mod _ _
+      have hmul : 3 ^ p * carry4 N p ≤ 3 ^ p * 2 := Nat.mul_le_mul_left _ (by omega)
+      have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
+      rw [Nat.mul_comm 3 (3 ^ p)] at h
+      generalize hA : 3 ^ p * carry4 N p = A at hdm hmul
+      omega
+    · omega
 
 /-- A HAPPY CELL IS A SHARED DIGIT: the cell of `N` at column `p` is Happy exactly when `N`
 and `4 * N` both carry the digit 2 in column `p`. -/
@@ -231,12 +250,12 @@ theorem happy_iff_shared_digit (N p : Nat) :
   constructor
   · intro h
     obtain ⟨hd, hc⟩ := h
-    rw [hd] at hc ⊢
+    rw [hd]
     exact ⟨rfl, by omega⟩
   · intro h
     obtain ⟨hd, hm⟩ := h
-    rw [hd] at hm ⊢
-    exact ⟨rfl, by omega⟩
+    rw [hd] at hm
+    exact ⟨hd, by omega⟩
 
 /-- Carry three after a digit 2: the carry at `p + 1` is three exactly when the digit at `p`
 is 2 and the carry at `p` is nonzero. -/
@@ -254,19 +273,16 @@ theorem carry4_succ_eq_zero_iff (N p : Nat) : carry4 N (p + 1) = 0 ↔ carry4 N 
   have hd := R1B.digit_lt p N
   omega
 
-/-- Carry zero after a digit 0. -/
-theorem carry4_succ_of_digit_zero (N p : Nat) (h : carry4 N p ≤ 2) (hd : d p N = 0) :
-    carry4 N (p + 1) = 0 := (carry4_succ_eq_zero_iff N p).2 ⟨h, hd⟩
-
 /-- THE DIGIT PATTERN OF A HAPPY CELL.  In a column `i + 2` carrying the digit 2 the cell is
-Happy exactly in two cases: the digit below is 0 and the carry two columns below is not the
-carry after a non-Happy digit 2 (so the carry into the column is 0); or the digit below is 2
-and the carry two columns below is not zero with a digit 0 (so the carry into the column is
-3).  A digit 1 below never gives a Happy cell (carry 1 or 2). -/
+Happy exactly in two cases: the digit below is 0 and the carry into the column below is not
+3 (so the carry into the column is 0), which fails only after a digit 2 with carry 1, 2 or
+3; or the digit below is 2 and the carry into the column below is nonzero (so the carry
+into the column is 3), which fails only after a digit 0 with carry 0, 1 or 2.  A digit 1
+below never gives a Happy cell (carry 1 or 2). -/
 theorem happy_cell_two_iff (N i : Nat) (h : d (i + 2) N = 2) :
     HappyCell (carry4 N (i + 2)) (d (i + 2) N) ↔
       (d (i + 1) N = 0 ∧ (d i N ≠ 2 ∨ carry4 N i = 0)) ∨
-        (d (i + 1) N = 2 ∧ (d i N ≠ 0 ∨ 1 ≤ carry4 N i)) := by
+        (d (i + 1) N = 2 ∧ (d i N ≠ 0 ∨ carry4 N i = 3)) := by
   unfold HappyCell
   rw [h, eq_self_iff_true, true_and]
   have h1 := carry4_succ N (i + 1)
@@ -280,13 +296,95 @@ theorem happy_cell_two_iff (N i : Nat) (h : d (i + 2) N = 2) :
 digit 1. -/
 theorem not_happy_of_one_below (N i : Nat) (h : d (i + 2) N = 2) (h1 : d (i + 1) N = 1) :
     ¬ HappyCell (carry4 N (i + 2)) (d (i + 2) N) := by
-  have hc := carry4_succ N (i + 1)
-  rw [h1] at hc
+  have hlt := carry4_lt_four N (i + 1)
+  have hc : carry4 N (i + 2) = (carry4 N (i + 1) + 4 * 1) / 3 := by
+    rw [show i + 2 = i + 1 + 1 from rfl, carry4_succ, h1]
   unfold HappyCell
   intro hcell
   obtain ⟨_, h0 | h3⟩ := hcell
   · rw [h0] at hc; omega
   · rw [h3] at hc; omega
+
+/-- THE CARRY ABOVE A NON-HAPPY DIGIT 2 UNDER THE GAP LAW.  Let column q carry the digit 2
+with carry 1 or 2 (a non-Happy cell), and let every digit 2 in a column p > q be preceded by
+a 1 or by the pair "2 0".  Then every digit 2 in a column p > q has carry 1 or 2: no such
+cell is Happy. -/
+theorem carry_two_above_of_gap_law (N q : Nat) (hq : d q N = 2)
+    (hc : carry4 N q = 1 ∨ carry4 N q = 2)
+    (hgap : ∀ p, q < p → d p N = 2 → d (p - 1) N = 1 ∨ (d (p - 1) N = 0 ∧ d (p - 2) N = 2)) :
+    ∀ k p, q < p → p < q + k → d p N = 2 → carry4 N p = 1 ∨ carry4 N p = 2 := by
+  intro k
+  induction k with
+  | zero =>
+      intro p hp hlt _
+      omega
+  | succ k ih =>
+      intro p hp hlt hd
+      have hlt1 := carry4_lt_four N (p - 1)
+      rcases hgap p hp hd with h1 | ⟨h0, h2⟩
+      · have hs : carry4 N p = (carry4 N (p - 1) + 4 * 1) / 3 := by
+          rw [show p = p - 1 + 1 from by omega, carry4_succ, h1]
+        omega
+      · rcases Nat.eq_or_lt_of_le (show q ≤ p - 1 from by omega) with hq' | hq'
+        · rw [← hq'] at h0
+          omega
+        · have hc2 : carry4 N (p - 2) = 1 ∨ carry4 N (p - 2) = 2 := by
+            rcases Nat.eq_or_lt_of_le (show q ≤ p - 2 from by omega) with hq2 | hq2
+            · rw [hq2]; exact hc
+            · exact ih (p - 2) hq2 (by omega) h2
+          have hs0 : carry4 N (p - 1) = (carry4 N (p - 2) + 4 * 2) / 3 := by
+            rw [show p - 1 = p - 2 + 1 from by omega, carry4_succ, h2]
+          have hs1 : carry4 N p = (carry4 N (p - 1) + 4 * 0) / 3 := by
+            rw [show p = p - 1 + 1 from by omega, carry4_succ, h0]
+          omega
+
+/-- THE GAP LAW ABOVE A NON-HAPPY DIGIT 2 (the obstruction language).  Let column q carry
+the digit 2 with carry 1 or 2 (a non-Happy cell).  Then `N` has no Happy cell in any column
+above q exactly when every digit 2 in a column p > q is preceded by a 1, or by the pair
+"2 0" (a digit 2 in column p - 2 and a digit 0 in column p - 1). -/
+theorem no_happy_above_iff_gap_law (N q : Nat) (hq : d q N = 2)
+    (hc : carry4 N q = 1 ∨ carry4 N q = 2) :
+    (∀ p, q < p → ¬ HappyCell (carry4 N p) (d p N)) ↔
+      ∀ p, q < p → d p N = 2 → d (p - 1) N = 1 ∨ (d (p - 1) N = 0 ∧ d (p - 2) N = 2) := by
+  have hq1 : 1 ≤ q := by
+    have h0 := carry4_zero N
+    omega
+  constructor
+  · intro hno p hp hd
+    have hnh := hno p hp
+    have hne0 : carry4 N p ≠ 0 := fun h0 => hnh ⟨hd, Or.inl h0⟩
+    have hne3 : carry4 N p ≠ 3 := fun h3 => hnh ⟨hd, Or.inr h3⟩
+    have hp2 : p - 2 + 2 = p := by omega
+    have hcell := happy_cell_two_iff N (p - 2) (by rw [hp2]; exact hd)
+    rw [hp2] at hcell
+    have hneg : ¬ ((d (p - 1) N = 0 ∧ (d (p - 2) N ≠ 2 ∨ carry4 N (p - 2) = 0)) ∨
+        (d (p - 1) N = 2 ∧ (d (p - 2) N ≠ 0 ∨ carry4 N (p - 2) = 3))) := fun hh => hnh (hcell.2 hh)
+    have hd1 := R1B.digit_lt (p - 1) N
+    have hlt0 := carry4_lt_four N (p - 2)
+    have hs : carry4 N (p - 1) = (carry4 N (p - 2) + 4 * d (p - 2) N) / 3 := by
+      rw [show p - 1 = p - 2 + 1 from by omega, carry4_succ]
+    rcases Nat.eq_or_lt_of_le (show q ≤ p - 1 from by omega) with hq' | hq'
+    · have hdq : d (p - 1) N = 2 := by rw [← hq']; exact hq
+      have hcq : carry4 N (p - 1) = 1 ∨ carry4 N (p - 1) = 2 := by rw [← hq']; exact hc
+      omega
+    · have hnh1 := hno (p - 1) hq'
+      unfold HappyCell at hnh1
+      omega
+  · intro hgap p hp hd hcell
+    have hkey := carry_two_above_of_gap_law N q hq hc hgap (p - q + 1) p hp (by omega) hd
+    obtain ⟨_, h0 | h3⟩ := hcell
+    · omega
+    · omega
+
+/-- The obstruction to the climb at one exponent, in words: if `4 ^ K` carries the digit 2 in
+a column q with carry 1 or 2 and owns no Happy cell above q, then every digit 2 of `4 ^ K`
+above q is preceded by a 1 or by the pair "2 0". -/
+theorem gap_law_of_no_happy_above (K q : Nat) (hq : d q (4 ^ K) = 2)
+    (hc : carry4 (4 ^ K) q = 1 ∨ carry4 (4 ^ K) q = 2)
+    (hno : ∀ p, q < p → ¬ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K))) :
+    ∀ p, q < p → d p (4 ^ K) = 2 →
+      d (p - 1) (4 ^ K) = 1 ∨ (d (p - 1) (4 ^ K) = 0 ∧ d (p - 2) (4 ^ K) = 2) :=
+  (no_happy_above_iff_gap_law (4 ^ K) q hq hc).1 hno
 
 /-! ### 2. The climb -/
 
@@ -305,7 +403,7 @@ theorem first_two_happy_iff (N q : Nat) (h : ∀ r < q, d r N ≠ 2) (hd : d q N
   have hdm : 3 ^ q * carry4 N q + (4 * (N % 3 ^ q)) % 3 ^ q = 4 * (N % 3 ^ q) :=
     Nat.div_add_mod _ _
   have hrlt : (4 * (N % 3 ^ q)) % 3 ^ q < 3 ^ q := Nat.mod_lt _ (three_pow_pos q)
-  have hA1 : 3 ^ q * 1 ≤ 3 ^ q * carry4 N q := Nat.mul_le_mul_left _ hc
+  have hA1 : 3 ^ q * carry4 N q ≤ 3 ^ q * 1 := Nat.mul_le_mul_left _ hc
   generalize hA : 3 ^ q * carry4 N q = A at hdm hA1
   omega
 
@@ -316,21 +414,19 @@ theorem climb_of_carry_zero_at_first_digit_two (K q : Nat) (hq : 3 ≤ q) (h : �
     ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) :=
   ⟨q, hq, (first_two_happy_iff (4 ^ K) q h hd).2 hc⟩
 
-/-- CLIMB OF THE LOWEST DIGIT 2 (from `R3A.low_digit_lift`): if the lowest nonzero ternary
-digit of K is a 2 in column `j ≥ 2`, then `4 ^ K` is 1 modulo `3 ^ (j + 1)`, carries the
-digit 2 in column `j + 1` and has carry 0 there: the cell is Happy. -/
+/-- CLIMB OF THE LOWEST DIGIT 2 (from `low_digit_lift` of r3a_descent.lean): if the lowest
+nonzero ternary digit of K is a 2 in column `j ≥ 2`, then `4 ^ K` is 1 modulo `3 ^ (j + 1)`,
+carries the digit 2 in column `j + 1` and has carry 0 there: the cell is Happy. -/
 theorem climb_of_lowest_two (K j : Nat) (hj : 2 ≤ j) (h : K % 3 ^ (j + 1) = 2 * 3 ^ j) :
     ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) := by
-  have hd : d (j + 1) (4 ^ K) = 2 := R3A.low_digit_lift K j 2 (by decide) h
+  have hd : d (j + 1) (4 ^ K) = 2 := low_digit_lift K j 2 (Or.inr rfl) h
   have hdm : 3 ^ (j + 1) * (K / 3 ^ (j + 1)) + K % 3 ^ (j + 1) = K := Nat.div_add_mod K _
   rw [h] at hdm
   have hpp : 3 ^ (j + 1) = 3 ^ j * 3 := Nat.pow_succ 3 j
   have hdvd : 3 ^ j ∣ K :=
     ⟨2 + 3 * (K / 3 ^ (j + 1)), by
-      calc 3 ^ j * (2 + 3 * (K / 3 ^ (j + 1)))
-          = 3 ^ j * 2 + 3 ^ j * 3 * (K / 3 ^ (j + 1)) := by nring
-        _ = 3 ^ (j + 1) * (K / 3 ^ (j + 1)) + 2 * 3 ^ j := by rw [hpp]; nring
-        _ = K := hdm.symm⟩
+      calc K = 3 ^ (j + 1) * (K / 3 ^ (j + 1)) + 2 * 3 ^ j := hdm.symm
+        _ = 3 ^ j * (2 + 3 * (K / 3 ^ (j + 1))) := by rw [hpp]; nring⟩
   obtain ⟨t, ht⟩ := hdvd
   have h1 : 1 < 3 ^ (j + 1) := by
     have h3 : (3 : Nat) ^ 1 = 3 := by decide
@@ -344,9 +440,9 @@ theorem climb_of_lowest_two (K j : Nat) (hj : 2 ≤ j) (h : K % 3 ^ (j + 1) = 2 
       _ = 1 := Nat.mod_eq_of_lt h1
   have hc : carry4 (4 ^ K) (j + 1) = 0 := by
     unfold carry4
-    rw [hm]
+    rw [hm, Nat.mul_one]
     have h4 : (4 : Nat) < 3 ^ (j + 1) := by
-      have h3 : 3 ^ (3 : Nat) = 27 := by decide
+      have h27 : (3 : Nat) ^ 3 = 27 := by decide
       have := R1A.three_pow_le (show 3 ≤ j + 1 by omega)
       omega
     exact Nat.div_eq_of_lt h4
@@ -355,9 +451,7 @@ theorem climb_of_lowest_two (K j : Nat) (hj : 2 ≤ j) (h : K % 3 ^ (j + 1) = 2 
 /-- THE OPEN IMPLICATION, stated as one proposition: from the even-exponent statement
 follows the climb.  This is the direction `Gate → Climb` of the identification below.  It is
 not proved in this file; it holds for every K < 3 ^ 12 (exact arithmetic, 531433 exponents,
-`../scripts/r10a_check.py`) and in the kernel for 8 ≤ K < 200 (`happy_first_two`).  By the
-gap law it says: a power `4 ^ K` (K ≥ 8) whose digit 2s are all preceded by a 1 or by "2 0"
-in the columns from 3 on has no digit 2 at all. -/
+`../scripts/r10a_check.py`) and in the kernel for 8 ≤ K < 200 (`happy_first_two`). -/
 def ClimbOfEven : Prop := EvenLoud → Climb
 
 /-! ### 3. The identification with the gate and the tail -/
@@ -371,10 +465,10 @@ theorem loud_five_six_seven :
 from the lane's base receipt `R8C.base_500` below. -/
 theorem gate_of_climb (h : Climb) : R1D.Gate := by
   intro K hK
-  by_cases h8 : 8 ≤ K
+  rcases Nat.lt_or_ge K 8 with h8 | h8
+  · exact R8C.base_500 K hK (by omega)
   · obtain ⟨p, _, hd, _⟩ := h K h8
     exact R1D.loud_of_digit hd
-  · exact R8C.base_500 K hK (by omega)
 
 /-- From the climb to the even-exponent statement. -/
 theorem even_of_climb (h : Climb) : EvenLoud := by
@@ -388,14 +482,14 @@ holds; the exponents 5, 6, 7 are loud by receipt. -/
 theorem even_iff_gate : EvenLoud ↔ R1D.Gate := by
   constructor
   · intro h K hK
-    by_cases h8 : 8 ≤ K
-    · obtain ⟨p, hd⟩ := h K h8
-      exact R1D.loud_of_digit hd
+    rcases Nat.lt_or_ge K 8 with h8 | h8
     · have h567 : K = 5 ∨ K = 6 ∨ K = 7 := by omega
       rcases h567 with rfl | rfl | rfl
       · exact R1D.loud_of_digit loud_five_six_seven.1
       · exact R1D.loud_of_digit loud_five_six_seven.2.1
       · exact R1D.loud_of_digit loud_five_six_seven.2.2
+    · obtain ⟨p, hd⟩ := h K h8
+      exact R1D.loud_of_digit hd
   · intro h K hK
     exact R1D.exists_digit_of_not_quiet (4 ^ K) (h K (by omega))
 
@@ -495,7 +589,8 @@ theorem happy_first_two : ∀ K, 8 ≤ K → K < 200 →
   exact ⟨p, h1, by omega, h3⟩
 
 /-- KERNEL RECEIPT: `4 ^ 5` and `4 ^ 6` own their only Happy cell in column 2 and `4 ^ 7`
-owns none; so the climb cannot start below 8 (the digit 2 of column 2 is loud). -/
+owns none in its ten columns; so the climb cannot start below 8 (the digit 2 of column 2
+is loud). -/
 theorem happy_five_six_seven :
     (∀ p, p < 11 → (HappyCell (carry4 (4 ^ 5) p) (d p (4 ^ 5)) ↔ p = 2)) ∧
       (∀ p, p < 11 → (HappyCell (carry4 (4 ^ 6) p) (d p (4 ^ 6)) ↔ p = 2)) ∧
@@ -506,7 +601,7 @@ theorem happy_five_six_seven :
 column from 10 on carries the digit 0. -/
 theorem no_happy_seven : ∀ p, ¬ HappyCell (carry4 (4 ^ 7) p) (d p (4 ^ 7)) := by
   intro p
-  by_cases hp : p < 11
+  rcases Nat.lt_or_ge p 11 with hp | hp
   · exact happy_five_six_seven.2.2 p hp
   · have hlt : 4 ^ 7 < 3 ^ 10 := by decide
     have h0 : d p (4 ^ 7) = 0 := R1A.digits_above_of_lt hlt (by omega)
@@ -514,7 +609,7 @@ theorem no_happy_seven : ∀ p, ¬ HappyCell (carry4 (4 ^ 7) p) (d p (4 ^ 7)) :=
     intro hcell
     obtain ⟨hd, _⟩ := hcell
     rw [h0] at hd
-    decide
+    omega
 
 #print axioms carry4_lt_four
 #print axioms carry4_le
@@ -529,9 +624,11 @@ theorem no_happy_seven : ∀ p, ¬ HappyCell (carry4 (4 ^ 7) p) (d p (4 ^ 7)) :=
 #print axioms happy_iff_shared_digit
 #print axioms carry4_succ_eq_three_iff
 #print axioms carry4_succ_eq_zero_iff
-#print axioms carry4_succ_of_digit_zero
 #print axioms happy_cell_two_iff
 #print axioms not_happy_of_one_below
+#print axioms carry_two_above_of_gap_law
+#print axioms no_happy_above_iff_gap_law
+#print axioms gap_law_of_no_happy_above
 #print axioms first_two_carry
 #print axioms first_two_happy_iff
 #print axioms climb_of_carry_zero_at_first_digit_two

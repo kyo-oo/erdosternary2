@@ -21,7 +21,8 @@ Checks (each prints MATCH / MISMATCH counts):
   3. digit_mul_four_carry : d p (4 N) = (d p N + carry4 N p) % 3       (all K < 3 ^ 12, p < B)
   4. carry4_of_quiet_prefix, carry4_succ_of_quiet (carry = d (p-1) N)  (all K < 3 ^ 12)
   5. carry4_eq_zero_iff, carry4_eq_three_iff, happy_iff_shared_digit  (all K < 3 ^ 12)
-  6. happy_cell_two_iff (the digit pattern of a Happy cell)            (all K < 3 ^ 12)
+  6. happy_cell_two_iff, not_happy_of_one_below, the gap law above a non-Happy
+     digit 2 (`no_happy_above_iff_gap_law`)                              (all K < 3 ^ 12)
   7. first_two_carry / first_two_happy_iff (the carry at the first 2)  (all K < 3 ^ 12)
   8. the Happy column of 4 ^ K for every 8 <= K < 3 ^ 12 (the climb on the range),
      the distribution of the first Happy column relative to the first digit-2 column,
@@ -100,7 +101,7 @@ def window(K):
     return N, dg, cs
 
 
-# ------------------------------------------------------------------ 1..7 on powers of 4
+# ------------------------------------------------------------------ 1..9 on powers of 4
 first_two_happy = 0
 gap_hist = Counter()
 max_first_happy = 0
@@ -108,71 +109,108 @@ max_first_happy_K = None
 carry_first_two = Counter()
 no_happy = []
 cnt_K = 0
+ok = Counter()          # per-exponent aggregates
+
+
+def flush(K, name, good):
+    if good:
+        match[name] += 1
+    else:
+        mismatch[name] += 1
+        first_mismatch.setdefault(name, K)
+
+
 for K in range(LIM):
-    N, dg, cs = window(K)
+    N = pow(4, K, MOD)
+    dg = []
+    M = N
+    for _ in range(B + 1):
+        dg.append(M % 3)
+        M //= 3
+    cs = carries(dg)
     cnt_K += 1
-    # exact prefix values M p = N % 3 ^ p, incrementally
-    M = 0
-    for p in range(B + 1):
-        c_exact = (4 * M) // POW3[p]
-        record("1 carry4_lt_four", c_exact < 4, (K, p))
-        record("1 carry4_le", c_exact <= 3, (K, p))
-        record("1 carry4 = transducer", c_exact == cs[p], (K, p))
-        if p == 0:
-            record("1 carry4_zero", c_exact == 0, (K, p))
-        else:
-            record("2 carry4_succ", cs[p] == (cs[p - 1] + 4 * dg[p - 1]) // 3, (K, p))
-            record("5 carry4_eq_zero_iff", (c_exact == 0) == (4 * M < POW3[p]), (K, p))
-            record("5 carry4_eq_three_iff", (c_exact == 3) == (3 * POW3[p] <= 4 * M), (K, p))
-        # quiet prefix law
-        quiet_prefix = all(dg[q] != 2 for q in range(p))
-        if quiet_prefix:
-            record("4 carry4_of_quiet_prefix", c_exact <= 1, (K, p))
-            if p >= 1:
-                record("4 carry4 = d (p-1) on quiet prefix", c_exact == dg[p - 1], (K, p))
-        if p < B:
-            # digit of 4 N at column p from 4 N mod 3 ^ (p+1) = (4 N) mod 3 ^ (p+1)
-            d4 = (4 * N) // POW3[p] % 3
-            record("3 digit_mul_four_carry", d4 == (dg[p] + c_exact) % 3, (K, p))
-            record("5 happy_iff_shared_digit", happy(dg, cs, p) == (dg[p] == 2 and d4 == 2), (K, p))
-        if p >= 2:
-            i = p - 2
-            if dg[p] == 2:
-                lhs = happy(dg, cs, p)
-                rhs = not (dg[p - 1] == 1 or (dg[p - 1] == 0 and dg[p - 2] == 2))
-                record("6 happy_cell_two_iff", lhs == rhs, (K, p))
-        M += dg[p] * POW3[p]
-    # first digit-2 column
+    ok.clear()
+    ok.update({name: True for name in (
+        "1 carry4 < 4 and <= 3", "1 carry4_zero", "1 carry4 = transducer (exact prefix value)",
+        "2 carry4_succ", "3 digit_mul_four_carry", "4 carry4_of_quiet_prefix",
+        "4 carry4 = d (p-1) on a quiet prefix", "5 carry4_eq_zero_iff", "5 carry4_eq_three_iff",
+        "5 happy_iff_shared_digit", "6 happy_cell_two_iff", "6 not_happy_of_one_below",
+        "7 carry4_succ_eq_three_iff / eq_zero_iff")})
+    # 8. the climb on the range
+    fh = next((p for p in range(3, B + 1) if happy(dg, cs, p)), None)
+    if K >= 8:
+        flush(K, "8 climb on the range (8 <= K < 3 ^ 12 owns a Happy column in 3..96)", fh is not None)
+        if fh is None:
+            no_happy.append(K)
     q = next((p for p, a in enumerate(dg) if a == 2), None)
     if q is not None:
         carry_first_two[(q, cs[q])] += 1
-        record("7 first_two_carry", cs[q] in (0, 1), (K, q))
-        if cs[q] == 1:
-            record("7 carry 3 after a non-Happy first 2", cs[q + 1] == 3, (K, q))
-        hq = happy(dg, cs, q)
-        record("7 first_two_happy_iff", hq == (4 * (N % POW3[q]) < POW3[q]), (K, q))
-        if hq:
+        flush(K, "7 first_two_carry (0 or 1)", cs[q] in (0, 1))
+        flush(K, "7 carry 3 after a non-Happy first 2", cs[q] != 1 or cs[q + 1] == 3)
+        flush(K, "7 first_two_happy_iff", happy(dg, cs, q) == (4 * (N % POW3[q]) < POW3[q]))
+        if happy(dg, cs, q):
             first_two_happy += 1
-    # the climb on the range
-    if K >= 8:
-        fh = next((p for p in range(3, B + 1) if happy(dg, cs, p)), None)
-        record("8 climb on the range (K >= 8 has a Happy column >= 3)", fh is not None, K)
-        if fh is None:
-            no_happy.append(K)
-        else:
+        if K >= 8 and fh is not None:
             gap_hist[fh - q] += 1
             if fh > max_first_happy:
                 max_first_happy, max_first_happy_K = fh, K
-        record("8 EvenLoud -> loud (trivial)", q is not None, K)
-    # climb_of_lowest_two
+    # 9. climb_of_lowest_two
     j = 0
     while K != 0 and K % POW3[j + 1] == 0:
         j += 1
-    low = (K % POW3[j + 1]) // POW3[j]
-    if low == 2 and j >= 2:
-        record("9 climb_of_lowest_two (digit 2 at j+1)", dg[j + 1] == 2, (K, j))
-        record("9 climb_of_lowest_two (carry 0 at j+1)", cs[j + 1] == 0, (K, j))
-        record("9 climb_of_lowest_two (Happy at j+1)", happy(dg, cs, j + 1), (K, j))
+    if (K % POW3[j + 1]) // POW3[j] == 2 and j >= 2:
+        flush(K, "9 climb_of_lowest_two (digit 2, carry 0, Happy at j + 1)",
+              dg[j + 1] == 2 and cs[j + 1] == 0 and happy(dg, cs, j + 1))
+    # columns
+    M = 0
+    for p in range(B + 1):
+        c_exact = (4 * M) // POW3[p]
+        if not (c_exact < 4 and c_exact <= 3 and c_exact == cs[p]):
+            ok["1 carry4 < 4 and <= 3"] = False
+            ok["1 carry4 = transducer (exact prefix value)"] = False
+        if p == 0:
+            if c_exact != 0:
+                ok["1 carry4_zero"] = False
+        else:
+            if cs[p] != (cs[p - 1] + 4 * dg[p - 1]) // 3:
+                ok["2 carry4_succ"] = False
+            if (c_exact == 0) != (4 * M < POW3[p]):
+                ok["5 carry4_eq_zero_iff"] = False
+            if (c_exact == 3) != (3 * POW3[p] <= 4 * M):
+                ok["5 carry4_eq_three_iff"] = False
+            if (cs[p] == 3) != (cs[p - 1] >= 1 and dg[p - 1] == 2):
+                ok["7 carry4_succ_eq_three_iff / eq_zero_iff"] = False
+            if (cs[p] == 0) != (cs[p - 1] <= 2 and dg[p - 1] == 0):
+                ok["7 carry4_succ_eq_three_iff / eq_zero_iff"] = False
+            if all(dg[r] != 2 for r in range(p)):
+                if c_exact > 1:
+                    ok["4 carry4_of_quiet_prefix"] = False
+                if c_exact != dg[p - 1]:
+                    ok["4 carry4 = d (p-1) on a quiet prefix"] = False
+        if p < B:
+            d4 = (4 * N) // POW3[p] % 3
+            if d4 != (dg[p] + c_exact) % 3:
+                ok["3 digit_mul_four_carry"] = False
+            if happy(dg, cs, p) != (dg[p] == 2 and d4 == 2):
+                ok["5 happy_iff_shared_digit"] = False
+        if p >= 2 and dg[p] == 2:
+            lhs = happy(dg, cs, p)
+            rhs = ((dg[p - 1] == 0 and (dg[p - 2] != 2 or cs[p - 2] == 0)) or
+                   (dg[p - 1] == 2 and (dg[p - 2] != 0 or cs[p - 2] == 3)))
+            if lhs != rhs:
+                ok["6 happy_cell_two_iff"] = False
+            if dg[p - 1] == 1 and lhs:
+                ok["6 not_happy_of_one_below"] = False
+        M += dg[p] * POW3[p]
+    # the gap law above every non-Happy digit 2 (inside the window)
+    for q in range(B):
+        if dg[q] == 2 and cs[q] in (1, 2):
+            lhs = all(not happy(dg, cs, p) for p in range(q + 1, B + 1))
+            rhs = all(dg[p - 1] == 1 or (dg[p - 1] == 0 and dg[p - 2] == 2)
+                      for p in range(q + 1, B + 1) if dg[p] == 2)
+            flush(K, "6 gap law above a non-Happy digit 2", lhs == rhs)
+    for name, good in ok.items():
+        flush(K, name, good)
 
 print(f"exponents checked: 0 <= K < 3 ^ 12 = {LIM} ({cnt_K}), window 0..{B}")
 print(f"first digit-2 column is Happy: {first_two_happy} of {cnt_K} "
@@ -207,9 +245,17 @@ for N in sample:
             if quiet_prefix:
                 record("10 carry4_of_quiet_prefix", c_exact <= 1, (N, p))
             if dg[p] == 2:
-                rhs = not (dg[p - 1] == 1 or (dg[p - 1] == 0 and dg[p - 2] == 2))
+                rhs = ((dg[p - 1] == 0 and (dg[p - 2] != 2 or cs[p - 2] == 0)) or
+                       (dg[p - 1] == 2 and (dg[p - 2] != 0 or cs[p - 2] == 3)))
                 record("10 happy_cell_two_iff", happy(dg, cs, p) == rhs, (N, p))
+                record("10 not_happy_of_one_below", not (dg[p - 1] == 1 and happy(dg, cs, p)), (N, p))
         if p == B:
+            for q in range(B):
+                if dg[q] == 2 and cs[q] in (1, 2):
+                    lhs = all(not happy(dg, cs, r) for r in range(q + 1, B + 1))
+                    rhs = all(dg[r - 1] == 1 or (dg[r - 1] == 0 and dg[r - 2] == 2)
+                              for r in range(q + 1, B + 1) if dg[r] == 2)
+                    record("10 gap law above a non-Happy digit 2", lhs == rhs, (N, q))
             loud = any(a == 2 for a in dg)
             if loud:
                 refute("loud N has a Happy cell (no hypothesis on N)", any(happy(dg, cs, r) for r in range(B + 1)), N)
