@@ -212,8 +212,8 @@ theorem mod_split (x n : Nat) : x % 3 ^ (n + 1) = 3 ^ n * (x / 3 ^ n % 3) + x % 
       = 3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n := by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
   calc x % 3 ^ (n + 1)
-      = (3 ^ (n + 1) * (x / 3 ^ n / 3) + (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n)) % 3 ^ (n + 1) := by
-        rw [← hx]
+      = (3 ^ (n + 1) * (x / 3 ^ n / 3) + (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n)) % 3 ^ (n + 1) :=
+        congrArg (fun y => y % 3 ^ (n + 1)) hx
     _ = 3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n := hmod
 
 /-- A product depends on its second factor only modulo 3 ^ n. -/
@@ -456,8 +456,7 @@ theorem thin_unique_mod (n s m' : Nat) :
     ∃ u, (u < 3 ^ n ∧ ThinLevel s m' n u) ∧ ∀ v, v < 3 ^ n ∧ ThinLevel s m' n v → v = u := by
   refine ⟨riderCore s m' n, ⟨riderCore_lt s m' n, riderCore_spec s m' n⟩, ?_⟩
   rintro v ⟨hv, hlev⟩
-  rw [Nat.mod_eq_of_lt hv]
-  exact (level_iff_core s m' n v).mp hlev
+  exact (Nat.mod_eq_of_lt hv).symm.trans ((level_iff_core s m' n v).mp hlev)
 
 /-- THE COHERENCE AT EVERY DISTANCE.  The level-(m + n) core reduces to the level-m core modulo 3 ^ m. -/
 theorem riderCore_mod (s m' m : Nat) : ∀ n, riderCore s m' (m + n) % 3 ^ m = riderCore s m' m := by
@@ -572,7 +571,7 @@ theorem riderCore_add (s m₁ m₂ n : Nat) :
   have hsum : (2 * (riderCore s m₁ n + riderCore s m₂ n) * e (n - 1)) % 3 ^ n = target s (m₁ + m₂) n := by
     rw [level_add, h₁, h₂, target_add']
   have hlev : ThinLevel s (m₁ + m₂) n (riderCore s m₁ n + riderCore s m₂ n) := hsum
-  exact (level_iff_core s (m₁ + m₂) n (riderCore s m₁ n + riderCore s m₂ n)).mpr hlev
+  exact (level_iff_core s (m₁ + m₂) n (riderCore s m₁ n + riderCore s m₂ n)).mp hlev
 
 /-- THE RIDER CORE IS HOMOGENEOUS IN THE RIDER.  k times the level-n core of m' is the level-n core of
 k * m', modulo 3 ^ n. -/
