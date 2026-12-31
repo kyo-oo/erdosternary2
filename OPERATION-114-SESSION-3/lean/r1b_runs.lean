@@ -56,6 +56,8 @@ theorem mod_split (x i : Nat) : x % 3 ^ (i + 1) = 3 ^ i * d i x + x % 3 ^ i := b
     omega
   calc x % 3 ^ (i + 1)
       = (3 ^ (i + 1) * (x / 3 ^ (i + 1)) + (3 ^ i * d i x + x % 3 ^ i)) % 3 ^ (i + 1) := by rw [← hsplit]
+    _ = ((3 ^ i * d i x + x % 3 ^ i) + 3 ^ (i + 1) * (x / 3 ^ (i + 1))) % 3 ^ (i + 1) := by
+        rw [Nat.add_comm]
     _ = (3 ^ i * d i x + x % 3 ^ i) % 3 ^ (i + 1) := Nat.add_mul_mod_self_left _ _ _
     _ = 3 ^ i * d i x + x % 3 ^ i := Nat.mod_eq_of_lt hlt
 
@@ -234,9 +236,9 @@ def alt (x : Nat) : Nat → Int
 B x n = Σ_{k < n} alt x (k + 1) · 3 ^ k. -/
 def B (x : Nat) : Nat → Int
   | 0 => 0
-  | n + 1 => B x n + alt x (n + 1) * (3 ^ n : Int)
+  | n + 1 => B x n + alt x (n + 1) * ((3 ^ n : Nat) : Int)
 
-theorem B_succ (x n : Nat) : B x (n + 1) = B x n + alt x (n + 1) * (3 ^ n : Int) := rfl
+theorem B_succ (x n : Nat) : B x (n + 1) = B x n + alt x (n + 1) * ((3 ^ n : Nat) : Int) := rfl
 
 /-- The states satisfy the alternating recurrence alt x (k + 1) + alt x k = d k x. -/
 theorem alt_rec (x k : Nat) : alt x (k + 1) + alt x k = (d k x : Int) := by
@@ -245,27 +247,27 @@ theorem alt_rec (x k : Nat) : alt x (k + 1) + alt x k = (d k x : Int) := by
 
 /-! ### Casting helpers -/
 
-theorem three_pow_cast (n : Nat) : ((3 ^ (n + 1) : Nat) : Int) = (3 ^ n : Int) * 3 := by
-  simp only [Nat.pow_succ, Int.natCast_mul, Int.natCast_ofNat]
+theorem three_pow_cast (n : Nat) : ((3 ^ (n + 1) : Nat) : Int) = ((3 ^ n : Nat) : Int) * 3 := by
+  simp only [Nat.pow_succ, Int.natCast_mul, Int.cast_ofNat_Int]
 
-theorem three_pow_pos_int (n : Nat) : 0 < (3 ^ n : Int) := Int.ofNat_lt.mpr (three_pow_pos n)
+theorem three_pow_pos_int (n : Nat) : 0 < ((3 ^ n : Nat) : Int) := Int.ofNat_lt.mpr (three_pow_pos n)
 
 /-- The residue decomposition in ℤ. -/
 theorem mod_split_int (x n : Nat) :
-    (x % 3 ^ (n + 1) : Int) = (3 ^ n : Int) * (d n x : Int) + (x % 3 ^ n : Int) := by
+    ((x % 3 ^ (n + 1) : Nat) : Int) = ((3 ^ n : Nat) : Int) * (d n x : Int) + ((x % 3 ^ n : Nat) : Int) := by
   simp only [mod_split, Int.natCast_add, Int.natCast_mul]
 
 theorem mul_pow_succ (n : Nat) (z : Int) :
-    z * ((3 ^ (n + 1) : Nat) : Int) = 3 * (z * (3 ^ n : Int)) := by
-  rw [three_pow_cast n, Int.mul_comm (3 ^ n : Int) 3, Int.mul_left_comm z 3 (3 ^ n : Int)]
+    z * ((3 ^ (n + 1) : Nat) : Int) = 3 * (z * ((3 ^ n : Nat) : Int)) := by
+  rw [three_pow_cast n, Int.mul_comm ((3 ^ n : Nat) : Int) 3, Int.mul_left_comm z 3 ((3 ^ n : Nat) : Int)]
 
 theorem pow_succ_mul (n : Nat) (z : Int) :
-    ((3 ^ (n + 1) : Nat) : Int) * z = 3 * ((3 ^ n : Int) * z) := by
-  rw [three_pow_cast n, Int.mul_assoc, Int.mul_left_comm ((3 ^ n : Int)) 3 z]
+    ((3 ^ (n + 1) : Nat) : Int) * z = 3 * (((3 ^ n : Nat) : Int) * z) := by
+  rw [three_pow_cast n, Int.mul_assoc, Int.mul_left_comm (((3 ^ n : Nat) : Int)) 3 z]
 
 /-- Division after division: if 4 · u = 3 ^ n · v in ℤ, then u = 3 ^ n · w with 4 · w = v. -/
-theorem int_cancel_four : ∀ (n : Nat) (u v : Int), 4 * u = (3 ^ n : Int) * v →
-    ∃ w, u = (3 ^ n : Int) * w ∧ 4 * w = v := by
+theorem int_cancel_four : ∀ (n : Nat) (u v : Int), 4 * u = ((3 ^ n : Nat) : Int) * v →
+    ∃ w, u = ((3 ^ n : Nat) : Int) * w ∧ 4 * w = v := by
   intro n
   induction n with
   | zero =>
@@ -276,7 +278,7 @@ theorem int_cancel_four : ∀ (n : Nat) (u v : Int), 4 * u = (3 ^ n : Int) * v �
       exact h
   | succ n ih =>
     intro u v h
-    have hp : ((3 ^ (n + 1) : Nat) : Int) = (3 ^ n : Int) * 3 := three_pow_cast n
+    have hp : ((3 ^ (n + 1) : Nat) : Int) = ((3 ^ n : Nat) : Int) * 3 := three_pow_cast n
     rw [hp] at h
     obtain ⟨w, hw1, hw2⟩ := ih u (3 * v) (by rw [← Int.mul_assoc]; exact h)
     obtain ⟨w', hw'⟩ : ∃ w', 3 * w' = w := ⟨w / 3, by omega⟩
@@ -286,25 +288,192 @@ theorem int_cancel_four : ∀ (n : Nat) (u v : Int), 4 * u = (3 ^ n : Int) * v �
       omega
 
 /-- KEY CONGRUENCE. 4 · B x n = (x % 3 ^ n) + alt x n · 3 ^ n in ℤ. -/
-theorem four_B (x : Nat) : ∀ n, 4 * B x n = (x % 3 ^ n : Int) + alt x n * (3 ^ n : Int) := by
+theorem four_B (x : Nat) : ∀ n, 4 * B x n = ((x % 3 ^ n : Nat) : Int) + alt x n * ((3 ^ n : Nat) : Int) := by
   intro n
   induction n with
   | zero => simp [B, alt, Nat.mod_one]
   | succ n ih =>
     have hrec := alt_rec x n
     have hsplit := mod_split_int x n
-    have hsplit' : (x % 3 ^ (n + 1) : Int) = (d n x : Int) * (3 ^ n : Int) + (x % 3 ^ n : Int) := by
-      rw [hsplit, Int.mul_comm (3 ^ n : Int) (d n x : Int)]
-    have hrec' : alt x (n + 1) * (3 ^ n : Int) + alt x n * (3 ^ n : Int)
-        = (d n x : Int) * (3 ^ n : Int) := by
+    have hsplit' : ((x % 3 ^ (n + 1) : Nat) : Int) = (d n x : Int) * ((3 ^ n : Nat) : Int) + ((x % 3 ^ n : Nat) : Int) := by
+      rw [hsplit, Int.mul_comm ((3 ^ n : Nat) : Int) (d n x : Int)]
+    have hrec' : alt x (n + 1) * ((3 ^ n : Nat) : Int) + alt x n * ((3 ^ n : Nat) : Int)
+        = (d n x : Int) * ((3 ^ n : Nat) : Int) := by
       rw [← Int.add_mul, hrec]
     have h2 := mul_pow_succ n (alt x (n + 1))
     rw [B_succ x n]
-    have h1 : 4 * (B x n + alt x (n + 1) * (3 ^ n : Int))
-        = 4 * B x n + 4 * (alt x (n + 1) * (3 ^ n : Int)) := by
+    have h1 : 4 * (B x n + alt x (n + 1) * ((3 ^ n : Nat) : Int))
+        = 4 * B x n + 4 * (alt x (n + 1) * ((3 ^ n : Nat) : Int)) := by
       rw [Int.mul_add]
     rw [hsplit', h2, h1, ih]
     omega
+
+/-! ### The division law -/
+
+/-- MASTER DECOMPOSITION. x = 4 · B x n + 3 ^ n · (alt x (n + 1) + 3 · (x / 3 ^ (n + 1))) in ℤ:
+x is the number with digits alt x 1, ..., alt x n (shifted by the factor 4) above column n. -/
+theorem master (x n : Nat) :
+    (x : Int) = 4 * B x n + ((3 ^ n : Nat) : Int) * (alt x (n + 1) + 3 * ((x / 3 ^ (n + 1) : Nat) : Int)) := by
+  have h := four_B x (n + 1)
+  have hcast : ((3 ^ (n + 1) * (x / 3 ^ (n + 1)) + x % 3 ^ (n + 1) : Nat) : Int) = (x : Int) :=
+    congrArg (fun z : Nat => (z : Int)) (Nat.div_add_mod x (3 ^ (n + 1)))
+  rw [Int.natCast_add, Int.natCast_mul] at hcast
+  have hmod : ((x % 3 ^ (n + 1) : Nat) : Int)
+      = (x : Int) - ((3 ^ (n + 1) : Nat) : Int) * ((x / 3 ^ (n + 1) : Nat) : Int) := by
+    omega
+  rw [B_succ x n, mul_pow_succ n (alt x (n + 1)), hmod, pow_succ_mul n _] at h
+  have hdist : ((3 ^ n : Nat) : Int) * (alt x (n + 1) + 3 * ((x / 3 ^ (n + 1) : Nat) : Int))
+      = alt x (n + 1) * ((3 ^ n : Nat) : Int) + 3 * (((3 ^ n : Nat) : Int) * ((x / 3 ^ (n + 1) : Nat) : Int)) := by
+    rw [Int.mul_add, Int.mul_comm (((3 ^ n : Nat) : Int)) (alt x (n + 1)), Int.mul_left_comm (((3 ^ n : Nat) : Int)) 3 _]
+  rw [hdist]
+  omega
+
+/-- For x = 4 · y: y = B x n + 3 ^ n · w with 4 · w = alt x (n + 1) + 3 · (x / 3 ^ (n + 1)). -/
+theorem y_decomp (x y n : Nat) (hx : x = 4 * y) :
+    ∃ w, (y : Int) = B x n + ((3 ^ n : Nat) : Int) * w
+      ∧ 4 * w = alt x (n + 1) + 3 * ((x / 3 ^ (n + 1) : Nat) : Int) := by
+  have hm := master x n
+  have hxInt : (x : Int) = ((4 * y : Nat) : Int) := congrArg (fun z : Nat => (z : Int)) hx
+  have h : 4 * ((y : Int) - B x n)
+      = ((3 ^ n : Nat) : Int) * (alt x (n + 1) + 3 * ((x / 3 ^ (n + 1) : Nat) : Int)) := by
+    omega
+  obtain ⟨w, hw1, hw2⟩ := int_cancel_four n _ _ h
+  exact ⟨w, by omega, hw2⟩
+
+/-- Under the good hypothesis the digit sum B x n lies in [0, 3 ^ n). -/
+theorem B_bound (x : Nat) : ∀ n, (∀ j, j ≤ n → alt x j = 0 ∨ alt x j = 1) →
+    0 ≤ B x n ∧ B x n < ((3 ^ n : Nat) : Int) := by
+  intro n
+  induction n with
+  | zero => intro _; simp [B]
+  | succ n ih =>
+    intro h
+    obtain ⟨h0, h1⟩ := ih (fun j hj => h j (show j ≤ n by omega))
+    have ha := h (n + 1) (show n + 1 ≤ n + 1 by omega)
+    have hmul : alt x (n + 1) * ((3 ^ n : Nat) : Int) = 0 ∨ alt x (n + 1) * ((3 ^ n : Nat) : Int) = ((3 ^ n : Nat) : Int) := by
+      rcases ha with hz | ho
+      · left; rw [hz]; simp
+      · right; rw [ho]; exact Int.mul_one _
+    have hpos : 0 < ((3 ^ n : Nat) : Int) := three_pow_pos_int n
+    rw [B_succ x n, three_pow_cast n]
+    constructor <;> omega
+
+/-- THE DIGIT OF y BELOW A GOOD BLOCK. If the states alt x 0, ..., alt x n are 0 or 1, then
+y = B x n + 3 ^ n · W (W ≥ 0), the digit of y in column n is W % 3, and 4 · W is the state
+alt x (n + 1) above 3 · (x / 3 ^ (n + 1)). -/
+theorem state_residue (x y n : Nat) (hx : x = 4 * y) (h : ∀ j ≤ n, alt x j = 0 ∨ alt x j = 1) :
+    ∃ W : Nat, (y : Int) = B x n + ((3 ^ n : Nat) : Int) * W ∧ d n y = W % 3
+      ∧ 4 * (W : Int) = alt x (n + 1) + 3 * ((x / 3 ^ (n + 1) : Nat) : Int) := by
+  obtain ⟨w, hw1, hw2⟩ := y_decomp x y n hx
+  have hrec := alt_rec x n
+  have hn := h n (Nat.le_refl n)
+  have hdlt := digit_lt n x
+  have hwpos : 0 ≤ w := by omega
+  obtain ⟨hB0, hB1⟩ := B_bound x n h
+  refine ⟨w.toNat, ?_, ?_, ?_⟩
+  · rw [Int.toNat_of_nonneg hwpos]
+    exact hw1
+  · have hE : ((B x n).toNat : Int) = B x n := Int.toNat_of_nonneg hB0
+    have hElt : (B x n).toNat < 3 ^ n := (Int.toNat_lt hB0).mpr hB1
+    have hnat : y = (B x n).toNat + 3 ^ n * w.toNat := by
+      apply Int.ofNat_inj.mp
+      rw [hw1, Int.natCast_add, Int.natCast_mul, hE, Int.toNat_of_nonneg hwpos]
+    have hdiv : y / 3 ^ n = w.toNat := by
+      rw [hnat, Nat.add_mul_div_left _ _ (three_pow_pos n), Nat.div_eq_of_lt hElt, Nat.zero_add]
+    show y / 3 ^ n % 3 = w.toNat % 3
+    rw [hdiv]
+  · rw [Int.toNat_of_nonneg hwpos]
+    exact hw2
+
+/-- RESIDUE FORM. Under the good hypothesis the residue of y below column n + 1 is the number with
+digits alt x 1, ..., alt x n followed by the digit d n y:
+y % 3 ^ (n + 1) = B x n + 3 ^ n · d n y, and B x n lies in [0, 3 ^ n). -/
+theorem state_residue_mod (x y n : Nat) (hx : x = 4 * y) (h : ∀ j ≤ n, alt x j = 0 ∨ alt x j = 1) :
+    ((y % 3 ^ (n + 1) : Nat) : Int) = B x n + ((3 ^ n : Nat) : Int) * (d n y : Int)
+      ∧ 0 ≤ B x n ∧ B x n < ((3 ^ n : Nat) : Int) := by
+  obtain ⟨W, hw1, hw2, _⟩ := state_residue x y n hx h
+  obtain ⟨hB0, hB1⟩ := B_bound x n h
+  have hE : ((B x n).toNat : Int) = B x n := Int.toNat_of_nonneg hB0
+  have hElt : (B x n).toNat < 3 ^ n := (Int.toNat_lt hB0).mpr hB1
+  have hnat : y = (B x n).toNat + 3 ^ n * W := by
+    apply Int.ofNat_inj.mp
+    rw [hw1, Int.natCast_add, Int.natCast_mul, hE]
+  have hW : W = 3 * (W / 3) + W % 3 := (Nat.div_add_mod W 3).symm
+  have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
+  have hfull : 3 ^ n * W = 3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3) :=
+    (congrArg (fun z => 3 ^ n * z) hW).trans (by nringh hp)
+  have hmul : 3 ^ n * (W % 3) ≤ 3 ^ n * 2 := Nat.mul_le_mul_left _ (Nat.mod_lt W (by decide))
+  have hlt : (B x n).toNat + 3 ^ n * (W % 3) < 3 ^ (n + 1) := by
+    rw [hp]; omega
+  have hres : y % 3 ^ (n + 1) = (B x n).toNat + 3 ^ n * (W % 3) := by
+    calc y % 3 ^ (n + 1)
+        = ((B x n).toNat + (3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3))) % 3 ^ (n + 1) := by
+          rw [hnat, hfull]
+      _ = ((B x n).toNat + 3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3)) % 3 ^ (n + 1) := by
+          rw [Nat.add_assoc]
+      _ = ((B x n).toNat + 3 ^ n * (W % 3)) % 3 ^ (n + 1) := Nat.add_mul_mod_self_left _ _ _
+      _ = (B x n).toNat + 3 ^ n * (W % 3) := Nat.mod_eq_of_lt hlt
+  refine ⟨?_, hB0, hB1⟩
+  rw [hres, hw2]
+  simp only [Int.natCast_add, Int.natCast_mul, hE]
+
+/-- DOWNWARD TRANSPORT (a). If every alternating state of x = 4 · y is 0 or 1, then y is quiet:
+the digits of y are the states alt x 1, alt x 2, .... -/
+theorem alt_digits (x y : Nat) (hx : x = 4 * y) (h : ∀ k, alt x k = 0 ∨ alt x k = 1) : quiet y := by
+  intro p
+  obtain ⟨W, _, hd, hw⟩ := state_residue x y p hx (fun j _ => h j)
+  have ha := h (p + 1)
+  rw [hd]
+  omega
+
+/-- FORWARD TRANSPORT. For quiet y the states of 4 · y are the digits of y:
+alt (4 · y) (k + 1) = d k y. -/
+theorem alt_mul_four (y k : Nat) (hy : quiet y) : alt (4 * y) (k + 1) = (d k y : Int) := by
+  induction k with
+  | zero =>
+    simp only [alt]
+    rw [digit_mul_four_zero y, Int.sub_zero]
+  | succ k ih =>
+    have h1 := alt_rec (4 * y) (k + 1)
+    rw [ih, digit_mul_four y hy k] at h1
+    omega
+
+/-- LOUDNESS AT THE FIRST NEGATIVE STATE (b). If the states alt x 0, ..., alt x k are 0 or 1 and the
+next state alt x (k + 1) is negative, then column k of y carries the digit 2. -/
+theorem alt_neg_loud (x y : Nat) (hx : x = 4 * y) (k : Nat)
+    (h : ∀ j ≤ k, alt x j = 0 ∨ alt x j = 1) (h1 : alt x (k + 1) < 0) : d k y = 2 := by
+  obtain ⟨W, _, hd, hw⟩ := state_residue x y k hx h
+  have hrec := alt_rec x k
+  have hk := h k (Nat.le_refl k)
+  have hdlt := digit_lt k x
+  rw [hd]
+  omega
+
+/-- LOUDNESS AT THE FIRST STATE OUTSIDE {0, 1}. If the states alt x 0, ..., alt x k are 0 or 1 and
+the next state alt x (k + 1) is neither 0 nor 1, then column k of y carries the digit 2. -/
+theorem alt_bad_loud (x y : Nat) (hx : x = 4 * y) (k : Nat)
+    (h : ∀ j ≤ k, alt x j = 0 ∨ alt x j = 1) (h0 : alt x (k + 1) ≠ 0) (h1 : alt x (k + 1) ≠ 1) :
+    d k y = 2 := by
+  obtain ⟨W, _, hd, hw⟩ := state_residue x y k hx h
+  have hrec := alt_rec x k
+  have hk := h k (Nat.le_refl k)
+  have hdlt := digit_lt k x
+  rw [hd]
+  omega
+
+/-- THE DIVISION LAW (c). For x = 4 · y: y is quiet exactly when every alternating state of x is 0 or 1. -/
+theorem div_four_iff (x y : Nat) (hx : x = 4 * y) : quiet y ↔ ∀ k, alt x k = 0 ∨ alt x k = 1 := by
+  subst hx
+  constructor
+  · intro hq k
+    cases k with
+    | zero => exact Or.inl rfl
+    | succ k =>
+      rw [alt_mul_four y k hq]
+      have hne := hq k
+      have hlt := digit_lt k y
+      omega
+  · exact fun h => alt_digits (4 * y) y rfl h
 
 /-! ### Audit: axioms of every theorem in this file -/
 #print axioms digit_lt
@@ -325,3 +494,13 @@ theorem four_B (x : Nat) : ∀ n, 4 * B x n = (x % 3 ^ n : Int) + alt x n * (3 ^
 #print axioms pow_succ_mul
 #print axioms int_cancel_four
 #print axioms four_B
+#print axioms master
+#print axioms y_decomp
+#print axioms B_bound
+#print axioms state_residue
+#print axioms state_residue_mod
+#print axioms alt_digits
+#print axioms alt_mul_four
+#print axioms alt_neg_loud
+#print axioms alt_bad_loud
+#print axioms div_four_iff
