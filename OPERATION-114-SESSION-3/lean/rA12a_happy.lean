@@ -34,7 +34,9 @@ Contents.
   `carry4_succ`), `no_happy_iff` and `no_happy_iff_finite` are the obstruction theorem of the
   title, `lang_prefix`, `lang_zeros` and `lang_append_zeros` are the closure properties, and
   `obstruction_rejects_60` is the kernel receipt (the membership test `langB` of the language
-  rejects the 60 columns 3..62 of every 4 ^ K with 8 ≤ K < 200).
+  rejects the 60 columns 3..62 of every 4 ^ K with 8 ≤ K < 200), from which `climb_of_obstruction`
+  derives the climb for 8 ≤ K < 200 through the language (`win_split`, `win_of_lt`).  `Obs` is
+  the block form of the language above a non-Happy digit 2 and `lang_of_obs` its inclusion.
   Part 3 — the linked-pair laws: `happy_of_shared_two` (the exact form of the proposed
   `happy_of_succ_loud`: no quietness hypothesis is needed), `shared_first_two_iff` (the first
   digit 2 of 4 ^ K is shared with 4 ^ (K + 1) exactly when the digit below it is 0) and
@@ -63,12 +65,18 @@ Refuted forms (exact arithmetic, `../scripts/r12a_research.py`; smallest counter
     the two is Happy" — false; smallest counterexample K = 7 (4 ^ 7 = 211110211₃: digit 2 in
     columns 2 and 8, digit 0 in column 3, no Happy cell at all), and with all columns ≥ 3 the
     smallest counterexample with K ≥ 8 is K = 10 (4 ^ 10 = 1222021101011₃: digit 2 in columns 7
-    and 9, digit 0 in column 8, both cells carry 1).  The pattern "2 0 2" of the obstruction
-    language is the smallest obstruction.
-  * "the last digit 2 of 4 ^ K is Happy", "the digit 2 of the largest column is Happy" and "the
-    leading digit 2 of 4 ^ K is Happy" — false; smallest counterexample K = 7 (the digit 2 of
-    column 8 carries 1), smallest with K ≥ 8: K = 11 (4 ^ 11 = 21220002111121₃: the leading
-    digit 2 of column 13 carries 2; the only Happy cell of 4 ^ 11 is in column 10).
+    and 9, digit 0 in column 8, both cells carry 1); 531427 of the 531440 exponents 1 ≤ K < 3 ^ 12
+    own such a pair in columns ≥ 3.  The pattern "2 0 2" of the obstruction language is the
+    smallest obstruction.
+  * "the last digit 2 of 4 ^ K is Happy" and "the digit 2 of the largest column is Happy" — false;
+    smallest counterexample K = 2 (4 ^ 2 = 121₃, the digit 2 of column 1 carries 1), smallest with
+    K ≥ 8: K = 11 (4 ^ 11 = 21220002111121₃: the leading digit 2 of column 13 carries 2 and the only
+    Happy cell of 4 ^ 11 is in column 10); 2381779 of the 4782961 exponents 8 ≤ K < 3 ^ 14 are
+    counterexamples (decimal top digits of the research script, exact expansion whenever a rounding
+    boundary is within 10 ^ − 30; 49 exact recomputations).
+  * "the leading digit 2 of 4 ^ K is Happy" — false; smallest counterexample K = 3 (4 ^ 3 = 2101₃),
+    smallest with K ≥ 8: K = 11.  "Among the last two digit 2 of 4 ^ K one is Happy" — false;
+    smallest counterexample with K ≥ 8: K = 11.
   * the first digit 2 of 4 ^ K is Happy in 177173 of the 531441 cases K < 3 ^ 12 (33.34 %),
     and in exactly half of the cases where it lies in a column ≥ 3 (118124 of 236192): it is
     Happy exactly when the digit below it is 0 (`first_two_happy_iff_zero_below`).
@@ -615,6 +623,66 @@ theorem climb_of_obstruction (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
     rw [hs] at hlang
     exact hrej (lang_prefix _ _ _ hlang)
 
+/-! ### 2b. The block form of the obstruction language above a non-Happy digit 2 -/
+
+/-- Reading digits 0 and 1 creates no Happy cell, whatever the carry. -/
+theorem lang_of_digits : ∀ (l : List Nat), (∀ a ∈ l, a = 0 ∨ a = 1) → ∀ c : Nat, Lang c l := by
+  intro l
+  induction l with
+  | nil =>
+      intro _ _
+      exact True.intro
+  | cons a l ih =>
+      intro h c
+      rw [Lang_cons]
+      obtain ⟨ha, _⟩ := h a (List.mem_cons_self a l)
+      exact ⟨Or.inl (by omega), ih (fun b hb => h b (List.mem_cons_of_mem a hb)) _⟩
+
+/-- Reading a string of digits 0 and 1, then the digits 1 and 2, from a carry below four ends in
+the carry 3 and creates no Happy cell: after the digit 1 the carry is 1 or 2, so the digit 2 is
+allowed, and it carries 3 into the next column. -/
+theorem lang_ones_two : ∀ (u : List Nat), (∀ a ∈ u, a = 0 ∨ a = 1) → ∀ c : Nat, c < 4 →
+    ∀ l : List Nat, Lang 3 l → Lang c (u ++ 1 :: 2 :: l) := by
+  intro u
+  induction u with
+  | nil =>
+      intro _ c hc l hl
+      rw [List.nil_append, Lang_cons, Lang_cons]
+      have e : ((c + 4 * 1) / 3 + 4 * 2) / 3 = 3 := by omega
+      rw [e]
+      exact ⟨Or.inl (by decide), Or.inr (Or.inl (by omega)), hl⟩
+  | cons a u ih =>
+      intro h c hc l hl
+      rw [List.cons_append, Lang_cons]
+      obtain ⟨ha, _⟩ := h a (List.mem_cons_self a u)
+      exact ⟨Or.inl (by omega),
+        ih (fun b hb => h b (List.mem_cons_of_mem a hb)) ((c + 4 * a) / 3) (by omega) l hl⟩
+
+/-- THE BLOCK FORM of the obstruction language above a non-Happy digit 2 (the carry into the next
+column is 3): a sequence of blocks "0 2" and "u 1 2" (u a string of digits 0 and 1), ending with a
+tail of digits 0 and 1.  This is the gap law of rA10a_climb.lean in language form (every digit 2
+is preceded by a 1 or by the pair "2 0"); the converse — every string of the language from the
+carry 3 has this form — is verified by exhaustive enumeration in `../scripts/r12a_research.py`. -/
+inductive Obs : List Nat → Prop
+  | nil : Obs []
+  | zeroTwo {l : List Nat} : Obs l → Obs (0 :: 2 :: l)
+  | onesTwo {u l : List Nat} : (∀ a ∈ u, a = 0 ∨ a = 1) → Obs l → Obs (u ++ 1 :: 2 :: l)
+  | tail {l : List Nat} : (∀ a ∈ l, a = 0 ∨ a = 1) → Obs l
+
+/-- Every string of the block form lies in the obstruction language from the carry 3. -/
+theorem lang_of_obs : ∀ {l : List Nat}, Obs l → Lang 3 l := by
+  intro l h
+  induction h with
+  | nil => exact True.intro
+  | zeroTwo _ ih =>
+      rw [Lang_cons, Lang_cons]
+      have e : ((3 + 4 * 0) / 3 + 4 * 2) / 3 = 3 := by decide
+      rw [e]
+      exact ⟨Or.inl (by decide), Or.inr (Or.inl (by decide)), ih⟩
+  | onesTwo hu _ ih =>
+      exact lang_ones_two u hu 3 (by decide) l ih
+  | tail hl => exact lang_of_digits l hl 3
+
 /-! ### 3. The linked-pair laws -/
 
 /-- THE FIRST DIGIT 2 OF 4 ^ K IS SHARED WITH 4 ^ (K + 1) EXACTLY WHEN THE DIGIT BELOW IT IS 0.  If
@@ -763,5 +831,8 @@ theorem first_happy (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
 #print axioms win_split
 #print axioms win_of_lt
 #print axioms climb_of_obstruction
+#print axioms lang_of_digits
+#print axioms lang_ones_two
+#print axioms lang_of_obs
 
 end R12A
