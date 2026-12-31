@@ -32,6 +32,7 @@ Usage: python3 -I r7c_check.py [--fast] [--full]    (--fast: all K < 3 ^ 11; --f
 """
 import random
 import re
+from array import array
 import sys
 import time
 from pathlib import Path
@@ -40,7 +41,7 @@ LEAN = Path(__file__).resolve().parent.parent / 'lean' / 'r7c_records.lean'
 FAST = '--fast' in sys.argv
 FULL = '--full' in sys.argv
 N = 11 if FAST else 13          # every K < 3 ^ N
-LIMIT = 60                      # kill columns are searched in the columns 0 .. LIMIT
+LIMIT = 72                      # kill columns are searched in the columns 0 .. LIMIT (largest receipt: 62)
 
 MATCH = {}
 MISMATCH = {}
@@ -116,9 +117,9 @@ def kill_column(K):
     c = first_two(K, LIMIT)
     if c is not None:
         return c
-    if exact_quiet(K):
-        return None
-    return 'ABOVE LIMIT'
+    if K <= 2000:                       # only small exponents are decided on the exact integer
+        return None if exact_quiet(K) else 'ABOVE LIMIT'
+    return 'UNDECIDED above the limit'
 
 
 # ----------------------------------------------------------------------------------------------
@@ -149,23 +150,32 @@ print(f'=== 1. level laws on all K < 3 ^ {N}')
 t0 = time.time()
 NK = 3 ** N
 M13 = 3 ** (N + 1)
-kc = [None] * NK        # kill column as an integer or None
-low = [None] * NK       # columns 0 .. N of 4 ^ K
+kc = array('i', bytes(4 * NK))        # kill column, -1 for none
+lead = array('i', bytes(4 * NK))      # number of leading columns of 4 ^ K free of 2, capped at N + 1
 quiet_list = []
 for K in range(NK):
     x = pow(4, K, M13)
-    dg = []
-    for _ in range(N + 1):
-        dg.append(x % 3)
+    lg = 0
+    while lg < N + 1 and x % 3 != 2:
         x //= 3
-    low[K] = dg
+        lg += 1
+    lead[K] = lg
     c = kill_column(K)
-    kc[K] = c
+    kc[K] = -1 if c is None else c
     if c is None:
         quiet_list.append(K)
-    check('1a the kill column lies in the window or 4 ^ K is quiet (no kill column above the limit)', c != 'ABOVE LIMIT', K)
+    check('1a the kill column is found below column 73 or 4 ^ K is quiet (decided on the exact integer)', c not in ('ABOVE LIMIT', 'UNDECIDED above the limit'), K)
 check(f'1b the exponents K < 3 ^ {N} without a digit 2 in 4 ^ K are exactly 0, 1, 4', quiet_list == [0, 1, 4], quiet_list)
 check('1c digit_pow_zero_ne_two: columns 0 .. 60 of 4 ^ 0 carry no 2', quietN(61, 0) and d(0, 1) == 1)
+def kcof(K):
+    """The kill column of K as an option (None for the quiet exponents)."""
+    c = kc[K]
+    return None if c == -1 else c
+
+
+check('1c2 the leading columns free of 2 agree with the kill column (lead = min (c, N + 1))   [all K < 3 ^ N]',
+      all(lead[K] == (N + 1 if kc[K] == -1 else min(kc[K], N + 1)) for K in range(NK)))
+
 
 # surv_mono_digits / surv_mono: the residue of a member of level m + 1 is a member of level n + 1 (n <= m)
 for m in range(0, N + 1):
@@ -178,8 +188,8 @@ for m in range(0, N + 1):
 # kill_ge_of_surv, surv_below: every K < 3 ^ n, every n <= N
 for n in range(0, N + 1):
     for K in range(3 ** n):
-        mem = (K < 3 ** n) and (2 not in low[K][:n + 1])          # K ∈ surv (n + 1)
-        c = kc[K]
+        mem = (K < 3 ** n) and (lead[K] > n)                       # K ∈ surv (n + 1): columns 0 .. n free of 2
+        c = kcof(K)
         check(f'1f surv_below: K < 3 ^ n → (K ∈ surv (n + 1) ↔ ∀ c, killColumn K = some c → n + 1 ≤ c)   [n = {n}]',
               mem == (c is None or n + 1 <= c), (n, K, c, mem))
         if mem:
@@ -189,7 +199,7 @@ for n in range(0, N + 1):
               mem == (K in sets[n]), (n, K))
 # the window of the Lean search: every K >= 1 with a digit 2 has its first one below 2 * K
 for K in range(1, NK):
-    c = kc[K]
+    c = kcof(K)
     check('1i killColumn_of_hasTwoBelow (window): the first digit 2 of 4 ^ K lies below 2 * K   [1 <= K < 3 ^ N]',
           c is None or c < 2 * K, (K, c))
 # killColumn_of_hasTwoBelow on the exact integers: a digit 2 below column n gives a first one below n
@@ -202,17 +212,17 @@ for K in range(1, 729):
             break
     check('1j killColumn_of_hasTwoBelow: hasTwoBelow n K → the first digit 2 of 4 ^ K is some c < n   [K < 729, n in 9 values]',
           all((not any(d(q, ex) == 2 for q in range(n))) or (first is not None and first < n)
-              for n in (1, 2, 3, 5, 8, 13, 21, 34, 55)) and kc[K] == first, (K, first, kc[K]))
+              for n in (1, 2, 3, 5, 8, 13, 21, 34, 55)) and kcof(K) == first, (K, first, kcof(K)))
     check('1j2 the windowed kill column (columns < 2 K, exact integer) is the first digit 2 or none   [K < 729]',
-          first == (kc[K] if kc[K] is not None else None) and (first is not None or exact_quiet(K)))
+          first == kcof(K) and (first is not None or exact_quiet(K)))
 
 # kill_max_surv: for D <= N - 1 the maximum over K < 3 ^ D is max (D, maximum over surv (D + 1))
 for D in range(1, N):
-    surv_max = max([kc[r] for r in levels[D] if kc[r] is not None] + [0])
+    surv_max = max([kcof(r) for r in levels[D] if kcof(r) is not None] + [0])
     M = max(D, surv_max)
-    all_max = max(kc[K] for K in range(3 ** D) if kc[K] is not None)
+    all_max = max(kcof(K) for K in range(3 ** D) if kcof(K) is not None)
     check(f'1k kill_max_surv (D = {D}): every K < 3 ^ D has kill column <= max (D, max over surv (D + 1)) = {M}',
-          all(kc[K] is None or kc[K] <= M for K in range(3 ** D)))
+          all(kcof(K) is None or kcof(K) <= M for K in range(3 ** D)))
     check(f'1l the maximum over K < 3 ^ D equals max (D, max over surv (D + 1))   [D = {D}]', all_max == M)
     if M > D:
         check(f'1m sharpness (D = {D}): some member of surv (D + 1) has kill column {surv_max}', surv_max == M)
@@ -222,7 +232,7 @@ viol = []
 pow3 = {}
 for K in range(1, NK):
     DK = digit_count(K)
-    c = kc[K]
+    c = kcof(K)
     lhs = c is not None and c <= 3 * DK + 3
     if DK not in pow3:
         pow3[DK] = 3 ** (3 * DK + 3)
@@ -234,7 +244,7 @@ for K in range(1, NK):
     check('1o the corrected candidate bound KillBound5: 5 <= K → ∃ p <= 3 D K + 3, d p (4 ^ K) = 2   [5 <= K < 3 ^ N]',
           K < 5 or lhs, (K, c, DK))
 check('1o2 R4A.KillBound (1 <= K) is REFUTED at K = 1 and K = 4: 4 ^ 1 = 11 subscript 3 and 4 ^ 4 = 100111 subscript 3',
-      kc[1] is None and kc[4] is None and 2 not in digits_low(1, 7) and 2 not in digits_low(4, 9))
+      kcof(1) is None and kcof(4) is None and 2 not in digits_low(1, 7) and 2 not in digits_low(4, 9))
 check('1o3 the level form of the corrected bound: 1 ∉ surv (3 * D 1 + 4) = surv 7 and 4 ∉ surv (3 * D 4 + 4) = surv 10 is false '
       '(both are members), so the corrected bound must start at 5',
       quietN(7, 1) and 1 < 3 ** 6 and quietN(10, 4) and 4 < 3 ** 9)
@@ -245,11 +255,11 @@ print(f'    ({time.time() - t0:.1f} s)')
 
 # the three refuted forms, at their smallest counterexamples
 check('1q REFUTED "K < 3 ^ D → (D <= c (K) ↔ K ∈ surv (D + 1))": false at K = 2, D = 1 (c = 1, 2 ∉ surv 2)',
-      2 < 3 and kc[2] == 1 and 2 not in sets[1])
+      2 < 3 and kcof(2) == 1 and 2 not in sets[1])
 check('1r REFUTED "K < 3 ^ D → (∃ c, killColumn K = some c ∧ D + 1 <= c) ↔ K ∈ surv (D + 1)": false at K = 0, D = 0',
-      0 < 1 and kc[0] is None and 0 in sets[0])
+      0 < 1 and kcof(0) is None and 0 in sets[0])
 check('1s REFUTED "K ∈ surv (D + 1) ↔ ∀ c, killColumn K = some c → D + 1 <= c" without K < 3 ^ D: false at K = 3, D = 1',
-      kc[3] == 3 and 3 >= 3 ** 1 and 3 not in sets[1])
+      kcof(3) == 3 and 3 >= 3 ** 1 and 3 not in sets[1])
 check(f'1t the quiet exponents are members of every level that reaches below them: 0 in surv 1 .. {N + 2}, '
       f'1 in surv 2 .. {N + 2}, 4 in surv 3 .. {N + 2}',
       all(0 in sets[n] for n in levels) and all(1 in sets[n] for n in levels if n >= 1) and
@@ -260,7 +270,7 @@ check('1u REFUTED form of the level law of the bound: "1 ∈ surv 7" and "4 ∈ 
 # ----------------------------------------------------------------------------------------------
 print('\n=== 2. the receipts of r7c_records.lean (parsed from the source)')
 src = LEAN.read_text()
-recs = re.findall(r'theorem record_(\d+) : \(∀ p, p < (\d+) → R7B\.digitMod \1 p ≠ 2\) ∧ R7B\.digitMod \1 (\d+) = 2 ∧\s*'
+recs = re.findall(r'theorem record_(\d+) : \(∀ p, p < (\d+) → R7B\.digitMod \1 p ≠ 2\) ∧\s*R7B\.digitMod \1 (\d+) = 2 ∧\s*'
                   r'R4A\.D \1 = (\d+)', src)
 kills = re.findall(r'theorem kill_(\d+) : R4A\.killColumn \1 = some (\d+)', src)
 check(f'2a every record_K theorem of the file is well formed and its two column literals agree ({len(recs)} receipts)',
@@ -334,7 +344,7 @@ for Ks, c1, _, Ds in recs:
     if c == 1:
         # column 1 = D is attained by K = 2 = 2 · 3 ^ 0 outside the survivor level (kill_max_surv: the max is max (D, ...))
         check('2n record_2 is the first exponent whose kill column reaches 1 (K = 0, 1 are quiet)',
-              K == 2 and kc[0] is None and kc[1] is None)
+              K == 2 and kcof(0) is None and kcof(1) is None)
     else:
         check(f'2n record_{K} (c = {c}): the smallest exponent below 3 ^ {DMAX} with kill column {c} is <= {K} '
               f'(it is {first_at.get(c)})', first_at.get(c, K + 1) <= K, first_at.get(c))
