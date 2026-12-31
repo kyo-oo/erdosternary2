@@ -99,8 +99,8 @@ theorem one_plus_three_mod (L z : Nat) :
   have hd := Nat.div_add_mod z (3 ^ L)
   have hpow : 3 ^ (L + 1) = 3 * 3 ^ L := by rw [Nat.pow_succ]; nring
   have hsplit : 1 + 3 * z = (1 + 3 * (z % 3 ^ L)) + 3 ^ (L + 1) * (z / 3 ^ L) := by
-    conv_lhs => rw [← hd]
-    rw [hpow]
+    have h1 : 1 + 3 * z = 1 + 3 * (3 ^ L * (z / 3 ^ L) + z % 3 ^ L) := by rw [hd]
+    rw [h1, hpow]
     nring
   rw [hsplit, Nat.add_mul_mod_self_left]
 
@@ -148,7 +148,7 @@ theorem shadowLog_lt : ∀ (L z : Nat), shadowLog L z < 3 ^ L := by
   | succ L ih =>
       intro z
       rw [shadowLog_succ]
-      exact lift_lt L _ _ (ih _) (tOf3_lt _ _)
+      exact R4B.lift_lt L _ _ (ih _) (tOf3_lt _ _)
 
 /-- THE GENERATOR LAW, computed witness.  For every `z` (without any hypothesis) the class
 `shadowLog L z` carries the word `1 + 3 z` below column L + 1:
@@ -191,9 +191,10 @@ theorem pow4_generator_inj (L r r' : Nat) (hr : r < 3 ^ L) (hr' : r' < 3 ^ L)
     (h : 4 ^ r % 3 ^ (L + 1) = 4 ^ r' % 3 ^ (L + 1)) : r = r' :=
   R5B.four_pow_congr_of_lt L r r' hr hr' h
 
-/-- Exactly one of the three lifts of a class realises a given digit `δ < 3` in column `L + 1`. -/
+/-- Exactly one of the three lifts of a class realises a given digit `δ < 3` in column `L + 1`
+(`ExistsUnique`: there is such a lift digit, and it is the only one). -/
 theorem lift_digit_unique (L r δ : Nat) (hδ : δ < 3) :
-    ∃! t, t < 3 ∧ d (L + 1) (4 ^ (lift L r t)) = δ := by
+    ExistsUnique (fun t => t < 3 ∧ d (L + 1) (4 ^ (lift L r t)) = δ) := by
   refine ⟨tOf3 (d (L + 1) (4 ^ r)) δ, ⟨tOf3_lt _ _, ?_⟩, ?_⟩
   · rw [odometer L r _, tOf3_spec _ _ hδ]
   · rintro t ⟨ht, htdig⟩
@@ -338,18 +339,17 @@ theorem cleanList_nodup (n : Nat) : (cleanList n).Nodup := by
       rw [cleanList_succ]
       refine List.nodup_append.mpr ⟨nodup_map_of_inj _ _ ih ?_, nodup_map_of_inj _ _ ih ?_, ?_⟩
       · intro a _ b _ h
-        dsimp only at h
+        have h' : 3 * a = 3 * b := h
         omega
       · intro a _ b _ h
-        dsimp only at h
+        have h' : 3 * a + 1 = 3 * b + 1 := h
         omega
       · intro x hx
-        simp only [List.mem_map] at hx
-        obtain ⟨a, -, rfl⟩ := hx
+        obtain ⟨a, -, hxa⟩ := List.mem_map.mp hx
+        have h1 : 3 * a = x := hxa
         intro hmem
-        simp only [List.mem_map] at hmem
-        obtain ⟨b, -, hb⟩ := hmem
-        dsimp only at hb
+        obtain ⟨b, -, hxb⟩ := List.mem_map.mp hmem
+        have h2 : 3 * b + 1 = x := hxb
         omega
 
 /-! ### 5. Identification with the parametrisation of the lane -/
@@ -457,7 +457,7 @@ theorem shadowList_mem_iff (L r : Nat) : r ∈ shadowList L ↔ r ∈ surv (L + 
     obtain ⟨hrlt, hq⟩ := (surv_mem L r).mp h
     obtain ⟨z, hz, hc⟩ := (shadow_class_iff L r).mp hq
     unfold shadowList
-    exact List.mem_map.mpr ⟨z, hz, (shadowLog_eq L z r (cleanList_bound L z hz).1 hrlt hc).symm⟩
+    exact List.mem_map.mpr ⟨z, hz, shadowLog_eq L z r (cleanList_bound L z hz).1 hrlt hc⟩
 
 /-- THE SHADOW COUNT, EXACT.  At every level `L` there is a list of `2 ^ L` distinct classes, all of
 them below `3 ^ L` and quiet below column `L + 1`, and every class below `3 ^ L` that is quiet below
@@ -501,8 +501,8 @@ theorem survivors_are_lived_in (L r : Nat) (hr : r < 3 ^ L) (hsurv : quietN (L +
   intro m hmr p hp
   have hmr' : m % 3 ^ L = r % 3 ^ L := by rw [Nat.mod_eq_of_lt hr]; exact hmr
   have hcls : 4 ^ m % 3 ^ (L + 1) = 4 ^ r % 3 ^ (L + 1) := by
-    rw [pow4_mod_window_class L m, hmr']
-  rw [digit_mod_window (4 ^ m) (L + 1) p hp, hcls, ← digit_mod_window (4 ^ r) (L + 1) p hp]
+    rw [pow4_mod_window_class L m, hmr', ← pow4_mod_window_class L r]
+  rw [← digit_mod_window (4 ^ m) (L + 1) p hp, hcls, ← digit_mod_window (4 ^ r) (L + 1) p hp]
   exact hsurv p hp
 
 /-! ### Audit: axioms of the main theorems -/
