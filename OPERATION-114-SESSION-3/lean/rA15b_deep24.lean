@@ -40,10 +40,23 @@ Contents.
 
 Exact-arithmetic cross-check: `../scripts/r15b_check.py` (every universal statement on all K < 3 ^ 13).
 
-Research facts behind the statements (exact arithmetic, `../scripts/r15b_research.py`): through
-D = 24 the candidate bound `R7C.KillBound5` (c (K) ≤ 3 D (K) + 3) has no violation; the excess
-c (K) − D over the survivors of a level is geometric with ratio 2 / 3 (the random model), and the
-tail counts grow with the level, as `tail_length_mono` predicts.
+Research facts (exact arithmetic, `../scripts/r15b_research.py`; the maximum of the kill column
+over K < 3 ^ D, its smallest maximiser, the number of K < 3 ^ D with c (K) ≥ 3 D and the largest
+c (K) − 3 D):
+  D = 22: 62 at K = 28235272252 (`R7C.record_28235272252`), 0, − 4;
+  D = 23: 65 at K = 83500028338 (the only maximiser), 0, − 4;
+  D = 24: 67 at K = 100814614518 (the only maximiser), 0, − 5 (16 777 216 survivors).
+Through D = 24 the candidate bound `R7C.KillBound5` (c (K) ≤ 3 D (K) + 3) has no violation (its
+equality cases are still K = 567 and K = 124984 only); the maximum tracks the random model
+D + log_{3/2} (2 ^ D) = 2.71 D (62 / 59.6, 65 / 62.3, 67 / 65.0). Over the survivors of a level
+the excess c (r) − D is geometric with ratio 2 / 3 (the tail fits 0.6646 at D = 23 and 0.6666 at
+D = 24; mean 3.000), and the tail counts grow with the level, as `tail_length_mono` predicts
+(0 violations on 16 777 146 members and 1092 (level, M) pairs). The first Happy column H (r) (the
+least column where 4 ^ r and 4 ^ (r + 1) both carry the digit 2) is NOT geometric with ratio
+2 / 3 over the survivors: H (r) − D has the ratio 0.827 (tail fits 0.8268 and 0.8266), the growth
+rate 2.4812 / 3 of the obstruction language of rA12a_happy.lean; H = c for 50.00 % of the
+survivors, H − c = 2 never occurs, and the largest first Happy column below 3 ^ 24 is 114
+(K = 98533766817); every survivor below 3 ^ 24 owns one below column 151.
 
 Refuted forms (exact arithmetic, `../scripts/r15b_check.py`; smallest counterexamples):
   * "for every member r of level D + 1 with kill column c there is a lift r + t · 3 ^ D with
@@ -124,7 +137,9 @@ theorem kill_lift_mono (D : Nat) (r : Nat) (hr : r ∈ surv (D + 1)) (c : Nat)
         · subst hqE
           exact ha
         · exact hq q (by omega)
-    exact ⟨r, hmem, rfl, fun c' hc' => le_of_eq (Option.some.inj (hc.symm.trans hc'))⟩
+    exact ⟨r, hmem, rfl, fun c' hc' => by
+      have hcc : c = c' := Option.some.inj (hc.symm.trans hc')
+      omega⟩
 
 /-- THE STEP ALONG A LIFT, FOR EVERY MEMBER OF A LEVEL. For every member r of level E + 1 there is
 a lift r' of r (one of r, r + 3 ^ E, r + 2 · 3 ^ E) that is a member of level E + 2 such that
@@ -274,8 +289,15 @@ theorem tail_thirteen (M : Nat) :
   · exact nodup_filter _ _ (surv_nodup 13)
   · exact nodup_filter _ _ hnd
   · intro x
-    simp only [List.mem_filter]
-    exact ⟨fun h => ⟨(R11B.mem_thirteen x).mp h.1, h.2⟩, fun h => ⟨(R11B.mem_thirteen x).mpr h.1, h.2⟩⟩
+    constructor
+    · intro hx
+      have hx' := List.mem_filter.mp hx
+      have h1 : x ∈ R11B.levelUp 13 := (R11B.mem_thirteen x).mp hx'.1
+      exact List.mem_filter.mpr ⟨h1, hx'.2⟩
+    · intro hx
+      have hx' := List.mem_filter.mp hx
+      have h1 : x ∈ surv 14 := (R11B.mem_thirteen x).mpr hx'.1
+      exact List.mem_filter.mpr ⟨h1, hx'.2⟩
 
 /-- THE LEVEL-13 TABLE IS A LOWER BOUND FOR THE TAIL COUNTS OF THE DEEPER LEVELS. For D ≥ 13 the
 number of members of level D + 1 whose kill column, whenever it exists, is at least M is at least
@@ -285,6 +307,65 @@ theorem tail_ge_table (D M : Nat) (hD : 13 ≤ D) :
       (tail D M).length := by
   rw [← tail_thirteen M]
   exact tail_length_mono 13 D M hD
+
+/-! ### 3. Kernel receipts for the maximisers of the deep levels -/
+
+/-- The exponent 83500028338 = 21222112021000221021011 subscript 3 has 23 ternary digits (the fuel of
+the digit counter is cut to 23 steps by `R4A.D_fuel`). -/
+theorem D_83500028338 : R4A.D 83500028338 = 23 := by
+  rw [R4A.D_fuel 23 83500028338 (by decide)]
+  rfl
+
+/-- THE MAXIMISER AT D = 23. K = 83500028338 = 21222112021000221021011 subscript 3 (23 ternary
+digits): the columns below 65 of 4 ^ 83500028338 carry no digit 2 and column 65 carries it. By
+exact arithmetic it is the only exponent below 3 ^ 23 with the largest kill column (65; the
+candidate bound 3 * 23 + 3 = 72 leaves a gap of 7). The exponent is 325195638 times the default
+threshold; the kernel evaluates 66 modular digits. -/
+theorem record_83500028338 : (∀ p, p < 65 → R7B.digitMod 83500028338 p ≠ 2) ∧
+    R7B.digitMod 83500028338 65 = 2 ∧ R4A.D 83500028338 = 23 :=
+  ⟨by decide, by decide, D_83500028338⟩
+
+/-- The kill column of 4 ^ 83500028338 is 65. -/
+theorem kill_83500028338 : R4A.killColumn 83500028338 = some 65 :=
+  R7C.killColumn_of_digitMod 83500028338 65 record_83500028338.1 record_83500028338.2.1 (by decide)
+
+/-- 83500028338 is a member of level 65 (the level of its kill column). -/
+theorem mem_surv_83500028338 : 83500028338 ∈ surv 65 :=
+  R7C.mem_surv_of_kill 83500028338 65 kill_83500028338 (by decide)
+
+/-- The exponent 100814614518 = 100122012221111001021210 subscript 3 has 24 ternary digits. -/
+theorem D_100814614518 : R4A.D 100814614518 = 24 := by
+  rw [R4A.D_fuel 24 100814614518 (by decide)]
+  rfl
+
+/-- THE MAXIMISER AT D = 24. K = 100814614518 = 100122012221111001021210 subscript 3 (24 ternary
+digits): the columns below 67 of 4 ^ 100814614518 carry no digit 2 and column 67 carries it (the
+digit of column 66 is 0, so the first digit 2 is a Happy cell, and column 68 carries the digit 2
+as well). By exact arithmetic it is the only exponent below 3 ^ 24 with the largest kill column
+(67; the candidate bound 3 * 24 + 3 = 75 leaves a gap of 8). The exponent is 393025837 times the
+default threshold; the kernel evaluates 68 modular digits. -/
+theorem record_100814614518 : (∀ p, p < 67 → R7B.digitMod 100814614518 p ≠ 2) ∧
+    R7B.digitMod 100814614518 67 = 2 ∧ R4A.D 100814614518 = 24 :=
+  ⟨by decide, by decide, D_100814614518⟩
+
+/-- The kill column of 4 ^ 100814614518 is 67. -/
+theorem kill_100814614518 : R4A.killColumn 100814614518 = some 67 :=
+  R7C.killColumn_of_digitMod 100814614518 67 record_100814614518.1 record_100814614518.2.1 (by decide)
+
+/-- 100814614518 is a member of level 67 (the level of its kill column). -/
+theorem mem_surv_100814614518 : 100814614518 ∈ surv 67 :=
+  R7C.mem_surv_of_kill 100814614518 67 kill_100814614518 (by decide)
+
+/-- The candidate kill bound `R7C.KillBound5` at the two maximisers: the kill column lies below
+3 * D (K) + 3 (the gaps are 7 and 8). -/
+theorem kill_bound5_83500028338 : ∃ p, p ≤ 3 * R4A.D 83500028338 + 3 ∧ d p (4 ^ 83500028338) = 2 := by
+  obtain ⟨_, hd, hD⟩ := record_83500028338
+  exact ⟨65, by rw [hD]; decide, (R7B.digitMod_eq 83500028338 65).symm.trans hd⟩
+
+/-- The candidate kill bound `R7C.KillBound5` at the maximiser of level 25. -/
+theorem kill_bound5_100814614518 : ∃ p, p ≤ 3 * R4A.D 100814614518 + 3 ∧ d p (4 ^ 100814614518) = 2 := by
+  obtain ⟨_, hd, hD⟩ := record_100814614518
+  exact ⟨67, by rw [hD]; decide, (R7B.digitMod_eq 100814614518 67).symm.trans hd⟩
 
 /-! ### Audit: axioms of every theorem in this file -/
 
@@ -297,5 +378,15 @@ theorem tail_ge_table (D M : Nat) (hD : 13 ≤ D) :
 #print axioms tail_length_mono
 #print axioms tail_thirteen
 #print axioms tail_ge_table
+#print axioms D_83500028338
+#print axioms record_83500028338
+#print axioms kill_83500028338
+#print axioms mem_surv_83500028338
+#print axioms D_100814614518
+#print axioms record_100814614518
+#print axioms kill_100814614518
+#print axioms mem_surv_100814614518
+#print axioms kill_bound5_83500028338
+#print axioms kill_bound5_100814614518
 
 end R15B

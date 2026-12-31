@@ -73,12 +73,17 @@ def digits(r, m):
     return out
 
 
-def digit_count(K):
-    n = 0
+def ternary(K):
+    """The ternary digits of K, most significant first (empty for K = 0)."""
+    out = []
     while K:
+        out.append(K % 3)
         K //= 3
-        n += 1
-    return n
+    return out[::-1]
+
+
+def digit_count(K):
+    return len(ternary(K))
 
 
 def kill_column(K):
@@ -206,22 +211,37 @@ for M in range(1, LIMIT + 1):
 # ----------------------------------------------------------------------------------------------
 print('\n=== 3. the receipts')
 src = LEAN.read_text()
-pat = re.compile(r'theorem record_(\d+) : \(∀ p, p < (\d+) → R7B\.digitMod \1 p ≠ 2\) ∧ R7B\.digitMod \1 \2 = 2 ∧\s*'
-                 r'R4A\.D \1 = (\d+)', re.S)
+pat = re.compile(r'theorem record_(\d+) : \(∀ p, p < (\d+) → R7B\.digitMod \1 p ≠ 2\) ∧\s*'
+                 r'R7B\.digitMod \1 \2 = 2 ∧\s*R4A\.D \1 = (\d+)', re.S)
 receipts = pat.findall(src)
 print(f'    {len(receipts)} receipts in {LEAN.name}')
 for K, c, Dk in receipts:
     K, c, Dk = int(K), int(c), int(Dk)
-    x = 4 ** K                                   # the exact integer
-    check('record_%d (no digit 2 below the kill column)' % K, all(d(p, x) != 2 for p in range(c)), (K, c))
-    check('record_%d (digit 2 in the kill column)' % K, d(c, x) == 2, (K, c))
+    x = 4 ** K if K <= 20000 else None         # the exact integer (small exponents only)
+    # the digits of 4 ^ K below column c + 1 from the residue modulo 3 ^ (c + 1) ...
+    res = pow(4, K, 3 ** (c + 1))
+    dg = digits(K, c + 1)
+    check('record_%d (no digit 2 below the kill column)' % K, all(dg[p] != 2 for p in range(c)), (K, c))
+    check('record_%d (digit 2 in the kill column)' % K, dg[c] == 2, (K, c))
     check('record_%d (digit count)' % K, digit_count(K) == Dk, (K, Dk))
-    check('record_%d (digitMod = d (4 ^ K))' % K,
-          all(pow(4, K, 3 ** (p + 1)) // 3 ** p % 3 == d(p, x) for p in range(c + 1)), (K, c))
+    # ... against the exact integer (small exponents) and against a second construction of the residue:
+    # the product of the powers 4 ^ (3 ^ j) over the ternary digits of K (the lift identity of
+    # quiet_tree.lean), in the opposite direction (most significant digit first)
+    M = 3 ** (c + 1)
+    y = 1
+    for t in ternary(K):
+        y = y * y % M * y % M                      # the cube: one ternary digit of the exponent
+        if t == 1:
+            y = y * 4 % M
+        elif t == 2:
+            y = y * 16 % M
+    check('record_%d (residue by the ternary digits of K)' % K, y == res, (K, c))
+    if x is not None:
+        check('record_%d (the exact integer 4 ^ K)' % K, dg == [d(p, x) for p in range(c + 1)], (K, c))
     check('kill_%d (theorems present)' % K, ('theorem kill_%d : R4A.killColumn %d = some %d :=' % (K, K, c)) in src)
-    check('kill_%d' % K, kill_column(K) == c and c < 2 * K, (K, c))
+    check('kill_%d' % K, [p for p in range(c + 1) if dg[p] == 2] == [c] and c < 2 * K, (K, c))
     check('mem_surv_%d (theorem present)' % K, ('theorem mem_surv_%d : %d ∈ surv %d :=' % (K, K, c)) in src)
-    check('mem_surv_%d' % K, K < 3 ** (c - 1) and all(d(p, x) != 2 for p in range(c)), (K, c))
+    check('mem_surv_%d' % K, K < 3 ** (c - 1) and all(dg[p] != 2 for p in range(c)), (K, c))
     check('record_%d (kill column <= 3 D (K) + 3)' % K, c <= 3 * Dk + 3, (K, c, Dk))
     print(f'    K = {K}: kill column {c}, D (K) = {Dk}, 3 D (K) + 3 - c = {3 * Dk + 3 - c}')
 

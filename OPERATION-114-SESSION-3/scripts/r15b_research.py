@@ -321,7 +321,7 @@ for D in (22, 23, 24):
     if D > DMAX:
         continue
     cs = kill_cols[D][0]
-    mx = max(cs)
+    mx = max(v for v in cs if v != 255)
     arg = [r for r, v in zip(levels[D], cs) if v == mx]
     log(f'  D = {D}: ' + ', '.join(f'{r} (ternary {"".join(map(str, ternary(r)))}, D (K) = {digit_count(r)}, '
                                  f'c − 3 D (K) = {mx - 3 * digit_count(r)})' for r in arg[:10]))
@@ -329,39 +329,53 @@ for D in (22, 23, 24):
 # ----------------------------------------------------------------------------------------------
 log('\n=== 3. the tree law of the kill column (Lean `kill_lift_mono`, `tail_length_mono`)')
 log("   for every member r of surv (D + 1) with a kill column c: a lift r' of r in surv (D + 2) with")
-log("   (kill column of r' >= c whenever it exists); and the number of members with kill column >= M")
-log('   is non-decreasing in the level')
+log("   (kill column of r' >= c whenever it exists); the number of members whose kill column is >= M")
+log("   whenever it exists is non-decreasing in the level")
 viol_lift = 0
 n_lift = 0
 viol_count = 0
 n_count = 0
 nontriv = 0
 ntriv_ok = 0
+
+
+def tails(arr, lim):
+    """The number of entries with a kill column >= M, for M = 1 .. lim (prefix sums)."""
+    cnt = Counter(v for v in arr if v != 255)
+    out = {}
+    acc = 0
+    for M in range(lim, 0, -1):
+        acc += cnt.get(M, 0)
+        out[M] = acc
+    return out
+
+
 for D in range(0, DMAX):
     cs = kill_cols[D][0]
     csn = kill_cols[D + 1][0]
-    pos = {r: i for i, r in enumerate(levels[D + 1])}
+    Sn = levels[D + 1]
+    P = 3 ** D
     for i, r in enumerate(levels[D]):
+        # the two surviving lifts of r are the entries 2 i and 2 i + 1 of the next level (the tree is
+        # built parent by parent, in the order of the digits t); checked against the lifts themselves
+        ch = [(Sn[2 * i], csn[2 * i]), (Sn[2 * i + 1], csn[2 * i + 1])]
+        assert all(x in (r, r + P, r + 2 * P) for x, _ in ch)
         c = cs[i]
         if c == 255:
             continue
         n_lift += 1
-        ok = False
-        ok_nontriv = False
-        for t in range(3):
-            r2 = r + t * 3 ** D
-            j = pos.get(r2)
-            if j is not None and (csn[j] == 255 or csn[j] >= c):
-                ok = True
-                ok_nontriv = ok_nontriv or t != 0
-        viol_lift += (not ok)
         nontriv += 1
-        ntriv_ok += ok_nontriv
-    for M in range(1, 3 * (D + 1) + 8):
-        a = sum(1 for v in cs if v != 255 and v >= M)
-        b = sum(1 for v in csn if v != 255 and v >= M)
+        if any(v == 255 or v >= c for _, v in ch):
+            pass
+        else:
+            viol_lift += 1
+        if any((v == 255 or v >= c) and x != r for x, v in ch):
+            ntriv_ok += 1
+    limM = 3 * (D + 1) + 8
+    ta, tb = tails(cs, limM), tails(csn, limM)
+    for M in range(1, limM + 1):
         n_count += 1
-        viol_count += (a > b)
+        viol_count += (ta[M] > tb[M])
 log(f'   lift law tested on {n_lift} members (levels <= {DMAX - 1}): {viol_lift} violations')
 log(f'   of these, {ntriv_ok} members own a lift r + t · 3 ^ D with t ≠ 0 and the property '
     f'(of {nontriv}); the others are their own lift t = 0')
