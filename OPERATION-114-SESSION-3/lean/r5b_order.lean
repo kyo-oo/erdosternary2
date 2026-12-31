@@ -123,7 +123,7 @@ theorem four_pow_sub_one_not_dvd (n c : Nat) (hc0 : 0 < c) (hc : c < 3 ^ n) :
       have hle := Nat.le_of_dvd hc0 (Nat.dvd_trans hp hp2)
       omega
   obtain ⟨hdvd1, hndvd2⟩ := lte_pow4 c hc0
-  have hle : n + 1 ≤ v3 c + 2 := by omega
+  have hle : v3 c + 2 ≤ n + 1 := by omega
   exact hndvd2 (Nat.dvd_trans (Nat.pow_dvd_pow 3 hle) hdvd)
 
 /-- EXACT ORDER, residue form.  For 0 < a < 3 ^ n the power 4 ^ a is not congruent to 1 modulo
