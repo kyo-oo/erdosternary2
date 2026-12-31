@@ -1,5 +1,6 @@
 import r3a_descent
 
+set_option exponentiation.threshold 1000000
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 500000
 
@@ -38,12 +39,13 @@ Part 3 — the level-seven class constraint:
   * `shadow_survivor_seven`       : every shadow has its residue mod 2187 in `level8`;
   * `loud_of_residue`             : the other 2059 residue classes mod 2187 contain no shadow;
   * `killed_classes_count`        : the count of the killed classes is 2059.
-Part 4 — the shadows below 3 ^ 7 = 2187:
+Part 4 — the shadows below 3 ^ 7 = 2187, by the window law at depth 13:
   * `candidates13_eq`             : the level-13 candidates below 2187 are sixteen numbers;
-  * `candidates13_loud`           : thirteen of them are killed by an explicit digit 2;
-  * `shadow_below_three_pow`      : the shadows below 2187 are exactly 0, 1, 4.
-Part 5 — the set form:
-  * `shadow_zero`, `shadow_one`, `shadow_four`, `loud_two`, `loud_three`;
+  * `candidates13_loud`           : thirteen of them are killed by an explicit digit 2.
+Part 5 — the three paid shadows: `shadow_zero`, `shadow_one`, `shadow_four` (and the two loud
+exponents below five: `loud_two`, `loud_three`).
+Part 6 — the conclusions:
+  * `shadow_below_three_pow`      : the shadows below 2187 are exactly 0, 1, 4;
   * `shadow_set_iff_exhibited`    : `(∀ m, Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4) ↔ R1D.ErdosTernary2`.
 
 Refuted forms (see the comments at the theorems):
@@ -133,13 +135,15 @@ theorem shadow_is_element_int (m L : Nat) (h : Shadow m) (hm : 3 ^ L ≤ m) :
       ∃ t, 1 ≤ t ∧ m = m % 3 ^ L + 3 ^ L * t := by
   refine ⟨surv_length L, ⟨shadow_is_element m L h hm, Nat.mod_lt _ (three_pow_pos L)⟩,
     ⟨m / 3 ^ L, ?_, (Nat.mod_add_div m (3 ^ L)).symm⟩⟩
-  by_contra h0
-  have hz : m / 3 ^ L = 0 := by omega
-  have hdm : 3 ^ L * (m / 3 ^ L) + m % 3 ^ L = m := Nat.div_add_mod m (3 ^ L)
-  have hlt : m % 3 ^ L < 3 ^ L := Nat.mod_lt m (three_pow_pos L)
-  rw [hz, Nat.mul_zero, Nat.zero_add] at hdm
-  rw [hdm] at hlt
-  exact absurd hlt (Nat.not_lt.mpr hm)
+  rcases Nat.lt_or_ge (m / 3 ^ L) 1 with h0 | h
+  · exfalso
+    have hz : m / 3 ^ L = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ h0)
+    have hdm : 3 ^ L * (m / 3 ^ L) + m % 3 ^ L = m := Nat.div_add_mod m (3 ^ L)
+    have hlt : m % 3 ^ L < 3 ^ L := Nat.mod_lt m (three_pow_pos L)
+    rw [hz, Nat.mul_zero, Nat.zero_add] at hdm
+    rw [hdm] at hlt
+    exact absurd hlt (Nat.not_lt.mpr hm)
+  · exact h
 
 /-- THE SURVIVOR NEAREST BELOW A SHADOW.  The class points of level L + 1 are the numbers
 r + 3 ^ L * t with r a member of `surv (L + 1)`.  For a shadow m the class point nearest below m
@@ -229,25 +233,66 @@ theorem candidates13_eq : (surv 8).filter (fun c => quietB 13 c) = candidates13 
 digit 2 at an explicit column (one kernel evaluation per constant). -/
 theorem candidates13_loud : ∀ c ∈ candidates13, c ≠ 0 → c ≠ 1 → c ≠ 4 → ¬ quiet (4 ^ c) := by
   intro c hc h0 h1 h4
-  simp only [candidates13, List.mem_cons, List.not_mem_nil, List.mem_singleton] at hc
-  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl
+  unfold candidates13 at hc
+  rcases List.mem_cons.mp hc with rfl | hc1
   · exact absurd rfl h0
+  rcases List.mem_cons.mp hc1 with rfl | hc2
   · exact fun hq => hq 21 (by decide)
+  rcases List.mem_cons.mp hc2 with rfl | hc3
   · exact fun hq => hq 14 (by decide)
+  rcases List.mem_cons.mp hc3 with rfl | hc4
   · exact fun hq => hq 13 (by decide)
+  rcases List.mem_cons.mp hc4 with rfl | hc5
   · exact fun hq => hq 13 (by decide)
+  rcases List.mem_cons.mp hc5 with rfl | hc6
   · exact fun hq => hq 13 (by decide)
+  rcases List.mem_cons.mp hc6 with rfl | hc7
   · exact fun hq => hq 15 (by decide)
+  rcases List.mem_cons.mp hc7 with rfl | hc8
   · exact fun hq => hq 15 (by decide)
+  rcases List.mem_cons.mp hc8 with rfl | hc9
   · exact fun hq => hq 16 (by decide)
+  rcases List.mem_cons.mp hc9 with rfl | hc10
   · exact absurd rfl h1
+  rcases List.mem_cons.mp hc10 with rfl | hc11
   · exact fun hq => hq 13 (by decide)
+  rcases List.mem_cons.mp hc11 with rfl | hc12
   · exact absurd rfl h4
+  rcases List.mem_cons.mp hc12 with rfl | hc13
   · exact fun hq => hq 15 (by decide)
+  rcases List.mem_cons.mp hc13 with rfl | hc14
   · exact fun hq => hq 13 (by decide)
+  rcases List.mem_cons.mp hc14 with rfl | hc15
   · exact fun hq => hq 13 (by decide)
+  rcases List.mem_singleton.mp hc15 with rfl
   · exact fun hq => hq 14 (by decide)
+
+/-! ### Part 5 — the three paid shadows -/
+
+/-- THE FIRST PAID SHADOW.  4 ^ 0 = 1 is quiet: the window of one column (1 < 3) is free of the
+digit 2 and every column above it is zero. -/
+theorem shadow_zero : Shadow 0 :=
+  quiet_of_window (4 ^ 0) 1 (by decide) (by decide)
+
+/-- THE SECOND PAID SHADOW.  4 ^ 1 = 4 = 11₃ is quiet: the window of two columns (4 < 9) is free
+of the digit 2 and every column above it is zero. -/
+theorem shadow_one : Shadow 1 :=
+  quiet_of_window (4 ^ 1) 2 (by decide) (by decide)
+
+/-- THE THIRD PAID SHADOW.  4 ^ 4 = 256 = 100111₃ is quiet: the window of six columns
+(256 < 729) is free of the digit 2 and every column above it is zero. -/
+theorem shadow_four : Shadow 4 :=
+  quiet_of_window (4 ^ 4) 6 (by decide) (by decide)
+
+/-- 4 ^ 2 = 16 = 121₃ carries the digit 2 in column 1: 2 is not a shadow. -/
+theorem loud_two : ¬ Shadow 2 :=
+  fun h => h 1 (by decide)
+
+/-- 4 ^ 3 = 64 = 2101₃ carries the digit 2 in column 3: 3 is not a shadow. -/
+theorem loud_three : ¬ Shadow 3 :=
+  fun h => h 3 (by decide)
+
+/-! ### Part 6 — the shadows below 3 ^ 7 and the set form -/
 
 /-- THE SHADOWS BELOW 3 ^ 7.  The exponents m < 2187 whose power of 4 is quiet are exactly
 0, 1 and 4.  The statement is universal over the 2187 values and is not decided as a whole
@@ -278,30 +323,7 @@ theorem shadow_below_three_pow : ∀ m, m < 2187 → (Shadow m ↔ m = 0 ∨ m =
     · exact shadow_one
     · exact shadow_four
 
-/-! ### Part 5 — the three paid shadows and the set form -/
-
-/-- THE FIRST PAID SHADOW.  4 ^ 0 = 1 is quiet: the window of one column (1 < 3) is free of the
-digit 2 and every column above it is zero. -/
-theorem shadow_zero : Shadow 0 :=
-  quiet_of_window (4 ^ 0) 1 (by decide) (by decide)
-
-/-- THE SECOND PAID SHADOW.  4 ^ 1 = 4 = 11₃ is quiet: the window of two columns (4 < 9) is free
-of the digit 2 and every column above it is zero. -/
-theorem shadow_one : Shadow 1 :=
-  quiet_of_window (4 ^ 1) 2 (by decide) (by decide)
-
-/-- THE THIRD PAID SHADOW.  4 ^ 4 = 256 = 100111₃ is quiet: the window of six columns
-(256 < 729) is free of the digit 2 and every column above it is zero. -/
-theorem shadow_four : Shadow 4 :=
-  quiet_of_window (4 ^ 4) 6 (by decide) (by decide)
-
-/-- 4 ^ 2 = 16 = 121₃ carries the digit 2 in column 1: 2 is not a shadow. -/
-theorem loud_two : ¬ Shadow 2 :=
-  fun h => h 1 (by decide)
-
-/-- 4 ^ 3 = 64 = 2101₃ carries the digit 2 in column 3: 3 is not a shadow. -/
-theorem loud_three : ¬ Shadow 3 :=
-  fun h => h 3 (by decide)
+/-! ### The set form -/
 
 /-- THE SET FORM OF THE CONJECTURE (the monolith's `shadow_set_iff_exhibited`).  The Erdős
 ternary-2 statement for powers of two (`R1D.ErdosTernary2`) holds exactly when the shadows are
@@ -322,7 +344,7 @@ theorem shadow_set_iff_exhibited :
     · constructor
       · intro hs
         have hg : R1D.Gate := R2B.tree_gate_iff_gate.mp (R2B.erdos_ternary_2_iff_tree_gate.mp h)
-        exact hg m (by omega) hs
+        exact (hg m (by omega) hs).elim
       · rintro (rfl | rfl | rfl)
         · exact shadow_zero
         · exact shadow_one
