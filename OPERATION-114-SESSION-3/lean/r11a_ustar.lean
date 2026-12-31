@@ -272,7 +272,8 @@ theorem invSearch_spec (u B : Nat) : ∀ k : Nat, (∃ x : Nat, x < k ∧ u * x 
           have hxe : x = k := by omega
           rw [hxe] at hux
           exact hk hux
-      exact ih ⟨x, hxk, hux⟩
+      obtain ⟨h1, h2⟩ := ih ⟨x, hxk, hux⟩
+      exact ⟨by omega, h2⟩
 
 /-- THE SPEC OF THE MODULAR INVERSE.  If `u` has an inverse below `B`, `modInv u B` is an inverse
 below `B`. -/
@@ -296,8 +297,8 @@ theorem exists_add_mult_three (t : Nat) : ∃ s : Nat, s < 3 ∧ (t + s) % 3 = 0
 /-- THE HENSEL STEP.  An inverse `x` of a unit `u ≡ 1 [MOD 3]` below `3 ^ d` lifts to an inverse
 below `3 ^ (d + 1)`: `y = x + 3 ^ d * s` with `s` completing the defect `t` of `u * x` to a
 multiple of 3. -/
-theorem unit_inverse_step (u x d : Nat) (hu : u % 3 = 1) (hux : u * x % 3 ^ d = 1) :
-    ∃ y : Nat, y < 3 ^ (d + 1) ∧ u * y % 3 ^ (d + 1) = 1 := by
+theorem unit_inverse_step (u x d : Nat) (hu : u % 3 = 1) (hx : x < 3 ^ d)
+    (hux : u * x % 3 ^ d = 1) : ∃ y : Nat, y < 3 ^ (d + 1) ∧ u * y % 3 ^ (d + 1) = 1 := by
   obtain ⟨t, ht⟩ : ∃ t, u * x = 3 ^ d * t + 1 := ⟨u * x / 3 ^ d, by
     have hdm := Nat.div_add_mod (u * x) (3 ^ d)
     omega⟩
@@ -312,7 +313,7 @@ theorem unit_inverse_step (u x d : Nat) (hu : u % 3 = 1) (hux : u * x % 3 ^ d = 
   have hdvd : 3 ∣ t + u * s := by
     have heq : t + u * s = (t + s) + (u - 1) * s := by omega
     rw [heq]
-    exact Nat.dvd_add hs' (Nat.dvd_mul hd s)
+    exact Nat.dvd_add hs' (Nat.dvd_mul_right_of_dvd hd s)
   obtain ⟨w, hw⟩ := hdvd
   refine ⟨x + 3 ^ d * s, ?_, ?_⟩
   · have hp : 3 ^ (d + 1) = 3 ^ d * 3 := Nat.pow_succ 3 d
@@ -340,8 +341,8 @@ theorem unit_inverse_exists (u : Nat) (hu : u % 3 = 1) :
   | succ d ih =>
     intro _
     by_cases hd : 1 ≤ d
-    · obtain ⟨x, -, hux⟩ := ih hd
-      exact unit_inverse_step u x d hu hux
+    · obtain ⟨x, hx, hux⟩ := ih hd
+      exact unit_inverse_step u x d hu hx hux
     · have hd0 : d = 0 := by omega
       subst hd0
       refine ⟨1, by decide, ?_⟩
