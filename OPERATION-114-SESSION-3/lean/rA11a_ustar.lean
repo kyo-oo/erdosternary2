@@ -682,14 +682,19 @@ theorem covered_anchor_decomposition (m : Nat) (hm : 5 ≤ m) :
       unfold anchorOf
       rw [if_neg h4, if_neg h1]
 
-/-- THE COVERED ANCHOR, UNIQUE.  The deepest paid point among `{0, 1, 4}` is single, read on the
+/-- THE DEEPEST COVERED ANCHOR PREDICATE: `c` is an anchor, it is covered (`deg c ≤ v3 (m − c)`)
+and it dominates every covered anchor. -/
+def IsDeepestCovered (m c : Nat) : Prop :=
+  (c = 0 ∨ c = 1 ∨ c = 4) ∧ deg c ≤ v3 (m - c) ∧
+    ∀ c' : Nat, (c' = 0 ∨ c' = 1 ∨ c' = 4) → deg c' ≤ v3 (m - c') → v3 (m - c') ≤ v3 (m - c)
+
+/-- THE COVERED ANCHOR, UNIQUE (the monolith's `∃! c, ...`, written as existence and uniqueness;
+core Lean has no `∃!` notation).  The deepest paid point among `{0, 1, 4}` is single, read on the
 covered strata: the maximum of `v3 (m − c)` over the covered anchors `deg c ≤ v3 (m − c)` is
 attained exactly once. -/
 theorem covered_anchor_unique (m : Nat) (hm : 5 ≤ m) :
-    ExistsUnique (fun c : Nat => (c = 0 ∨ c = 1 ∨ c = 4) ∧ deg c ≤ v3 (m - c) ∧
-      ∀ c' : Nat, (c' = 0 ∨ c' = 1 ∨ c' = 4) → deg c' ≤ v3 (m - c') →
-        v3 (m - c') ≤ v3 (m - c)) := by
-  have hA := anchorOf_deepest_covered m hm
+    ∃ c : Nat, IsDeepestCovered m c ∧ ∀ c' : Nat, IsDeepestCovered m c' → c' = c := by
+  have hA : IsDeepestCovered m (anchorOf m) := anchorOf_deepest_covered m hm
   refine ⟨anchorOf m, hA, ?_⟩
   rintro c ⟨hc, hcov, hmax⟩
   have h1 := hA.2.2 c hc hcov
@@ -776,7 +781,7 @@ theorem digit_mul_ustar (n i j : Nat) (hn : 1 ≤ n) (hi : i < n) :
   unfold uStarMulDigit
   refine digit_eq_of_mod (k := i + 1) (p := i) (Nat.le_refl _) ?_
   rw [Nat.mul_mod, Nat.mul_mod, hmod]
-  exact congrArg (fun x => x % 3 ^ (i + 1)) (Nat.mul_comm _ _)
+  exact congrArg (fun x => x % 3 ^ (i + 1)) (by nring)
 
 /-- THE CLEAN-STREAM CHARACTERISATION OF `Mset d` (with `d ≥ 1`): the residue of `j` modulo
 `3 ^ d` lies in `Mset d` iff every digit `i < d` of the u*-multiple `j * u*` is a Cantor digit. -/
@@ -866,7 +871,7 @@ theorem mem_surv_iff (n r : Nat) (hr : r < 3 ^ n) :
     | succ p =>
         have hle := hc p (by omega)
         have hlt := digit_lt p ((4 ^ r - 1) / 3 % 3 ^ n)
-        rw [hrow p, hmod p (by omega)]
+        rw [hrow p, ← hmod p (by omega)]
         omega
 
 /-- THE LEVEL-1 AGREEMENT: `Mset 1` is the survivor list of level 2, `[0, 1]`. -/
@@ -904,7 +909,7 @@ theorem shadow_core_in_strata (m c k j : Nat) (hcov : CoveredAnchor m c k j)
     uStarMulDigit_level (4 ^ c * j) i k hik
   have hne : uStarMulDigit (4 ^ c * j) i ≠ 2 := by
     rw [← hlev, ← hrow]
-    exact hwin i hi
+    exact hwin i hik
   rw [Nat.mul_comm (j : Nat) (4 ^ c)]
   have hlt3 := uStarMulDigit_lt (4 ^ c * j) i
   omega
@@ -939,13 +944,15 @@ theorem head_contact (m : Nat) : d 1 (4 ^ m) = uStarMulDigit m 0 := by
   have hr : m % 3 < 3 := Nat.mod_lt _ (by decide)
   have h := pow4_mod_nine m
   have hkey : (4 ^ m) % 3 ^ 2 = (1 + 3 * (m % 3)) % 3 ^ 2 := by
-    rw [show (3 : Nat) ^ 2 = 9 from rfl, h, Nat.mod_eq_of_lt (by omega)]
+    rw [show (3 : Nat) ^ 2 = 9 from rfl, h, Nat.mod_eq_of_lt (show 1 + 3 * (m % 3) < 9 by omega)]
   have h1 : d 1 (4 ^ m) = d 1 (1 + 3 * (m % 3)) := digit_eq_of_mod (k := 2) (p := 1) (by omega) hkey
-  rw [h1]
-  unfold d uStarMulDigit
-  rw [show (3 : Nat) ^ 1 = 3 from rfl, show 1 + 3 * (m % 3) = 1 + (m % 3) * 3 from by nring,
-    Nat.add_mul_div_left 1 (m % 3) (by decide), Nat.div_eq_of_lt (show (1 : Nat) < 3 from by decide),
-    Nat.zero_add, Nat.mod_eq_of_lt hr, Nat.pow_zero, Nat.div_one, show e 0 = 1 from rfl, Nat.mul_one]
+  rw [h1, uStarMulDigit_head]
+  unfold d
+  rw [show (3 : Nat) ^ 1 = 3 from rfl]
+  rw [show 1 + 3 * (m % 3) = 1 + (m % 3) * 3 from by nring]
+  rw [Nat.add_mul_div_left 1 (m % 3) (by decide)]
+  rw [Nat.div_eq_of_lt (show (1 : Nat) < 3 from by decide)]
+  rw [Nat.zero_add, Nat.mod_eq_of_lt hr]
 
 end R11A
 
