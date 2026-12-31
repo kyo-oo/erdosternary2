@@ -1123,10 +1123,12 @@ theorem level13_zero_count :
 /-! ### Audit: axioms of the main theorems -/
 
 #print axioms digit3_eq
+#print axioms pow_two
 #print axioms lteCoeff_eq
 #print axioms pow4_three_power_lte_exact
 #print axioms lteCoeff_mod3_one
 #print axioms cut_word_e
+#print axioms geo_succ
 #print axioms cut_word_succ
 #print axioms omega_cut_factor
 #print axioms cut_digits
