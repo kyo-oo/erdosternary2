@@ -25,7 +25,7 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Restore the built modules
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: OPERATION-114-SESSION-3/lean/.lbuild
           key: lane-${{ github.sha }}
@@ -35,3 +35,9 @@ jobs:
           set -uo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
           python3 -I OPERATION-114-SESSION-3/lean/lane_build.py
+      - name: Save the built modules (also after a failed or interrupted build)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: OPERATION-114-SESSION-3/lean/.lbuild
+          key: lane-${{ github.run_id }}-${{ github.run_attempt }}
