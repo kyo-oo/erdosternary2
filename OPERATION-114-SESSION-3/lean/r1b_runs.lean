@@ -406,7 +406,7 @@ theorem state_residue_mod (x y n : Nat) (hx : x = 4 * y) (h : ∀ j ≤ n, alt x
     nringh hp
   have hfull : 3 ^ n * W = 3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3) :=
     (congrArg (fun z : Nat => 3 ^ n * z) hW).trans hstep
-  have hmul : 3 ^ n * (W % 3) ≤ 3 ^ n * 2 := Nat.mul_le_mul_left _ (Nat.mod_lt W (by decide))
+  have hmul : 3 ^ n * (W % 3) ≤ 3 ^ n * 2 := Nat.mul_le_mul_left _ (Nat.mod_lt W (show 0 < 3 by decide))
   have hlt : (B x n).toNat + 3 ^ n * (W % 3) < 3 ^ (n + 1) := by
     rw [hp]; omega
   have hres : y % 3 ^ (n + 1) = (B x n).toNat + 3 ^ n * (W % 3) := by
@@ -450,7 +450,7 @@ theorem mod_two_of_four_mul (W Q : Nat) (h : 4 * W = 3 * Q + 2) : W % 3 = 2 := b
     simp [Nat.mod_mod]
   calc W % 3 = 4 * W % 3 := h4.symm
     _ = (3 * Q + 2) % 3 := by rw [h]
-    _ = 2 % 3 := Nat.add_mul_mod_self_right 3 Q 2
+    _ = 2 % 3 := Nat.mul_add_mod_self_left 3 Q 2
     _ = 2 := Nat.mod_eq_of_lt (by decide)
 
 theorem mod_two_of_four_mul_add_one (W Q : Nat) (h : 4 * W + 1 = 3 * Q) : W % 3 = 2 := by
