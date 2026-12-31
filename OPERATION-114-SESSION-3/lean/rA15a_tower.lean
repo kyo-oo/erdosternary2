@@ -7,7 +7,7 @@ Lean 4.33.0-rc2 core only (imports `spine`, `r1b_runs`, `r5b_order`, `r7b_modpow
 digit and `rA15a_tower.lean` sorts after `rA14c_crown2.lean`).  No placeholders, no new axioms, no
 kernel-bypass tactics, no `exponentiation.threshold` option.  Kernel evaluation (`decide`) only on
 closed constants whose powers have exponents below the default threshold (the largest is
-`4 ^ 675`); the digits of the larger fixed powers are read through the modular arithmetic of the
+`4 ^ 918`); the digits of the larger fixed powers are read through the modular arithmetic of the
 lane (`R7B.digitMod`, `digit_of_modPow`).
 
 This file ports the unconditional content of `GSTTailFFourthDimension.lean` (§1 the extended
@@ -48,12 +48,19 @@ Contents.
     (`s0_lattice_fire_class`, `s0_lattice_fire`), the seventeen survivors
     (`tailF_row_survivor_class`, `tailF_row_survivor_of_hard_nonfire`), the shrunk row input
     (`tailF_row_primitive_mod243`) and the replacement composition (`tailF_of_tower_and_row_mod243`).
+  Part 7c — the engine's consequences (§7c of the monolith): the cut word's zeroth trit
+    (`omega_cut_word_mod3`), the +1 lift law (`omega_cut_word_lift_one`), the three-window
+    dichotomy (`omega_sheet_window_dichotomy`), the escalation law (`omega_window_dodge_escalates`)
+    and the dust's shape (`omega_dust_shape_middle_third`).
   Part 8 — kernel receipts: one instance of every band law (the diagonal and the first tower level
-    of each band).
+    of each band), and the refuted all-window dodge (`refuted_all_window_dodge`: the diagonal
+    restatement of the tower primitive needs the window bound `k ≤ s + 1`; instance
+    `(s, core) = (1, 4)`, level `k = 4`).
 
 Every statement of the monolith ported here is true as stated (no corrected form was needed); the
-exact-arithmetic cross-check `../scripts/r15a_check.py` tests every universal statement on all
-cores below 3 ^ 10 and on the bands' ranges.
+one refuted form is the window-free reading of the diagonal restatement of the tower primitive
+(`refuted_all_window_dodge`).  The exact-arithmetic cross-check `../scripts/r15a_check.py` tests
+every universal statement on all cores below 3 ^ 10 and on the bands' ranges.
 -/
 
 import spine
@@ -556,13 +563,16 @@ theorem erdos_ternary_2_universal_of_row_and_tower
   R1D.erdos_ternary_2_universal (R8C.tailF_iff_gate.mp (tailF_of_row_and_tower hRow hTower))
 
 /-- THE TOWER PRIMITIVE, READ AS THE DIAGONAL (the monolith's `tailF_tower_primitive_iff_diagonal`).
-Through the descent chain, the tower primitive's window dodge IS the all-window diagonal dodge of
-the core. -/
+Through the descent chain, the tower primitive's window dodge IS the diagonal dodge of the core
+inside the sheet's own window (the levels `3 ≤ k ≤ s + 1`): the two forms of the hypothesis are
+interchangeable.  The window bound belongs to the statement: dropping it (the all-window diagonal
+dodge as the hypothesis) gives a form the descent chain does not decide — the two dodge hypotheses
+differ already at `(s, core) = (1, 4)` (`refuted_all_window_dodge`). -/
 theorem tailF_tower_primitive_iff_diagonal :
     tailF_tower_primitive ↔
       ∀ s core : Nat, 1 ≤ s → ¬ 3 ∣ core →
         (core % 9 = 4 ∨ core % 9 = 7) →
-        (∀ k : Nat, 3 ≤ k →
+        (∀ k : Nat, 3 ≤ k → k ≤ s + 1 →
           (omegaCutWord (k - 1) 1 * core) % 3 ^ k < 2 * 3 ^ (k - 1)) →
         ∃ i : Nat, s + 2 ≤ i ∧
           2 * 3 ^ i ≤ (omegaCutWord s core) % 3 ^ (i + 1) := by
@@ -571,12 +581,30 @@ theorem tailF_tower_primitive_iff_diagonal :
     refine h s core hs hfree hres ?_
     intro k hk3 hks
     rw [omega_tower_word_mod_chain core k s (by omega)]
-    exact hDdiag k hk3
+    exact hDdiag k hk3 hks
   · intro h s core hs hfree hres hDwin
     refine h s core hs hfree hres ?_
     intro k hk3 hks
-    rw [omega_tower_word_mod_chain core k s (by omega)]
-    exact hDwin k hk3
+    rw [← omega_tower_word_mod_chain core k s (by omega)]
+    exact hDwin k hk3 hks
+
+/-- THE REFUTED ALL-WINDOW DODGE.  The window dodge of the pair `(s, core) = (1, 4)` holds (its
+window `3 ≤ k ≤ 2` is empty) while the diagonal dodge of the core `4` fails at level 4 (the
+level-four tower word `e 3 * 4 ≡ 64 (mod 81)` lies in the top third).  So the window dodge and the
+all-window diagonal dodge are different hypotheses (they coincide exactly inside the window
+`3 ≤ k ≤ s + 1`); the diagonal restatement of the tower primitive therefore keeps the window
+bound.  (The pair `(1, 4)` is the mod-81 four class of the monolith's level-four band; the
+two dodge hypotheses coincide exactly inside the window, `../scripts/r15a_check.py`.) -/
+theorem refuted_all_window_dodge :
+    (∀ k : Nat, 3 ≤ k → k ≤ 1 + 1 →
+        (omegaCutWord 1 1 * 4) % 3 ^ k < 2 * 3 ^ (k - 1)) ∧
+      ¬ (∀ k : Nat, 3 ≤ k → (omegaCutWord (k - 1) 1 * 4) % 3 ^ k < 2 * 3 ^ (k - 1)) := by
+  refine ⟨fun _ hk3 hks => absurd hk3 (by omega), ?_⟩
+  intro hall
+  have h4 := hall 4 (by decide)
+  rw [show (3 : Nat) ^ 4 = 81 from rfl, show (3 : Nat) ^ (4 - 1) = 27 from rfl,
+    show omegaCutWord (4 - 1) 1 * 4 % 81 = 64 from by decide] at h4
+  omega
 
 /-- THE SURVIVOR DUST (the monolith's `omega_diagonal_survivor_dust`): the cores whose tower word
 dodges the top third at EVERY level from three upward — the exact complement of the ignition
@@ -835,6 +863,163 @@ theorem even_conjecture_of_tower_and_row_mod243
     ∀ K : Nat, 8 ≤ K → R1D.noTernaryTwo (4 ^ K) = false := fun K hK =>
   R1D.not_quiet_pow4 (R8C.tailF_iff_gate.mp (tailF_of_tower_and_row_mod243 hTower hRowMod)) K (by omega)
 
+/-! ### Part 7c — the wave engine's consequences: the +1 lift, the window dichotomy, the dust's shape -/
+
+/-- The geometric mean is the core modulo three at every sheet level (the monolith's
+`omega_geo_mod3`): every term of the mean is one modulo three. -/
+theorem omega_geo_mod3 (s : Nat) : ∀ core : Nat, omegaGeoSum s core % 3 = core % 3 := by
+  intro core
+  induction core with
+  | zero => rfl
+  | succ core ih =>
+      have hterm : ((4 ^ (3 ^ s)) ^ core) % 3 = 1 := by
+        rw [Nat.pow_mod, pow4_mod_three, Nat.one_pow]
+      have hgeo : omegaGeoSum s (core + 1) = omegaGeoSum s core + (4 ^ (3 ^ s)) ^ core := rfl
+      rw [hgeo, Nat.add_mod, ih, hterm]
+      omega
+
+/-- The cut word's zeroth trit is the core's residue (the monolith's `omega_cut_word_mod3`). -/
+theorem omega_cut_word_mod3 (s core : Nat) : omegaCutWord s core % 3 = core % 3 := by
+  rw [R8C.cut_word_e, Nat.mul_mod, e_mod_three, omega_geo_mod3 s core]
+  omega
+
+/-- THE +1 LIFT LAW (the monolith's `omega_cut_word_lift_one`).  For every sheet from one onward and
+every three-free core, the next sheet's cut word is this sheet's cut word plus exactly ONE unit of
+the sheet's own modulus, modulo `3 ^ (s + 2)`: the square of a three-free word is one modulo three,
+so the engine's increment `3 ^ (s + 1) * (W ^ 2 + 3 ^ s * W ^ 3)` is `3 ^ (s + 1)` modulo
+`3 ^ (s + 2)`. -/
+theorem omega_cut_word_lift_one (s core : Nat) (hs : 1 ≤ s)
+    (hfree : core % 3 = 1 ∨ core % 3 = 2) :
+    omegaCutWord (s + 1) core % 3 ^ (s + 1 + 1)
+      = (omegaCutWord s core + 3 ^ (s + 1)) % 3 ^ (s + 1 + 1) := by
+  have hmod3 : omegaCutWord s core % 3 = 1 ∨ omegaCutWord s core % 3 = 2 := by
+    rw [omega_cut_word_mod3]
+    exact hfree
+  obtain ⟨w, hw⟩ : ∃ w, omegaCutWord s core * omegaCutWord s core = w := ⟨_, rfl⟩
+  have hsq : w % 3 = 1 := by
+    rcases hmod3 with h | h <;> rw [← hw, Nat.mul_mod, h] <;> decide
+  obtain ⟨u, hu⟩ : ∃ u, w = 1 + 3 * u :=
+    ⟨(w - 1) / 3, by omega⟩
+  rw [← hw] at hu
+  have heng := omega_cut_word_cube_lift_exact s core
+  have hp1 : 3 ^ (s + 1) * 3 ^ s = 3 ^ (s + 1 + 1) * 3 ^ (s - 1) := by
+    rw [← Nat.pow_add, ← Nat.pow_add]
+    have he : (s + 1) + s = (s + 1 + 1) + (s - 1) := by omega
+    rw [he]
+  have hp2 : 3 ^ (s + 1 + 1) = 3 * 3 ^ (s + 1) := by
+    rw [Nat.pow_succ 3 (s + 1)]
+    nring
+  have hAB2 : 3 ^ (s + 1) * (omegaCutWord s core * omegaCutWord s core +
+        3 ^ s * (omegaCutWord s core * omegaCutWord s core * omegaCutWord s core))
+      = 3 ^ (s + 1) + 3 ^ (s + 1 + 1) * (u + 3 ^ (s - 1) *
+        (omegaCutWord s core * omegaCutWord s core * omegaCutWord s core)) := by
+    have hA : 3 ^ (s + 1) * (omegaCutWord s core * omegaCutWord s core)
+        = 3 ^ (s + 1) + 3 ^ (s + 1 + 1) * u := by
+      rw [hu, hp2]
+      nring
+    rw [Nat.mul_add, hA, ← Nat.mul_assoc (3 ^ (s + 1)) (3 ^ s)
+      (omegaCutWord s core * omegaCutWord s core * omegaCutWord s core), hp1]
+    nring
+  obtain ⟨v, hv⟩ : ∃ v, omegaCutWord (s + 1) core
+      = omegaCutWord s core + 3 ^ (s + 1) + 3 ^ (s + 1 + 1) * v :=
+    ⟨u + 3 ^ (s - 1) * (omegaCutWord s core * omegaCutWord s core * omegaCutWord s core), by
+      rw [heng, hAB2]
+      nring⟩
+  rw [hv]
+  have hz : (3 ^ (s + 1 + 1) * v) % 3 ^ (s + 1 + 1) = 0 := Nat.mod_eq_zero_of_dvd ⟨v, rfl⟩
+  rw [Nat.add_mod, hz, Nat.add_zero, Nat.mod_mod]
+
+/-- THE THREE-WINDOW DICHOTOMY (the monolith's `omega_sheet_window_dichotomy`).  Every sheet
+`s ≥ 1` of every three-free core, read through its own window `omegaCutWord s core % 3 ^ (s + 2)`:
+either the window sits in the top third and the power `4 ^ (3 ^ s * core)` owns its digit 2 at
+position `2 s + 2`; or the window sits in the bottom third (the dodge); or the window sits in the
+middle third, and then the `+1` lift makes the next sheet fire, and the blade kills every sheet
+`S ≥ s + 1` at once. -/
+theorem omega_sheet_window_dichotomy (s core : Nat) (hs : 1 ≤ s)
+    (hfree : core % 3 = 1 ∨ core % 3 = 2) :
+    (2 * 3 ^ (s + 1) ≤ omegaCutWord s core % 3 ^ (s + 1 + 1)
+      ∧ d (2 * s + 2) (4 ^ (3 ^ s * core)) = 2)
+    ∨ (omegaCutWord s core % 3 ^ (s + 1 + 1) < 3 ^ (s + 1))
+    ∨ (3 ^ (s + 1) ≤ omegaCutWord s core % 3 ^ (s + 1 + 1)
+      ∧ omegaCutWord s core % 3 ^ (s + 1 + 1) < 2 * 3 ^ (s + 1)
+      ∧ ∀ S : Nat, s + 1 ≤ S → d (S + (s + 1 + 1)) (4 ^ (3 ^ S * core)) = 2) := by
+  have hp3 : 3 ^ (s + 1 + 1) = 3 * 3 ^ (s + 1) := by
+    rw [Nat.pow_succ 3 (s + 1)]
+    nring
+  have h3lt : 3 ^ (s + 1) < 3 ^ (s + 1 + 1) := by
+    have hpos : 0 < 3 ^ (s + 1) := three_pow_pos _
+    omega
+  by_cases h1 : 2 * 3 ^ (s + 1) ≤ omegaCutWord s core % 3 ^ (s + 1 + 1)
+  · refine Or.inl ⟨h1, ?_⟩
+    have hobs := tower_observation_digit_two s core (s + 1) h1
+    rw [show s + 1 + (s + 1) = 2 * s + 2 from by omega] at hobs
+    exact hobs
+  · by_cases h2 : 3 ^ (s + 1) ≤ omegaCutWord s core % 3 ^ (s + 1 + 1)
+    · have hlift := omega_cut_word_lift_one s core hs hfree
+      have hmodsum : omegaCutWord s core % 3 ^ (s + 1 + 1) + 3 ^ (s + 1) < 3 ^ (s + 1 + 1) := by
+        omega
+      have hmod : (omegaCutWord s core + 3 ^ (s + 1)) % 3 ^ (s + 1 + 1)
+          = omegaCutWord s core % 3 ^ (s + 1 + 1) + 3 ^ (s + 1) := by
+        rw [Nat.add_mod, Nat.mod_eq_of_lt h3lt]
+        exact Nat.mod_eq_of_lt hmodsum
+      have hkill' : 2 * 3 ^ (s + 1) ≤ omegaCutWord (s + 1) core % 3 ^ (s + 1 + 1) := by
+        rw [hlift, hmod]
+        omega
+      have hobs := tower_observation_digit_two (s + 1) core (s + 1) hkill'
+      rw [show s + 1 + 1 + (s + 1) = 2 * (s + 1 + 1) - 1 from by omega] at hobs
+      refine Or.inr (Or.inr ⟨h2, ?_, ?_⟩)
+      · omega
+      · intro S _
+        exact omega_tower_kill_of_diagonal_two core (s + 1 + 1) S (by omega) (by omega) hobs
+    · exact Or.inr (Or.inl (by omega))
+
+/-- THE ESCALATION LAW (the monolith's `omega_window_dodge_escalates`).  If every sheet `s ≥ 1` of a
+three-free core dodges its own window, then at every level `k ≥ 3` the scaled diagonal
+`omegaCutWord (k − 1) 1 * core` sits at or above the middle of its window: the `+1` lift advances
+the frozen diagonal one full trit per sheet, and a window-dodging sheet advances from zero or one,
+never from minus one. -/
+theorem omega_window_dodge_escalates (core : Nat) (hfree : core % 3 = 1 ∨ core % 3 = 2)
+    (hwin : ∀ s : Nat, 1 ≤ s → omegaCutWord s core % 3 ^ (s + 1 + 1) < 2 * 3 ^ (s + 1)) :
+    ∀ k : Nat, 3 ≤ k → 3 ^ (k - 1) ≤ (omegaCutWord (k - 1) 1 * core) % 3 ^ k := by
+  intro k hk
+  have hp3 : 3 ^ k = 3 * 3 ^ (k - 1) := by
+    obtain ⟨t', rfl⟩ : ∃ t', k = t' + 1 := ⟨k - 1, by omega⟩
+    rw [Nat.add_sub_cancel, Nat.pow_succ]
+    nring
+  have hwin' := hwin (k - 2) (by omega)
+  have hlift := omega_cut_word_lift_one (k - 2) core (by omega) hfree
+  have e1 : k - 2 + 1 + 1 = k := by omega
+  have e2 : k - 2 + 1 = k - 1 := by omega
+  rw [e1, e2] at hwin' hlift
+  obtain ⟨t, ht⟩ := R8C.cut_word_linear (k - 1) core
+  rw [show k - 1 + 1 = k from by omega] at ht
+  have h3lt : 3 ^ (k - 1) < 3 ^ k := by
+    have hpos : 0 < 3 ^ (k - 1) := three_pow_pos _
+    omega
+  have hmod : (omegaCutWord (k - 2) core + 3 ^ (k - 1)) % 3 ^ k
+      = omegaCutWord (k - 2) core % 3 ^ k + 3 ^ (k - 1) := by
+    rw [Nat.add_mod, Nat.mod_eq_of_lt h3lt]
+    have hsum : omegaCutWord (k - 2) core % 3 ^ k + 3 ^ (k - 1) < 3 ^ k := by omega
+    exact Nat.mod_eq_of_lt hsum
+  have hmods : (omegaCutWord (k - 1) 1 * core) % 3 ^ k = omegaCutWord (k - 1) core % 3 ^ k := by
+    rw [tower_word, ht, Nat.add_mod]
+    have hz : (3 ^ k * t) % 3 ^ k = 0 := Nat.mod_eq_zero_of_dvd ⟨t, rfl⟩
+    rw [hz, Nat.add_zero, Nat.mod_mod]
+  rw [hmods, hlift, hmod]
+  omega
+
+/-- THE DUST'S SHAPE (the monolith's `omega_dust_shape_middle_third`).  A three-free core whose
+sheets all dodge their windows and whose diagonal dodges the fire band at every level from three
+upward (the survivor dust) parks its scaled diagonal in the EXACT middle third of every window:
+never the bottom third (the escalation law), never the top third (the dust). -/
+theorem omega_dust_shape_middle_third (core : Nat) (hfree : core % 3 = 1 ∨ core % 3 = 2)
+    (hwin : ∀ s : Nat, 1 ≤ s → omegaCutWord s core % 3 ^ (s + 1 + 1) < 2 * 3 ^ (s + 1))
+    (hdust : omega_diagonal_survivor_dust core) :
+    ∀ k : Nat, 3 ≤ k →
+      3 ^ (k - 1) ≤ (omegaCutWord (k - 1) 1 * core) % 3 ^ k
+        ∧ (omegaCutWord (k - 1) 1 * core) % 3 ^ k < 2 * 3 ^ (k - 1) := fun k hk =>
+  ⟨omega_window_dodge_escalates core hfree hwin k hk, hdust k hk⟩
+
 /-! ### Part 8 — kernel receipts: one instance of every band law -/
 
 /-- Instance `core = 1` of the class-one ignition: digit 3 of `4 ^ 3` is 2 (`64 = 2101₃`). -/
@@ -973,6 +1158,7 @@ theorem s0_lattice_fire_receipts :
 #print axioms even_conjecture_of_row_and_tower
 #print axioms erdos_ternary_2_universal_of_row_and_tower
 #print axioms tailF_tower_primitive_iff_diagonal
+#print axioms refuted_all_window_dodge
 #print axioms omega_diagonal_fire_of_not_dust
 #print axioms omega_tower_dies_of_not_dust
 #print axioms digit_of_class
@@ -981,5 +1167,10 @@ theorem s0_lattice_fire_receipts :
 #print axioms tailF_row_primitive_mod243_of_row
 #print axioms tailF_of_tower_and_row_mod243
 #print axioms even_conjecture_of_tower_and_row_mod243
+#print axioms omega_cut_word_mod3
+#print axioms omega_cut_word_lift_one
+#print axioms omega_sheet_window_dichotomy
+#print axioms omega_window_dodge_escalates
+#print axioms omega_dust_shape_middle_third
 
 end R15A
