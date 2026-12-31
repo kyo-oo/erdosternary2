@@ -77,13 +77,18 @@ theorem thin_unique (s m' u v : Nat) (hu : R6A.Thin s m' u) (hv : R6A.Thin s m' 
     · rcases hu 1 (by omega) with ⟨h1, _⟩ | ⟨h0, _⟩ <;> omega
   have h1 := (thin_iff_all_levels s m' u hs).mp hu (u + v)
   have h2 := (thin_iff_all_levels s m' v hs).mp hv (u + v)
+  have hpow : 3 ^ (u + v) = 3 ^ u * 3 ^ v := Nat.pow_add 3 u v
   have hpu : u < 3 ^ (u + v) := by
     have h := lt_three_pow u
-    have hle := Nat.pow_le_pow_left (show 1 ≤ 3 by decide) (show u ≤ u + v by omega)
+    have h1 : 1 ≤ 3 ^ v := three_pow_pos v
+    have hle : 3 ^ u * 1 ≤ 3 ^ u * 3 ^ v := Nat.mul_le_mul_left (3 ^ u) h1
+    rw [Nat.mul_one] at hle
     omega
   have hpv : v < 3 ^ (u + v) := by
     have h := lt_three_pow v
-    have hle := Nat.pow_le_pow_left (show 1 ≤ 3 by decide) (show v ≤ u + v by omega)
+    have h1 : 1 ≤ 3 ^ u := three_pow_pos u
+    have hle : 3 ^ v * 1 ≤ 3 ^ v * 3 ^ u := Nat.mul_le_mul_left (3 ^ v) h1
+    rw [Nat.mul_one, Nat.mul_comm (3 ^ v) (3 ^ u)] at hle
     omega
   rw [Nat.mod_eq_of_lt hpu] at h1
   rw [Nat.mod_eq_of_lt hpv] at h2
@@ -169,6 +174,7 @@ theorem small_covered_core {m c k j u : Nat} (hcov : R6A.CoveredAnchor m c k j) 
     · exact (hj (by omega)).elim
     · exact h
   have hmul : 3 ^ k * j = m - c := by omega
+  have hpos : 0 < 3 ^ k := three_pow_pos k
   have hlej : 3 ^ k ≤ 3 ^ k * j := by
     have h := Nat.mul_le_mul_left (3 ^ k) hj1
     rw [Nat.mul_one] at h
@@ -202,7 +208,7 @@ theorem small_covered_core {m c k j u : Nat} (hcov : R6A.CoveredAnchor m c k j) 
         have hmul2 := Nat.mul_le_mul_left (3 ^ k) h
         omega
     rw [hj1'] at hu
-    simp only [Nat.pow_one, Nat.mul_one] at hu
+    simp only [Nat.pow_one, Nat.one_mul] at hu
     exact Or.inr (Or.inr hu)
   · -- c = 4: 3 ^ k * j = m - 4 = 0, impossible since 3 ^ k ≤ 3 ^ k * j
     rw [h4] at hmul heq
@@ -214,19 +220,19 @@ theorem small_cores_not_level_four (s m' u : Nat)
     (hr : R6A.SixRider s m' ∨ R6A.PinnedRider s m') (hu : u = 1 ∨ u = 2 ∨ u = 4) :
     ¬ (2 * u * e (4 - 1)) % 3 ^ 4 = target s m' 4 := by
   rcases hu with rfl | rfl | rfl
-  · rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      decide
-  · rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      decide
-  · rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      decide
+  · rcases hr with
+      (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
+  · rcases hr with
+      (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
+  · rcases hr with
+      (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
 
 /-- THE LANE ON m ≥ 5 IS THE LANE (six exclusion).  Restricting the covered representations to the
 exponents m ≥ 5 does not change the lane: below 5 the hypotheses are contradictory. -/
 theorem six_exclusion_lane5_iff : SixExclusionLane5 ↔ R6A.SixExclusionLane := by
-  rw [← six_exclusion_lane_iff]
   constructor
-  · intro H m c k j hcov s m' hr hagrees
+  · intro H m c k j hcov s m' hr hthin
+    have hagrees := (thin_iff_all_levels s m' (j * 4 ^ c) (sixRider_sign s m' hr)).mp hthin
     by_cases hm : 5 ≤ m
     · exact H m c k j hcov hm s m' hr hagrees
     · exfalso
@@ -245,9 +251,9 @@ theorem six_exclusion_lane5_iff : SixExclusionLane5 ↔ R6A.SixExclusionLane := 
 
 /-- THE LANE ON m ≥ 5 IS THE LANE (parity staircase). -/
 theorem parity_staircase_lane5_iff : ParityStaircaseLane5 ↔ R6A.ParityStaircaseLane := by
-  rw [← parity_staircase_lane_iff]
   constructor
-  · intro H m c k j hcov s m' hr hagrees
+  · intro H m c k j hcov s m' hr hthin
+    have hagrees := (thin_iff_all_levels s m' (j * 4 ^ c) (pinnedRider_sign s m' hr)).mp hthin
     by_cases hm : 5 ≤ m
     · exact H m c k j hcov hm s m' hr hagrees
     · exfalso
