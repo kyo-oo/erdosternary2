@@ -41,18 +41,24 @@ Contents.
       `navigation_of_climb`, `not_navigation_seven`, `navigation_five_six`, and the
       direct-residue laws restated with `d` (the names ending in `_d`).
 
-Refuted forms (exact arithmetic, `../scripts/r14a_check.py`; smallest counterexamples):
+Every theorem of both modules holds in ℕ as written; no statement needed correction.  The
+hypotheses are sharp, and two neighbouring forms are false (exact arithmetic,
+`../scripts/r14a_check.py`; smallest counterexamples in the order of the search):
   * `prefix_slice_digit_exact` and `prefix_slice_quotient_exact` without `P < 3 ^ b`:
-    b = 1, P = 3, tail = 0, q = 0 (digit3 3 1 = 1 but digit3 0 0 = 0).
+    b = 0, P = 1, tail = 0, q = 0 (digit3 1 0 = 1 but digit3 0 0 = 0); with `1 ≤ b` the smallest
+    is b = 1, P = 3, tail = 0, q = 0 (digit3 3 1 = 1 but digit3 0 0 = 0).
   * `prefix_slice_carry_seed_zero` without `4 * P < 3 ^ b`: b = 1, P = 1, tail = 0, q = 0
     (carry4 4 1 = 1 but carry4 0 0 = 0).
-  * `canonical_tail_state_isomorphism` and `one_prefix_bounds` at `1 ≤ b`: b = 1, Q = 1, j = 0
-    (carry4 4 1 = 1 but carry4 1 0 = 0; `4 < 3 ^ 1` is false).
+  * `canonical_tail_state_isomorphism` at `1 ≤ b`: b = 1, Q = 0, j = 0 (carry4 4 1 = 1 but
+    carry4 1 0 = 0; the digit part still holds); `one_prefix_bounds` fails at b = 0 (first
+    conjunct) and at b = 1 (second conjunct: `4 < 3 ^ 1` is false).
   * "digit3 (4 ^ L) 2 = 2 ↔ L % 9 = 5 ∨ L % 9 = 6" (one power instead of two): L = 7
     (4 ^ 7 = 2111102111₃ carries the digit 2 in row two).  The single-power form is
     `row_two_single_iff`: the residues 5, 6 and 7.
-  * "row p of 4 ^ K has the exponent period 3 ^ (p - 1)": p = 1, K = 1, u = 1
-    (d 1 (4 ^ 2) = 1 but d 1 (4 ^ 1) = 0); the period `3 ^ p` of `pow4_digit_period` is sharp.
+  * "the overlap extends to three powers": L = 6 (4 ^ 6 and 4 ^ 7 carry the digit 2 in row two,
+    4 ^ 8 does not).
+  * "row p of 4 ^ K has the exponent period 3 ^ (p - 1)" (p ≥ 1): p = 1, K = 0, u = 1
+    (d 1 (4 ^ 1) = 1 but d 1 (4 ^ 0) = 0); the period `3 ^ p` of `pow4_digit_period` is sharp.
 -/
 
 import spine
@@ -122,7 +128,7 @@ theorem prefix_slice_quotient_exact
     (hP : P < 3^b) :
     (P + 3^b * tail) / 3^(b+q) = tail / 3^q := by
   have hp : 0 < 3^b := three_pow_pos b
-  rw [Nat.pow_add, ← Nat.div_div_eq_div_mul, Nat.mul_comm (3^b) tail, Nat.add_mul_div_left _ _ hp,
+  rw [Nat.pow_add, ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left P tail hp,
     Nat.div_eq_of_lt hP, Nat.zero_add]
 
 /-- Exact ternary digit projection through a low prefix. -/
@@ -161,7 +167,7 @@ theorem prefix_slice_carry_seed_zero
   have hshape :
       4 * (P + 3^b * (tail % 3^q)) =
         4 * P + 3^b * (4 * (tail % 3^q)) := by nring
-  rw [hshape, Nat.add_mul_div_left _ _ hp, Nat.div_eq_of_lt hseed, Nat.zero_add]
+  rw [hshape, Nat.add_mul_div_left (4 * P) (4 * (tail % 3^q)) hp, Nat.div_eq_of_lt hseed, Nat.zero_add]
 
 /-- Exact physical state isomorphism after any seed-zero prefix cut. -/
 theorem prefix_slice_happy_iff
@@ -203,6 +209,355 @@ theorem canonical_tail_happy_iff
   obtain ⟨h1, h4⟩ := one_prefix_bounds b hb
   exact prefix_slice_happy_iff b 1 Q j h1 (by omega)
 
+/-! ### Part 3 — GSTFourPowerDirectResidue.lean, theorem for theorem -/
+
+/-- The recursion step of the monolith's `lteCoeff`, with its `let` expanded. -/
+theorem lteCoeff_succ (r : Nat) :
+    lteCoeff (r + 1) = lteCoeff r + 3 ^ (r + 1) * lteCoeff r ^ 2 + 3 ^ (2 * r + 1) * lteCoeff r ^ 3 :=
+  rfl
+
+/-- DICTIONARY (LTE quotient): the monolith's `lteCoeff r` is the lane's `R8C.lteCoeff r`. -/
+theorem lteCoeff_eq (r : Nat) : lteCoeff r = R8C.lteCoeff r := by
+  induction r with
+  | zero => rfl
+  | succ r ih =>
+      calc lteCoeff (r + 1)
+          = lteCoeff r + 3 ^ (r + 1) * lteCoeff r ^ 2 + 3 ^ (2 * r + 1) * lteCoeff r ^ 3 :=
+            lteCoeff_succ r
+        _ = R8C.lteCoeff r + 3 ^ (r + 1) * R8C.lteCoeff r ^ 2 + 3 ^ (2 * r + 1) * R8C.lteCoeff r ^ 3 := by
+            rw [ih]
+        _ = R8C.lteCoeff (r + 1) := rfl
+
+/-- DICTIONARY (LTE quotient): the monolith's `lteCoeff r` is the stabilised unit `e r` of spine.lean. -/
+theorem lteCoeff_eq_e (r : Nat) : lteCoeff r = e r := by
+  rw [lteCoeff_eq, R8C.lteCoeff_eq]
+
+/-- Exact power-of-four LTE identity at every ternary scale (from the lane's `pow4_3s_eq`). -/
+theorem pow4_three_power_lte_exact : ∀ r : Nat,
+    4^(3^r) = 1 + 3^(r+1) * lteCoeff r := by
+  intro r
+  rw [lteCoeff_eq]
+  exact R8C.pow4_three_power_lte_exact r
+
+/-- The exact LTE quotient is always one modulo three (from the lane's `e_mod_three`). -/
+theorem lteCoeff_mod3_one : ∀ r : Nat, lteCoeff r % 3 = 1 := by
+  intro r
+  rw [lteCoeff_eq]
+  exact R8C.lteCoeff_mod3_one r
+
+/-- One is below every ternary cut from `3 ^ 2` on. -/
+theorem one_lt_three_pow_succ (r : Nat) : 1 < 3 ^ (r + 1) := by
+  have h := R1A.three_pow_le (show 1 ≤ r + 1 by omega)
+  rw [Nat.pow_one] at h
+  omega
+
+/-- One is its own residue modulo every ternary cut from `3 ^ 2` on. -/
+theorem one_mod_three_pow_succ (r : Nat) : 1 % 3 ^ (r + 1) = 1 :=
+  Nat.mod_eq_of_lt (one_lt_three_pow_succ r)
+
+/-- Any multiple of the scale exponent is one modulo the next ternary cut. -/
+theorem pow4_scaled_mod_next (r u : Nat) :
+    4^(3^r * u) % 3^(r+1) = 1 := by
+  rw [Nat.pow_mul, pow4_three_power_lte_exact r, Nat.pow_mod, Nat.add_mul_mod_self_left,
+    one_mod_three_pow_succ, Nat.one_pow, one_mod_three_pow_succ]
+
+/-- A ternary digit at row `p` is determined by the residue modulo `3^(p+1)` (the lane's
+`digit_eq_of_mod`). -/
+theorem digit3_eq_of_mod_next
+    (R S p : Nat)
+    (hmod : R % 3^(p+1) = S % 3^(p+1)) :
+    digit3 R p = digit3 S p :=
+  digit_eq_of_mod (Nat.le_refl _) hmod
+
+/-- Row `p` of `4^K` is periodic in `K` with exponent period `3^p` (the lane's `R1A.roof_mod`
+through the residue law). -/
+theorem pow4_digit_period
+    (p K u : Nat) :
+    digit3 (4^(K + 3^p*u)) p = digit3 (4^K) p := by
+  apply digit3_eq_of_mod_next
+  exact R1A.roof_mod K u p
+
+/-- Row two of `4 ^ K` has period nine in the exponent. -/
+theorem pow4_digit_period_nine (K u : Nat) : digit3 (4 ^ (K + 9 * u)) 2 = digit3 (4 ^ K) 2 := by
+  rw [show (9 : Nat) = 3 ^ 2 from rfl]
+  exact pow4_digit_period 2 K u
+
+/-- Every power of four is one modulo three (the lane's `pow4_mod_three`). -/
+theorem pow4_mod3_one (m : Nat) : 4^m % 3 = 1 := pow4_mod_three m
+
+/-- Adding one exponent trit at scale `3^p` shifts row `p+1` by one modulo 3. -/
+theorem pow4_exponent_lift_one_digit
+    (p m c : Nat)
+    (hA : 4^(3^p) = 1 + 3^(p+1)*c)
+    (hc : c % 3 = 1) :
+    digit3 (4^(m + 3^p)) (p+1) =
+      (digit3 (4^m) (p+1) + 1) % 3 := by
+  have hpow : 4 ^ (m + 3 ^ p) = 4 ^ m + 3 ^ (p + 1) * (4 ^ m * c) := by
+    rw [Nat.pow_add, hA]; nring
+  have hdiv : (4 ^ m + 3 ^ (p + 1) * (4 ^ m * c)) / 3 ^ (p + 1) = 4 ^ m / 3 ^ (p + 1) + 4 ^ m * c :=
+    Nat.add_mul_div_left _ _ (three_pow_pos (p + 1))
+  unfold digit3
+  rw [hpow, hdiv, Nat.add_mod (4 ^ m / 3 ^ (p + 1)) (4 ^ m * c) 3, Nat.mul_mod (4 ^ m) c 3,
+    pow4_mod3_one m, hc]
+  omega
+
+/-- Adding exponent trit two shifts row `p+1` by two modulo 3. -/
+theorem pow4_exponent_lift_two_digit
+    (p m c : Nat)
+    (hA : 4^(3^p) = 1 + 3^(p+1)*c)
+    (hc : c % 3 = 1) :
+    digit3 (4^(m + 2*3^p)) (p+1) =
+      (digit3 (4^m) (p+1) + 2) % 3 := by
+  have h1 := pow4_exponent_lift_one_digit p m c hA hc
+  have h2 := pow4_exponent_lift_one_digit p (m + 3^p) c hA hc
+  have hexp : m + 2*3^p = (m + 3^p) + 3^p := by omega
+  rw [hexp, h2, h1]
+  have hd : digit3 (4^m) (p+1) < 3 := by
+    unfold digit3
+    exact Nat.mod_lt _ (by decide)
+  omega
+
+/-- Canonical ternary-exponent digit lift. -/
+theorem pow4_exponent_trit_lift_digit
+    (p m a : Nat)
+    (ha : a < 3) :
+    digit3 (4^(m + a*3^p)) (p+1) =
+      (digit3 (4^m) (p+1) + a) % 3 := by
+  have hA := pow4_three_power_lte_exact p
+  have hc := lteCoeff_mod3_one p
+  rcases Nat.lt_or_ge a 1 with h0 | h1
+  · have ha0 : a = 0 := by omega
+    subst ha0
+    have hd : digit3 (4 ^ m) (p + 1) < 3 := by
+      unfold digit3
+      exact Nat.mod_lt _ (by decide)
+    simp only [Nat.zero_mul, Nat.add_zero]
+    exact (Nat.mod_eq_of_lt hd).symm
+  · rcases Nat.lt_or_ge a 2 with h1' | h2
+    · have ha1 : a = 1 := by omega
+      subst ha1
+      rw [Nat.one_mul]
+      exact pow4_exponent_lift_one_digit p m (lteCoeff p) hA hc
+    · have ha2 : a = 2 := by omega
+      subst ha2
+      exact pow4_exponent_lift_two_digit p m (lteCoeff p) hA hc
+
+/-- The trit lift at exponent zero: the digit `p + 1` of `4 ^ (a * 3 ^ p)` is `a` itself (the
+lane's `R3A.low_digit_pow`). -/
+theorem pow4_trit_lift_zero (p a : Nat) (ha : a < 3) : digit3 (4 ^ (a * 3 ^ p)) (p + 1) = a := by
+  have h := pow4_exponent_trit_lift_digit p 0 a ha
+  have h0 : digit3 (4 ^ 0) (p + 1) = 0 := by
+    have h1 : 1 / 3 ^ (p + 1) = 0 := Nat.div_eq_of_lt (one_lt_three_pow_succ p)
+    show (1 / 3 ^ (p + 1)) % 3 = 0
+    omega
+  rw [h0] at h
+  simp only [Nat.zero_add] at h
+  rw [h]
+  exact Nat.mod_eq_of_lt ha
+
+/-- The row-two overlap table (nine residues, kernel-evaluated): among the residue classes modulo
+nine only 5 and 6 give the digit 2 in row two to two consecutive powers. -/
+theorem row_two_table : ∀ r : Nat, r < 9 →
+    (digit3 (4 ^ r) 2 = 2 ∧ digit3 (4 ^ (r + 1)) 2 = 2) → r = 5 ∨ r = 6 := by
+  decide
+
+/-- The single-power row-two table (nine residues, kernel-evaluated). -/
+theorem row_two_single_table : ∀ r : Nat, r < 9 →
+    (digit3 (4 ^ r) 2 = 2 ↔ r = 5 ∨ r = 6 ∨ r = 7) := by
+  decide
+
+/-- Exponent residues five and six modulo nine have a shared row-two digit 2. -/
+theorem row_two_overlap_of_mod9_five_or_six
+    (L : Nat) (hres : L % 9 = 5 ∨ L % 9 = 6) :
+    digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2 := by
+  rcases hres with h5 | h6
+  · have hs := Nat.mod_add_div L 9
+    rw [h5] at hs
+    have hshape : L = 5 + 9 * (L / 9) := hs.symm
+    have hshape1 : L + 1 = 6 + 9 * (L / 9) := by omega
+    constructor
+    · rw [hshape, pow4_digit_period_nine 5 (L / 9)]
+      decide
+    · rw [hshape1, pow4_digit_period_nine 6 (L / 9)]
+      decide
+  · have hs := Nat.mod_add_div L 9
+    rw [h6] at hs
+    have hshape : L = 6 + 9 * (L / 9) := hs.symm
+    have hshape1 : L + 1 = 7 + 9 * (L / 9) := by omega
+    constructor
+    · rw [hshape, pow4_digit_period_nine 6 (L / 9)]
+      decide
+    · rw [hshape1, pow4_digit_period_nine 7 (L / 9)]
+      decide
+
+/-- Exact row-two residue classification. -/
+theorem row_two_overlap_iff_mod9_five_or_six
+    (L : Nat) :
+    (digit3 (4^L) 2 = 2 ∧ digit3 (4^(L+1)) 2 = 2) ↔
+      (L % 9 = 5 ∨ L % 9 = 6) := by
+  constructor
+  · intro hov
+    have hr : L % 9 < 9 := Nat.mod_lt L (show 0 < 9 by decide)
+    have hs := Nat.mod_add_div L 9
+    have hshape : L = L % 9 + 9 * (L / 9) := hs.symm
+    have hshape1 : L + 1 = (L % 9 + 1) + 9 * (L / 9) := by omega
+    have h0 : digit3 (4 ^ (L % 9)) 2 = 2 := by
+      have h := hov.1
+      rw [hshape, pow4_digit_period_nine (L % 9) (L / 9)] at h
+      exact h
+    have h1 : digit3 (4 ^ (L % 9 + 1)) 2 = 2 := by
+      have h := hov.2
+      rw [hshape1, pow4_digit_period_nine (L % 9 + 1) (L / 9)] at h
+      exact h
+    exact row_two_table (L % 9) hr ⟨h0, h1⟩
+  · exact row_two_overlap_of_mod9_five_or_six L
+
+/-- THE SINGLE-POWER FORM (the corrected refinement of the overlap statement): `4 ^ L` carries the
+digit 2 in row two exactly when `L` is 5, 6 or 7 modulo nine.  The form with the residues 5 and 6
+only is false (L = 7). -/
+theorem row_two_single_iff (L : Nat) :
+    digit3 (4 ^ L) 2 = 2 ↔ (L % 9 = 5 ∨ L % 9 = 6 ∨ L % 9 = 7) := by
+  have hr : L % 9 < 9 := Nat.mod_lt L (show 0 < 9 by decide)
+  have hs := Nat.mod_add_div L 9
+  have hshape : L = L % 9 + 9 * (L / 9) := hs.symm
+  have h1 : digit3 (4 ^ L) 2 = digit3 (4 ^ (L % 9 + 9 * (L / 9))) 2 :=
+    congrArg (fun t => digit3 (4 ^ t) 2) hshape
+  rw [h1, pow4_digit_period_nine (L % 9) (L / 9)]
+  exact row_two_single_table (L % 9) hr
+
+/-- Direct obstruction: global common-two failure excludes both row-two classes. -/
+theorem no_common_two_forbids_mod9_five_six
+    (K : Nat)
+    (hNo : ¬ ∃ p : Nat, 1 ≤ p ∧
+      digit3 (4^K) p = 2 ∧ digit3 (4^(K+1)) p = 2) :
+    K % 9 ≠ 5 ∧ K % 9 ≠ 6 := by
+  constructor
+  · intro h5
+    apply hNo
+    refine ⟨2, by decide, ?_⟩
+    exact row_two_overlap_of_mod9_five_or_six K (Or.inl h5)
+  · intro h6
+    apply hNo
+    refine ⟨2, by decide, ?_⟩
+    exact row_two_overlap_of_mod9_five_or_six K (Or.inr h6)
+
+/-! ### The navigation corollaries of the tail isomorphism (they use the residue law of Part 3) -/
+
+/-- Below the cut the digits of `1 + 3 ^ b * Q` are those of `1` (the number is `1` modulo `3 ^ (p + 1)`). -/
+theorem digit_below_one_prefix (b Q p : Nat) (hp : p < b) : digit3 (1 + 3 ^ b * Q) p = digit3 1 p := by
+  apply digit3_eq_of_mod_next
+  obtain ⟨t, ht⟩ := Nat.pow_dvd_pow 3 (show p + 1 ≤ b by omega)
+  have hcomm : 3 ^ (p + 1) * t * Q = t * Q * 3 ^ (p + 1) := by nring
+  rw [ht, hcomm, Nat.add_mul_mod_self_right]
+
+/-- The digits of `1` are below two. -/
+theorem digit3_one_le_one (p : Nat) : digit3 1 p ≤ 1 := by
+  unfold digit3
+  have hle : 1 / 3 ^ p ≤ 1 := Nat.div_le_self 1 (3 ^ p)
+  omega
+
+/-- NAVIGATION OF A CANONICAL NUMBER IS NAVIGATION OF ITS TAIL: for `b ≥ 2`, `1 + 3 ^ b * Q` owns a
+Happy cell exactly when `Q` does (the columns below `b` carry the digits of `1`, the columns from
+`b` on the states of `Q`, by the canonical tail isomorphism). -/
+theorem navigation_tail_iff (b Q : Nat) (hb : 2 ≤ b) : Navigation (1 + 3 ^ b * Q) ↔ Navigation Q := by
+  constructor
+  · intro h
+    obtain ⟨p, hp⟩ := h
+    rcases Nat.lt_or_ge p b with hpb | hpb
+    · exfalso
+      have hd : digit3 (1 + 3 ^ b * Q) p = digit3 1 p := digit_below_one_prefix b Q p hpb
+      have hdig : digit3 (1 + 3 ^ b * Q) p = 2 := hp.1
+      rw [hd] at hdig
+      have h1 := digit3_one_le_one p
+      omega
+    · obtain ⟨j, hj⟩ : ∃ j, p = b + j := ⟨p - b, by omega⟩
+      rw [hj] at hp
+      exact ⟨j, (canonical_tail_happy_iff b Q j hb).1 hp⟩
+  · intro h
+    obtain ⟨j, hj⟩ := h
+    exact ⟨b + j, (canonical_tail_happy_iff b Q j hb).2 hj⟩
+
+/-! ### The identifications with the lane and the laws in its vocabulary -/
+
+/-- S6 OF THE AUTOMATON MODULE IN THIS VOCABULARY: the pass state of `4 * X` at column `p` is the
+carry of `X` at column `p` (R9B `interface_identity`). -/
+theorem interface_identity (X p : Nat) : R9B.passState (4 * X) p = carry4 X p :=
+  R9B.interface_identity X p
+
+/-- THE TRANSDUCER STEP in this vocabulary: the carry at column `p + 1` is the mirror step of the
+carry at column `p` reading digit `p` (R10A `carry4_succ`). -/
+theorem carry4_succ (N p : Nat) : carry4 N (p + 1) = R9B.mirrorStep (carry4 N p) (d p N) :=
+  R10A.carry4_succ N p
+
+/-- THE EXACT DIGIT LAW in this vocabulary: the digit `p` of `4 * N` is the mirror emission of the
+carry and the digit of `N` (R10A `digit_mul_four_carry`). -/
+theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = R9B.mirrorEmit (carry4 N p) (d p N) :=
+  R10A.digit_mul_four_carry N p
+
+/-- NAVIGATION IS A SHARED DIGIT: `N` navigates exactly when `N` and `4 * N` share a digit 2 in
+some column (R10A `happy_iff_shared_digit`). -/
+theorem navigation_iff_shared_digit (N : Nat) : Navigation N ↔ ∃ p, d p N = 2 ∧ d p (4 * N) = 2 := by
+  constructor
+  · intro h
+    obtain ⟨p, hp⟩ := h
+    rw [carry4_eq N p, digit3_eq N p] at hp
+    exact ⟨p, (R10A.happy_iff_shared_digit N p).1 ((happy_eq _ _).1 hp)⟩
+  · intro h
+    obtain ⟨p, hp⟩ := h
+    exact ⟨p, (happy_eq _ _).2 ((R10A.happy_iff_shared_digit N p).2 hp)⟩
+
+/-- A number that navigates is loud. -/
+theorem loud_of_navigation (N : Nat) (h : Navigation N) : ∃ p, d p N = 2 := by
+  obtain ⟨p, hp⟩ := h
+  exact ⟨p, hp.1⟩
+
+/-- FROM THE LANE'S CLIMB FOLLOWS NAVIGATION of every power of four from 8 on. -/
+theorem navigation_of_climb (h : R10A.Climb) : ∀ K : Nat, 8 ≤ K → Navigation (4 ^ K) := by
+  intro K hK
+  obtain ⟨p, _, hp⟩ := h K hK
+  exact ⟨p, hp⟩
+
+/-- `4 ^ 7` owns no Happy cell (R10A `no_happy_seven`). -/
+theorem not_navigation_seven : ¬ Navigation (4 ^ 7) := by
+  intro h
+  obtain ⟨p, hp⟩ := h
+  exact R10A.no_happy_seven p hp
+
+/-- `4 ^ 5` and `4 ^ 6` navigate, at column 2 (R10A `happy_five_six_seven`). -/
+theorem navigation_five_six : Navigation (4 ^ 5) ∧ Navigation (4 ^ 6) := by
+  refine ⟨⟨2, ?_⟩, ⟨2, ?_⟩⟩
+  · exact (R10A.happy_five_six_seven.1 2 (by decide)).mpr rfl
+  · exact (R10A.happy_five_six_seven.2.1 2 (by decide)).mpr rfl
+
+/-- `pow4_digit_period` in the lane's vocabulary. -/
+theorem pow4_digit_period_d (p K u : Nat) : d p (4 ^ (K + 3 ^ p * u)) = d p (4 ^ K) :=
+  pow4_digit_period p K u
+
+/-- `pow4_exponent_lift_one_digit` in the lane's vocabulary. -/
+theorem pow4_exponent_lift_one_digit_d (p m c : Nat) (hA : 4 ^ (3 ^ p) = 1 + 3 ^ (p + 1) * c)
+    (hc : c % 3 = 1) : d (p + 1) (4 ^ (m + 3 ^ p)) = (d (p + 1) (4 ^ m) + 1) % 3 :=
+  pow4_exponent_lift_one_digit p m c hA hc
+
+/-- `pow4_exponent_trit_lift_digit` in the lane's vocabulary. -/
+theorem pow4_exponent_trit_lift_digit_d (p m a : Nat) (ha : a < 3) :
+    d (p + 1) (4 ^ (m + a * 3 ^ p)) = (d (p + 1) (4 ^ m) + a) % 3 :=
+  pow4_exponent_trit_lift_digit p m a ha
+
+/-- `row_two_overlap_iff_mod9_five_or_six` in the lane's vocabulary. -/
+theorem row_two_overlap_iff_d (L : Nat) :
+    (d 2 (4 ^ L) = 2 ∧ d 2 (4 ^ (L + 1)) = 2) ↔ (L % 9 = 5 ∨ L % 9 = 6) :=
+  row_two_overlap_iff_mod9_five_or_six L
+
+/-- `row_two_single_iff` in the lane's vocabulary. -/
+theorem row_two_single_iff_d (L : Nat) : d 2 (4 ^ L) = 2 ↔ (L % 9 = 5 ∨ L % 9 = 6 ∨ L % 9 = 7) :=
+  row_two_single_iff L
+
+/-- `no_common_two_forbids_mod9_five_six` in the lane's vocabulary. -/
+theorem no_common_two_forbids_d (K : Nat)
+    (hNo : ¬ ∃ p : Nat, 1 ≤ p ∧ d p (4 ^ K) = 2 ∧ d p (4 ^ (K + 1)) = 2) :
+    K % 9 ≠ 5 ∧ K % 9 ≠ 6 :=
+  no_common_two_forbids_mod9_five_six K hNo
+
 #print axioms digit3_eq
 #print axioms carry4_eq
 #print axioms carry4_eq_mirrorState
@@ -217,5 +572,44 @@ theorem canonical_tail_happy_iff
 #print axioms one_prefix_bounds
 #print axioms canonical_tail_state_isomorphism
 #print axioms canonical_tail_happy_iff
+#print axioms digit_below_one_prefix
+#print axioms digit3_one_le_one
+#print axioms navigation_tail_iff
+#print axioms lteCoeff_succ
+#print axioms lteCoeff_eq
+#print axioms lteCoeff_eq_e
+#print axioms pow4_three_power_lte_exact
+#print axioms lteCoeff_mod3_one
+#print axioms one_lt_three_pow_succ
+#print axioms one_mod_three_pow_succ
+#print axioms pow4_scaled_mod_next
+#print axioms digit3_eq_of_mod_next
+#print axioms pow4_digit_period
+#print axioms pow4_digit_period_nine
+#print axioms pow4_mod3_one
+#print axioms pow4_exponent_lift_one_digit
+#print axioms pow4_exponent_lift_two_digit
+#print axioms pow4_exponent_trit_lift_digit
+#print axioms pow4_trit_lift_zero
+#print axioms row_two_table
+#print axioms row_two_single_table
+#print axioms row_two_overlap_of_mod9_five_or_six
+#print axioms row_two_overlap_iff_mod9_five_or_six
+#print axioms row_two_single_iff
+#print axioms no_common_two_forbids_mod9_five_six
+#print axioms interface_identity
+#print axioms carry4_succ
+#print axioms digit_mul_four_carry
+#print axioms navigation_iff_shared_digit
+#print axioms loud_of_navigation
+#print axioms navigation_of_climb
+#print axioms not_navigation_seven
+#print axioms navigation_five_six
+#print axioms pow4_digit_period_d
+#print axioms pow4_exponent_lift_one_digit_d
+#print axioms pow4_exponent_trit_lift_digit_d
+#print axioms row_two_overlap_iff_d
+#print axioms row_two_single_iff_d
+#print axioms no_common_two_forbids_d
 
 end R14A
