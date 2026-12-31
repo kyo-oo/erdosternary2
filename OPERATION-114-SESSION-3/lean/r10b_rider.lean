@@ -155,7 +155,7 @@ theorem target_mod (s m' n : Nat) : target s m' (n + 1) % 3 ^ n = target s m' n 
       have h := Nat.mod_mod_of_dvd (target 1 m' (n + 1) + m')
         (Nat.pow_dvd_pow 3 (show n ≤ n + 1 by omega))
       rw [target_add m' (n + 1), Nat.zero_mod] at h
-      exact h
+      exact h.symm
     have h := add_cancel_mod (3 ^ n) (target 1 m' (n + 1)) (target 1 m' n) m' (three_pow_pos n)
       (by rw [e1, target_add m' n])
     rwa [Nat.mod_eq_of_lt (target_lt 1 m' n)] at h
@@ -197,11 +197,12 @@ theorem mod_split (x n : Nat) : x % 3 ^ (n + 1) = 3 ^ n * (x / 3 ^ n % 3) + x % 
   have hq : 3 * (x / 3 ^ n / 3) + x / 3 ^ n % 3 = x / 3 ^ n := Nat.div_add_mod _ 3
   have h1 := hmul (x / 3 ^ n / 3) (x / 3 ^ n % 3)
   rw [hq] at h1
-  have hxr : 3 ^ n * (x / 3 ^ n) + x % 3 ^ n = x := Nat.mod_add_div x (3 ^ n)
+  have hxr : 3 ^ n * (x / 3 ^ n) + x % 3 ^ n = x := Nat.div_add_mod x (3 ^ n)
   have hx : x = 3 ^ (n + 1) * (x / 3 ^ n / 3) + (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n) := by omega
   have hlt : 3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n < 3 ^ (n + 1) := by
     rw [hpow]
-    have hle := Nat.mul_le_mul_left (3 ^ n) (Nat.le_of_lt hq3)
+    have hq2 : x / 3 ^ n % 3 ≤ 2 := hq3
+    have hle := Nat.mul_le_mul_left (3 ^ n) hq2
     omega
   rw [hx, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
 
@@ -237,9 +238,8 @@ theorem unit_dvd : ∀ (n a b : Nat), a % 3 ≠ 0 → 3 ^ n ∣ a * b → 3 ^ n 
       have hbq : b = 3 * (b / 3) := by
         have h := Nat.div_add_mod b 3
         omega
-      have habq : a * b = 3 * (a * (b / 3)) := by
-        conv_lhs => rw [hbq]
-        nring
+      have habq : a * b = 3 * (a * (b / 3)) :=
+        (congrArg (fun y => a * y) hbq).trans (by nring)
       have hpn : 3 ^ (n + 1) = 3 * 3 ^ n := by rw [Nat.pow_succ]; nring
       have hdvd2 := hdvd
       rw [hpn, habq] at hdvd2
@@ -335,10 +335,11 @@ theorem riderCore_lt (s m' : Nat) : ∀ n, riderCore s m' n < 3 ^ n := by
       rw [riderCore_succ]
       have hd : (2 * (target s m' (n + 1) / 3 ^ n) + 2 * riderCore s m' n * e n / 3 ^ n) % 3 < 3 :=
         Nat.mod_lt _ (by decide)
+      have hd2 : (2 * (target s m' (n + 1) / 3 ^ n) + 2 * riderCore s m' n * e n / 3 ^ n) % 3 ≤ 2 := hd
       have hpow : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
       rw [hpow, Nat.mul_comm]
       have hmul : 3 ^ n * ((2 * (target s m' (n + 1) / 3 ^ n) + 2 * riderCore s m' n * e n / 3 ^ n) % 3)
-          ≤ 3 ^ n * 2 := Nat.mul_le_mul_left (3 ^ n) (Nat.le_of_lt hd)
+          ≤ 3 ^ n * 2 := Nat.mul_le_mul_left (3 ^ n) hd2
       omega
 
 /-- THE COHERENCE OF THE RIDER CORE.  The level-(n + 1) core reduces to the level-n core modulo 3 ^ n. -/
@@ -354,8 +355,8 @@ theorem lift_step (n A T t : Nat) (hT : T < 3 ^ (n + 1)) (hA : A % 3 ^ n = T % 3
   have h1 := mod_split (A + 2 * t * 3 ^ n) n
   have h2 := mod_split T n
   rw [Nat.add_mul_mod_self_right, hA] at h1
-  have h3 : (A + 2 * t * 3 ^ n) / 3 ^ n = A / 3 ^ n + 2 * t :=
-    Nat.add_mul_div_left _ _ (three_pow_pos n)
+  have h3 : (A + 2 * t * 3 ^ n) / 3 ^ n = A / 3 ^ n + 2 * t := by
+    rw [Nat.add_mul_div_left _ _ (three_pow_pos n)]
   rw [h3, ht] at h1
   rw [Nat.mod_eq_of_lt hT] at h2
   exact h1.symm.trans h2
@@ -363,8 +364,11 @@ theorem lift_step (n A T t : Nat) (hT : T < 3 ^ (n + 1)) (hA : A % 3 ^ n = T % 3
 /-- THE LIFT DIGIT, in terms of the two trits a = A / 3 ^ n and b = T / 3 ^ n: the trit
 (2 * b + a) % 3 is the unique trit t with (a + 2 * t) % 3 = b % 3. -/
 theorem lift_digit' (a b : Nat) : (a + 2 * ((2 * b + a) % 3)) % 3 = b % 3 := by
-  simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
-  omega
+  have h : (2 * b + a) % 3 = ((2 % 3 * (b % 3)) % 3 + a % 3) % 3 := by
+    rw [Nat.add_mod, Nat.mul_mod]
+  rw [h, Nat.add_mod, Nat.mul_mod]
+  rcases mod_three_cases a with ha | ha | ha <;> rcases mod_three_cases b with hb | hb | hb <;>
+    rw [ha, hb] <;> decide
 
 /-- THE LIFT DIGIT.  The trit t = (2 * (T / 3 ^ n) + A / 3 ^ n) % 3 satisfies the congruence of
 `lift_step`. -/
@@ -437,10 +441,11 @@ theorem level_iff_core (s m' n u : Nat) : ThinLevel s m' n u ↔ u % 3 ^ n = rid
 /-- EXISTENCE AND UNIQUENESS PER LEVEL.  For every level n, every sign s and every rider m' there is
 exactly one u below 3 ^ n that solves the level-n congruence: the level-n rider core.  (No hypothesis on
 m' is needed: the unit of the level is 2 * e (n - 1), not the rider.) -/
-theorem thin_unique_mod (n s m' : Nat) : ExistsUnique (fun u => u < 3 ^ n ∧ ThinLevel s m' n u) := by
-  refine ⟨riderCore s m' n, riderCore_lt s m' n, riderCore_spec s m' n, ?_⟩
-  rintro u ⟨_, hlev⟩
-  exact (level_iff_core s m' n u).mp hlev
+theorem thin_unique_mod (n s m' : Nat) :
+    ∃ u, (u < 3 ^ n ∧ ThinLevel s m' n u) ∧ ∀ v, v < 3 ^ n ∧ ThinLevel s m' n v → v = u := by
+  refine ⟨riderCore s m' n, ⟨riderCore_lt s m' n, riderCore_spec s m' n⟩, ?_⟩
+  rintro v ⟨_, hlev⟩
+  exact (level_iff_core s m' n v).mp hlev
 
 /-- THE COHERENCE AT EVERY DISTANCE.  The level-(m + n) core reduces to the level-m core modulo 3 ^ m. -/
 theorem riderCore_mod (s m' m : Nat) : ∀ n, riderCore s m' (m + n) % 3 ^ m = riderCore s m' m := by
@@ -553,9 +558,9 @@ theorem riderCore_add (s m₁ m₂ n : Nat) :
   have h₂ := riderCore_spec s m₂ n
   unfold ThinLevel at h₁ h₂
   have h₁' : (2 * riderCore s m₁ n * e (n - 1)) % 3 ^ n = target s m₁ n % 3 ^ n :=
-    h₁.trans (Nat.mod_eq_of_lt (target_lt s m₁ n))
+    h₁.trans (Nat.mod_eq_of_lt (target_lt s m₁ n)).symm
   have h₂' : (2 * riderCore s m₂ n * e (n - 1)) % 3 ^ n = target s m₂ n % 3 ^ n :=
-    h₂.trans (Nat.mod_eq_of_lt (target_lt s m₂ n))
+    h₂.trans (Nat.mod_eq_of_lt (target_lt s m₂ n)).symm
   have hsum : (2 * (riderCore s m₁ n + riderCore s m₂ n) * e (n - 1)) % 3 ^ n = target s (m₁ + m₂) n := by
     rw [level_add]
     exact (congr_add (Nat.mod_mod _ _).trans h₁' (Nat.mod_mod _ _).trans h₂').trans
@@ -585,9 +590,9 @@ theorem riderCore_neg (m' n : Nat) : (riderCore 0 m' n + riderCore 1 m' n) % 3 ^
   have h₁ := riderCore_spec 1 m' n
   unfold ThinLevel at h₀ h₁
   have h₀' : (2 * riderCore 0 m' n * e (n - 1)) % 3 ^ n = target 0 m' n % 3 ^ n :=
-    h₀.trans (Nat.mod_eq_of_lt (target_lt 0 m' n))
+    h₀.trans (Nat.mod_eq_of_lt (target_lt 0 m' n)).symm
   have h₁' : (2 * riderCore 1 m' n * e (n - 1)) % 3 ^ n = target 1 m' n % 3 ^ n :=
-    h₁.trans (Nat.mod_eq_of_lt (target_lt 1 m' n))
+    h₁.trans (Nat.mod_eq_of_lt (target_lt 1 m' n)).symm
   have hsum : (2 * (riderCore 0 m' n + riderCore 1 m' n) * e (n - 1)) % 3 ^ n = 0 := by
     rw [level_add]
     have hz : (target 0 m' n + target 1 m' n) % 3 ^ n = 0 := by
@@ -612,7 +617,7 @@ theorem riderCore_mixed_left (a b n : Nat) (h : b ≤ a) :
   have h1 : (riderCore 0 (a - b) n + riderCore 0 b n) % 3 ^ n = riderCore 0 a n := by
     rw [riderCore_add, hsub]
   have h1' : (riderCore 0 (a - b) n + riderCore 0 b n) % 3 ^ n = riderCore 0 a n % 3 ^ n :=
-    h1.trans (Nat.mod_eq_of_lt (riderCore_lt 0 a n))
+    h1.trans (Nat.mod_eq_of_lt (riderCore_lt 0 a n)).symm
   have h2 : (riderCore 0 b n + riderCore 1 b n) % 3 ^ n = 0 % 3 ^ n := by
     rw [riderCore_neg, Nat.zero_mod]
   have e1 : (riderCore 0 a n + riderCore 1 b n) % 3 ^ n
@@ -636,7 +641,7 @@ theorem riderCore_mixed_right (a b n : Nat) (h : a ≤ b) :
   have h1 : (riderCore 1 (b - a) n + riderCore 1 a n) % 3 ^ n = riderCore 1 b n := by
     rw [riderCore_add, hsub]
   have h1' : (riderCore 1 (b - a) n + riderCore 1 a n) % 3 ^ n = riderCore 1 b n % 3 ^ n :=
-    h1.trans (Nat.mod_eq_of_lt (riderCore_lt 1 b n))
+    h1.trans (Nat.mod_eq_of_lt (riderCore_lt 1 b n)).symm
   have h2 : (riderCore 1 a n + riderCore 0 a n) % 3 ^ n = 0 % 3 ^ n := by
     rw [Nat.add_comm, riderCore_neg, Nat.zero_mod]
   have e1 : (riderCore 0 a n + riderCore 1 b n) % 3 ^ n
