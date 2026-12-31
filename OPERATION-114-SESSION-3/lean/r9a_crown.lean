@@ -349,7 +349,7 @@ theorem least_counterexample_portrait (m : Nat) (hm : 5 ≤ m) (hq : R4D.Shadow 
     6 ≤ m ∧ (m % 3 = 0 ∨ m % 3 = 1) ∧ m ∈ surv (2 * m) ∧ (∀ n, m % 3 ^ n ∈ surv (n + 1)) ∧
       (∀ L, ¬ R1A.ProperCut m L) ∧
       (∃ k, (∀ j ≤ k, R1B.alt (4 ^ m) j = 0 ∨ R1B.alt (4 ^ m) j = 1) ∧ d k (4 ^ (m - 1)) = 2) ∧
-      m % 2187 ∈ R4D.level8 ∧ R4A.killColumn m = none ∧ 2187 ≤ m :=
+      m % 2187 ∈ R4D.level8 ∧ R4A.killColumn m = none ∧ 2187 ≤ m := by
   obtain ⟨h6, hmod3, hsurv, hlevels, hnocut⟩ := R2B.least_portrait m hm hq hleast
   exact ⟨h6, hmod3, hsurv, hlevels, hnocut,
     least_descent_column m h6 hq hleast,
