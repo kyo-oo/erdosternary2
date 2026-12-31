@@ -563,35 +563,40 @@ theorem nk_cube (k : Nat) (hk : 3 ≤ k) :
     omega
   simp only [← Nat.pow_add] at hmain
   rw [pow3_congr _ _ (show (2 * k - 1) + ((2 * k - 1) + (2 * k - 1)) = 6 * k - 3 by omega),
-    pow3_congr _ _ (show k + ((2 * k - 1) + (2 * k - 1)) = 5 * k - 1 by omega),
+    pow3_congr _ _ (show k + ((2 * k - 1) + (2 * k - 1)) = 5 * k - 2 by omega),
     pow3_congr _ _ (show k + (k + (2 * k - 1)) = 4 * k - 1 by omega),
     pow3_congr _ _ (show k + (k + k) = 3 * k by omega),
     pow3_congr _ _ (show (2 * k - 1) + (2 * k - 1) = 4 * k - 2 by omega),
     pow3_congr _ _ (show k + (2 * k - 1) = 3 * k - 1 by omega),
     pow3_congr _ _ (show k + k = 2 * k by omega)] at hmain
-  have f1 : 3 ^ (k + 1) = 3 * 3 ^ k := Nat.pow_succ 3 k
+  have f1 : 3 ^ (k + 1) = 3 ^ k * 3 := Nat.pow_succ 3 k
   have f2 : 3 ^ (2 * k) = 3 * 3 ^ (2 * k - 1) := by
     have h := Nat.pow_succ 3 (2 * k - 1)
-    rw [show 2 * k - 1 + 1 = 2 * k by omega] at h
-    omega
-  have f3 : 3 ^ (2 * k + 1) = 3 * 3 ^ (2 * k) := Nat.pow_succ 3 (2 * k)
+    calc 3 ^ (2 * k) = 3 ^ (2 * k - 1 + 1) := pow3_congr _ _ (by omega)
+      _ = 3 ^ (2 * k - 1) * 3 := h
+      _ = 3 * 3 ^ (2 * k - 1) := by omega
+  have f3 : 3 ^ (2 * k + 1) = 3 ^ (2 * k) * 3 := Nat.pow_succ 3 (2 * k)
   have f4 : 3 ^ (3 * k) = 3 * 3 ^ (3 * k - 1) := by
     have h := Nat.pow_succ 3 (3 * k - 1)
-    rw [show 3 * k - 1 + 1 = 3 * k by omega] at h
-    omega
-  have f5 : 3 ^ (3 * k + 1) = 3 * 3 ^ (3 * k) := Nat.pow_succ 3 (3 * k)
+    calc 3 ^ (3 * k) = 3 ^ (3 * k - 1 + 1) := pow3_congr _ _ (by omega)
+      _ = 3 ^ (3 * k - 1) * 3 := h
+      _ = 3 * 3 ^ (3 * k - 1) := by omega
+  have f5 : 3 ^ (3 * k + 1) = 3 ^ (3 * k) * 3 := Nat.pow_succ 3 (3 * k)
   have f6 : 3 ^ (4 * k - 1) = 3 * 3 ^ (4 * k - 2) := by
     have h := Nat.pow_succ 3 (4 * k - 2)
-    rw [show 4 * k - 2 + 1 = 4 * k - 1 by omega] at h
-    omega
+    calc 3 ^ (4 * k - 1) = 3 ^ (4 * k - 2 + 1) := pow3_congr _ _ (by omega)
+      _ = 3 ^ (4 * k - 2) * 3 := h
+      _ = 3 * 3 ^ (4 * k - 2) := by omega
   have f7 : 3 ^ (4 * k) = 3 * 3 ^ (4 * k - 1) := by
     have h := Nat.pow_succ 3 (4 * k - 1)
-    rw [show 4 * k - 1 + 1 = 4 * k by omega] at h
-    omega
+    calc 3 ^ (4 * k) = 3 ^ (4 * k - 1 + 1) := pow3_congr _ _ (by omega)
+      _ = 3 ^ (4 * k - 1) * 3 := h
+      _ = 3 * 3 ^ (4 * k - 1) := by omega
   have f8 : 3 ^ (5 * k - 1) = 3 * 3 ^ (5 * k - 2) := by
     have h := Nat.pow_succ 3 (5 * k - 2)
-    rw [show 5 * k - 2 + 1 = 5 * k - 1 by omega] at h
-    omega
+    calc 3 ^ (5 * k - 1) = 3 ^ (5 * k - 2 + 1) := pow3_congr _ _ (by omega)
+      _ = 3 ^ (5 * k - 2) * 3 := h
+      _ = 3 * 3 ^ (5 * k - 2) := by omega
   rw [hA, pow_three, hmain]
   omega
 
