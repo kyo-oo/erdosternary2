@@ -256,6 +256,7 @@ theorem selector_exactly_one (m : Nat) (hm : 5 ≤ m) :
 whose residue modulo 2187 is off the level-8 table is not a shadow: its whole residue class is
 killed by R4D (`loud_of_residue`). -/
 theorem kernel_case_dead (m : Nat) (hm : 5 ≤ m) (hcase : ClassKernelCase m) : ¬ R4D.Shadow m := by
+  have _hm : 5 ≤ m := hm
   have h : m % 2187 ∉ R4D.level8 := of_decide_eq_true hcase
   have hkill := R4D.loud_of_residue (m % 2187) (Nat.mod_lt m (by decide)) h (m / 2187)
   rw [Nat.mod_add_div] at hkill
@@ -309,6 +310,7 @@ theorem kernel_fire_row (m : Nat) (hcase : ClassKernelCase m) :
   have hnq : ¬ quietN 8 (m % 2187) := fun hq => hmem ((surv_mem 7 (m % 2187)).mpr ⟨hlt, hq⟩)
   cases hf : R4A.firstTwoFrom 0 8 (m % 2187) with
   | none =>
+      exfalso
       apply hnq
       intro q hq
       exact R4A.firstTwoFrom_none 0 8 (m % 2187) hf q (Nat.zero_le q) hq
@@ -349,10 +351,12 @@ theorem selector_dispatch (Hsix : SixExclusionLane) (Hstair : ParityStaircaseLan
     exact Or.inl ⟨hc, p, hp1, hp7, hmin, hp2, kernel_case_dead m hm hc⟩
   · rcases (selector_exactly_one m hm).1 with ha | hb | hs | hu
     · exact absurd ha hc
-    · obtain ⟨_, c, k, j, hcov, s, m', hr, hthin⟩ := hb
-      exact Or.inr (Or.inl ⟨hb, Hsix m c k j hcov s m' hr hthin⟩)
-    · obtain ⟨_, _, c, k, j, hcov, s, m', hr, hthin⟩ := hs
-      exact Or.inr (Or.inr (Or.inl ⟨hs, Hstair m c k j hcov s m' hr hthin⟩))
+    · refine Or.inr (Or.inl ⟨hb, ?_⟩)
+      obtain ⟨_, c, k, j, hcov, s, m', hr, hthin⟩ := hb
+      exact Hsix m c k j hcov s m' hr hthin
+    · refine Or.inr (Or.inr (Or.inl ⟨hs, ?_⟩))
+      obtain ⟨_, _, c, k, j, hcov, s, m', hr, hthin⟩ := hs
+      exact Hstair m c k j hcov s m' hr hthin
     · exact Or.inr (Or.inr (Or.inr hu))
 
 /-! ### Section 4 — the socket in core terms -/
@@ -405,7 +409,7 @@ theorem no_shadow_of_socket (Hsocket : ustar_socket) : ∀ m : Nat, 5 ≤ m → 
 is a shadow at the exponent `c + 3 ^ k * j ≥ 5`. -/
 theorem socket_of_no_shadow (hns : ∀ m : Nat, 5 ≤ m → ¬ R4D.Shadow m) : ustar_socket := by
   intro c k j _ _ _ h5 hclean
-  exact hns (c + 3 ^ k * j) h5 ((ustarClean_iff c k j).mpr hclean)
+  exact hns (c + 3 ^ k * j) h5 ((ustarClean_iff c k j).mp hclean)
 
 /-- THE SOCKET IS THE WHOLE STATEMENT.  The socket holds exactly when no exponent `≥ 5` is a
 shadow — with no lane hypothesis. -/
