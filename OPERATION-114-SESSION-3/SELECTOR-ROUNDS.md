@@ -60,6 +60,60 @@ are 128 of the 2187 residue classes modulo 2187. Options: `r4a_kill.lean` sets `
 `r4d_element.lean` sets `exponentiation.threshold 1000000` for its one kernel evaluation `surv 8 = level8`
 (exponents up to 2186), as `residue_kills.lean` of the base lane does.
 
+## Files of rounds 5 and 6 (first part)
+
+| module | namespace | content |
+|---|---|---|
+| `r5a_tiling.lean` | `R5A` | the division law in run and tiling form (`quiet y ↔ Tiling (bits x k)` for a quiet x = 4 y), the Fibonacci count of tilings, and at every level n + 1 (n ≥ 1) exactly fib (n + 1) survivor classes with a predecessor in the level and exactly fib (n + 1) with a successor |
+| `r5b_order.lean` | `R5B` | the exact period of 4 modulo 3 ^ (n + 1) (`four_pow_congr_iff`), `v3 (4 ^ n − 1) = v3 n + 1`, the cascade unit's residues (`e s % 9 = 7` for 1 ≤ s, `e s % 27 = 16` for 2 ≤ s), the exact lift identity `lift_low` |
+| `r5c_small.lean` | `R5C` | small integers deep in the quiet tree: existence at every depth (`small_deep_exist`), the kill column and the low digits of the exponent (`kill_of_lowest_two`, `second_digit`, `kill_of_second_digit`), the shift law for the kill column, the all-ones family `phi D (replicate D true) = (3 ^ D − 1) / 2` |
+| `r6a_selector.lean` | `R6A` | the monolith's four-case selector in core Lean: the covered anchor, the partition `selector_exactly_one`, the kernel case dead with its exact fire row, `selector_dispatch`, `no_shadow_of_dispatch` under three named lane hypotheses, `ustar_socket_iff` |
+
+```lean
+-- R5A
+theorem div_four_tiling_iff (x y k : Nat) (hq : quiet x) (hx : x = 4 * y) (hk : x < 3 ^ k) :
+    quiet y ↔ Tiling (R4B.bits x k)
+theorem count_pred_survivors_level (n : Nat) (hn : 1 ≤ n) :
+    ((surv (n + 1)).filter (fun r => decide (0 < r ∧ r - 1 ∈ surv (n + 1)))).length = fib (n + 1)
+theorem count_succ_survivors (n : Nat) :
+    ((surv (n + 2)).filter (fun r => decide (r + 1 ∈ surv (n + 2)))).length = fib (n + 2)
+-- R5B
+theorem four_pow_congr_iff (n a b : Nat) : 4 ^ a % 3 ^ (n + 1) = 4 ^ b % 3 ^ (n + 1) ↔ a % 3 ^ n = b % 3 ^ n
+theorem v3_four_pow_sub_one (n : Nat) (hn : 1 ≤ n) : v3 (4 ^ n - 1) = v3 n + 1
+theorem e_mod_nine (s : Nat) (hs : 1 ≤ s) : e s % 9 = 7
+theorem lift_low (r n : Nat) : 4 ^ (r + 3 ^ n) = 4 ^ r + 3 ^ (n + 1) * (4 ^ r * e n)
+-- R5C
+theorem small_deep_exist : ∀ n : Nat, 4 ≤ n → ∃ K, 5 ≤ K ∧ K < 3 ^ n ∧ ∀ p < n, d p (4 ^ K) ≠ 2
+theorem kill_of_lowest_two (K j : Nat) (h : K % 3 ^ (j + 1) = 2 * 3 ^ j) : R4A.killColumn K = some (j + 1)
+theorem second_digit (j b t : Nat) (hj : 1 ≤ j) :
+    d (j + 2) (4 ^ (3 ^ j + 3 ^ (j + 1) * b + 3 ^ (j + 2) * t)) = (b + 2) % 3
+-- R6A (the three lane hypotheses are the only unproved inputs)
+theorem selector_exactly_one (m : Nat) (hm : 5 ≤ m) :
+    (ClassKernelCase m ∨ SixExclusionCase m ∨ ParityStaircaseCase m ∨ UstarStratumCase m) ∧
+      ¬ (ClassKernelCase m ∧ SixExclusionCase m) ∧ ¬ (ClassKernelCase m ∧ ParityStaircaseCase m) ∧
+      ¬ (ClassKernelCase m ∧ UstarStratumCase m) ∧ ¬ (SixExclusionCase m ∧ ParityStaircaseCase m) ∧
+      ¬ (SixExclusionCase m ∧ UstarStratumCase m) ∧ ¬ (ParityStaircaseCase m ∧ UstarStratumCase m)
+theorem kernel_fire_row (m : Nat) (hcase : ClassKernelCase m) :
+    ∃ p : Nat, 1 ≤ p ∧ p ≤ 7 ∧ (∀ q : Nat, q < p → d q (4 ^ m) ≠ 2) ∧ d p (4 ^ m) = 2
+theorem no_shadow_of_dispatch (Hsix : SixExclusionLane) (Hstair : ParityStaircaseLane)
+    (Hsocket : UstarLane) : ∀ m : Nat, 5 ≤ m → ¬ R4D.Shadow m
+theorem ustar_socket_iff : ustar_socket ↔ ∀ m : Nat, 5 ≤ m → ¬ R4D.Shadow m
+def SixExclusionLane : Prop :=
+  ∀ m c k j : Nat, CoveredAnchor m c k j → ∀ s m' : Nat, SixRider s m' → Thin s m' (j * 4 ^ c) →
+    ¬ R4D.Shadow m
+def ParityStaircaseLane : Prop :=
+  ∀ m c k j : Nat, CoveredAnchor m c k j → ∀ s m' : Nat, PinnedRider s m' → Thin s m' (j * 4 ^ c) →
+    ¬ R4D.Shadow m
+def UstarLane : Prop := ∀ m : Nat, 5 ≤ m → UstarStratumCase m → ¬ R4D.Shadow m
+```
+
+Facts established in these rounds: the monolith's socket hypothesis `ustar_socket` is equivalent to the universal
+non-shadow statement (`R6A.ustar_socket_iff`), so the selector's residual stratum carries the whole open problem;
+the two citation lanes (six exclusion, parity staircase) have no instance below 20000 (no covered core satisfies a
+rider congruence to depth 24). The kill column satisfies `c(K) ≤ 3 D(K) + 3` through D = 16 with equality only at
+K = 567 (21) and K = 124984 (36); the record holders are K = 2, 3, 13, 36, 166, 567, 12729, 124984, 4538457 (42);
+the 24 exponents below 3 ^ 16 with `c(K) ≥ 2.5 D(K)` share no structure beyond the lane's laws (exact arithmetic).
+
 ## Closed statements (no unproved hypothesis)
 
 ```lean
