@@ -389,14 +389,13 @@ theorem langB_iff : ∀ (l : List Nat) (c : Nat), langB c l = true ↔ Lang c l
       constructor
       · intro h
         have h1 : decide (a ≠ 2 ∨ c = 1 ∨ c = 2) = true := by
-          rw [langB] at h
           cases hde : decide (a ≠ 2 ∨ c = 1 ∨ c = 2) with
           | true => rfl
           | false =>
               rw [hde] at h
               exact absurd h (by decide)
         have h2 : langB ((c + 4 * a) / 3) l = true := by
-          rw [langB, h1] at h
+          rw [h1] at h
           cases hb : langB ((c + 4 * a) / 3) l with
           | true => rfl
           | false =>
@@ -405,6 +404,7 @@ theorem langB_iff : ∀ (l : List Nat) (c : Nat), langB c l = true ↔ Lang c l
         exact ⟨decide_eq_true_iff.1 h1, (langB_iff l _).1 h2⟩
       · intro h
         rw [decide_eq_true_iff.2 h.1, (langB_iff l _).2 h.2]
+        rfl
 
 /-- KERNEL RECEIPT (the obstruction automaton).  For every 8 ≤ K < 200 the string of the 60
 digits of 4 ^ K in the columns 3..62 is rejected by the membership test of the obstruction
@@ -435,7 +435,7 @@ is Happy. -/
 
 /-- The digits in the columns 0..2 of `u * e j` for `u ≡ m (mod 27)` and `j ≥ 2`: they are those of
 `r`, where `r ≡ 16 m (mod 27)` (e j ≡ 16 modulo 27). -/
-theorem cong_mul_e (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr : m * 16 % 27 = r) :
+theorem cong_mul_e (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr : m * 16 % 27 = r % 27) :
     ∀ i, i ≤ 2 → d i (u * e j) = d i r := by
   intro i hi
   have h3 : (3 : Nat) ^ 3 = 27 := by decide
@@ -444,7 +444,7 @@ theorem cong_mul_e (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr : m * 16
 
 /-- The digits of 4 ^ (3 ^ j · u) in the columns j + 1, j + 2, j + 3 for u ≡ m (mod 27), j ≥ 2:
 they are the digits 0, 1, 2 of r with r ≡ 16 m (mod 27). -/
-theorem digits_of_residue (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr : m * 16 % 27 = r) :
+theorem digits_of_residue (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr : m * 16 % 27 = r % 27) :
     d (j + 1) (4 ^ (3 ^ j * u)) = d 0 r ∧ d (j + 2) (4 ^ (3 ^ j * u)) = d 1 r ∧
       d (j + 3) (4 ^ (3 ^ j * u)) = d 2 r := by
   have hlt : 4 ^ 0 < 3 ^ (j + 1) := by
@@ -470,7 +470,7 @@ theorem digits_of_residue (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr :
 
 /-- The carry into column j + 1 of 4 ^ (3 ^ j · u) is 0 (the power is 1 modulo 3 ^ (j + 1), so the
 fourfold prefix is 4, below 3 ^ (j + 1) for j ≥ 1). -/
-theorem carry4_residue_zero (j u : Nat) (hj : 1 ≤ j) : carry4 (4 ^ (3 ^ j * u)) (j + 1) = 0 := by
+theorem carry4_residue_zero (j u : Nat) (hj : 2 ≤ j) : carry4 (4 ^ (3 ^ j * u)) (j + 1) = 0 := by
   have h := R1A.roof_mod 0 u j
   rw [Nat.zero_add] at h
   have h1 : 1 < 3 ^ (j + 1) := by
@@ -545,6 +545,65 @@ theorem climb_of_three_ones (K i : Nat) (hi : 2 ≤ i) (hq : ∀ p, p < i + 3 �
   apply climb_of_adjacent_twos (K + 1) (i + 1) (by omega)
   · rw [e1]
   · rw [show i + 1 + 1 = i + 2 from by omega, e2]
+
+/-- The window of k + m digits is the window of the k lowest digits followed by the window of the
+m next digits. -/
+theorem win_split (N : Nat) : ∀ (k s m : Nat), win N s (k + m) = win N s k ++ win N (s + k) m := by
+  intro k
+  induction k with
+  | zero =>
+      intro s m
+      simp only [Nat.zero_add, Nat.add_zero, win_zero, List.nil_append]
+  | succ k ih =>
+      intro s m
+      rw [show k + 1 + m = k + m + 1 from by omega, win_succ, win_succ, ih (s + 1) m,
+        List.cons_append, show s + (k + 1) = s + 1 + k from by omega]
+
+/-- Above the top of N every window is a string of zeros. -/
+theorem win_of_lt (N : Nat) : ∀ (k s : Nat), N < 3 ^ s → win N s k = zeros k := by
+  intro k
+  induction k with
+  | zero =>
+      intro s _
+      rfl
+  | succ k ih =>
+      intro s hs
+      have h0 : d s N = 0 := R1A.digit_zero_of_lt hs
+      show d s N :: win N (s + 1) k = 0 :: zeros k
+      rw [h0]
+      exact congrArg (fun l => 0 :: l) (ih (s + 1) (Nat.lt_of_lt_of_le hs (R1A.three_pow_le (Nat.le_succ s))))
+
+/-- THE OBSTRUCTION LANGUAGE DECIDES THE CLIMB ON THE KERNEL RANGE.  From the receipt
+`obstruction_rejects` (the 60 columns 3..62 of 4 ^ K are rejected) follows the climb for every
+8 ≤ K < 200: by `climb_fail_iff_lang` a failure would put the window of the columns 3..2 * K − 1
+of 4 ^ K in the language; its prefix of 60 digits (K ≥ 32), resp. the window completed by zeros
+(K < 32), would then be in the language too (`lang_prefix`, `lang_append_zeros`). -/
+theorem climb_of_obstruction (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
+    ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) := by
+  refine Classical.byContradiction fun hc => ?_
+  have hno : ∀ p, 3 ≤ p → ¬ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) := fun p hp hh => hc ⟨p, hp, hh⟩
+  have hlang := (climb_fail_iff_lang K (by omega)).1 hno
+  have hrej := obstruction_rejects K hK h200
+  by_cases h60 : 2 * K - 3 ≤ 60
+  · have e : 2 * K - 3 + (60 - (2 * K - 3)) = 60 := by omega
+    have hs : win (4 ^ K) 3 60 = win (4 ^ K) 3 (2 * K - 3) ++ win (4 ^ K) (3 + (2 * K - 3)) (60 - (2 * K - 3)) := by
+      calc win (4 ^ K) 3 60 = win (4 ^ K) 3 (2 * K - 3 + (60 - (2 * K - 3))) := by rw [e]
+        _ = win (4 ^ K) 3 (2 * K - 3) ++ win (4 ^ K) (3 + (2 * K - 3)) (60 - (2 * K - 3)) :=
+          win_split (4 ^ K) (2 * K - 3) 3 (60 - (2 * K - 3))
+    have e2 : 3 + (2 * K - 3) = 2 * K := by omega
+    rw [e2] at hs
+    have hz : win (4 ^ K) (2 * K) (60 - (2 * K - 3)) = zeros (60 - (2 * K - 3)) :=
+      win_of_lt (4 ^ K) (60 - (2 * K - 3)) (2 * K) (R1C.four_pow_lt K (by omega))
+    rw [hz] at hs
+    rw [hs] at hrej
+    exact hrej (lang_append_zeros _ _ _ hlang)
+  · have e : 60 + ((2 * K - 3) - 60) = 2 * K - 3 := by omega
+    have hs : win (4 ^ K) 3 (2 * K - 3) = win (4 ^ K) 3 60 ++ win (4 ^ K) (3 + 60) ((2 * K - 3) - 60) := by
+      calc win (4 ^ K) 3 (2 * K - 3) = win (4 ^ K) 3 (60 + ((2 * K - 3) - 60)) := by rw [e]
+        _ = win (4 ^ K) 3 60 ++ win (4 ^ K) (3 + 60) ((2 * K - 3) - 60) :=
+          win_split (4 ^ K) 60 3 ((2 * K - 3) - 60)
+    rw [hs] at hlang
+    exact hrej (lang_prefix _ _ _ hlang)
 
 /-! ### 3. The linked-pair laws -/
 
@@ -691,5 +750,8 @@ theorem first_happy (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
 #print axioms langB_iff
 #print axioms obstruction_rejects_60
 #print axioms obstruction_rejects
+#print axioms win_split
+#print axioms win_of_lt
+#print axioms climb_of_obstruction
 
 end R12A
