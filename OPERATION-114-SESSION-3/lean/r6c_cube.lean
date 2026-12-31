@@ -1158,6 +1158,35 @@ theorem lt_pow3 (y : Nat) : y < 3 ^ y := by
 
 /-- The carry law: column n of c * y ^ 3 is (c * col y n + k n) % 3 for every carry sequence k
 of scale c (k 0 = 0, k (n + 1) = (c * col y n + k n) / 3). -/
+/-- Every column of the cube at or beyond 3 y vanishes. -/
+theorem col_zero (y m : Nat) (hm : 3 * y ≤ m) : col y m = 0 := by
+  have hy : y < 3 ^ y := lt_pow3 y
+  have hd : ∀ i, y ≤ i → d i y = 0 := fun i hi =>
+    digit_small y i (Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (show 1 ≤ 3 by decide) hi))
+  unfold col colB
+  apply sumTo_eq_zero
+  intro i _
+  apply sumTo_eq_zero
+  intro j _
+  apply sumTo_eq_zero
+  intro k _
+  unfold ind
+  by_cases hc : i + j + k = m
+  · rw [if_pos hc]
+    show d i y * d j y * d k y = 0
+    rcases Nat.lt_or_ge y i with h | h
+    · rcases Nat.lt_or_ge y j with h2 | h2
+      · have hk' : y ≤ k := by omega
+        rw [hd k hk']
+        omega
+      · rw [hd j h2]
+        omega
+    · rw [hd i h]
+      omega
+  · rw [if_neg hc]
+
+/-- The carry law: column n of c * y ^ 3 is (c * col y n + k n) % 3 for every carry sequence k
+of scale c (k 0 = 0, k (n + 1) = (c * col y n + k n) / 3). -/
 theorem cube_digit_gen (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
     (hks : ∀ n, k (n + 1) = (c * col y n + k n) / 3) (n : Nat) :
     d n (c * y ^ 3) = (c * col y n + k n) % 3 := by
@@ -1173,13 +1202,38 @@ theorem cube_digit_gen (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
     rw [e1, sumTo_mul_const (fun i => col y i * 3 ^ i) c (3 * y)]
   have hscale : c * y ^ 3 = sumTo (fun m => c * col y m * 3 ^ m) (3 * y) := by
     rw [cube_columns y hy, ← h1]
+  have hz : ∀ m, 3 * y ≤ m → c * col y m * 3 ^ m = 0 := by
+    intro m hm
+    rw [col_zero y m hm, Nat.mul_zero, Nat.zero_mul]
+  have hbig : sumTo (fun m => c * col y m * 3 ^ m) (3 * y + (n + 1)) =
+      sumTo (fun m => c * col y m * 3 ^ m) (3 * y) :=
+    sumTo_extend _ (3 * y) (3 * y + (n + 1)) (by omega) (fun m hm _ => hz m hm)
+  have hsplit : sumTo (fun m => c * col y m * 3 ^ m) (3 * y + (n + 1)) =
+      sumTo (fun m => c * col y m * 3 ^ m) (n + 1) +
+        sumTo (fun m => c * col y (n + 1 + m) * 3 ^ (n + 1 + m)) (3 * y) := by
+    have hs := sumTo_shift (fun m => c * col y m * 3 ^ m) (n + 1) (3 * y)
+    rw [Nat.add_comm (3 * y) (n + 1)]
+    exact hs
+  have htail : sumTo (fun m => c * col y (n + 1 + m) * 3 ^ (n + 1 + m)) (3 * y) =
+      3 ^ (n + 1) * sumTo (fun m => c * col y (n + 1 + m) * 3 ^ m) (3 * y) := by
+    have e1 : sumTo (fun m => c * col y (n + 1 + m) * 3 ^ (n + 1 + m)) (3 * y) =
+        sumTo (fun i => 3 ^ (n + 1) * (c * col y (n + 1 + i) * 3 ^ i)) (3 * y) := by
+      apply sumTo_congr
+      intro m _
+      show c * col y (n + 1 + m) * 3 ^ (n + 1 + m) = 3 ^ (n + 1) * (c * col y (n + 1 + m) * 3 ^ m)
+      rw [Nat.pow_add]
+      nring
+    rw [e1, sumTo_mul_const (fun i => c * col y (n + 1 + i) * 3 ^ i) (3 ^ (n + 1)) (3 * y)]
   have hci := carry_identity c y k hk0 hks (n + 1)
-  rw [hscale, hci]
+  rw [hscale, ← hbig, hsplit, htail, hci]
+  generalize hW : sumTo (fun m => c * col y (n + 1 + m) * 3 ^ m) (3 * y) = W
   have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
-  have hA : k (n + 1) * (3 ^ n * 3) = 3 ^ n * (3 * k (n + 1)) := by nring
-  rw [hp, hA, digit_add_shift,
+  have hA : k (n + 1) * (3 ^ n * 3) + 3 ^ n * 3 * W = 3 ^ n * (3 * (k (n + 1) + W)) := by nring
+  show d n (sumTo (fun m => (c * col y m + k m) % 3 * 3 ^ m) (n + 1) +
+      (k (n + 1) * 3 ^ (n + 1) + 3 ^ (n + 1) * W)) = (c * col y n + k n) % 3
+  rw [hp, Nat.add_assoc, hA, digit_add_shift,
     digit_sumTo _ (n + 1) (fun m _ => Nat.mod_lt _ (by decide)) n (by omega)]
-  show ((c * col y n + k n) % 3 * 3 ^ n + 3 * k (n + 1)) % 3 = (c * col y n + k n) % 3
+  show ((c * col y n + k n) % 3 * 3 ^ n + 3 * (k (n + 1) + W)) % 3 = (c * col y n + k n) % 3
   omega
 
 /-- Column n of y ^ 3 is (col y n + kappa y n) % 3 (the carry law). -/
