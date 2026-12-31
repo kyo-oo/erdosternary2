@@ -113,7 +113,7 @@ theorem digit_mul_pow (y k j : Nat) : d j (y * 3 ^ k) = if j < k then 0 else d (
 theorem digit_three_mul_succ (y p : Nat) : d (p + 1) (3 * y) = d p y := by
   have h := digit_div_pow (3 * y) 1 p
   rw [Nat.pow_one, Nat.mul_div_cancel_left _ (by decide : 0 < 3)] at h
-  exact h
+  exact h.symm
 
 /-- Column 0 of 3 * y is 0. -/
 theorem digit_three_mul_zero (y : Nat) : d 0 (3 * y) = 0 := by
@@ -286,6 +286,9 @@ theorem dlow_length (m : Nat) : ∀ L, (dlow m L).length = L := by
   | zero => rfl
   | succ L ih => simp [dlow, ih]
 
+/-- The place-value sum of a single weight is that weight. -/
+theorem wsum_singleton (a : Nat) : wsum [a] = a := rfl
+
 /-- The place-value sum of the low digits of m is the residue of m below column L. -/
 theorem wsum_dlow (m : Nat) : ∀ L, wsum (dlow m L) = m % 3 ^ L := by
   intro L
@@ -295,9 +298,7 @@ theorem wsum_dlow (m : Nat) : ∀ L, wsum (dlow m L) = m % 3 ^ L := by
     rw [Nat.pow_zero, Nat.mod_one]
   | succ L ih =>
     have hs := R1B.mod_split m L
-    rw [dlow, wsum_append, dlow_length, ih]
-    simp only [wsum, Nat.zero_mul, Nat.add_zero]
-    rw [hs]
+    rw [dlow, wsum_append, dlow_length, ih, wsum_singleton, hs]
     omega
 
 /-- A number below 3 ^ L is the value of its low digits at every y. -/
@@ -313,7 +314,7 @@ theorem digit_mul_pow4 (dd y j L : Nat) (hL : 4 ^ dd < 3 ^ L) :
 
 /-- CARRY BOUND FOR 4 ^ dd.  If the ternary digit sum of 4 ^ dd below column L is at most 2 C + 2,
 then for quiet y every carry of the transducer of 4 ^ dd is at most C. -/
-theorem carry_bound_pow4 (dd y C L : Nat) (hL : 4 ^ dd < 3 ^ L)
+theorem carry_bound_pow4 (dd y C L : Nat)
     (hS : (dlow (4 ^ dd) L).sum ≤ 2 * C + 2) (hy : quiet y) (j : Nat) :
     R4C.trCar (wcol (dlow (4 ^ dd) L)) y j ≤ C :=
   wcar_bound _ y C hS hy j
@@ -362,8 +363,10 @@ theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet
       rw [hd]
       exact hq (p + t)
     have hZge : m ≤ m * y / 3 ^ t := by
-      have h1 : m * 3 ^ t ≤ m * y := Nat.mul_le_mul_left _ hge
-      have h2 : m * 3 ^ t / 3 ^ t = m := Nat.mul_div_cancel_left _ (three_pow_pos t)
+      have h1 : 3 ^ t * m ≤ m * y := by
+        rw [Nat.mul_comm (3 ^ t) m]
+        exact Nat.mul_le_mul_left _ hge
+      have h2 : 3 ^ t * m / 3 ^ t = m := Nat.mul_div_cancel_left _ (three_pow_pos t)
       exact (Nat.div_le_div_right h1).trans (le_of_eq h2)
     have hZbig : 3 ^ (j + 1) ≤ m * y / 3 ^ t := by
       apply Classical.byContradiction
@@ -375,12 +378,12 @@ theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet
       omega
     have hdiv : m * y / 3 ^ t * 3 ^ t ≤ m * y := Nat.div_mul_le_self _ _
     have h1 : 2 * (m * y / 3 ^ t * 3 ^ t) ≤ 2 * (m * y) := Nat.mul_le_mul_left _ hdiv
-    have hpow : 3 ^ (t + 1) = 3 * 3 ^ t := Nat.pow_succ 3 t
+    have hpow : 3 ^ (t + 1) = 3 ^ t * 3 := Nat.pow_succ 3 t
     have h2 : 2 * (m * y) + m ≤ 3 * (m * 3 ^ t) := by
       have h2a := Nat.mul_le_mul_left m hb
       rw [hpow] at h2a
       calc 2 * (m * y) + m = m * (2 * y + 1) := by nring
-        _ ≤ m * (3 * 3 ^ t) := h2a
+        _ ≤ m * (3 ^ t * 3) := h2a
         _ = 3 * (m * 3 ^ t) := by nring
     have h3 : 2 * (m * y / 3 ^ t * 3 ^ t) < 3 * (m * 3 ^ t) := by omega
     have h4 : 2 * (m * y / 3 ^ t) * 3 ^ t < 3 * m * 3 ^ t := by
@@ -392,12 +395,10 @@ theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet
     have h6 : 3 * m < 6 * 3 ^ j := by
       have h6' : 3 * (2 * 3 ^ j) = 6 * 3 ^ j := by
         rw [← Nat.mul_assoc]
-        rfl
       rw [← h6']
       exact Nat.mul_lt_mul_of_pos_left hB (by decide)
     have h7 : 2 * 3 ^ (j + 1) = 6 * 3 ^ j := by
       rw [Nat.pow_succ, Nat.mul_comm (3 ^ j) 3, ← Nat.mul_assoc]
-      rfl
     omega
   · rintro rfl
     rw [Nat.mul_zero]
@@ -445,11 +446,11 @@ theorem half_of_top_run (m : Nat) (h : TopRun m) : ∃ j, Half m j := by
   have hrep := two_rep k
   have hR1 := rep_pos k hk
   have hkey : 3 ^ (b + k + 1) = 6 * (3 ^ b * rep k) + 3 * 3 ^ b := by
-    rw [Nat.pow_succ, Nat.mul_comm (3 ^ (b + k)) 3, Nat.pow_add, hrep, Nat.mul_add, Nat.mul_one,
+    rw [Nat.pow_succ, Nat.mul_comm (3 ^ (b + k)) 3, Nat.pow_add, ← hrep, Nat.mul_add, Nat.mul_one,
       Nat.mul_left_comm (3 ^ b) 2 (rep k)]
     omega
   have hkey2 : 2 * 3 ^ (b + k) = 4 * (3 ^ b * rep k) + 2 * 3 ^ b := by
-    rw [Nat.pow_add, hrep, Nat.mul_add, Nat.mul_one, Nat.mul_left_comm (3 ^ b) 2 (rep k)]
+    rw [Nat.pow_add, ← hrep, Nat.mul_add, Nat.mul_one, Nat.mul_left_comm (3 ^ b) 2 (rep k)]
     omega
   have hA : 3 ^ b ≤ 3 ^ b * rep k := by
     have hA' := Nat.mul_le_mul_left (3 ^ b) hR1
@@ -627,7 +628,6 @@ theorem quiet_mul_three_pow (x k : Nat) (hx : quiet x) : quiet (x * 3 ^ k) := by
 theorem sixty_four_family_four (k : Nat) : quiet (64 * (4 * 3 ^ k)) := by
   have h : (64 : Nat) * (4 * 3 ^ k) = 256 * 3 ^ k := by
     rw [← Nat.mul_assoc]
-    rfl
   rw [h]
   have hq : quiet (256 : Nat) := by
     have h2 : (4 : Nat) ^ 4 = 256 := by decide
@@ -639,7 +639,6 @@ theorem sixty_four_family_four (k : Nat) : quiet (64 * (4 * 3 ^ k)) := by
 theorem sixty_four_family_twelve (k : Nat) : quiet (64 * (12 * 3 ^ k)) := by
   have h : (64 : Nat) * (12 * 3 ^ k) = 768 * 3 ^ k := by
     rw [← Nat.mul_assoc]
-    rfl
   rw [h]
   exact quiet_mul_three_pow 768 k sixty_four_twelve_quiet
 
@@ -647,7 +646,6 @@ theorem sixty_four_family_twelve (k : Nat) : quiet (64 * (12 * 3 ^ k)) := by
 theorem sixty_four_family_thirty_six (k : Nat) : quiet (64 * (36 * 3 ^ k)) := by
   have h : (64 : Nat) * (36 * 3 ^ k) = 2304 * 3 ^ k := by
     rw [← Nat.mul_assoc]
-    rfl
   rw [h]
   exact quiet_mul_three_pow 2304 k sixty_four_thirty_six_quiet
 
@@ -679,7 +677,6 @@ theorem quiet_one_add_three (u : Nat) : quiet (1 + 3 * u) ↔ quiet u := by
 theorem quiet_one_add_nine (Y : Nat) : quiet (1 + 9 * Y) ↔ quiet Y := by
   have h9 : 9 * Y = 3 * (3 * Y) := by
     rw [← Nat.mul_assoc]
-    rfl
   have hdiv : (1 + 9 * Y) / 9 = Y := by
     rw [Nat.add_mul_div_left _ _ (by decide : 0 < 9), Nat.div_eq_of_lt (by decide : (1 : Nat) < 9),
       Nat.zero_add]
@@ -718,7 +715,6 @@ theorem cube_one (u : Nat) : (1 + 3 * u) ^ 3 = 1 + 9 * (u * (1 + 3 * u + u * (3 
     Nat.mul_assoc 3 u (3 * (1 + 3 * u + u * (3 * u))),
     Nat.mul_left_comm u 3 (1 + 3 * u + u * (3 * u)),
     ← Nat.mul_assoc 3 3 (u * (1 + 3 * u + u * (3 * u)))]
-  rfl
 
 /-- CUBE LAW FOR y ≡ 1 [3].  The cube of 1 + 3 u is quiet exactly when u * (1 + 3 u + u * (3 u))
 (that is u + 3 u ^ 2 + 3 u ^ 3) is quiet. -/
@@ -740,11 +736,11 @@ theorem cube_quiet_of_zero (v : Nat) : quiet ((3 * v) ^ 3) ↔ quiet (v ^ 3) := 
 
 /-- CONGRUENCE, FIRST LEVEL.  For u ≡ 1 [9] the number u * (1 + 3 u + u * (3 u)) is ≡ 7 [9]. -/
 theorem cube_res_one (u : Nat) (h : u % 9 = 1) : u * (1 + 3 * u + u * (3 * u)) % 9 = 7 := by
-  simp [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, h]
+  simp [Nat.add_mod, Nat.mul_mod, h]
 
 /-- CONGRUENCE, SECOND LEVEL.  For u ≡ 13 [81] the number u * (1 + 3 u + u * (3 u)) is ≡ 64 [81]. -/
 theorem cube_res_thirteen (u : Nat) (h : u % 81 = 13) : u * (1 + 3 * u + u * (3 * u)) % 81 = 64 := by
-  simp [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, h]
+  simp [Nat.add_mod, Nat.mul_mod, h]
 
 /-- FORCED DIGIT, FIRST LEVEL.  If u and u * (1 + 3 u + u * (3 u)) are quiet and d 0 u = 1, then
 d 1 u = 1: for u ≡ 1 [9] the number is ≡ 7 [9] and its column 1 is 2. -/
@@ -921,6 +917,7 @@ theorem cube_shadow_nine (t : Nat) : ¬ (quiet (4 ^ (1 + 9 * t)) ∧ quiet (4 ^ 
 #print axioms lt_three_pow_succ_of_digits
 #print axioms wval_wsum
 #print axioms wsum_append
+#print axioms wsum_singleton
 #print axioms wtail_zero
 #print axioms wtail_step
 #print axioms wdecomp
