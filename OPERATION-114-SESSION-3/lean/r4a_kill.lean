@@ -126,11 +126,13 @@ theorem firstTwoUp_some (K : Nat) : ∀ (c s p : Nat), firstTwoUp K s c = some p
 /-- A successful search (core) returns a column. -/
 theorem firstTwoUp_isSome (K s c : Nat) (h : (firstTwoUp K s c).isSome = true) :
     ∃ p, firstTwoUp K s c = some p := by
-  match hf : firstTwoUp K s c with
+  -- `cases hf : e` also replaces e by the constructor in the goal: the goal of the second branch
+  -- is `∃ p', some p = some p'`.
+  cases hf : firstTwoUp K s c with
   | none =>
       rw [hf] at h
       simp at h
-  | some p => exact ⟨p, hf⟩
+  | some p => exact ⟨p, rfl⟩
 
 /-- THE SEARCH IS EXACT (core).  If column p with s ≤ p < s + c carries a digit 2 and no column
 q with s ≤ q < p does, then the search returns `some p`. -/
@@ -378,7 +380,7 @@ theorem three_pow_le_three_mul_fuel : ∀ (f K : Nat), 1 ≤ K → 3 ^ Dfuel f K
 
 /-- A positive exponent is at least 3 ^ (number of its ternary digits − 1). -/
 theorem three_pow_digits_le (K : Nat) (hK : 1 ≤ K) : 3 ^ (D K - 1) ≤ K := by
-  have hA := three_pow_le_three_mul_fuel (K + 1) K hK
+  have hA : 3 ^ D K ≤ 3 * K := three_pow_le_three_mul_fuel (K + 1) K hK
   have h1 : 1 ≤ D K := digits_pos K hK
   have hD : D K = (D K - 1) + 1 := (Nat.sub_add_cancel h1).symm
   rw [hD, Nat.pow_succ] at hA
