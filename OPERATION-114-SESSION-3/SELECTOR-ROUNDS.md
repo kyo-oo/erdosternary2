@@ -21,6 +21,45 @@ Digit convention of the lane: `d p x = x / 3 ^ p % 3`, `quiet x := ∀ p, d p x 
 | `r2b_least.lean` | `R2B` | portrait of a least counterexample (`6 ≤ m`, `m % 3 ∈ {0, 1}`, in every survivor level, no proper cut), `ErdosTernary2 ↔ TreeGate`, sparsity below 3 ^ (n + 1) |
 | `r3a_descent.lean` | `R3A` | descent column of a least counterexample (the loud column of 4 ^ (m − 1) is the index of the last alternating state of 4 ^ m inside {0, 1}), the state-selector certificate, the low-digit law of the exponent (the lowest nonzero ternary digit a of K, sitting in column j, is the digit j + 1 of 4 ^ K), every exponent whose lowest nonzero digit is 2 is loud |
 
+## Files of round 4
+
+| module | namespace | content |
+|---|---|---|
+| `r4a_kill.lean` | `R4A` | the kill column as a Lean object (`firstTwoFrom`, `killColumn`), the window law (`digits_below_mod`), the ternary digit count `D`, the gate from any sub-linear window, `KillBound` (`c(K) ≤ 3 D(K) + 3`) implies the gate, kernel receipts for all K < 501, the tight case K = 567, a table of 19 residue classes mod 27 killed at column ≤ 6 |
+| `r4b_phi.lean` | `R4B` | the bijection `phi` between binary strings of length n and `surv (n + 1)`; `pow4_phi_mod : 4 ^ phi n s % 3 ^ (n + 1) = 1 + 3 * bval s`; the depth-4 survivor table; the exact criterion for two consecutive survivors |
+| `r4c_transducers.lean` | `R4C` | multiplication by 16 and 64 as carry transducers; `quiet (16 * y) ↔ y = 0` for quiet y; no two shadows at distance 2; `K ≡ 0 [3] → ¬ (quiet (4 ^ K) ∧ quiet (4 ^ (K + 3)))`; no three consecutive survivors |
+| `r4d_element.lean` | `R4D` | the monolith's element laws in core: a shadow is a survivor at every level, the level-7 table `surv 8 = level8` (128 classes, kernel-evaluated), the 2059 other classes mod 2187 are loud, the shadows below 2187 are exactly 0, 1, 4 |
+
+```lean
+-- R4A
+theorem digits_below_mod (n K : Nat) (hn : 1 ≤ n) (q : Nat) (hq : q < n) : d q (4 ^ K) = d q (4 ^ (K % 3 ^ (n - 1)))
+theorem gate_of_sublinear_window (f : Nat → Nat) (hf : ∀ K, 5 ≤ K → f K ≤ K)
+    (h : ∀ K, 5 ≤ K → ∃ p, p ≤ f K ∧ d p (4 ^ K) = 2) : R1D.Gate
+def KillBound : Prop := ∀ K, 1 ≤ K → ∃ p, p ≤ 3 * D K + 3 ∧ d p (4 ^ K) = 2
+theorem gate_of_kill_bound (h : KillBound) : R1D.Gate
+theorem kill_bound_501 : ∀ K, K < 501 → 1 ≤ K → K ≠ 1 → K ≠ 4 → ∃ p, p ≤ 3 * D K + 3 ∧ d p (4 ^ K) = 2 := by decide
+-- R4B
+theorem phi_digits (n : Nat) : ∀ s q, q < n → d (q + 1) (4 ^ phi n s) = bit (s.getD q false)
+theorem surv_bijection (n r : Nat) (hr : r < 3 ^ n) : r ∈ surv (n + 1) ↔ r = phi n (digitsOf r n)
+theorem pow4_phi_mod (n : Nat) (s : List Bool) (hs : s.length = n) : 4 ^ phi n s % 3 ^ (n + 1) = 1 + 3 * bval s
+-- R4C
+theorem sixteen_quiet_iff_zero (y : Nat) (hy : quiet y) : quiet (16 * y) ↔ y = 0
+theorem no_gap_two_powers (K : Nat) : ¬ (quiet (4 ^ K) ∧ quiet (4 ^ (K + 2)))
+theorem loud_succ_three (K : Nat) (hK : K % 3 = 0) (hq : quiet (4 ^ K)) : ¬ quiet (4 ^ (K + 3))
+-- R4D
+theorem shadow_iff_levels (m : Nat) : Shadow m ↔ ∀ L, m % 3 ^ L ∈ surv (L + 1)
+theorem surv8_eq : surv 8 = level8 := by rfl
+theorem loud_of_residue (r : Nat) (hr : r < 2187) (h : r ∉ level8) (t : Nat) : ¬ Shadow (r + 2187 * t)
+theorem shadow_below_three_pow : ∀ m, m < 2187 → (Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4)
+```
+
+Facts established in round 4 beyond the statements: the kill column satisfies `c(K) ≤ 3 D(K) + 3` for all K < 501 in the
+kernel (and for K < 20000 plus samples by exact arithmetic), and the sharper `c(K) ≤ 3 D(K) + 2` is false (K = 567, kill
+column 21); among quiet y only y = 0 has a quiet 16 y, so no two shadows sit at distance 2; the survivor classes at level 7
+are 128 of the 2187 residue classes modulo 2187. Options: `r4a_kill.lean` sets `exponentiation.threshold 1000`;
+`r4d_element.lean` sets `exponentiation.threshold 1000000` for its one kernel evaluation `surv 8 = level8`
+(exponents up to 2186), as `residue_kills.lean` of the base lane does.
+
 ## Closed statements (no unproved hypothesis)
 
 ```lean
