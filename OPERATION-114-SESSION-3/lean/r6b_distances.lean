@@ -367,7 +367,9 @@ theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet
         rw [Nat.mul_comm (3 ^ t) m]
         exact Nat.mul_le_mul_left _ hge
       have h2 : 3 ^ t * m / 3 ^ t = m := Nat.mul_div_cancel_left _ (three_pow_pos t)
-      exact Nat.le_trans (Nat.div_le_div_right h1) (Nat.le_of_eq h2)
+      have h3 : m ≤ 3 ^ t * m / 3 ^ t := by omega
+      have h4 : 3 ^ t * m / 3 ^ t ≤ m * y / 3 ^ t := Nat.div_le_div_right h1
+      exact Nat.le_trans h3 h4
     have hZbig : 3 ^ (j + 1) ≤ m * y / 3 ^ t := by
       apply Classical.byContradiction
       intro hlt
