@@ -196,7 +196,7 @@ there is such a lift digit, and every lift digit with this property equals it. -
 theorem lift_digit_unique (L r δ : Nat) (hδ : δ < 3) :
     ∃ t, t < 3 ∧ d (L + 1) (4 ^ (lift L r t)) = δ ∧
       ∀ t', t' < 3 ∧ d (L + 1) (4 ^ (lift L r t')) = δ → t' = t := by
-  refine ⟨tOf3 (d (L + 1) (4 ^ r)) δ, ⟨⟨tOf3_lt _ _, ?_⟩, ?_⟩⟩
+  refine ⟨tOf3 (d (L + 1) (4 ^ r)) δ, tOf3_lt _ _, ?_, ?_⟩
   · rw [odometer L r _, tOf3_spec _ _ hδ]
   · rintro t' ⟨ht', htdig⟩
     rw [odometer L r t'] at htdig
