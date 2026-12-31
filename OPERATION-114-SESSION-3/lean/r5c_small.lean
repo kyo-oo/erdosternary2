@@ -17,7 +17,7 @@ Contents.
   0. Arithmetic helpers: `mul_mod_three_ne_zero`, `dvd_three_of_mul` (Euclid's lemma for 3),
      `dvd_cancel_three`, `dvd_three_pow_of_mul` (for powers of 3), `digits_all_one`
      (3 ^ n | 2 y + 1 forces the n low digits of y to be 1), `eq_of_digits_below`,
-     `pow3_mod_nine`, `pow3_add_two`, `two_pow_ge_sixteen`.
+     `pow3_mod_nine`, `pow3_add_two`, `three_pow_lt_succ`, `two_pow_ge_sixteen`.
   1. Existence from the survivor count (no bounded window can settle the gate):
      `surv_five`, `small_deep_exist`, `deep_count`.
   2. The low-digit laws in kill-column form: `digit_pow4_zero_ne_two`, `kill_ge_of_mod`,
@@ -74,11 +74,11 @@ theorem mul_mod_three_ne_zero (x y : Nat) (hx : x < 3) (hy : y < 3) (hx0 : x ≠
 the first one. -/
 theorem dvd_three_of_mul (a b : Nat) (h : 3 ∣ a * b) (hb : ¬ 3 ∣ b) : 3 ∣ a := by
   refine Classical.byContradiction fun ha => ?_
-  have h1 : ¬ a % 3 = 0 := fun h0 => ha ⟨a / 3, by omega⟩
-  have h2 : ¬ b % 3 = 0 := fun h0 => hb ⟨b / 3, by omega⟩
+  have h1 : a % 3 ≠ 0 := fun h0 => ha ⟨a / 3, by omega⟩
+  have h2 : b % 3 ≠ 0 := fun h0 => hb ⟨b / 3, by omega⟩
   have h3 : (a * b) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-  simp only [Nat.mul_mod, Nat.mod_mod] at h3
-  exact mul_mod_three_ne_zero (a % 3) (b % 3) (Nat.mod_lt _ (by decide)) (Nat.mod_lt _ (by decide)) h1 h2 h3
+  rw [Nat.mul_mod] at h3
+  exact mul_mod_three_ne_zero (a % 3) (b % 3) (by omega) (by omega) h1 h2 h3
 
 /-- Cancelling a factor 3 in a divisibility. -/
 theorem dvd_cancel_three (n a : Nat) (h : 3 ^ (n + 1) ∣ 3 * a) : 3 ^ n ∣ a := by
@@ -171,6 +171,12 @@ theorem pow3_add_two (j : Nat) : 3 ^ (j + 2) = 3 ^ j * 3 * 3 := by
   have h1 : 3 ^ (j + 2) = 3 ^ (j + 1) * 3 := Nat.pow_succ 3 (j + 1)
   have h2 : 3 ^ (j + 1) = 3 ^ j * 3 := Nat.pow_succ 3 j
   rw [h1, h2]
+
+/-- The powers of 3 grow strictly: 3 ^ j < 3 ^ (j + 1). -/
+theorem three_pow_lt_succ (j : Nat) : 3 ^ j < 3 ^ (j + 1) := by
+  rw [Nat.pow_succ]
+  have hpos := three_pow_pos j
+  omega
 
 /-- 16 <= 2 ^ n for n >= 4. -/
 theorem two_pow_ge_sixteen : ∀ n : Nat, 4 ≤ n → 16 ≤ 2 ^ n := by
@@ -288,9 +294,13 @@ theorem kill_ge_of_lowest_one (K j c : Nat) (h : K % 3 ^ (j + 1) = 3 ^ j)
   have hge := kill_ge_of_mod K j c hmod hc
   obtain ⟨_, hd, _⟩ := R4A.killColumn_some K c hc
   refine Classical.byContradiction fun hcon => ?_
-  have hcj : c = j + 1 := by omega
-  rw [hcj, h1] at hd
-  exact (by decide : (1 : Nat) ≠ 2) hd
+  -- j <= c < j + 2: the kill column is j or j + 1; column j is a column of 4 ^ 0 (no 2 there) and
+  -- column j + 1 carries the digit 1
+  rcases (show c = j ∨ c = j + 1 from by omega) with hcj | hcj
+  · rw [hcj, R4A.digits_below_mod' j K j (Nat.le_refl j), hmod] at hd
+    exact digit_pow4_zero_ne_two j hd
+  · rw [hcj, h1] at hd
+    exact (by decide : (1 : Nat) ≠ 2) hd
 
 /-- THE LOW-DIGIT LAW IN KILL-COLUMN FORM.  If the lowest nonzero ternary digit of K is a 2 in column j
 (K ≡ 2 · 3 ^ j modulo 3 ^ (j + 1)), the kill column of K is exactly j + 1: column j + 1 carries the
@@ -640,8 +650,7 @@ theorem kill_of_second_digit (j t : Nat) (hj : 1 ≤ j) :
     have hp : 3 ^ (j + 2) * t = 3 ^ (j + 1) * (3 * t) := by
       rw [show 3 ^ (j + 2) = 3 ^ (j + 1) * 3 from Nat.pow_succ 3 (j + 1)]
       nring
-    rw [hp, Nat.add_mul_mod_self_left,
-      Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by decide : 0 < 3) (by omega : j < j + 1))]
+    rw [hp, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (three_pow_lt_succ j)]
   have h1 : d (j + 1) (4 ^ (3 ^ j + 3 ^ (j + 2) * t)) = 1 :=
     low_digit_lift _ j 1 (Or.inl rfl) (by rw [Nat.one_mul]; exact hmod)
   have hmod0 : (3 ^ j + 3 ^ (j + 2) * t) % 3 ^ j = 0 := by
@@ -695,6 +704,7 @@ theorem second_digit_surv (j K : Nat) (hj : 1 ≤ j) (h : K % 3 ^ (j + 1) = 3 ^ 
 #print axioms eq_of_digits_below
 #print axioms pow3_mod_nine
 #print axioms pow3_add_two
+#print axioms three_pow_lt_succ
 #print axioms two_pow_ge_sixteen
 #print axioms surv_five
 #print axioms small_deep_exist

@@ -128,7 +128,8 @@ report("pow3_mod_nine", m[0], m[1])
 m = [0, 0]
 for j in range(13):
     m[0 if 3 ** (j + 2) == 3 ** j * 3 * 3 else 1] += 1
-report("pow3_add_two", m[0], m[1])
+    m[0 if 3 ** j < 3 ** (j + 1) else 1] += 1
+report("pow3_add_two / three_pow_lt_succ", m[0], m[1])
 
 m = [0, 0]
 for n in range(4, 40):
