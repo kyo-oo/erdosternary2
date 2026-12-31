@@ -117,8 +117,8 @@ def EvenLoud : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, d p (4 ^ K) = 2
 theorem carry4_lt_four (N p : Nat) : carry4 N p < 4 := by
   unfold carry4
   apply Nat.div_lt_of_lt_mul
-  have h1 : 4 * (N % 3 ^ p + 1) ≤ 4 * 3 ^ p :=
-    Nat.mul_le_mul_left _ (Nat.lt_succ_iff.mp (Nat.mod_lt _ (three_pow_pos p)))
+  have hmod : N % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
+  have h1 : 4 * (N % 3 ^ p + 1) ≤ 4 * 3 ^ p := Nat.mul_le_mul_left _ (by omega)
   calc 4 * (N % 3 ^ p) < 4 * 3 ^ p := by omega
     _ = 3 ^ p * 4 := Nat.mul_comm _ _
 
@@ -165,7 +165,7 @@ theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (carry4 N p + d p N) % 
     rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p) (3 ^ p), hB]; omega
   have hhi : 4 * N < (4 * (N / 3 ^ p) + carry4 N p + 1) * 3 ^ p := by
     have hcomm : (4 * (N / 3 ^ p) + carry4 N p + 1) * 3 ^ p = B + 3 ^ p := by
-      rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p + 1) (3 ^ p), Nat.add_mul, hB]; nring
+      rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p + 1) (3 ^ p), Nat.mul_add, hB]; nring
     omega
   have hdiv : 4 * N / 3 ^ p = 4 * (N / 3 ^ p) + carry4 N p := Nat.div_eq_of_lt_le hlo hhi
   unfold d
@@ -314,7 +314,7 @@ theorem happy_cell_two_iff (N i : Nat) (h : d (i + 2) N = 2) :
 
 /-- A digit 1 in the column below forbids a Happy cell: the carry into a column is 1 or 2 after a
 digit 1. -/
-theorem not_happy_of_one_below (N i : Nat) (h : d (i + 2) N = 2) (h1 : d (i + 1) N = 1) :
+theorem not_happy_of_one_below (N i : Nat) (_h : d (i + 2) N = 2) (h1 : d (i + 1) N = 1) :
     ¬ HappyCell (carry4 N (i + 2)) (d (i + 2) N) := by
   have hlt := carry4_lt_four N (i + 1)
   have hc : carry4 N (i + 2) = (carry4 N (i + 1) + 4 * 1) / 3 := by
