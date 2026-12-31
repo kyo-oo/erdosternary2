@@ -178,6 +178,11 @@ theorem E16_succ (y n : Nat) : E16 y (n + 1) = E16 y n + 3 ^ n * e16 y n := rfl
 
 theorem col16_two (y j : Nat) : col16 y (j + 2) = d (j + 2) y + 2 * d (j + 1) y + d j y := rfl
 
+/-- The carry law of 16 in digits of y: the carry into column i + 3 is the raw sum of column i + 2
+plus the carry into column i + 2, divided by 3. -/
+theorem c16_succ_two (y : Nat) (i : Nat) :
+    c16 y (i + 3) = (d (i + 2) y + 2 * d (i + 1) y + d i y + c16 y (i + 2)) / 3 := rfl
+
 /-- EXACT DECOMPOSITION.  16 · (y mod 3 ^ (i + 2)) is the transducer number E16 y (i + 2) plus
 3 ^ (i + 2) times (carry into column i + 2) + 5 · d (i+1) y + d i y: the part of the digits of y in
 columns i and i + 1 that the columns below i + 2 have not consumed. -/
@@ -229,7 +234,7 @@ theorem sixteen_decomp (y : Nat) : ∀ i, 16 * (y % 3 ^ (i + 2))
       _ = E16 y (i + 2) + 3 ^ (i + 2) * (e16 y (i + 2)
           + 3 * (c16 y (i + 3) + 5 * d (i + 2) y + d (i + 1) y)) := by rw [hkey]
       _ = E16 y (i + 3) + 3 ^ (i + 3) * (c16 y (i + 3) + 5 * d (i + 2) y + d (i + 1) y) := by
-        rw [show i + 3 = i + 2 + 1 from by omega, E16_succ, Nat.pow_succ]; nring
+        rw [show i + 3 = i + 2 + 1 from by omega, E16_succ y (i + 2), Nat.pow_succ 3 (i + 2)]; nring
 
 /-- DECOMPOSITION OF 16 * y.  16 * y = E16 y (i + 2) + 3 ^ (i + 2) · Z for some Z. -/
 theorem sixteen_split (y : Nat) (i : Nat) : ∃ Z, 16 * y = E16 y (i + 2) + 3 ^ (i + 2) * Z := by
@@ -266,11 +271,6 @@ in columns i + 2, i + 1, i with weights 1, 2, 1 plus the carry, modulo 3. -/
 theorem digit_mul_sixteen_two (y : Nat) (i : Nat) :
     d (i + 2) (16 * y) = (d (i + 2) y + 2 * d (i + 1) y + d i y + c16 y (i + 2)) % 3 :=
   digit_mul_sixteen y (i + 2)
-
-/-- The carry law of 16 in digits of y: the carry into column i + 3 is the raw sum of column i + 2
-plus the carry into column i + 2, divided by 3. -/
-theorem c16_succ_two (y : Nat) (i : Nat) :
-    c16 y (i + 3) = (d (i + 2) y + 2 * d (i + 1) y + d i y + c16 y (i + 2)) / 3 := rfl
 
 /-- No carry enters column 1 of 16 * y. -/
 theorem c16_one (y : Nat) : c16 y 1 = 0 := by
@@ -357,7 +357,7 @@ theorem lt_three_pow_self (y : Nat) : y < 3 ^ y := by
 theorem exists_digit : ∀ (n x : Nat), x % 3 ^ n ≠ 0 → ∃ j, j < n ∧ d j x ≠ 0 := by
   intro n
   induction n with
-  | zero => intro x h; simp at h
+  | zero => intro x h; exact absurd (Nat.mod_one x) h
   | succ n ih =>
     intro x h
     have hs := R1B.mod_split x n
@@ -491,6 +491,10 @@ theorem col64_two (y : Nat) : col64 y 2 = d 2 y + d 0 y := rfl
 
 theorem col64_succ (y j : Nat) : col64 y (j + 3) = d (j + 3) y + d (j + 1) y + 2 * d j y := rfl
 
+/-- The carry law of 64 in digits of y. -/
+theorem c64_succ_three (y : Nat) (i : Nat) :
+    c64 y (i + 4) = (d (i + 3) y + d (i + 1) y + 2 * d i y + c64 y (i + 3)) / 3 := rfl
+
 /-- EXACT DECOMPOSITION for 64: 64 · (y mod 3 ^ (i + 3)) is the transducer number E64 y (i + 3)
 plus 3 ^ (i + 3) times (carry into column i + 3) + 21 · d (i+2) y + 7 · d (i+1) y + 2 · d i y. -/
 theorem sixty_four_decomp (y : Nat) : ∀ i, 64 * (y % 3 ^ (i + 3))
@@ -548,7 +552,7 @@ theorem sixty_four_decomp (y : Nat) : ∀ i, 64 * (y % 3 ^ (i + 3))
           + 3 * (c64 y (i + 4) + 21 * d (i + 3) y + 7 * d (i + 2) y + 2 * d (i + 1) y)) := by rw [hkey]
       _ = E64 y (i + 4) + 3 ^ (i + 4) * (c64 y (i + 4) + 21 * d (i + 3) y + 7 * d (i + 2) y
           + 2 * d (i + 1) y) := by
-        rw [show i + 4 = i + 3 + 1 from by omega, E64_succ, Nat.pow_succ]; nring
+        rw [show i + 4 = i + 3 + 1 from by omega, E64_succ y (i + 3), Nat.pow_succ 3 (i + 3)]; nring
 
 /-- DECOMPOSITION OF 64 * y.  64 * y = E64 y (i + 3) + 3 ^ (i + 3) · Z for some Z. -/
 theorem sixty_four_split (y : Nat) (i : Nat) : ∃ Z, 64 * y = E64 y (i + 3) + 3 ^ (i + 3) * Z := by
@@ -612,10 +616,6 @@ in columns i + 3, i + 1, i with weights 1, 1, 2 plus the carry, modulo 3. -/
 theorem digit_mul_sixty_four_succ (y : Nat) (i : Nat) :
     d (i + 3) (64 * y) = (d (i + 3) y + d (i + 1) y + 2 * d i y + c64 y (i + 3)) % 3 :=
   digit_mul_sixty_four y (i + 3)
-
-/-- The carry law of 64 in digits of y. -/
-theorem c64_succ_three (y : Nat) (i : Nat) :
-    c64 y (i + 4) = (d (i + 3) y + d (i + 1) y + 2 * d i y + c64 y (i + 3)) / 3 := rfl
 
 /-- The raw sums of the columns of a quiet window are at most 4. -/
 theorem col64_le_four_window (y m j : Nat) (hy : ∀ k, k ≤ m → d k y ≠ 2) (hj : j ≤ m) :
@@ -824,7 +824,7 @@ theorem top_digit (y m : Nat) (hy : ∀ j, j ≤ m + 1 → d j y ≠ 2) (hY : �
   have hN0 : N ≠ 0 := by
     intro h0'
     subst h0'
-    have hz : d 0 y = 0 := hN 0 (Nat.zero_le 0) (Nat.le_refl _)
+    have hz : d 0 y = 0 := hN 0 (Nat.zero_le 0) (Nat.zero_le _)
     omega
   obtain ⟨t, rfl⟩ : ∃ t, N = t + 1 := Nat.exists_eq_succ_of_ne_zero hN0
   have hfail : ¬ (∀ j, t ≤ j → j ≤ m + 1 → d j y = 0) := by
@@ -911,10 +911,10 @@ theorem sixty_four_four_quiet : quiet (64 * 4) := by
 below column 9 avoid 2 exactly when y = 0. -/
 theorem sixteen_instances : (∀ y, y < 100 → (∀ p, p < 9 → d p y ≠ 2) →
       ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, 100 ≤ y → y < 200 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, 200 ≤ y → y < 300 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, 300 ≤ y → y < 400 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
-    (∀ y, 400 ≤ y → y < 501 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) := by
+    (∀ y, y < 200 → 100 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
+    (∀ y, y < 300 → 200 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
+    (∀ y, y < 400 → 300 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
+    (∀ y, y < 501 → 400 ≤ y → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) := by
   decide
 
 /-- Receipt for the multiplier 64: for quiet y < 100 (64 · y < 3 ^ 8), the digits of 64 * y below
