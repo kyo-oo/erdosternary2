@@ -200,7 +200,7 @@ theorem emit_residue (q r b : Nat) (hr : r < 4) (hb : b < 3) (hqr : q % 4 = r) :
     apply Nat.div_lt_of_lt_mul
     omega
   calc (3 * r + b) / 4 = ((3 * r + b) / 4) % 3 := (Nat.mod_eq_of_lt hlt).symm
-    _ = ((3 * r + b) / 4 + 3 * (q / 4)) % 3 := (Nat.add_mul_mod_self_left ((3 * r + b) / 4) (q / 4) 3).symm
+    _ = ((3 * r + b) / 4 + 3 * (q / 4)) % 3 := (Nat.add_mul_mod_self_left ((3 * r + b) / 4) 3 (q / 4)).symm
     _ = ((3 * r + b) + 4 * (3 * (q / 4))) / 4 % 3 :=
         congrArg (fun t : Nat => t % 3) (Nat.add_mul_div_left (3 * r + b) (3 * (q / 4)) (by decide : 0 < 4)).symm
     _ = (3 * q + b) / 4 % 3 := by rw [hsplit]
@@ -213,7 +213,7 @@ theorem pass_emit_quotient (X p : Nat) (_h4 : X % 4 = 0) :
   have hr : d p (X / 4) = (X / 4) / 3 ^ p % 3 := rfl
   have hdiv : (X / 4) / 3 ^ p = (X / 3 ^ p) / 4 := by
     rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, Nat.mul_comm 4 (3 ^ p)]
-  rw [hl, hr, hdiv, div_pow_succ]
+  rw [hl, hr, hdiv, div_pow_succ X p]
   exact emit_residue (X / 3 ^ (p + 1)) ((X / 3 ^ (p + 1)) % 4) (d p X)
     (Nat.mod_lt _ (by decide)) (R1B.digit_lt p X) rfl
 
