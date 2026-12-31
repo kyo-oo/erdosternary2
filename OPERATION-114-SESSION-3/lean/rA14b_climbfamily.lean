@@ -55,6 +55,13 @@ All 62 declarations of `GSTClimbInfiniteFamily.lean` are ported (the three defin
 monolith's bodies, the 59 theorems with the monolith's statements in the lane's vocabulary: `digit3`
 is `d`, `lteCoeff` is `e`, `omegaCutWord` is `R8C.omegaCutWord`, `the_act` is `R10A.EvenLoud`, the
 residual input is `R8C.TailF`, the climb is `R10A.Climb`).  No statement needed a corrected form.
+The conditional theorems keep their hypothesis, as in the monolith: `climb_route` and
+`climb_even_route` assume the climb `R10A.Climb`, `hTailF_of_no_cantorian` assumes that no
+exponent from 8 on is Cantorian, and the tower theorems assume a never-firing tower
+`NeverFiringTower core` (`hwin_of_never_firing`, `hdust_of_never_firing`,
+`never_firing_diagonal_all_ones`, `never_firing_level5_pin`, the four `never_firing_fire_*`) or the
+window and dust conditions that it yields (`omega_window_dodge_escalates`,
+`omega_dust_shape_middle_third`); none of these hypotheses is proved on the lane.
 The monolith's auxiliary inputs that the file imports are replaced by the lane's theorems
 (`R8C.cut_digits`, `R8C.cut_word_linear`, `R8C.window_two`, `R9C.mod_pow_split`, `R10B.e_stab`,
 `R5B.e_mod_nine`) or proved here (`front_law`, `omega_cut_word_mod3`, the cube lift, the +1 lift
@@ -944,8 +951,9 @@ theorem never_firing_level5_pin {core : Nat} (hfree : core % 3 = 1 ∨ core % 3 
       = (2 * (core % 3) + 6 * d 1 (7 * core)) + 243 * (2 * (e 4 * core / 243) + 1) := by
     have hdm := Nat.div_add_mod (e 4 * core) 243
     omega
+  have hlt : 2 * (core % 3) + 6 * d 1 (7 * core) < 243 := by omega
   rw [show 2 * e 4 * core + 9 = 2 * (e 4 * core) + 9 from by nring, hid, Nat.add_mul_mod_self_left]
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt hlt
 
 /-- **THE CANCELLATION PIN FOR THE CLASS 113** (the monolith's `pin_of_113`): `113 * core ≡ -7
 (mod 243)` forces `core ≡ 58 (mod 243)`, through the relation `43 * 113 + 1 = 20 * 243`. -/
