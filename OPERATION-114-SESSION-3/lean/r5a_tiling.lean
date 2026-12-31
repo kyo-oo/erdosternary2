@@ -236,7 +236,7 @@ theorem pend_false (w : List Bool) : ¬ Pend (false :: w) := by
   intro h
   unfold Pend at h
   rcases h with h | ⟨u, hu, _⟩
-  · exact List.noConfusion h
+  · simp at h
   · injection hu with h1 _
     exact Bool.noConfusion h1
 
@@ -246,7 +246,7 @@ theorem pend_true (w : List Bool) : Pend (true :: w) ↔ TilPref w := by
   · intro h
     unfold Pend at h
     rcases h with h | ⟨u, hu, huT⟩
-    · exact List.noConfusion h
+    · simp at h
     · injection hu with _ hu
       subst hu
       exact huT
@@ -279,7 +279,7 @@ theorem tilpref_true_cons (w : List Bool) : TilPref (true :: w) ↔ Pend w := by
       · intro h
         unfold Pend at h
         rcases h with h | ⟨u, hu, huT⟩
-        · exact List.noConfusion h
+        · simp at h
         · injection hu with _ hu
           subst hu
           show tilpref (true :: true :: w') = true
@@ -300,32 +300,26 @@ theorem ok_zero_one : ∀ (w : List Bool), (OK 0 w ↔ TilPref w) ∧ (OK 1 w �
       · intro _; exact Or.inl rfl
       · intro _; exact Or.inr rfl
   | cons b w ih =>
-    have e0 : (((0 : Nat) : Int)) - (0 : Int) = 0 := by omega
-    have e1 : (((0 : Nat) : Int)) - (1 : Int) = -1 := by omega
-    have e2 : (((1 : Nat) : Int)) - (0 : Int) = 1 := by omega
-    have e3 : (((1 : Nat) : Int)) - (1 : Int) = 0 := by omega
     cases b with
     | false =>
-      rw [OK_cons, OK_cons, R4B.bit_false, e0, e1]
       constructor
       · constructor
         · intro h
-          exact (tilpref_false_iff w).mp (ih.1.mp h.2)
+          exact (tilpref_false_iff w).mpr (ih.1.mp h.2)
         · intro h
-          exact ⟨Or.inl rfl, ih.1.mpr ((tilpref_false_iff w).mpr h)⟩
+          exact ⟨Or.inl rfl, ih.1.mpr ((tilpref_false_iff w).mp h)⟩
       · constructor
         · intro h
           exact (ok_bad w (-1) (by omega) (by omega) h.2).elim
         · intro h
           exact (pend_false w h).elim
     | true =>
-      rw [OK_cons, OK_cons, R4B.bit_true, e2, e3]
       constructor
       · constructor
         · intro h
-          exact (tilpref_true_cons w).mp (ih.2.mp h.2)
+          exact (tilpref_true_cons w).mpr (ih.2.mp h.2)
         · intro h
-          exact ⟨Or.inl rfl, ih.2.mpr ((tilpref_true_cons w).mpr h)⟩
+          exact ⟨Or.inl rfl, ih.2.mpr ((tilpref_true_cons w).mp h)⟩
       · constructor
         · intro h
           exact (pend_true w).mpr (ih.1.mp h.2)
@@ -395,7 +389,7 @@ theorem tilpref_iff : ∀ (w : List Bool), TilPref w ↔ (Tiling w ∨ Tiling (w
         · intro _; exact Or.inr rfl
         · intro h
           rcases h with h | h
-          · exact tiling_singleton_true_not h
+          · exact (tiling_singleton_true_not h).elim
           · exact rfl
       | cons b' w'' =>
         cases b' with
@@ -404,8 +398,8 @@ theorem tilpref_iff : ∀ (w : List Bool), TilPref w ↔ (Tiling w ∨ Tiling (w
           · intro h; exact (tilpref_true_false w'' h).elim
           · intro h
             rcases h with h | h
-            · exact tiling_true_false w'' h
-            · exact tiling_true_false (w'' ++ [true]) h
+            · exact (tiling_true_false w'' h).elim
+            · exact (tiling_true_false (w'' ++ [true]) h).elim
         | true =>
           rw [List.cons_append, List.cons_append, tiling_true_true_iff, tiling_true_true_iff,
             tilpref_true_true_iff]
@@ -466,7 +460,7 @@ theorem window_ok_iff (x y n : Nat) (hx : x = 4 * y) (hxq : ∀ i, i ≤ n → d
   · intro h p hp
     apply digits_of_states x y n hx
     intro i hi
-    rw [halt i hi]
+    rw [← halt i hi]
     exact h i hi
 
 /-- THE FINITE DIVISION LAW (string form). For x = 4 · y whose digits in columns 0..n are not 2:
@@ -504,7 +498,7 @@ def runsFrom : Nat → List Bool → List Nat
   | c + 1, [] => [c + 1]
   | 0, false :: t => runsFrom 0 t
   | 0, true :: t => runsFrom 1 t
-  | c + 1, false :: t => c + 1 :: runsFrom 0 t
+  | c + 1, false :: t => (c + 1) :: runsFrom 0 t
   | c + 1, true :: t => runsFrom (c + 2) t
 
 /-- The lengths of the maximal blocks of digits 1 of a list of digits (the digits other than 1
@@ -518,7 +512,7 @@ theorem runsFrom_zero_nil : runsFrom 0 [] = [] := rfl
 theorem runsFrom_succ_nil (c : Nat) : runsFrom (c + 1) [] = [c + 1] := rfl
 theorem runsFrom_zero_false (t : List Bool) : runsFrom 0 (false :: t) = runsFrom 0 t := rfl
 theorem runsFrom_succ_false (c : Nat) (t : List Bool) :
-    runsFrom (c + 1) (false :: t) = c + 1 :: runsFrom 0 t := rfl
+    runsFrom (c + 1) (false :: t) = (c + 1) :: runsFrom 0 t := rfl
 theorem runsFrom_succ_true (c : Nat) (t : List Bool) :
     runsFrom (c + 1) (true :: t) = runsFrom (c + 2) t := rfl
 
@@ -630,7 +624,7 @@ theorem even_runs_iff_tiling_aux : ∀ (n : Nat) (w : List Bool), w.length ≤ n
         cases w with
         | nil =>
           constructor
-          · intro h; exact tiling_singleton_true_not h
+          · intro h; exact (tiling_singleton_true_not h).elim
           · intro h
             have h' : AllEven [1] := h
             have h1 := (allEven_singleton 1).mp h'
@@ -639,7 +633,7 @@ theorem even_runs_iff_tiling_aux : ∀ (n : Nat) (w : List Bool), w.length ≤ n
           cases b' with
           | false =>
             constructor
-            · intro h; exact tiling_true_false w' h
+            · intro h; exact (tiling_true_false w' h).elim
             · intro h
               have h' : AllEven (1 :: runsFrom 0 w') := h
               have h1 := (allEven_cons 1 (runsFrom 0 w')).mp h'
@@ -685,12 +679,13 @@ theorem div_four_tiling_iff (x y k : Nat) (hq : R1B.quiet x) (hx : x = 4 * y) (h
   have hy_lt : y < 3 ^ k := by
     have : y ≤ x := by omega
     omega
-  rw [window_tiling_iff x y k hx hxq hxn]
+  have hwin := window_tiling_iff x y k hx hxq hxn
   constructor
-  · intro h p hp; exact h p
+  · intro h
+    exact hwin.mpr (fun p _ => h p)
   · intro h p
     by_cases hp : p < k
-    · exact h p (by omega)
+    · exact (hwin.mp h) p (by omega)
     · rw [R1A.digits_above_of_lt hy_lt (show k ≤ p by omega)]
       exact (by decide : (0 : Nat) ≠ 2)
 
@@ -789,14 +784,17 @@ theorem filter_append_length {α : Type} (p : α → Bool) : ∀ (l₁ l₂ : Li
     ((l₁ ++ l₂).filter p).length = (l₁.filter p).length + (l₂.filter p).length := by
   intro l₁
   induction l₁ with
-  | nil => intro l₂; rfl
+  | nil =>
+    intro l₂
+    show (l₂.filter p).length = 0 + (l₂.filter p).length
+    omega
   | cons a l₁ ih =>
     intro l₂
     rw [List.cons_append, List.filter_cons, List.filter_cons]
     by_cases hp : p a = true
-    · rw [if_pos hp, List.length_cons, List.length_cons, ih l₂]
+    · rw [if_pos hp, if_pos hp, List.length_cons, List.length_cons, ih l₂]
       omega
-    · rw [if_neg hp, ih l₂]
+    · rw [if_neg hp, if_neg hp, ih l₂]
 
 /-- Length of a filter over a mapped list, in terms of a filter of the original list. -/
 theorem filter_map_length {α β : Type} (l : List α) (f : α → β) (p : β → Bool) (q : α → Bool)
@@ -806,8 +804,8 @@ theorem filter_map_length {α β : Type} (l : List α) (f : α → β) (p : β �
   | cons a l ih =>
     rw [List.map_cons, List.filter_cons, List.filter_cons, h a]
     by_cases hp : p (f a) = true
-    · rw [if_pos hp, List.length_cons, ih]
-    · rw [if_neg hp, ih]
+    · rw [if_pos hp, if_pos hp, List.length_cons, List.length_cons, ih]
+    · rw [if_neg hp, if_neg hp, ih]
 
 /-- A filter by a predicate that is everywhere false is empty. -/
 theorem filter_const_false_length {α : Type} (q : α → Bool) (h : ∀ a, q a = false) :
@@ -840,7 +838,7 @@ theorem count_tiling_rec (n : Nat) :
   have h0 : ((strings n).filter (fun s => tiling (true :: false :: s))).length = 0 :=
     filter_const_false_length _ (fun a => tiling_true_false_cons a) _
   have ht : (fun s => tiling (true :: true :: s)) = tiling := funext (fun s => tiling_true_true_cons s)
-  rw [h0, ht, zero_add]
+  rw [h0, ht, Nat.zero_add]
 
 theorem count_tilings_aux (n : Nat) :
     ((strings n).filter tiling).length = fib (n + 1) ∧
@@ -868,7 +866,7 @@ theorem count_tilpref_rec (n : Nat) :
   have h0 : ((strings n).filter (fun s => tilpref (true :: false :: s))).length = 0 :=
     filter_const_false_length _ (fun a => tilpref_true_false_cons a) _
   have ht : (fun s => tilpref (true :: true :: s)) = tilpref := funext (fun s => tilpref_true_true_cons s)
-  rw [h0, ht, zero_add]
+  rw [h0, ht, Nat.zero_add]
 
 theorem count_tilpref_aux (n : Nat) :
     ((strings n).filter tilpref).length = fib (n + 2) ∧
@@ -893,7 +891,7 @@ theorem count_pred_strings (n : Nat) :
       (fun s => rfl) (fun s => (tilpref_true_true_cons s).symm) n]
   have h0 : ((strings n).filter (fun s => tilpref (true :: false :: s))).length = 0 :=
     filter_const_false_length _ (fun a => tilpref_true_false_cons a) _
-  rw [h0, zero_add, count_tilpref n]
+  rw [h0, Nat.zero_add, count_tilpref n]
 
 /-! ### Part 6 — consecutive survivors -/
 
@@ -919,12 +917,12 @@ theorem pred_both_quiet_iff (n K : Nat) (hK : K ∈ surv (n + 1)) (hpos : 0 < K)
   rw [← bits_pow4_succ K n]
   constructor
   · intro h
-    apply (window_tilpref_iff (4 ^ K) (4 ^ (K - 1)) n hxp hxq).mpr
+    apply (window_tilpref_iff (4 ^ K) (4 ^ (K - 1)) n hxp hxq).mp
     intro p hp
     exact ((surv_mem n (K - 1)).mp h).2 p (by omega)
   · intro h
     refine (surv_mem n (K - 1)).mpr ⟨hlt, fun q hq => ?_⟩
-    exact ((window_tilpref_iff (4 ^ K) (4 ^ (K - 1)) n hxp hxq).mp h) q (by omega)
+    exact ((window_tilpref_iff (4 ^ K) (4 ^ (K - 1)) n hxp hxq).mpr h) q (by omega)
 
 /-- The all-false string of length n has length n. -/
 theorem zeros_length : ∀ n : Nat, (R4B.zeros n).length = n := by
@@ -939,7 +937,6 @@ theorem zeros_length : ∀ n : Nat, (R4B.zeros n).length = n := by
 in level n + 1 exactly when 1 :: s is a prefix of a tiling. -/
 theorem pred_string_iff (n : Nat) (hn : 1 ≤ n) (s : List Bool) (hs : s.length = n) :
     (0 < R4B.phi n s ∧ R4B.phi n s - 1 ∈ surv (n + 1)) ↔ TilPref (true :: s) := by
-  rw [R4B.digitsOf_phi n s hs]
   by_cases hpos : 0 < R4B.phi n s
   · rw [pred_both_quiet_iff n _ (R4B.phi_mem n s) hpos, R4B.digitsOf_phi n s hs]
     exact ⟨fun h => ⟨hpos, h⟩, fun h => h.2⟩
@@ -973,18 +970,21 @@ theorem count_pred_survivors (n : Nat) :
           (strings_length (n + 1) b (List.mem_filter.mp hb).1) h
     · exact nodup_filter _ _ (surv_nodup (n + 1))
     · intro x
-      rw [List.mem_map, List.mem_filter, List.mem_filter, decide_eq_true_iff]
       constructor
-      · rintro ⟨s, ⟨hs, htil⟩, rfl⟩
-        have h := (pred_string_iff (n + 1) (Nat.succ_pos n) s (strings_length (n + 1) s hs)).mp htil
-        exact ⟨R4B.phi_mem (n + 1) s, h.1, h.2⟩
-      · rintro ⟨hS, hpos, hpred⟩
-        refine ⟨R4B.digitsOf x (n + 1),
-          ⟨mem_strings (n + 1) _ (R4B.digitsOf_length x (n + 1)),
-            (pred_both_quiet_iff (n + 1) x hS hpos).mp hpred⟩,
-          ((surv_bijection (n + 1) x ((surv_mem (n + 1) x).mp hS).1).mp hS).symm⟩
-  rw [← key, List.length_map]
-  exact count_pred_strings n
+      · intro hx
+        obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hx
+        have hs1 := (List.mem_filter.mp hs).1
+        have htil := (List.mem_filter.mp hs).2
+        have h := (pred_string_iff (n + 1) (Nat.succ_pos n) s (strings_length (n + 1) s hs1)).mp htil
+        exact List.mem_filter.mpr ⟨R4B.phi_mem (n + 1) s, decide_eq_true_iff.mpr ⟨h.1, h.2⟩⟩
+      · intro hx
+        have hx1 := (List.mem_filter.mp hx).1
+        obtain ⟨hpos, hpred⟩ := decide_eq_true_iff.mp (List.mem_filter.mp hx).2
+        refine List.mem_map.mpr ⟨R4B.digitsOf x (n + 1),
+          List.mem_filter.mpr ⟨mem_strings (n + 1) _ (R4B.digitsOf_length x (n + 1)),
+            (pred_both_quiet_iff (n + 1) x hx1 hpos).mp hpred⟩,
+          ((surv_bijection (n + 1) x ((surv_mem (n + 1) x).mp hx1).1).mp hx1).symm⟩
+  exact key.symm.trans ((List.length_map _ _).trans (count_pred_strings n))
 
 /-- THE COUNT OF THE CLASSES WHOSE SUCCESSOR SURVIVES: the same Fibonacci number. r and r + 1 are
 both members of level n + 2 for fib (n + 2) classes r. -/
@@ -998,21 +998,21 @@ theorem count_succ_survivors (n : Nat) :
       · intro a _ b _ h; omega
     · exact nodup_filter _ _ (surv_nodup (n + 1))
     · intro x
-      rw [List.mem_map, List.mem_filter, List.mem_filter, decide_eq_true_iff, decide_eq_true_iff]
       constructor
-      · rintro ⟨r, ⟨hr, hr1⟩, rfl⟩
-        refine ⟨hr1, by omega, ?_⟩
-        show r + 1 - 1 ∈ surv (n + 2)
-        rw [Nat.add_sub_cancel]
-        exact hr
-      · rintro ⟨hx, hpos, hp⟩
+      · intro hx
+        obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
+        have hr1 : r ∈ surv (n + 2) := (List.mem_filter.mp hr).1
+        have hr2 : r + 1 ∈ surv (n + 2) := decide_eq_true_iff.mp (List.mem_filter.mp hr).2
+        have h3 : r + 1 - 1 ∈ surv (n + 2) := by rw [Nat.add_sub_cancel]; exact hr1
+        exact List.mem_filter.mpr ⟨hr2, decide_eq_true_iff.mpr ⟨by omega, h3⟩⟩
+      · intro hx
+        have hx1 := (List.mem_filter.mp hx).1
+        obtain ⟨hpos, hp⟩ := decide_eq_true_iff.mp (List.mem_filter.mp hx).2
         have he : x - 1 + 1 = x := by omega
-        refine ⟨x - 1, ⟨hp, ?_⟩, he⟩
-        show x - 1 + 1 ∈ surv (n + 2)
-        rw [he]
-        exact hx
-  rw [← key, List.length_map]
-  exact count_pred_survivors n
+        have hsucc : decide (x - 1 + 1 ∈ surv (n + 2)) = true :=
+          decide_eq_true_iff.mpr (by rw [he]; exact hx1)
+        exact List.mem_map.mpr ⟨x - 1, List.mem_filter.mpr ⟨hp, hsucc⟩, he⟩
+  exact ((List.length_map _ _).symm.trans key).trans (count_pred_survivors n)
 
 /-- For a class r of level n + 1, the states of 4 ^ (r + 1) up to n + 1 are the digits of 4 ^ r as
 long as 4 ^ r has no two adjacent digits 1 in columns 0..i. -/
@@ -1076,8 +1076,9 @@ theorem succ_ok_iff (n r : Nat) (hr : r ∈ surv (n + 1)) :
         · exact ih j hji hn hadj
         · have hj1 : j = i + 1 := by omega
           subst hj1
-          have hb := altr_succ_bad n r hrec j hn (fun j' hj' => ih j' (by omega) (by omega)) hadj
-          have hg := hall (j + 2) (by omega)
+          have hb := altr_succ_bad n r hrec (i + 1) hn
+            (fun j' hj' => ih j' (by omega) (by omega)) hadj
+          have hg := hall (i + 1 + 2) (by omega)
           omega
     intro i hi
     exact H' i i (Nat.le_refl i) hi
@@ -1113,7 +1114,7 @@ theorem succ_both_tilpref_iff (n r : Nat) :
       (r ∈ surv (n + 1) ∧ r + 1 < 3 ^ n ∧ TilPref (true :: R4B.digitsOf (r + 1) n)) := by
   constructor
   · intro ⟨h1, h2⟩
-    have hl := ((surv_mem (n + 1) (r + 1)).mp h2).1
+    have hl := ((surv_mem n (r + 1)).mp h2).1
     exact ⟨h1, hl, (succ_pred_symmetry n r h1 hl).mp h2⟩
   · intro ⟨h1, hlt, hp⟩
     exact ⟨h1, (succ_pred_symmetry n r h1 hlt).mpr hp⟩
