@@ -406,7 +406,9 @@ theorem state_residue_mod (x y n : Nat) (hx : x = 4 * y) (h : ∀ j ≤ n, alt x
     nringh hp
   have hfull : 3 ^ n * W = 3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3) :=
     (congrArg (fun z : Nat => 3 ^ n * z) hW).trans hstep
-  have hmul : 3 ^ n * (W % 3) ≤ 3 ^ n * 2 := Nat.mul_le_mul_left _ (Nat.le_of_lt (Nat.mod_lt W (show 0 < 3 by decide)))
+  have hmul : 3 ^ n * (W % 3) ≤ 3 ^ n * 2 := by
+    have hr : W % 3 < 3 := Nat.mod_lt W (by decide)
+    exact Nat.mul_le_mul_left _ (by omega)
   have hlt : (B x n).toNat + 3 ^ n * (W % 3) < 3 ^ (n + 1) := by
     rw [hp]; omega
   have hres : y % 3 ^ (n + 1) = (B x n).toNat + 3 ^ n * (W % 3) := by
