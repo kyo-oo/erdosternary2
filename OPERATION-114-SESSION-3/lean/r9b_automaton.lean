@@ -188,6 +188,20 @@ theorem pass_state_step (X p : Nat) :
   rw [div_pow_succ]
   omega
 
+/-- The emission identity on the residues: for a state residue r < 4, a digit b < 3 and any q ≡ r
+(mod 4), the emission ⌊(3 · r + b) / 4⌋ equals ⌊(3 · q + b) / 4⌋ modulo 3. -/
+theorem emit_residue (q r b : Nat) (hr : r < 4) (hb : b < 3) (hqr : q % 4 = r) :
+    (3 * r + b) / 4 = (3 * q + b) / 4 % 3 := by
+  have hdm : 4 * (q / 4) + q % 4 = q := Nat.div_add_mod q 4
+  have hsplit : 3 * q + b = (3 * r + b) + 4 * (3 * (q / 4)) := by
+    calc 3 * q + b = 3 * (4 * (q / 4) + q % 4) + b := by rw [hdm]
+      _ = (3 * r + b) + 4 * (3 * (q / 4)) := by rw [← hqr]; nring
+  have hlt : (3 * r + b) / 4 < 3 := by
+    apply Nat.div_lt_of_lt_mul
+    omega
+  rw [hsplit, Nat.add_mul_div_left _ _ (by decide : 0 < 4), Nat.add_mul_mod_self_left,
+    Nat.mod_eq_of_lt hlt]
+
 /-- S2 — THE RUN EMITS THE QUOTIENT WORD.  For X divisible by 4 (the hypothesis is not needed), the
 emission of the cell reading digit p from the state at column p + 1 is the digit p of X / 4. -/
 theorem pass_emit_quotient (X p : Nat) (_h4 : X % 4 = 0) :
@@ -197,8 +211,8 @@ theorem pass_emit_quotient (X p : Nat) (_h4 : X % 4 = 0) :
   have hdiv : (X / 4) / 3 ^ p = (X / 3 ^ p) / 4 := by
     rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, Nat.mul_comm 4 (3 ^ p)]
   rw [hl, hr, hdiv, div_pow_succ]
-  have he : d p X < 3 := R1B.digit_lt p X
-  omega
+  exact emit_residue (X / 3 ^ (p + 1)) ((X / 3 ^ (p + 1)) % 4) (d p X)
+    (Nat.mod_lt _ (by decide)) (R1B.digit_lt p X) rfl
 
 /-- The death receipt (finite table, decided by the kernel): the only exit from the live set {0, 1} on a
 quiet digit is 1 --0--> 3, and from state 3 every quiet input emits 2. -/
@@ -358,11 +372,13 @@ theorem interface_identity (X p : Nat) : passState (4 * X) p = carry4 X p := by
   have h4 : 4 * X = 4 * (X % 3 ^ p) + 3 ^ p * (4 * (X / 3 ^ p)) := by
     calc 4 * X = 4 * (3 ^ p * (X / 3 ^ p) + X % 3 ^ p) := by rw [hdm]
       _ = 4 * (X % 3 ^ p) + 3 ^ p * (4 * (X / 3 ^ p)) := by nring
-  have hdiv : (4 * X) / 3 ^ p = 4 * (X / 3 ^ p) + 4 * (X % 3 ^ p) / 3 ^ p := by
+  have hdiv : (4 * X) / 3 ^ p = 4 * (X % 3 ^ p) / 3 ^ p + 4 * (X / 3 ^ p) := by
     rw [h4, Nat.add_mul_div_left _ _ (three_pow_pos p)]
-  unfold passState carry4
-  rw [hdiv, Nat.add_comm]
-  exact Nat.add_mul_mod_self_left _ _ _
+  have hmod : (4 * (X % 3 ^ p) / 3 ^ p + 4 * (X / 3 ^ p)) % 4 = (4 * (X % 3 ^ p) / 3 ^ p) % 4 :=
+    Nat.add_mul_mod_self_left _ _ _
+  show (4 * X / 3 ^ p) % 4 = (4 * (X % 3 ^ p) / 3 ^ p) % 4
+  rw [hdiv]
+  exact hmod
 
 /-- Column 0 of 4 · X carries the digit of X (the lane's law). -/
 theorem tile_zero (X : Nat) : d 0 (4 * X) = d 0 X := R1B.digit_mul_four_zero X
@@ -839,7 +855,7 @@ theorem tiles01_iff_tiling_aux (X : Nat) (hQ : Quiet X) : ∀ p : Nat,
           · omega
           · omega
         · intro h
-          exact tiling_snoc_false_true _ h
+          exact (tiling_snoc_false_true _ h).elim
 
 /-- THE IDENTIFICATION OF THE TWO TILING PREDICATES.  For quiet X the window of length B tiles roof-down
 by 0 and 11 (the monolith's `Tiles01`) exactly when the Boolean digit string of X of length B (the
@@ -1007,8 +1023,7 @@ theorem win_tiles01 (X : Nat) (hQ : Quiet X) : ∀ B : Nat, WinRuns B X → Tile
           intro j hj hdj hcond
           rcases hcond with hc | hc
           · exact h j (by omega) hdj (Or.inl hc)
-          · rw [hc]
-            exact h j (by omega) hdj (Or.inl (by omega))
+          · omega
         · have hd1 : d (p + 1) X = 1 := by
             have hle := hQ (p + 1)
             omega
@@ -1436,7 +1451,7 @@ theorem quiet_tower_bottom_third (m p : Nat) (hp : 1 ≤ p)
       rw [hf] at h4T
       omega
     · exact h1
-  rw [strip_period p (4 ^ m % 3 ^ p) hp hrM, hE] at hden
+  rw [strip_period (4 ^ m % 3 ^ p) p hp hrM, hE] at hden
   -- (5) cancel the positive unit
   rcases Nat.lt_or_ge (3 ^ (p - 1)) (4 ^ m % 3 ^ p) with hrlt | hle
   · exfalso
