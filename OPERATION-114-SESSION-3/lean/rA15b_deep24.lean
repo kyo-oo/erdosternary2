@@ -296,11 +296,11 @@ theorem tail_thirteen (M : Nat) :
     constructor
     · intro hx
       have hx' := List.mem_filter.mp hx
-      have h1 : x ∈ R11B.levelUp 13 := (R11B.mem_thirteen x).mp hx'.1
+      have h1 : x ∈ R11B.levelUp 13 := (R11B.mem_thirteen x).mpr hx'.1
       exact List.mem_filter.mpr ⟨h1, hx'.2⟩
     · intro hx
       have hx' := List.mem_filter.mp hx
-      have h1 : x ∈ surv 14 := (R11B.mem_thirteen x).mpr hx'.1
+      have h1 : x ∈ surv 14 := (R11B.mem_thirteen x).mp hx'.1
       exact List.mem_filter.mpr ⟨h1, hx'.2⟩
 
 /-- THE LEVEL-13 TABLE IS A LOWER BOUND FOR THE TAIL COUNTS OF THE DEEPER LEVELS. For D ≥ 13 the
