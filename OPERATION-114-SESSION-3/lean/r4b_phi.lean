@@ -177,7 +177,11 @@ theorem phi_mem (n : Nat) : ∀ s, phi n s ∈ surv (n + 1) := by
   | zero =>
     intro s
     rw [phi_0]
-    exact (surv_mem 0 0).mpr ⟨by decide, fun q hq => absurd hq (by omega)⟩
+    refine (surv_mem 0 0).mpr ⟨by decide, ?_⟩
+    intro q hq
+    obtain rfl : q = 0 := by omega
+    rw [digit_zero_pow4]
+    decide
   | succ n ih =>
     intro s
     have hprev := (surv_mem n (phi n s)).mp (ih s)
@@ -336,9 +340,10 @@ theorem bits_getD : ∀ (n x j : Nat), j < n → (bits x n).getD j false = decid
   | zero => intro x j hj; exact absurd hj (by omega)
   | succ n ih =>
     intro x j hj
-    cases j with
-    | zero => rfl
-    | succ j =>
+    by_cases hj0 : j = 0
+    · subst hj0
+      rfl
+    · obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
       have h := ih (x / 3) j (by omega)
       rw [digit_shift_down x j]
       exact h
@@ -399,13 +404,13 @@ theorem phi_digitsOf (n : Nat) : ∀ r, r < 3 ^ n → quietN (n + 1) r → phi n
         rw [hl])]
       exact ih (r % 3 ^ n) hmod hqr'
     -- the top digit
-    have hod : d (n + 1) (4 ^ r) = (d (n + 1) (4 ^ r % 3 ^ n) + r / 3 ^ n) % 3 := by
+    have hod : d (n + 1) (4 ^ r) = (d (n + 1) (4 ^ (r % 3 ^ n)) + r / 3 ^ n) % 3 := by
       have ho := odometer n (r % 3 ^ n) (r / 3 ^ n)
       rw [← hlift] at ho
       exact ho
     have hv : d (n + 1) (4 ^ r) < 3 := digit_lt _ _
     have hne : d (n + 1) (4 ^ r) ≠ 2 := hq (n + 1) (by omega)
-    have hb : r / 3 ^ n = tOf (d (n + 1) (4 ^ r % 3 ^ n)) (decide (d (n + 1) (4 ^ r) = 1)) := by
+    have hb : r / 3 ^ n = tOf (d (n + 1) (4 ^ (r % 3 ^ n))) (decide (d (n + 1) (4 ^ r) = 1)) := by
       refine tOf_uniq ht ?_
       rw [← hod, bit_of_decide hv hne]
     rw [phi_succ, hrec, digitsOf_getD r (n + 1) n (show n < n + 1 by omega), ← hb]
@@ -419,7 +424,7 @@ theorem surv_bijection (n r : Nat) (hr : r < 3 ^ n) :
   · intro h
     exact (phi_digitsOf n r hr ((surv_mem n r).mp h).2).symm
   · intro h
-    rw [← h]
+    rw [h]
     exact phi_mem n _
 
 /-- Every class quiet below column n + 1 is phi n applied to a string of length n. -/
@@ -592,8 +597,8 @@ theorem digit_succ (n r : Nat) (hr : quietN (n + 1) r) (i : Nat) (hi : i < n) :
       _ = 4 * (3 ^ (n + 1) * (4 ^ r / 3 ^ (n + 1)) + 4 ^ r % 3 ^ (n + 1)) := by rw [hdm]
       _ = 4 * (4 ^ r % 3 ^ (n + 1)) + 3 ^ (n + 1) * (4 * (4 ^ r / 3 ^ (n + 1))) := by nring
   rw [hsplit]
-  exact (digit_add_multiple (4 * (4 ^ r % 3 ^ (n + 1))) (4 * (4 ^ r / 3 ^ (n + 1))) n (i + 1)
-    (by omega)).symm
+  exact digit_add_multiple (4 * (4 ^ r % 3 ^ (n + 1))) (4 * (4 ^ r / 3 ^ (n + 1))) n (i + 1)
+    (by omega)
 
 /-- For a class r quiet below column n + 1: the class r + 1 is quiet below column n + 1 exactly when
 the digits of 4 ^ r in columns 0..n carry no two adjacent 1s. -/
@@ -642,13 +647,17 @@ theorem succ_both_string_iff (n : Nat) (s : List Bool) :
   rw [succ_both_quiet_iff]
   constructor
   · rintro ⟨-, hlt, h⟩
-    refine ⟨hlt, ?_, fun j hj => ?_⟩
-    · have h0 : ¬ (d 0 (4 ^ phi n s) = 1 ∧ d (0 + 1) (4 ^ phi n s) = 1) := h 0 (by omega)
-      rw [digit_zero_pow4, phi_digits n s 0 (by omega)] at h0
-      have hb := bit_lt (s.getD 0 false)
+    by_cases hn : n = 0
+    · rw [hn, Nat.pow_zero] at hlt
       omega
-    · rw [phi_digits n s j (by omega), phi_digits n s (j + 1) (by omega)]
-      exact h (j + 1) (by omega)
+    · refine ⟨hlt, ?_, fun j hj => ?_⟩
+      · have h0 : ¬ (d 0 (4 ^ phi n s) = 1 ∧ d (0 + 1) (4 ^ phi n s) = 1) := h 0 (by omega)
+        rw [digit_zero_pow4, phi_digits n s 0 (by omega)] at h0
+        have hb := bit_lt (s.getD 0 false)
+        omega
+      · have hj := h (j + 1) (by omega)
+        rw [phi_digits n s j (by omega), phi_digits n s (j + 1) (by omega)] at hj
+        exact hj
   · rintro ⟨hlt, h0, h⟩
     refine ⟨phi_mem n s, hlt, fun i hi => ?_⟩
     by_cases hi0 : i = 0
@@ -670,19 +679,22 @@ theorem succ_both_digits_iff (n r : Nat) :
   constructor
   · rintro ⟨h1, hlt, h⟩
     have hq := (surv_mem n r).mp h1
-    refine ⟨h1, hlt, ?_, fun j hj => ?_⟩
-    · have h0 := h 0 (by omega)
-      rw [digit_zero_pow4] at h0
-      rw [digitsOf_getD r n 0 (by omega),
-        bit_of_decide (digit_lt (0 + 1) (4 ^ r)) (hq.2 (0 + 1) (by omega))]
-      have hl := digit_lt (0 + 1) (4 ^ r)
-      have hn := hq.2 (0 + 1) (by omega)
+    by_cases hn : n = 0
+    · rw [hn, Nat.pow_zero] at hlt
       omega
-    · have hj := h (j + 1) (by omega)
-      rw [digitsOf_getD r n j (by omega), digitsOf_getD r n (j + 1) (by omega),
-        bit_of_decide (digit_lt (j + 1) (4 ^ r)) (hq.2 (j + 1) (by omega)),
-        bit_of_decide (digit_lt (j + 1 + 1) (4 ^ r)) (hq.2 (j + 1 + 1) (by omega))]
-      exact hj
+    · refine ⟨h1, hlt, ?_, fun j hj => ?_⟩
+      · have h0 := h 0 (by omega)
+        rw [digit_zero_pow4] at h0
+        rw [digitsOf_getD r n 0 (by omega),
+          bit_of_decide (digit_lt (0 + 1) (4 ^ r)) (hq.2 (0 + 1) (by omega))]
+        have hl := digit_lt (0 + 1) (4 ^ r)
+        have hn := hq.2 (0 + 1) (by omega)
+        omega
+      · have hj := h (j + 1) (by omega)
+        rw [digitsOf_getD r n j (by omega), digitsOf_getD r n (j + 1) (by omega),
+          bit_of_decide (digit_lt (j + 1) (4 ^ r)) (hq.2 (j + 1) (by omega)),
+          bit_of_decide (digit_lt (j + 1 + 1) (4 ^ r)) (hq.2 (j + 1 + 1) (by omega))]
+        exact hj
   · rintro ⟨h1, hlt, h0, h⟩
     have hq := (surv_mem n r).mp h1
     refine ⟨h1, hlt, fun i hi => ?_⟩
