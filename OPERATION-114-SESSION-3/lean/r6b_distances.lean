@@ -1,6 +1,10 @@
 import r4c_transducers
 import r5b_order
 
+-- The kernel receipt `cube_residues_kernel` nests 243 bounded quantifiers (each with 15 inner ones);
+-- the default recursion depth of the evaluator is too small for it.  This changes no rule of inference.
+set_option maxRecDepth 8192
+
 namespace R6B
 
 /-
@@ -9,8 +13,8 @@ r6b_distances.lean — SELECTOR ROUND r6b — WHICH DISTANCES CAN SEPARATE TWO Q
 
 Lean 4.33.0-rc2 core only (imports `r4c_transducers`, `r5b_order` and, through them, the earlier lane
 modules).  Every statement is unconditional; the only hypotheses are the mathematical ones written in
-each statement.  No placeholders, no new axioms, no kernel-bypass tactics, no options.  Kernel evaluation
-is used on closed constants only (digit lists, the size receipts of Section 2, the small tables).
+each statement.  No placeholders, no new axioms, no kernel-bypass tactics.  Kernel evaluation is used
+on closed constants only (digit lists, the size receipts of Section 2, the small tables).
 
 Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed.
 `quiet x` : no ternary digit of x equals 2.
@@ -19,8 +23,12 @@ A distance is a number dd; two powers 4 ^ K and 4 ^ (K + dd) are at distance dd,
 4 ^ (K + dd) = 4 ^ dd * 4 ^ K.  A distance is DEAD when no quiet y > 0 has a quiet multiple 4 ^ dd * y
 (then no two quiet powers sit at that distance); it is LIVE otherwise.
 
+The only option of this file is `maxRecDepth 8192` (as in r4a_kill.lean): the kernel receipt
+`cube_residues_kernel` nests 243 bounded quantifiers and exceeds the default recursion depth.
+
 Contents.
-  1. A generic carry transducer for a list of weights (`wcol`, `wcar`, `wdecomp`, `digit_law`), the
+  1. A generic carry transducer for a list of weights (`wcol`, `wtail`, `wdecomp`, `digit_law`,
+     `wcar_bound`), the
      digits-of-y form `digit_mul_pow`, and the digit law of 4 ^ dd (`digit_mul_pow4`) with the carry
      bound for quiet y (`carry_bound_pow4`).  Works for every dd.
   2. THE SIZE CRITERION FOR DEAD DISTANCES.  If m lies in the upper half of the block of numbers
@@ -34,7 +42,8 @@ Contents.
      of y together with the carries of R4C's transducer), the forced start 110 (`sixty_four_start`),
      receipts and the infinite families 4 * 3 ^ k, 12 * 3 ^ k, 36 * 3 ^ k.
   4. THE CUBE LAW.  For y = 1 + 3 u (y ≡ 1 [3]) the cube is y ^ 3 = 1 + 9 * (u + 3 u ^ 2 + 3 u ^ 3),
-     so y ^ 3 is quiet exactly when u + 3 u ^ 2 + 3 u ^ 3 is quiet (`cube_quiet_of_one`); for
+     so y ^ 3 is quiet exactly when u * (1 + 3 u + u * (3 u)) = u + 3 u ^ 2 + 3 u ^ 3 is quiet
+     (`cube_quiet_of_one`); for
      y ≡ 0 [3] the cube is 27 times a cube (`cube_quiet_of_zero`).  Forced digits of a quiet y with a
      quiet cube (`cube_force`, `cube_force'`): d 1 y = 1 forces d 2 y = 1, and then d 3 y = 1 forces
      d 4 y = 1.  Consequence for exponents: no K ≡ 1 [9] gives two quiet powers 4 ^ K, 4 ^ (3 K)
@@ -46,6 +55,12 @@ Refuted forms (exact arithmetic, script `../scripts/r6b_check.py`).
     Smallest counterexample m = 14 = 112₃: the digits of y above its top digit never force a digit 2
     (y = 3 ^ t gives the loud digit at the top column t itself, not above it), yet 14 is dead
     (14 lies in the upper half: 3 ^ 3 + 1 = 28 ≤ 28 = 2 * 14 < 54).
+  * "every multiplier m without a quiet nonzero multiple lies in the upper half of its block":
+    not a theorem of this file (the criterion is sufficient, not necessary).  The data below
+    3 ^ 16: 4 ^ 11 = 21220002111121₃, 4 ^ 12 = 1011120101000101₃ and 4 ^ 14 = 200201002221012221₃
+    have no quiet y > 0 with a quiet multiple 4 ^ dd * y, and none of them lies in the upper half
+    (2 * 4 ^ 11 = 8388608 < 3 ^ 14 + 1 = 4782970 is false, so 4 ^ 11 does not start with the digit
+    1; 2 * 4 ^ 12 < 3 ^ 16 + 1).
   * "a quiet y with a quiet cube has no two adjacent digits 1 at odd distance from its lowest 1":
     false.  Smallest counterexample y = 28 = 1001₃ (28 ^ 3 = 1010010001₃ is quiet) whose digits
     1 at columns 0 and 3 are three columns apart.  The forced conditions are `cube_force`,
@@ -60,7 +75,7 @@ def quiet (x : Nat) : Prop := ∀ p, d p x ≠ 2
 /-- Dividing by 3 ^ t shifts the digits down by t columns. -/
 theorem digit_div_pow (x t i : Nat) : d i (x / 3 ^ t) = d (i + t) x := by
   unfold d
-  rw [Nat.div_div_eq_div_mul, ← Nat.pow_add]
+  rw [Nat.div_div_eq_div_mul, ← Nat.pow_add, Nat.add_comm t i]
 
 /-- Dividing by 3 ^ n splits off the digit n: y / 3 ^ n = 3 * (y / 3 ^ (n + 1)) + d n y. -/
 theorem div_succ_pow (y n : Nat) : y / 3 ^ n = 3 * (y / 3 ^ (n + 1)) + d n y := by
@@ -77,10 +92,7 @@ theorem digit_mul_pow (y k j : Nat) : d j (y * 3 ^ k) = if j < k then 0 else d (
   by_cases hj : j < k
   · rw [if_pos hj]
     have hp : 3 ^ j * (y * 3 ^ (k - j)) = y * 3 ^ k := by
-      have h1 : 3 ^ j * (y * 3 ^ (k - j)) = y * (3 ^ j * 3 ^ (k - j)) := by nring
-      rw [h1, ← Nat.pow_add]
-      congr 1
-      omega
+      rw [Nat.mul_left_comm (3 ^ j) y (3 ^ (k - j)), ← Nat.pow_add, show j + (k - j) = k from by omega]
     have hkj : k - j = (k - j - 1) + 1 := by omega
     unfold d
     rw [← hp, Nat.mul_div_cancel_left _ (three_pow_pos j), Nat.mul_mod, hkj, pow3_succ_mod]
@@ -94,13 +106,13 @@ theorem digit_mul_pow (y k j : Nat) : d j (y * 3 ^ k) = if j < k then 0 else d (
       have h := digit_shift (3 ^ (s + 1) * y) s (j - (s + 1))
       rw [Nat.mul_div_cancel_left _ (three_pow_pos (s + 1)),
         show s + 1 + (j - (s + 1)) = j from by omega] at h
-      rw [show y * 3 ^ (s + 1) = 3 ^ (s + 1) * y from by nring]
+      rw [Nat.mul_comm y (3 ^ (s + 1))]
       exact h
 
 /-- Shifting by one column: column p + 1 of 3 * y is column p of y. -/
 theorem digit_three_mul_succ (y p : Nat) : d (p + 1) (3 * y) = d p y := by
   have h := digit_div_pow (3 * y) 1 p
-  rw [Nat.pow_one, Nat.mul_div_cancel_left _ (three_pow_pos 0)] at h
+  rw [Nat.pow_one, Nat.mul_div_cancel_left _ (by decide : 0 < 3)] at h
   exact h
 
 /-- Column 0 of 3 * y is 0. -/
@@ -124,13 +136,24 @@ theorem quiet_three_mul (y : Nat) : quiet (3 * y) ↔ quiet y := by
 /-- A number all of whose digits vanish is 0: here, a number whose digits above column t vanish
 is below 3 ^ (t + 1). -/
 theorem lt_three_pow_succ_of_digits (y t : Nat) (hvan : ∀ j, t < j → d j y = 0) : y < 3 ^ (t + 1) := by
-  by_contra hge
+  apply Classical.byContradiction
+  intro hge
   have hd : ∀ i, d i (y / 3 ^ (t + 1)) = 0 := fun i =>
     (digit_div_pow y (t + 1) i).trans (hvan (i + (t + 1)) (by omega))
-  have hpos : 0 < y / 3 ^ (t + 1) := Nat.div_pos (by omega) (three_pow_pos (t + 1))
-  have hx : y / 3 ^ (t + 1) % 3 ^ (y / 3 ^ (t + 1) + 1) = y / 3 ^ (t + 1) :=
-    Nat.mod_eq_of_lt (Nat.lt_succ_self _)
-  obtain ⟨i, hi, hne⟩ := R4C.exists_digit (y / 3 ^ (t + 1) + 1) (y / 3 ^ (t + 1)) (by rw [hx]; exact hpos)
+  have hpos : 0 < y / 3 ^ (t + 1) := by
+    apply Nat.pos_of_ne_zero
+    intro h0
+    have h1 := Nat.div_add_mod y (3 ^ (t + 1))
+    rw [h0] at h1
+    simp only [Nat.mul_zero, Nat.zero_add] at h1
+    have h2 : y % 3 ^ (t + 1) < 3 ^ (t + 1) := Nat.mod_lt _ (three_pow_pos (t + 1))
+    omega
+  have hx : y / 3 ^ (t + 1) % 3 ^ (y / 3 ^ (t + 1) + 1) = y / 3 ^ (t + 1) := by
+    apply Nat.mod_eq_of_lt
+    have h1 := R4C.lt_three_pow_self (y / 3 ^ (t + 1))
+    have h2 := R1A.three_pow_le (Nat.le_succ (y / 3 ^ (t + 1)))
+    omega
+  obtain ⟨i, hi, hne⟩ := R4C.exists_digit (y / 3 ^ (t + 1) + 1) (y / 3 ^ (t + 1)) (by rw [hx]; omega)
   exact hne (hd i)
 
 /-! ### 1. A generic carry transducer for a list of weights -/
@@ -150,44 +173,28 @@ def wtail : List Nat → Nat → Nat → Nat
   | [], _, _ => 0
   | a :: w, y, n => a * (y / 3 ^ n) + wtail w (3 * y) n
 
-/-- The weight list w is that of the multiplier m at y. -/
-theorem wval_mul (w : List Nat) : ∀ y, wval w y = wval w 1 * y := by
+/-- The digit sum of the weights with their place values: Σ_k w_k · 3 ^ k. -/
+def wsum : List Nat → Nat
+  | [] => 0
+  | a :: w => a + 3 * wsum w
+
+/-- The value of the weights at y is their place-value sum times y. -/
+theorem wval_wsum (w : List Nat) : ∀ y, wval w y = wsum w * y := by
   induction w with
-  | nil => intro y; rfl
+  | nil => intro y; simp [wval, wsum]
   | cons a w ih =>
     intro y
-    simp only [wval, ih (3 * y)]
+    simp only [wval, wsum, ih (3 * y)]
     nring
 
-theorem wval_append (l₂ : List Nat) : ∀ (l₁ : List Nat) (y : Nat),
-    wval (l₁ ++ l₂) y = wval l₁ y + wval l₂ (y * 3 ^ l₁.length) := by
+theorem wsum_append (l₂ : List Nat) : ∀ (l₁ : List Nat),
+    wsum (l₁ ++ l₂) = wsum l₁ + 3 ^ l₁.length * wsum l₂ := by
   intro l₁
   induction l₁ with
-  | nil => intro y; simp [wval]
+  | nil => simp [wsum]
   | cons a l ih =>
-    intro y
-    simp only [List.cons_append, wval, List.length_cons, ih (3 * y), Nat.pow_succ]
+    simp only [List.cons_append, wsum, List.length_cons, ih, Nat.pow_succ]
     nring
-
-theorem wcol_append (l₂ : List Nat) : ∀ (l₁ : List Nat) (y j : Nat),
-    wcol (l₁ ++ l₂) y j = wcol l₁ y j + wcol l₂ (y * 3 ^ l₁.length) j := by
-  intro l₁
-  induction l₁ with
-  | nil => intro y j; simp [wcol]
-  | cons a l ih =>
-    intro y j
-    simp only [List.cons_append, wcol, List.length_cons, ih (3 * y), Nat.pow_succ]
-    nring
-
-theorem wtail_append (l₂ : List Nat) : ∀ (l₁ : List Nat) (y n : Nat),
-    wtail (l₁ ++ l₂) y n = wtail l₁ y n + wtail l₂ (y * 3 ^ l₁.length) n := by
-  intro l₁
-  induction l₁ with
-  | nil => intro y n; simp [wtail]
-  | cons a l ih =>
-    intro y n
-    simp only [List.cons_append, wtail, List.length_cons, ih (3 * y), Nat.pow_succ]
-    rw [show 3 * y * 3 ^ List.length l = y * (3 ^ List.length l * 3) from by nring]
 
 theorem wtail_zero (w : List Nat) : ∀ y, wtail w y 0 = wval w y := by
   induction w with
@@ -216,7 +223,7 @@ theorem wdecomp (w : List Nat) (m y : Nat) (hm : m * y = wval w y) : ∀ n,
   induction n with
   | zero =>
     rw [wtail_zero w y, hm]
-    rfl
+    simp [R4C.trAcc, R4C.trCar]
   | succ n ih =>
     have hstep := wtail_step w y n
     have hcar : R4C.trCar (wcol w) y n + wtail w y n
@@ -238,24 +245,27 @@ theorem digit_law (w : List Nat) (m y : Nat) (hm : m * y = wval w y) (j : Nat) :
   have h := wdecomp w m y hm (j + 1)
   exact R4C.digit_of_decomp (wcol w) y m (j + 1) _ h j (by omega)
 
+/-- For quiet y every raw sum is at most the digit sum of the weights. -/
+theorem wcol_le_sum (w : List Nat) : ∀ (y j : Nat), quiet y → wcol w y j ≤ w.sum := by
+  induction w with
+  | nil => intro y j _; exact Nat.zero_le _
+  | cons a w ih =>
+    intro y j hy
+    have hd : d j y ≤ 1 := by
+      have hne := hy j
+      have hlt := R1B.digit_lt j y
+      omega
+    have h3 : quiet (3 * y) := (quiet_three_mul y).mpr hy
+    have hrec := ih (3 * y) j h3
+    simp only [wcol, List.sum_cons]
+    have hmul : a * d j y ≤ a * 1 := Nat.mul_le_mul_left _ hd
+    omega
+
 /-- CARRY BOUND.  If the digit sum of the weights is at most 2 C + 2, then for quiet y every
 carry of the transducer is at most C. -/
 theorem wcar_bound (w : List Nat) (y C : Nat) (hS : w.sum ≤ 2 * C + 2) (hy : quiet y) :
     ∀ j, R4C.trCar (wcol w) y j ≤ C := by
-  have hcol : ∀ j, wcol w y j ≤ w.sum := by
-    intro j
-    induction w with
-    | nil => simp [wcol]
-    | cons a w ih =>
-      have hd : d j y ≤ 1 := by
-        have hne := hy j
-        have hlt := R1B.digit_lt j y
-        omega
-      have h3 : quiet (3 * y) := (quiet_three_mul y).mpr hy
-      have hrec := ih h3 j
-      simp only [wcol, List.sum_cons]
-      have hmul : a * d j y ≤ a * 1 := Nat.mul_le_mul_left _ hd
-      omega
+  have hcol : ∀ j, wcol w y j ≤ w.sum := fun j => wcol_le_sum w y j hy
   intro j
   induction j with
   | zero => exact Nat.zero_le C
@@ -276,21 +286,23 @@ theorem dlow_length (m : Nat) : ∀ L, (dlow m L).length = L := by
   | zero => rfl
   | succ L ih => simp [dlow, ih]
 
-/-- The value of the low digits of m at 1 is the residue of m below column L. -/
-theorem wval_dlow_one (m : Nat) : ∀ L, wval (dlow m L) 1 = m % 3 ^ L := by
+/-- The place-value sum of the low digits of m is the residue of m below column L. -/
+theorem wsum_dlow (m : Nat) : ∀ L, wsum (dlow m L) = m % 3 ^ L := by
   intro L
   induction L with
-  | zero => simp [dlow, wval]
+  | zero =>
+    show (0 : Nat) = m % 3 ^ 0
+    rw [Nat.pow_zero, Nat.mod_one]
   | succ L ih =>
     have hs := R1B.mod_split m L
-    rw [dlow, wval_append, dlow_length, ih]
-    simp only [wval, List.length_singleton, Nat.one_mul, Nat.mul_one, Nat.zero_add, Nat.add_zero]
+    rw [dlow, wsum_append, dlow_length, ih]
+    simp only [wsum, Nat.zero_mul, Nat.add_zero]
     rw [hs]
-    nring
+    omega
 
 /-- A number below 3 ^ L is the value of its low digits at every y. -/
 theorem dlow_val (m L y : Nat) (hm : m < 3 ^ L) : m * y = wval (dlow m L) y := by
-  rw [wval_mul, wval_dlow_one, Nat.mod_eq_of_lt hm]
+  rw [wval_wsum, wsum_dlow, Nat.mod_eq_of_lt hm]
 
 /-- THE DIGIT LAW OF 4 ^ dd.  Below column L (with 4 ^ dd < 3 ^ L) every column of 4 ^ dd * y is
 the raw sum Σ_k d k (4 ^ dd) · d j (y · 3 ^ k) — by `digit_mul_pow`, the digits of y in columns
@@ -329,10 +341,12 @@ quiet y except 0.  Proof by sizes: above the top column t of y the product m * y
 number Z with m ≤ Z < 3 m / 2; a quiet number at least m is at least 3 ^ (j + 1) (no quiet
 number lies between (3 ^ (j + 1) - 1) / 2 and 3 ^ (j + 1)), and 3 m / 2 ≤ 3 ^ (j + 1). -/
 theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet (m * y) ↔ y = 0 := by
-  obtain ⟨hA, hB⟩ := h
+  have h' : 3 ^ (j + 1) + 1 ≤ 2 * m ∧ m < 2 * 3 ^ j := h
+  obtain ⟨hA, hB⟩ := h'
   constructor
   · intro hq
-    by_contra hne
+    apply Classical.byContradiction
+    intro hne
     have hypos : 0 < y := by omega
     obtain ⟨t, ht1, htvan⟩ := R4C.top_column y hy hypos
     have hylt : y < 3 ^ (t + 1) := lt_three_pow_succ_of_digits y t htvan
@@ -352,7 +366,8 @@ theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet
       have h2 : m * 3 ^ t / 3 ^ t = m := Nat.mul_div_cancel_left _ (three_pow_pos t)
       exact (Nat.div_le_div_right h1).trans (le_of_eq h2)
     have hZbig : 3 ^ (j + 1) ≤ m * y / 3 ^ t := by
-      by_contra hlt
+      apply Classical.byContradiction
+      intro hlt
       have hm : m * y / 3 ^ t % 3 ^ (j + 1) = m * y / 3 ^ t := Nat.mod_eq_of_lt (by omega)
       have hb2 := R1B.quiet_mod_bound (j + 1) (m * y / 3 ^ t) hZquiet
       rw [hm] at hb2
@@ -372,10 +387,17 @@ theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet
       calc 2 * (m * y / 3 ^ t) * 3 ^ t = 2 * (m * y / 3 ^ t * 3 ^ t) := by nring
         _ < 3 * (m * 3 ^ t) := h3
         _ = 3 * m * 3 ^ t := by nring
-    have hlt : 2 * (m * y / 3 ^ t) < 3 * m := Nat.lt_of_mul_lt_mul_left h4
+    have hlt : 2 * (m * y / 3 ^ t) < 3 * m := Nat.lt_of_mul_lt_mul_right h4
     have h5 : 2 * 3 ^ (j + 1) ≤ 2 * (m * y / 3 ^ t) := Nat.mul_le_mul_left _ hZbig
-    have h6 : 3 * m < 3 * (2 * 3 ^ j) := Nat.mul_lt_mul_of_pos_left hB (by decide)
-    have h7 : 3 * (2 * 3 ^ j) = 2 * 3 ^ (j + 1) := by rw [Nat.pow_succ]; nring
+    have h6 : 3 * m < 6 * 3 ^ j := by
+      have h6' : 3 * (2 * 3 ^ j) = 6 * 3 ^ j := by
+        rw [← Nat.mul_assoc]
+        rfl
+      rw [← h6']
+      exact Nat.mul_lt_mul_of_pos_left hB (by decide)
+    have h7 : 2 * 3 ^ (j + 1) = 6 * 3 ^ j := by
+      rw [Nat.pow_succ, Nat.mul_comm (3 ^ j) 3, ← Nat.mul_assoc]
+      rfl
     omega
   · rintro rfl
     rw [Nat.mul_zero]
@@ -415,34 +437,26 @@ theorem half_of_top_run (m : Nat) (h : TopRun m) : ∃ j, Half m j := by
   have hs := R1B.mod_split m b
   rw [hd] at hs
   rw [hs] at hdm
+  -- m = 3 * (3 ^ b * rep k) + (2 * 3 ^ b + m % 3 ^ b)
+  rw [Nat.pow_succ 3 b, Nat.mul_comm (3 ^ b) 3, Nat.mul_assoc 3 (3 ^ b) (rep k),
+    Nat.mul_comm (3 ^ b) 2] at hdm
   have hlo : m % 3 ^ b < 3 ^ b := Nat.mod_lt _ (three_pow_pos b)
+  have hpos : 0 < 3 ^ b := three_pow_pos b
   have hrep := two_rep k
   have hR1 := rep_pos k hk
-  have hR : 6 * rep k + 4 = 3 ^ (k + 1) + 1 := by rw [Nat.pow_succ]; omega
-  refine ⟨b + k, ?_, ?_⟩
-  · have h1 : 3 ^ (b + 1) * rep k + 2 * 3 ^ b ≤ m := by omega
-    have h2 : 2 * (3 ^ (b + 1) * rep k + 2 * 3 ^ b) = 3 ^ b * (6 * rep k + 4) := by
-      rw [Nat.pow_succ]; nring
-    have h3 : 3 ^ b * (6 * rep k + 4) ≤ 2 * m := by
-      calc 3 ^ b * (6 * rep k + 4) = 2 * (3 ^ (b + 1) * rep k + 2 * 3 ^ b) := h2.symm
-        _ ≤ 2 * m := Nat.mul_le_mul_left _ h1
-    have h5 : 3 ^ b * (3 ^ (k + 1) + 1) = 3 ^ (b + k + 1) + 3 ^ b := by
-      have hbk : b + (k + 1) = b + k + 1 := by omega
-      rw [Nat.mul_add, ← Nat.pow_add, hbk]
-    calc 3 ^ (b + k + 1) + 1 ≤ 3 ^ b * (3 ^ (k + 1) + 1) := by
-          rw [h5]; omega
-      _ = 3 ^ b * (6 * rep k + 4) := by rw [hR]
-      _ ≤ 2 * m := h3
-  · have h1 : m < 3 ^ (b + 1) * (rep k + 1) := by
-      rw [Nat.mul_add, Nat.mul_one]
-      have hp : 3 ^ (b + 1) = 3 * 3 ^ b := Nat.pow_succ 3 b
-      omega
-    have h2 : 3 ^ (b + 1) * (rep k + 1) ≤ 2 * 3 ^ (b + k) := by
-      calc 3 ^ (b + 1) * (rep k + 1) = 3 ^ b * (3 * (rep k + 1)) := by rw [Nat.pow_succ]; nring
-        _ ≤ 3 ^ b * (2 * 3 ^ k) := Nat.mul_le_mul_left _ (by omega)
-        _ = 2 * 3 ^ (b + k) := by
-          rw [show 3 ^ b * (2 * 3 ^ k) = 2 * (3 ^ b * 3 ^ k) from by nring, ← Nat.pow_add]
+  have hkey : 3 ^ (b + k + 1) = 6 * (3 ^ b * rep k) + 3 * 3 ^ b := by
+    rw [Nat.pow_succ, Nat.mul_comm (3 ^ (b + k)) 3, Nat.pow_add, hrep, Nat.mul_add, Nat.mul_one,
+      Nat.mul_left_comm (3 ^ b) 2 (rep k)]
     omega
+  have hkey2 : 2 * 3 ^ (b + k) = 4 * (3 ^ b * rep k) + 2 * 3 ^ b := by
+    rw [Nat.pow_add, hrep, Nat.mul_add, Nat.mul_one, Nat.mul_left_comm (3 ^ b) 2 (rep k)]
+    omega
+  have hA : 3 ^ b ≤ 3 ^ b * rep k := by
+    have hA' := Nat.mul_le_mul_left (3 ^ b) hR1
+    omega
+  refine ⟨b + k, ?_⟩
+  show 3 ^ (b + k + 1) + 1 ≤ 2 * m ∧ m < 2 * 3 ^ (b + k)
+  constructor <;> omega
 
 /-- A dead distance: 4 ^ dd lies in the upper half of its block. -/
 def DeadDist (dd : Nat) : Prop := ∃ j, Half (4 ^ dd) j
@@ -468,12 +482,18 @@ theorem no_shadow_pair (dd : Nat) (h : DeadDist dd) (K : Nat) :
   omega
 
 /-- Receipts: the distances 2, 6, 10, 13, 17, 21 are dead (4 ^ dd lies in the upper half). -/
-theorem dead_two : DeadDist 2 := ⟨2, by decide⟩
-theorem dead_six : DeadDist 6 := ⟨7, by decide⟩
-theorem dead_ten : DeadDist 10 := ⟨12, by decide⟩
-theorem dead_thirteen : DeadDist 13 := ⟨16, by decide⟩
-theorem dead_seventeen : DeadDist 17 := ⟨21, by decide⟩
-theorem dead_twentyone : DeadDist 21 := ⟨26, by decide⟩
+theorem dead_two : DeadDist 2 :=
+  ⟨2, by show 3 ^ (2 + 1) + 1 ≤ 2 * 4 ^ 2 ∧ 4 ^ 2 < 2 * 3 ^ 2; decide⟩
+theorem dead_six : DeadDist 6 :=
+  ⟨7, by show 3 ^ (7 + 1) + 1 ≤ 2 * 4 ^ 6 ∧ 4 ^ 6 < 2 * 3 ^ 7; decide⟩
+theorem dead_ten : DeadDist 10 :=
+  ⟨12, by show 3 ^ (12 + 1) + 1 ≤ 2 * 4 ^ 10 ∧ 4 ^ 10 < 2 * 3 ^ 12; decide⟩
+theorem dead_thirteen : DeadDist 13 :=
+  ⟨16, by show 3 ^ (16 + 1) + 1 ≤ 2 * 4 ^ 13 ∧ 4 ^ 13 < 2 * 3 ^ 16; decide⟩
+theorem dead_seventeen : DeadDist 17 :=
+  ⟨21, by show 3 ^ (21 + 1) + 1 ≤ 2 * 4 ^ 17 ∧ 4 ^ 17 < 2 * 3 ^ 21; decide⟩
+theorem dead_twentyone : DeadDist 21 :=
+  ⟨26, by show 3 ^ (26 + 1) + 1 ≤ 2 * 4 ^ 21 ∧ 4 ^ 21 < 2 * 3 ^ 26; decide⟩
 
 /-- The dead distances of this file. -/
 theorem dead_list : ∀ dd ∈ [2, 6, 10, 13, 17, 21], DeadDist dd := by
@@ -493,8 +513,10 @@ theorem dead_list : ∀ dd ∈ [2, 6, 10, 13, 17, 21], DeadDist dd := by
             · cases h6
 
 /-- Receipt in digit form: 16 = 121₃ and 4096 = 12121201₃ start with the digit 1 followed by a 2. -/
-theorem top_run_sixteen : TopRun (4 ^ 2) := ⟨1, 1, by decide, by decide, by decide⟩
-theorem top_run_4096 : TopRun (4 ^ 6) := ⟨6, 1, by decide, by decide, by decide⟩
+theorem top_run_sixteen : TopRun (4 ^ 2) :=
+  ⟨1, 1, by decide, by show (4 ^ (2 : Nat)) / 3 ^ (1 + 1) = rep 1; decide, by decide⟩
+theorem top_run_4096 : TopRun (4 ^ 6) :=
+  ⟨6, 1, by decide, by show (4 ^ (6 : Nat)) / 3 ^ (6 + 1) = rep 1; decide, by decide⟩
 
 /-- Distance 2 (R4C's rigidity theorem, recovered from the size criterion). -/
 theorem dead_two_inst (y : Nat) (hy : quiet y) : quiet (4 ^ 2 * y) ↔ y = 0 :=
@@ -530,7 +552,7 @@ theorem sixty_four_start (y : Nat) (hy : quiet y) (hY : quiet (64 * y)) (h0 : d 
 /-- THE EXACT CRITERION AT DISTANCE 3.  For every y (no hypothesis): 64 * y is quiet exactly
 when the digits of y in columns 0 and 1 avoid 2, the raw sum of column 2 avoids 2, and in every
 column i + 3 the raw sum d (i+3) y + d (i+1) y + 2 d i y plus the carry of R4C's transducer avoids
-the residue 2.  The carry is indispensible: no condition on a window of digits of y alone
+the residue 2.  The carry is indispensable: no condition on a window of digits of y alone
 expresses this (R4C, refuted forms). -/
 theorem quiet_sixty_four_iff (y : Nat) :
     quiet (64 * y) ↔ d 0 y ≠ 2 ∧ d 1 y ≠ 2 ∧ d 2 y + d 0 y ≠ 2 ∧
@@ -542,7 +564,13 @@ theorem quiet_sixty_four_iff (y : Nat) :
     have hd2 := R4C.digit_mul_sixty_four_two y
     have h2 := h 2
     rw [hd2] at h2
-    exact ⟨h 0, h 1, by omega, fun i => h (i + 3)⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [← R4C.digit_mul_sixty_four_zero]; exact h 0
+    · rw [← R4C.digit_mul_sixty_four_one]; exact h 1
+    · omega
+    · intro i
+      rw [← R4C.digit_mul_sixty_four_succ]
+      exact h (i + 3)
   · rintro ⟨h0, h1, h2, hi⟩ p
     by_cases hp : p = 0
     · rw [hp, R4C.digit_mul_sixty_four_zero]
@@ -597,7 +625,9 @@ theorem quiet_mul_three_pow (x k : Nat) (hx : quiet x) : quiet (x * 3 ^ k) := by
 
 /-- The infinite family of live y at distance 3: 64 * 4 * 3 ^ k = 100111₃ · 3 ^ k is quiet. -/
 theorem sixty_four_family_four (k : Nat) : quiet (64 * (4 * 3 ^ k)) := by
-  have h : (64 : Nat) * (4 * 3 ^ k) = 256 * 3 ^ k := by nring
+  have h : (64 : Nat) * (4 * 3 ^ k) = 256 * 3 ^ k := by
+    rw [← Nat.mul_assoc]
+    rfl
   rw [h]
   have hq : quiet (256 : Nat) := by
     have h2 : (4 : Nat) ^ 4 = 256 := by decide
@@ -607,13 +637,17 @@ theorem sixty_four_family_four (k : Nat) : quiet (64 * (4 * 3 ^ k)) := by
 
 /-- The infinite family 64 * 12 * 3 ^ k = 1001110₃ · 3 ^ k. -/
 theorem sixty_four_family_twelve (k : Nat) : quiet (64 * (12 * 3 ^ k)) := by
-  have h : (64 : Nat) * (12 * 3 ^ k) = 768 * 3 ^ k := by nring
+  have h : (64 : Nat) * (12 * 3 ^ k) = 768 * 3 ^ k := by
+    rw [← Nat.mul_assoc]
+    rfl
   rw [h]
   exact quiet_mul_three_pow 768 k sixty_four_twelve_quiet
 
 /-- The infinite family 64 * 36 * 3 ^ k = 10011100₃ · 3 ^ k. -/
 theorem sixty_four_family_thirty_six (k : Nat) : quiet (64 * (36 * 3 ^ k)) := by
-  have h : (64 : Nat) * (36 * 3 ^ k) = 2304 * 3 ^ k := by nring
+  have h : (64 : Nat) * (36 * 3 ^ k) = 2304 * 3 ^ k := by
+    rw [← Nat.mul_assoc]
+    rfl
   rw [h]
   exact quiet_mul_three_pow 2304 k sixty_four_thirty_six_quiet
 
@@ -628,7 +662,7 @@ theorem quiet_one_add_three (u : Nat) : quiet (1 + 3 * u) ↔ quiet u := by
     have h := digit_div_pow (1 + 3 * u) 1 p
     rw [Nat.pow_one, Nat.add_mul_div_left _ _ (by decide : 0 < 3),
       Nat.div_eq_of_lt (by decide : (1 : Nat) < 3), Nat.zero_add] at h
-    exact h
+    exact h.symm
   constructor
   · intro h p
     have h1 := h (p + 1)
@@ -643,18 +677,27 @@ theorem quiet_one_add_three (u : Nat) : quiet (1 + 3 * u) ↔ quiet u := by
 
 /-- Column 0 of 1 + 9 · Y is 1, column 1 is 0 and column p + 2 is column p of Y. -/
 theorem quiet_one_add_nine (Y : Nat) : quiet (1 + 9 * Y) ↔ quiet Y := by
+  have h9 : 9 * Y = 3 * (3 * Y) := by
+    rw [← Nat.mul_assoc]
+    rfl
   have hdiv : (1 + 9 * Y) / 9 = Y := by
     rw [Nat.add_mul_div_left _ _ (by decide : 0 < 9), Nat.div_eq_of_lt (by decide : (1 : Nat) < 9),
       Nat.zero_add]
-  have hd0 : d 0 (1 + 9 * Y) = d 0 1 := digit_eq_of_mod (k := 1) (p := 0) (by decide)
-    (by show (1 + 9 * Y) % 3 = 1 % 3; rw [Nat.add_mul_mod_self_left])
-  have hd1 : d 1 (1 + 9 * Y) = d 1 1 := digit_eq_of_mod (k := 2) (p := 1) (by decide)
-    (by show (1 + 9 * Y) % 9 = 1 % 9; rw [Nat.add_mul_mod_self_left])
+  have hd0 : d 0 (1 + 9 * Y) = d 0 1 := by
+    rw [R1B.digit_zero, R1B.digit_zero, h9, Nat.add_mul_mod_self_left]
+  have hd1 : d 1 (1 + 9 * Y) = 0 := by
+    have hdiv : (1 + 9 * Y) / 3 = 3 * Y := by
+      rw [h9, Nat.add_mul_div_left _ _ (by decide : 0 < 3),
+        Nat.div_eq_of_lt (by decide : (1 : Nat) < 3), Nat.zero_add]
+    have h : d 1 (1 + 9 * Y) = d 0 ((1 + 9 * Y) / 3 ^ 1) := (digit_div_pow (1 + 9 * Y) 1 0).symm
+    rw [Nat.pow_one, hdiv] at h
+    rw [h]
+    exact digit_three_mul_zero Y
   have hd : ∀ p, d (p + 2) (1 + 9 * Y) = d p Y := by
     intro p
     have h := digit_div_pow (1 + 9 * Y) 2 p
     rw [show (3 : Nat) ^ 2 = 9 from rfl, hdiv] at h
-    exact h
+    exact h.symm
   constructor
   · intro h p
     have h1 := h (p + 2)
@@ -669,27 +712,44 @@ theorem quiet_one_add_nine (Y : Nat) : quiet (1 + 9 * Y) ↔ quiet Y := by
         rw [hp', hd]
         exact h p'
 
-/-- THE CUBE OF 1 + 3 u: (1 + 3 u) ^ 3 = 1 + 9 (u + 3 u ^ 2 + 3 u ^ 3). -/
-theorem cube_one (u : Nat) : (1 + 3 * u) ^ 3 = 1 + 9 * (u + 3 * u * u + 3 * u * u * u) := by
+/-- THE CUBE OF 1 + 3 u: (1 + 3 u) ^ 3 = 1 + 9 * (u * (1 + 3 u + u * (3 u))). -/
+theorem cube_one (u : Nat) : (1 + 3 * u) ^ 3 = 1 + 9 * (u * (1 + 3 * u + u * (3 * u))) := by
+  rw [pow_three, cube_fact, three_unit (3 * u) u rfl,
+    Nat.mul_assoc 3 u (3 * (1 + 3 * u + u * (3 * u))),
+    Nat.mul_left_comm u 3 (1 + 3 * u + u * (3 * u)),
+    ← Nat.mul_assoc 3 3 (u * (1 + 3 * u + u * (3 * u)))]
+  rfl
+
+/-- CUBE LAW FOR y ≡ 1 [3].  The cube of 1 + 3 u is quiet exactly when u * (1 + 3 u + u * (3 u))
+(that is u + 3 u ^ 2 + 3 u ^ 3) is quiet. -/
+theorem cube_quiet_of_one (u : Nat) :
+    quiet ((1 + 3 * u) ^ 3) ↔ quiet (u * (1 + 3 * u + u * (3 * u))) := by
+  rw [cube_one, quiet_one_add_nine]
+
+/-- 3 * v cubed, as a number: 27 times v * (v * v). -/
+theorem three_mul_cube (v : Nat) : (3 * v) ^ 3 = 3 * (3 * (3 * (v * (v * v)))) := by
   rw [pow_three]
   nring
-
-/-- CUBE LAW FOR y ≡ 1 [3].  The cube of 1 + 3 u is quiet exactly when u + 3 u ^ 2 + 3 u ^ 3 is
-quiet (and 1 + 3 u is quiet exactly when u is quiet). -/
-theorem cube_quiet_of_one (u : Nat) : quiet ((1 + 3 * u) ^ 3) ↔ quiet (u + 3 * u * u + 3 * u * u * u) := by
-  rw [cube_one, quiet_one_add_nine]
 
 /-- CUBE LAW FOR y ≡ 0 [3].  The cube of 3 v is 27 times the cube of v, so it is quiet exactly
 when the cube of v is quiet. -/
 theorem cube_quiet_of_zero (v : Nat) : quiet ((3 * v) ^ 3) ↔ quiet (v ^ 3) := by
-  have h : (3 * v) ^ 3 = 27 * (v ^ 3) := by
-    rw [pow_three, pow_three]; nring
-  rw [h, quiet_three_mul, quiet_three_mul, quiet_three_mul]
+  rw [three_mul_cube, pow_three v, Nat.mul_assoc v v v]
+  exact ((quiet_three_mul (3 * (3 * (v * (v * v))))).trans (quiet_three_mul (3 * (v * (v * v))))).trans
+    (quiet_three_mul (v * (v * v)))
 
-/-- FORCED DIGIT, FIRST LEVEL.  If u and u + 3 u ^ 2 + 3 u ^ 3 are quiet and d 0 u = 1, then
-d 1 u = 1: for u ≡ 1 [9] the number u + 3 u ^ 2 + 3 u ^ 3 is ≡ 7 [9] and its column 1 is 2. -/
+/-- CONGRUENCE, FIRST LEVEL.  For u ≡ 1 [9] the number u * (1 + 3 u + u * (3 u)) is ≡ 7 [9]. -/
+theorem cube_res_one (u : Nat) (h : u % 9 = 1) : u * (1 + 3 * u + u * (3 * u)) % 9 = 7 := by
+  simp [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, h]
+
+/-- CONGRUENCE, SECOND LEVEL.  For u ≡ 13 [81] the number u * (1 + 3 u + u * (3 u)) is ≡ 64 [81]. -/
+theorem cube_res_thirteen (u : Nat) (h : u % 81 = 13) : u * (1 + 3 * u + u * (3 * u)) % 81 = 64 := by
+  simp [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, h]
+
+/-- FORCED DIGIT, FIRST LEVEL.  If u and u * (1 + 3 u + u * (3 u)) are quiet and d 0 u = 1, then
+d 1 u = 1: for u ≡ 1 [9] the number is ≡ 7 [9] and its column 1 is 2. -/
 theorem cube_force_u (u : Nat) (hu : quiet u) (h1 : d 0 u = 1)
-    (hY : quiet (u + 3 * u * u + 3 * u * u * u)) : d 1 u = 1 := by
+    (hY : quiet (u * (1 + 3 * u + u * (3 * u)))) : d 1 u = 1 := by
   have hb : d 1 u = 0 ∨ d 1 u = 1 := by
     have hne := hu 1
     have hlt := R1B.digit_lt 1 u
@@ -700,31 +760,22 @@ theorem cube_force_u (u : Nat) (hu : quiet u) (h1 : d 0 u = 1)
     have hz := R1B.digit_zero u
     rw [h1] at hz
     have hm' : u % 9 = 3 * d 1 u + u % 3 := hm
-    rw [hb, hz] at hm'
+    rw [hb] at hm'
     have hu9 : u % 9 = 1 := by omega
-    have hd : u = 9 * (u / 9) + 1 := by
-      have h := Nat.div_add_mod u 9
-      rw [hu9] at h
-      omega
-    have hpoly : (9 * (u / 9) + 1) + 3 * (9 * (u / 9) + 1) * (9 * (u / 9) + 1)
-        + 3 * (9 * (u / 9) + 1) * (9 * (u / 9) + 1) * (9 * (u / 9) + 1)
-        = 7 + 9 * (16 * (u / 9) + 108 * (u / 9) * (u / 9) + 243 * (u / 9) * (u / 9) * (u / 9)) := by
-      nring
-    have hY9 : (u + 3 * u * u + 3 * u * u * u) % 9 = 7 := by
-      rw [hd, hpoly, Nat.add_mul_mod_self_left]
-      decide
-    have hs := R1B.mod_split (u + 3 * u * u + 3 * u * u * u) 1
+    have hY9 := cube_res_one u hu9
+    have hs : u * (1 + 3 * u + u * (3 * u)) % 9 = 3 * d 1 (u * (1 + 3 * u + u * (3 * u)))
+        + u * (1 + 3 * u + u * (3 * u)) % 3 := R1B.mod_split _ 1
     rw [hY9] at hs
-    have hm3 : (u + 3 * u * u + 3 * u * u * u) % 3 < 3 := Nat.mod_lt _ (by decide)
-    have hd1 : d 1 (u + 3 * u * u + 3 * u * u * u) = 2 := by omega
+    have hm3 : u * (1 + 3 * u + u * (3 * u)) % 3 < 3 := Nat.mod_lt _ (by decide)
+    have hd1 : d 1 (u * (1 + 3 * u + u * (3 * u))) = 2 := by omega
     exact hY 1 hd1
   · exact hb
 
-/-- FORCED DIGIT, SECOND LEVEL.  If u and u + 3 u ^ 2 + 3 u ^ 3 are quiet and the digits of u
-start with 1, 1, 1, then the fourth digit is 1: for u ≡ 13 [81] the number u + 3 u ^ 2 + 3 u ^ 3
-is ≡ 64 [81] and its column 3 is 2. -/
+/-- FORCED DIGIT, SECOND LEVEL.  If u and u * (1 + 3 u + u * (3 u)) are quiet and the digits of u
+start with 1, 1, 1, then the fourth digit is 1: for u ≡ 13 [81] the number is ≡ 64 [81] and its
+column 3 is 2. -/
 theorem cube_force_u' (u : Nat) (hu : quiet u) (h1 : d 0 u = 1) (h2 : d 1 u = 1) (h3 : d 2 u = 1)
-    (hY : quiet (u + 3 * u * u + 3 * u * u * u)) : d 3 u = 1 := by
+    (hY : quiet (u * (1 + 3 * u + u * (3 * u)))) : d 3 u = 1 := by
   have hb : d 3 u = 0 ∨ d 3 u = 1 := by
     have hne := hu 3
     have hlt := R1B.digit_lt 3 u
@@ -737,28 +788,19 @@ theorem cube_force_u' (u : Nat) (hu : quiet u) (h1 : d 0 u = 1) (h2 : d 1 u = 1)
     have hz := R1B.digit_zero u
     rw [h1] at hz
     have hm9' : u % 9 = 3 * d 1 u + u % 3 := hm9
-    rw [h2, hz] at hm9'
+    rw [h2] at hm9'
     have hm27' : u % 27 = 9 * d 2 u + u % 9 := hm27
-    rw [h3, hm9'] at hm27'
+    rw [h3] at hm27'
+    rw [hm9'] at hm27'
     have hm81' : u % 81 = 27 * d 3 u + u % 27 := hm81
     rw [hb, hm27'] at hm81'
     have hu81 : u % 81 = 13 := by omega
-    have hd : u = 81 * (u / 81) + 13 := by
-      have h := Nat.div_add_mod u 81
-      rw [hu81] at h
-      omega
-    have hpoly : (81 * (u / 81) + 13) + 3 * (81 * (u / 81) + 13) * (81 * (u / 81) + 13)
-        + 3 * (81 * (u / 81) + 13) * (81 * (u / 81) + 13) * (81 * (u / 81) + 13)
-        = 64 + 81 * (87 + 1600 * (u / 81) + 9720 * (u / 81) * (u / 81)
-            + 19683 * (u / 81) * (u / 81) * (u / 81)) := by
-      nring
-    have hY81 : (u + 3 * u * u + 3 * u * u * u) % 81 = 64 := by
-      rw [hd, hpoly, Nat.add_mul_mod_self_left]
-      decide
-    have hs := R1B.mod_split (u + 3 * u * u + 3 * u * u * u) 3
+    have hY81 := cube_res_thirteen u hu81
+    have hs : u * (1 + 3 * u + u * (3 * u)) % 81 = 27 * d 3 (u * (1 + 3 * u + u * (3 * u)))
+        + u * (1 + 3 * u + u * (3 * u)) % 27 := R1B.mod_split _ 3
     rw [hY81] at hs
-    have hm27 : (u + 3 * u * u + 3 * u * u * u) % 27 < 27 := Nat.mod_lt _ (by decide)
-    have hd3 : d 3 (u + 3 * u * u + 3 * u * u * u) = 2 := by omega
+    have hm27 : u * (1 + 3 * u + u * (3 * u)) % 27 < 27 := Nat.mod_lt _ (by decide)
+    have hd3 : d 3 (u * (1 + 3 * u + u * (3 * u))) = 2 := by omega
     exact hY 3 hd3
   · exact hb
 
@@ -772,30 +814,26 @@ theorem cube_force (y : Nat) (hy : quiet y) (h3 : quiet (y ^ 3)) (h0 : d 0 y = 1
   have hd : y = 1 + 3 * ((y - 1) / 3) := by
     have h := Nat.div_add_mod y 3
     rw [hy3] at h
-    have hq : (y - 1) / 3 = y / 3 := by
-      congr 1
-      omega
+    have hq : (y - 1) / 3 = y / 3 := by omega
     omega
   have hy' : quiet (1 + 3 * ((y - 1) / 3)) := by
     rw [← hd]
     exact hy
   have hu : quiet ((y - 1) / 3) := (quiet_one_add_three _).mp hy'
-  have hq : (y - 1) / 3 = y / 3 := by
-    congr 1
-    omega
+  have hq : (y - 1) / 3 = y / 3 := by omega
   rw [hq] at hu
   have hu0 : d 0 (y / 3) = 1 := by
-    rw [digit_div_pow y 1 0]
+    have h : d 0 (y / 3) = d 1 y := digit_div_pow y 1 0
     omega
   have hy3' : quiet ((1 + 3 * (y / 3)) ^ 3) := by
     rw [← hq, ← hd]
     exact h3
-  have hY : quiet (y / 3 + 3 * (y / 3) * (y / 3) + 3 * (y / 3) * (y / 3) * (y / 3)) :=
+  have hY : quiet ((y / 3) * (1 + 3 * (y / 3) + (y / 3) * (3 * (y / 3)))) :=
     (cube_quiet_of_one (y / 3)).mp hy3'
   have hu1 := cube_force_u (y / 3) hu hu0 hY
-  have he := digit_div_pow y 1 1
+  have he : d 1 (y / 3) = d 2 y := digit_div_pow y 1 1
   rw [hu1] at he
-  exact he.symm
+  omega
 
 theorem cube_force' (y : Nat) (hy : quiet y) (h3 : quiet (y ^ 3)) (h0 : d 0 y = 1) (h1 : d 1 y = 1)
     (h3d : d 3 y = 1) : d 4 y = 1 := by
@@ -805,39 +843,33 @@ theorem cube_force' (y : Nat) (hy : quiet y) (h3 : quiet (y ^ 3)) (h0 : d 0 y = 
   have hd : y = 1 + 3 * ((y - 1) / 3) := by
     have h := Nat.div_add_mod y 3
     rw [hy3] at h
-    have hq : (y - 1) / 3 = y / 3 := by
-      congr 1
-      omega
+    have hq : (y - 1) / 3 = y / 3 := by omega
     omega
   have hy' : quiet (1 + 3 * ((y - 1) / 3)) := by
     rw [← hd]
     exact hy
   have hu : quiet ((y - 1) / 3) := (quiet_one_add_three _).mp hy'
-  have hq : (y - 1) / 3 = y / 3 := by
-    congr 1
-    omega
+  have hq : (y - 1) / 3 = y / 3 := by omega
   rw [hq] at hu
   have hy3' : quiet ((1 + 3 * (y / 3)) ^ 3) := by
     rw [← hq, ← hd]
     exact h3
-  have hY : quiet (y / 3 + 3 * (y / 3) * (y / 3) + 3 * (y / 3) * (y / 3) * (y / 3)) :=
+  have hY : quiet ((y / 3) * (1 + 3 * (y / 3) + (y / 3) * (3 * (y / 3)))) :=
     (cube_quiet_of_one (y / 3)).mp hy3'
   have hu0 : d 0 (y / 3) = 1 := by
-    have h := digit_div_pow y 1 0
-    rw [h]
+    have h : d 0 (y / 3) = d 1 y := digit_div_pow y 1 0
     omega
+  have h2y : d 2 y = 1 := cube_force y hy h3 h0 h1
   have hu1 : d 1 (y / 3) = 1 := by
-    have h := digit_div_pow y 1 1
-    rw [h]
+    have h : d 1 (y / 3) = d 2 y := digit_div_pow y 1 1
     omega
   have hu2 : d 2 (y / 3) = 1 := by
-    have h := digit_div_pow y 1 2
-    rw [h]
+    have h : d 2 (y / 3) = d 3 y := digit_div_pow y 1 2
     omega
   have hu3 := cube_force_u' (y / 3) hu hu0 hu1 hu2 hY
-  have he := digit_div_pow y 1 3
+  have he : d 3 (y / 3) = d 4 y := digit_div_pow y 1 3
   rw [hu3] at he
-  exact he.symm
+  omega
 
 /-- The quiet residues below 243 whose cubes are quiet. -/
 def cube_list : List Nat := [0, 1, 3, 9, 10, 13, 27, 28, 30, 39, 81, 82, 84, 90, 117, 121]
@@ -873,10 +905,11 @@ theorem cube_shadow_nine (t : Nat) : ¬ (quiet (4 ^ (1 + 9 * t)) ∧ quiet (4 ^ 
     rw [pow_three, ← Nat.pow_add, ← Nat.pow_add]
     congr 1
     omega
-  rw [he] at hq3
+  rw [← he] at hq3
   have h2 := cube_force (4 ^ (1 + 9 * t)) hq hq3 (by rw [hd0]; decide) (by rw [hd1]; decide)
-  rw [hd2] at h2
-  decide
+  have hz : d 2 4 = 0 := by decide
+  rw [hd2, hz] at h2
+  omega
 
 /-! ### Audit: axioms of every theorem in this file -/
 #print axioms digit_div_pow
@@ -886,17 +919,16 @@ theorem cube_shadow_nine (t : Nat) : ¬ (quiet (4 ^ (1 + 9 * t)) ∧ quiet (4 ^ 
 #print axioms digit_three_mul_zero
 #print axioms quiet_three_mul
 #print axioms lt_three_pow_succ_of_digits
-#print axioms wval_mul
-#print axioms wval_append
-#print axioms wcol_append
-#print axioms wtail_append
+#print axioms wval_wsum
+#print axioms wsum_append
 #print axioms wtail_zero
 #print axioms wtail_step
 #print axioms wdecomp
 #print axioms digit_law
+#print axioms wcol_le_sum
 #print axioms wcar_bound
 #print axioms dlow_length
-#print axioms wval_dlow_one
+#print axioms wsum_dlow
 #print axioms dlow_val
 #print axioms digit_mul_pow4
 #print axioms carry_bound_pow4
@@ -938,7 +970,10 @@ theorem cube_shadow_nine (t : Nat) : ¬ (quiet (4 ^ (1 + 9 * t)) ∧ quiet (4 ^ 
 #print axioms quiet_one_add_nine
 #print axioms cube_one
 #print axioms cube_quiet_of_one
+#print axioms three_mul_cube
 #print axioms cube_quiet_of_zero
+#print axioms cube_res_one
+#print axioms cube_res_thirteen
 #print axioms cube_force_u
 #print axioms cube_force_u'
 #print axioms cube_force

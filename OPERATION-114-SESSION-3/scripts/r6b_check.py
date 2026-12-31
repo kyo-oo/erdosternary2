@@ -132,7 +132,7 @@ def Half(m, j):
 
 
 def some_half(m):
-    return any(Half(m, j) for j in range(0, 12))
+    return any(Half(m, j) for j in range(0, 60))
 
 
 def rep(k):
@@ -172,13 +172,14 @@ for dd in range(1, 31):
 check("dead_distance (dead dd <= 30: %s, quiet y < 3^16)" % dead_ds, bad == 0, bad)
 check("dead_list", all(dd in dead_ds for dd in [2, 6, 10, 13, 17, 21]))
 
-# deadness of 4^dd below 3^16 coincides with the upper-half criterion for dd <= 30
+# one direction only: a distance with a live quiet y < 3^16 is not in the upper half
+# (the converse fails: 4^11, 4^12, 4^14 have no live quiet y < 3^16 and are not in the upper half)
 bad = 0
 for dd in range(1, 31):
     live = any(y > 0 and quiet(4 ** dd * y) for y in Q16)
-    if live == some_half(4 ** dd):
+    if live and some_half(4 ** dd):
         bad += 1
-check("upper half <-> no live quiet y < 3^16 (dd <= 30)", bad == 0, bad)
+check("lower_half_of_quiet for 4^dd, dd <= 30 (live quiet y < 3^16 -> not upper half)", bad == 0, bad)
 
 # half_of_top_run, and the equivalence of the two forms below 3^8
 bad = n_top = 0
@@ -256,7 +257,7 @@ bad = n = 0
 for y in Q12:
     if y % 3 == 1 and quiet(64 * y):
         n += 1
-        if tdigs(y)[:3] != [1, 1, 0]:
+        if (tdigs(y) + [0, 0, 0])[:3] != [1, 1, 0]:
             bad += 1
 check("sixty_four_start (%d quiet y < 3^12 with quiet 64y, y ≡ 1 [3])" % n, bad == 0, bad)
 small = [y for y in range(100) if quiet(y) and quiet(64 * y)]
@@ -266,15 +267,20 @@ check("families", all(quiet(64 * (4 * P3[k])) and quiet(64 * (12 * P3[k])) and q
                      for k in range(0, 30)))
 
 # ---------------------------------------------------------------- 4. cube law
+def cubeY(u):
+    """the Lean form u * (1 + 3 u + u * (3 u)) = u + 3 u^2 + 3 u^3"""
+    return u * (1 + 3 * u + u * (3 * u))
+
+
 bad = 0
 for u in range(0, 500):
-    if (1 + 3 * u) ** 3 != 1 + 9 * (u + 3 * u * u + 3 * u * u * u):
+    if (1 + 3 * u) ** 3 != 1 + 9 * cubeY(u) or cubeY(u) != u + 3 * u * u + 3 * u * u * u:
         bad += 1
-check("cube_one (u < 500)", bad == 0, bad)
+check("cube_one (u < 500, Lean form)", bad == 0, bad)
 bad = n = 0
 for u in Q12:
     n += 1
-    if quiet(((1 + 3 * u) ** 3)) != quiet(u + 3 * u * u + 3 * u * u * u):
+    if quiet(((1 + 3 * u) ** 3)) != quiet(cubeY(u)):
         bad += 1
     if quiet(1 + 3 * u) != quiet(u):
         bad += 1
