@@ -577,11 +577,12 @@ theorem cut_residue_modPow (E s m W : Nat) (hX : 4 ^ E = 1 + 3 ^ (s + 1) * W) (h
   have hlt : W % 3 ^ m < 3 ^ m := Nat.mod_lt _ (three_pow_pos m)
   have h1 : 1 < 3 ^ (s + 1) := R5B.three_pow_succ_gt_one s
   have hmul : 3 ^ (s + 1) * (W % 3 ^ m) + 3 ^ (s + 1) ≤ 3 ^ (s + 1) * 3 ^ m := by
-    have hle : 3 ^ (s + 1) * (W % 3 ^ m) ≤ 3 ^ (s + 1) * (3 ^ m - 1) :=
+    have hle : 3 ^ (s + 1) * (W % 3 ^ m + 1) ≤ 3 ^ (s + 1) * 3 ^ m :=
       Nat.mul_le_mul_left _ (by omega)
-    have heq : 3 ^ (s + 1) * (3 ^ m - 1) + 3 ^ (s + 1) = 3 ^ (s + 1) * 3 ^ m := by
-      rw [← Nat.mul_add, Nat.sub_add_cancel (three_pow_pos m)]
-    omega
+    have heq : 3 ^ (s + 1) * (W % 3 ^ m + 1) = 3 ^ (s + 1) * (W % 3 ^ m) + 3 ^ (s + 1) := by
+      rw [Nat.mul_add, Nat.mul_one]
+    rw [heq]
+    exact hle
   have h1M : 1 % (3 ^ (s + 1) * 3 ^ m) = 1 :=
     Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le h1 (Nat.le_mul_of_pos_right _ (three_pow_pos m)))
   have hA : 3 ^ (s + 1) * W % (3 ^ (s + 1) * 3 ^ m) = 3 ^ (s + 1) * (W % 3 ^ m) :=
@@ -1032,7 +1033,7 @@ theorem tailReceipt_iff (s core : Nat) :
     · intro k hk
       by_cases hk3 : 3 ≤ k
       · right
-        rw [cut_word_one, sheet_word_mod s core k (by omega), hcut k (by omega)]
+        rw [← hcut k (by omega), ← sheet_word_mod s core k (by omega), ← cut_word_one]
         exact h5 k hk3 (by omega)
       · exact Or.inl (by omega)
 
@@ -1102,7 +1103,7 @@ theorem tail_window_zero : ∀ r ∈ surv 13, 500 < r → v3 r = 0 →
   · rw [cut_mod_zero r 2 (by omega)]
     exact h2
   · intro j hj2 hj
-    rcases h3 j (by omega) (by omega) with h | h
+    rcases h3 j (by omega) with h | h
     · omega
     · rw [cut_mod_zero r (j + 1) (by omega)]
       exact h
