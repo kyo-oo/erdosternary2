@@ -395,14 +395,8 @@ theorem digits_low_block (n a : Nat) (ha : a % 3 = 1) (hlt : a < 7) :
     d 0 (a + 9 * R6C.rep (n - 2)) = 1 ∧ d 1 (a + 9 * R6C.rep (n - 2)) = a / 3 ∧
       ∀ i : Nat, d (2 + i) (a + 9 * R6C.rep (n - 2)) = d i (R6C.rep (n - 2)) := by
   have hd : 3 ∣ 9 * R6C.rep (n - 2) := Nat.dvd_mul_right_of_dvd (by decide : 3 ∣ 9) _
-  have hdiv1 : (a + 9 * R6C.rep (n - 2)) / 3 = a / 3 + 3 * R6C.rep (n - 2) := by
-    have heq : a + 9 * R6C.rep (n - 2) = a + 3 * R6C.rep (n - 2) * 3 := by nring
-    rw [heq]
-    exact Nat.add_mul_div_left a (3 * R6C.rep (n - 2)) (show 0 < 3 from by decide)
-  have hdiv2 : (a + 9 * R6C.rep (n - 2)) / 3 / 3 = R6C.rep (n - 2) := by
-    rw [hdiv1, show a / 3 + 3 * R6C.rep (n - 2) = a / 3 + R6C.rep (n - 2) * 3 from by nring,
-      Nat.add_mul_div_left (a / 3) (R6C.rep (n - 2)) (show 0 < 3 from by decide)]
-    omega
+  have hdiv1 : (a + 9 * R6C.rep (n - 2)) / 3 = a / 3 + 3 * R6C.rep (n - 2) := by omega
+  have hdiv2 : (a + 9 * R6C.rep (n - 2)) / 3 / 3 = R6C.rep (n - 2) := by omega
   refine ⟨?_, ?_, fun i => ?_⟩
   · rw [R6C.digit_zero, Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.add_zero, Nat.mod_mod, ha]
   · have h := R4B.digit_shift_down (a + 9 * R6C.rep (n - 2)) 0
