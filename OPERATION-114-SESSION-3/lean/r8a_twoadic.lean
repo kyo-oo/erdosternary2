@@ -593,7 +593,9 @@ theorem run_spec (L : Nat) : 2 * run L + 1 = 3 ^ L := by
 /-- A nonempty block has a positive value. -/
 theorem run_pos {L : Nat} (hL : 1 ≤ L) : 1 ≤ run L := by
   have h := run_spec L
-  have h3 : 1 ≤ 3 ^ L := Nat.one_le_pow _ 3 (by decide)
+  have h3 : 3 ≤ 3 ^ L := by
+    calc 3 = 3 ^ 1 := (Nat.pow_one 3).symm
+      _ ≤ 3 ^ L := Nat.pow_le_pow_right (by decide : 1 ≤ 3) hL
   omega
 
 /-- A block over a shifted range splits: run (a + b) = run a + 3 ^ a · run b. -/
@@ -686,8 +688,7 @@ theorem rho_even : ∀ (f j : Nat), j ≤ f → 1 ≤ j → rho (2 * j) = 1 + v2
           have h := hlf_odd_mod_four i
           omega
       show v2 (run (2 * j)) = 1 + v2 (2 * j)
-      rw [hv, hv3, hrho, hb, hv2, hv2j]
-      omega
+      rw [hv, hv3, hrho, hb, hv2, hv2j] <;> omega
     · obtain ⟨i, hi⟩ : ∃ i, j = 2 * i := ⟨j / 2, by omega⟩
       have hi1 : 1 ≤ i := by omega
       have hrho : rho j = 1 + v2 j := by
@@ -699,8 +700,7 @@ theorem rho_even : ∀ (f j : Nat), j ≤ f → 1 ≤ j → rho (2 * j) = 1 + v2
         have h := hlf_even_mod_two i
         omega
       show v2 (run (2 * j)) = 1 + v2 (2 * j)
-      rw [hv, hv3, hrho, hb, hv2]
-      omega
+      rw [hv, hv3, hrho, hb, hv2] <;> omega
 
 /-- The valuation of a block of 2 ^ k digits 1 is k + 1 (k ≥ 1). -/
 theorem dyadic_run (k : Nat) (hk : 1 ≤ k) : rho (2 ^ k) = k + 1 := by
@@ -719,15 +719,18 @@ theorem three_pow_two_pow_sub_one (k : Nat) (hk : 1 ≤ k) : v2 (3 ^ (2 ^ k) - 1
   have h2 : v2 (2 * run (2 ^ k)) = v2 (run (2 ^ k)) + 1 :=
     v2_two_mul (run_pos (Nat.one_le_pow _ 2 (by decide)))
   have hd : v2 (run (2 ^ k)) = k + 1 := dyadic_run k hk
-  rw [h1, h2, hd]
-  omega
+  rw [h1, h2, hd] <;> omega
 
 /-- 2 ^ (k + 2) divides 3 ^ (2 ^ k) − 1 (k ≥ 1): the order of 3 modulo 2 ^ (k + 2) divides 2 ^ k. -/
 theorem two_pow_dvd_three_pow_sub_one (k : Nat) (hk : 1 ≤ k) : 2 ^ (k + 2) ∣ 3 ^ (2 ^ k) - 1 := by
-  have hpos : 1 ≤ 3 ^ (2 ^ k) := Nat.one_le_pow _ 3 (by decide)
-  apply two_pow_dvd_of_le (n := 3 ^ (2 ^ k) - 1)
-  · omega
-  · rw [three_pow_two_pow_sub_one k hk]
+  have h2 : 2 ≤ 2 ^ k := by
+    calc 2 = 2 ^ 1 := (Nat.pow_one 2).symm
+      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hk
+  have hge : 9 ≤ 3 ^ (2 ^ k) := by
+    calc 9 = 3 ^ 2 := by decide
+      _ ≤ 3 ^ (2 ^ k) := Nat.pow_le_pow_right (by decide : 1 ≤ 3) h2
+  have hv := three_pow_two_pow_sub_one k hk
+  exact two_pow_dvd_of_le (n := 3 ^ (2 ^ k) - 1) (by omega) (by omega)
 
 /-- THE PERIOD OF 3 MODULO THE POWERS OF 2: 3 ^ (i + 2 ^ k) ≡ 3 ^ i (mod 2 ^ (k + 2)) for k ≥ 1. So the
 residue of a quiet number modulo 2 ^ (k + 2) depends on its digits only through the numbers of digits
@@ -854,9 +857,7 @@ theorem rval_eq : ∀ (w : List Bool) (c : Nat), rval c w = run c + 3 ^ c * R4B.
     intro c
     cases c with
     | zero => rfl
-    | succ c =>
-      show rval (c + 1) [] = run (c + 1) + 3 ^ (c + 1) * 0
-      rw [rval_succ_nil, Nat.mul_zero, Nat.add_zero]
+    | succ c => rfl
   | cons b t ih =>
     intro c
     cases c with
@@ -888,7 +889,7 @@ theorem rval_eq : ∀ (w : List Bool) (c : Nat), rval c w = run c + 3 ^ c * R4B.
 /-- The value of a string is its run decomposition without a pending block. -/
 theorem bval_eq_rval (w : List Bool) : R4B.bval w = rval 0 w := by
   have h := rval_eq w 0
-  rw [run_zero, Nat.pow_zero, Nat.zero_add, Nat.mul_one] at h
+  rw [run_zero, Nat.pow_zero, Nat.zero_add, Nat.one_mul] at h
   exact h.symm
 
 /-- LOWER BOUND, DIVISIBILITY FORM: if every block of the string with pending block c has valuation at
@@ -917,7 +918,8 @@ theorem rval_dvd (m : Nat) : ∀ (w : List Bool) (c : Nat), AllGE m (R5A.runsFro
       cases b with
       | false =>
         rw [rval_succ_false]
-        have h1 : 2 ^ m ∣ run (c + 1) := run_dvd (h (c + 1) (List.mem_cons_self (c + 1) (R5A.runsFrom 0 t)))
+        have h' : ∀ L, L ∈ (c + 1) :: R5A.runsFrom 0 t → m ≤ rho L := h
+        have h1 : 2 ^ m ∣ run (c + 1) := run_dvd (h' (c + 1) List.mem_cons_self)
         have h2 : 2 ^ m ∣ 3 ^ (c + 1 + 1) * rval 0 t :=
           dvd_mul_left _ (ih 0 (fun L hL => h L (List.mem_cons_of_mem (c + 1) hL)))
         exact Nat.dvd_add h1 h2
@@ -939,10 +941,8 @@ theorem rval_div_mod (m : Nat) : ∀ (w : List Bool) (c : Nat), AllGE m (R5A.run
       have hm : m ≤ rho (c + 1) := h (c + 1) (List.mem_singleton.mpr rfl)
       have hrm := run_div_mod (show 1 ≤ c + 1 by omega) hm
       by_cases heq : rho (c + 1) = m
-      · rw [hrm, if_pos heq, countEq_cons_eq m (c + 1) [] heq, countEq_nil]
-        omega
-      · rw [hrm, if_neg heq, countEq_cons_ne m (c + 1) [] heq, countEq_nil]
-        omega
+      · rw [hrm, if_pos heq, countEq_cons_eq m (c + 1) [] heq, countEq_nil] <;> omega
+      · rw [hrm, if_neg heq, countEq_cons_ne m (c + 1) [] heq, countEq_nil] <;> omega
   | cons b t ih =>
     intro c h
     cases c with
@@ -962,7 +962,8 @@ theorem rval_div_mod (m : Nat) : ∀ (w : List Bool) (c : Nat), AllGE m (R5A.run
       cases b with
       | false =>
         rw [rval_succ_false, R5A.runsFrom_succ_false]
-        have hm : m ≤ rho (c + 1) := h (c + 1) (List.mem_cons_self (c + 1) (R5A.runsFrom 0 t))
+        have h' : ∀ L, L ∈ (c + 1) :: R5A.runsFrom 0 t → m ≤ rho L := h
+        have hm : m ≤ rho (c + 1) := h' (c + 1) List.mem_cons_self
         have h1 : 2 ^ m ∣ run (c + 1) := run_dvd hm
         have hd : 2 ^ m ∣ rval 0 t :=
           rval_dvd m t 0 (fun L hL => h L (List.mem_cons_of_mem (c + 1) hL))
@@ -997,22 +998,25 @@ theorem quiet_eq_bval (x k : Nat) (hx : x < 3 ^ k) (hq : quiet x) : R4B.bval (R4
 /-- A quiet number below 3 ^ k is the run decomposition of its digit string. -/
 theorem quiet_eq_rval (x k : Nat) (hx : x < 3 ^ k) (hq : quiet x) : x = rval 0 (R4B.bits x k) := by
   rw [← quiet_eq_bval x k hx hq]
-  exact (bval_eq_rval (R4B.bits x k)).symm
+  exact bval_eq_rval (R4B.bits x k)
 
 /-- LOWER BOUND, DIVISIBILITY FORM: if every block of the quiet number x below 3 ^ k has valuation at
 least m, then 2 ^ m divides x. -/
 theorem quiet_two_pow_dvd (x k m : Nat) (hx : x < 3 ^ k) (hq : quiet x)
     (h : AllGE m (R5A.runsFrom 0 (R4B.bits x k))) : 2 ^ m ∣ x := by
-  rw [quiet_eq_rval x k hx hq]
-  exact rval_dvd m (R4B.bits x k) 0 h
+  have hd : 2 ^ m ∣ rval 0 (R4B.bits x k) := rval_dvd m (R4B.bits x k) 0 h
+  rw [← quiet_eq_rval x k hx hq] at hd
+  exact hd
 
 /-- THE RUN CONGRUENCE: for a quiet x below 3 ^ k whose blocks all have valuation at least m, the
 odd part x / 2 ^ m has the parity of the number of blocks of valuation m. -/
 theorem quiet_div_mod (x k m : Nat) (hx : x < 3 ^ k) (hq : quiet x)
     (h : AllGE m (R5A.runsFrom 0 (R4B.bits x k))) :
     (x / 2 ^ m) % 2 = countEq m (R5A.runsFrom 0 (R4B.bits x k)) % 2 := by
-  rw [quiet_eq_rval x k hx hq]
-  exact rval_div_mod m (R4B.bits x k) 0 h
+  have hcong : (rval 0 (R4B.bits x k) / 2 ^ m) % 2 = countEq m (R5A.runsFrom 0 (R4B.bits x k)) % 2 :=
+    rval_div_mod m (R4B.bits x k) 0 h
+  rw [← quiet_eq_rval x k hx hq] at hcong
+  exact hcong
 
 /-- EXACT VALUATION: if every block of the quiet x below 3 ^ k has valuation at least m and an odd
 number of blocks have valuation m, then v2 x = m. (The converse fails: see `quiet_v2_converse_refuted`.) -/
@@ -1026,30 +1030,30 @@ theorem quiet_v2_eq (x k m : Nat) (hx : x < 3 ^ k) (hq : quiet x)
 
 /-- Lower bound with the digit count: if every block of the positive quiet x has valuation at least m,
 then 2 ^ m ∣ x. -/
-theorem quiet_two_pow_dvd_of_runs (x m : Nat) (hx : 1 ≤ x) (hq : quiet x) (h : AllGE m (runsOf x)) :
+theorem quiet_two_pow_dvd_of_runs (x m : Nat) (hq : quiet x) (h : AllGE m (runsOf x)) :
     2 ^ m ∣ x :=
   quiet_two_pow_dvd x (R4A.D x) m (R4A.lt_three_pow_digits x) hq h
 
 /-- THE VALUATION IS AT LEAST THE MINIMUM OF THE BLOCK VALUATIONS: for a positive quiet x, if every
 block has valuation at least m then m ≤ v2 x. -/
 theorem quiet_v2_ge (x m : Nat) (hx : 1 ≤ x) (hq : quiet x) (h : AllGE m (runsOf x)) : m ≤ v2 x :=
-  v2_le_of_dvd hx (quiet_two_pow_dvd_of_runs x m hx hq h)
+  v2_le_of_dvd hx (quiet_two_pow_dvd_of_runs x m hq h)
 
 /-- THE RUN CONGRUENCE, DIGIT-COUNT FORM. -/
-theorem quiet_div_mod_of_runs (x m : Nat) (hx : 1 ≤ x) (hq : quiet x) (h : AllGE m (runsOf x)) :
+theorem quiet_div_mod_of_runs (x m : Nat) (hq : quiet x) (h : AllGE m (runsOf x)) :
     (x / 2 ^ m) % 2 = countEq m (runsOf x) % 2 :=
   quiet_div_mod x (R4A.D x) m (R4A.lt_three_pow_digits x) hq h
 
 /-- EXACT VALUATION, DIGIT-COUNT FORM: if every block of the positive quiet x has valuation at least m
 and an odd number of blocks have valuation m, then v2 x = m. -/
-theorem quiet_v2_eq_of_runs (x m : Nat) (hx : 1 ≤ x) (hq : quiet x) (h : AllGE m (runsOf x))
+theorem quiet_v2_eq_of_runs (x m : Nat) (hq : quiet x) (h : AllGE m (runsOf x))
     (hodd : countEq m (runsOf x) % 2 = 1) : v2 x = m :=
   quiet_v2_eq x (R4A.D x) m (R4A.lt_three_pow_digits x) hq h hodd
 
-/-- THE PARITY LAW: a positive quiet number is odd exactly when an odd number of its blocks have
-valuation 0 (that is, odd length). -/
-theorem quiet_parity (x : Nat) (hx : 1 ≤ x) (hq : quiet x) : x % 2 = countEq 0 (runsOf x) % 2 := by
-  have h := quiet_div_mod_of_runs x 0 hx hq (fun L _ => Nat.zero_le _)
+/-- THE PARITY LAW: a quiet number is odd exactly when an odd number of its blocks have valuation 0
+(that is, odd length). -/
+theorem quiet_parity (x : Nat) (hq : quiet x) : x % 2 = countEq 0 (runsOf x) % 2 := by
+  have h := quiet_div_mod_of_runs x 0 hq (fun L _ => Nat.zero_le _)
   rw [Nat.pow_zero, Nat.div_one] at h
   exact h
 
@@ -1197,7 +1201,7 @@ theorem shadow_cancellation (K m : Nat) (hK : 2 ≤ K) (hq : quiet (4 ^ K))
   have hne1 : countEq m (runsOf (4 ^ K)) % 2 ≠ 1 := by
     intro hodd
     have hv : v2 (4 ^ K) = m :=
-      quiet_v2_eq_of_runs (4 ^ K) m (Nat.one_le_pow _ 4 (by decide)) hq hle hodd
+      quiet_v2_eq_of_runs (4 ^ K) m hq hle hodd
     have hv2 : v2 (4 ^ K) = 2 * K := v2_four_pow K
     obtain ⟨L, hL, hrho⟩ := hex
     have hL1 : 1 ≤ L := runsOf_mem_pos _ L hL
@@ -1217,7 +1221,10 @@ theorem shadow_not_single_run (K L : Nat) (hK : 2 ≤ K) (hq : quiet (4 ^ K)) :
     intro L' hL'
     rcases List.mem_singleton.mp hL' with rfl
     exact Nat.le_refl _
-  have hex : ∃ L', L' ∈ runsOf (4 ^ K) ∧ rho L' = rho L := ⟨L, by rw [hr]; decide, rfl⟩
+  have hmem : L ∈ runsOf (4 ^ K) := by
+    rw [hr]
+    decide
+  have hex : ∃ L', L' ∈ runsOf (4 ^ K) ∧ rho L' = rho L := ⟨L, hmem, rfl⟩
   have h := shadow_cancellation K (rho L) hK hq hle hex
   rw [hr] at h
   rw [countEq_cons_eq (rho L) L [] rfl, countEq_nil] at h
