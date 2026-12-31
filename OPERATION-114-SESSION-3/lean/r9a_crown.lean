@@ -122,7 +122,8 @@ theorem gate_iff_all :
     have nS : ¬ (∀ m, R4D.Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4) := fun hS => hG (gate_iff_shadow_set.mpr hS)
     have hES : R1D.ErdosTernary2 ↔ (∀ m, R4D.Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4) :=
       ⟨fun hE => absurd hE nE, fun hS => absurd hS nS⟩
-    exact hG (gate_iff_tree_gate.mpr (h.mp hES))
+    -- h.mpr maps the equivalence `ErdosTernary2 ↔ set form` back to the tree gate
+    exact hG (gate_iff_tree_gate.mpr (h.mpr hES))
 
 /-- THE EQUIVALENT FORMS, AS A CONJUNCTION.  The gate, the tree gate, the monolith's conjecture, the
 set form of the shadows, the universal non-shadow statement and the socket are equivalent. -/
