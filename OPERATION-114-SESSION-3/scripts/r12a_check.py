@@ -332,8 +332,10 @@ for K in range(8, 200):
     rejected = not langB(cs[3], dg[3:63])
     record("12 obstruction_rejects_60", rejected, K)
     # climb_of_obstruction: the rejection of the 60 columns decides the climb through the language
-    full = lang(cs[3], dg[3:2 * K - 3]) if 2 * K - 3 <= 64 else None
-    record("12 climb_of_obstruction (the window 3..2K - 1 is rejected)", full is False, K)
+    Nf = pow(4, K, 3 ** (2 * K))
+    dgf = digits_window(Nf, 2 * K)
+    csf = carries(dgf)
+    record("12 climb_of_obstruction (the window 3..2K - 1 is rejected)", not lang(csf[3], dgf[3:2 * K - 3]), K)
 
 # ------------------------------------------------------------------ 15. the receipt tables
 HAPPY_TABLE = {
