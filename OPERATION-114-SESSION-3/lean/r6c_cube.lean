@@ -47,6 +47,8 @@ Refuted forms (exact arithmetic; smallest counterexamples):
     (d 3 (1372) = 2, right side 0).  The digit d 1 y must be 0 or 1 (theorem `face_four`).
   * "the cube of an even-indexed repunit has the block form with a second high block for
     m = 0": false at m = 0 (r 0 ^ 3 = 0, the block form gives 1); the law needs m >= 1.
+  * "r t lies in F0 exactly when t is odd, for every t": false at t = 0 (r 0 = 0 and 0 ^ 3 = 0
+    is quiet although 0 is even); the law needs t >= 1 (theorem `rep_mem_F0_iff`).
 -/
 
 import spine
