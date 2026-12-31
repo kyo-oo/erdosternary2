@@ -446,7 +446,7 @@ theorem residue_congr (n x a : Nat) (hn : 1 ≤ n) (ha : a % 3 = 1) (hlt : a < 7
     · have hX := hlb.2.2 p
       rw [show 2 + p = p + 1 + 1 from by omega] at hX
       rw [hX, R6C.rep_digit, if_pos (show p < n - 2 by omega)]
-      exact h2 (p + 1 + 1) (by omega) (by omega)
+      exact h2 (p + 1 + 1) (by omega) (by omega))
   rw [Nat.sub_add_cancel hn] at h
   exact h
 
