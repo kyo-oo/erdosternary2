@@ -202,17 +202,17 @@ theorem mod_split (x n : Nat) : x % 3 ^ (n + 1) = 3 ^ n * (x / 3 ^ n % 3) + x % 
   have h1 := hmul (x / 3 ^ n / 3) (x / 3 ^ n % 3)
   rw [hq] at h1
   have hxr : 3 ^ n * (x / 3 ^ n) + x % 3 ^ n = x := Nat.div_add_mod x (3 ^ n)
-  have hx : x = 3 ^ (n + 1) * (x / 3 ^ n / 3) + (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n) := by omega
+  have hx : x = 3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n + 3 ^ (n + 1) * (x / 3 ^ n / 3) := by omega
   have hlt : 3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n < 3 ^ (n + 1) := by
     rw [hpow]
     have hq2 : x / 3 ^ n % 3 ≤ 2 := by omega
     have hle := Nat.mul_le_mul_left (3 ^ n) hq2
     omega
-  have hmod : (3 ^ (n + 1) * (x / 3 ^ n / 3) + (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n)) % 3 ^ (n + 1)
+  have hmod : (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n + 3 ^ (n + 1) * (x / 3 ^ n / 3)) % 3 ^ (n + 1)
       = 3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n := by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
   calc x % 3 ^ (n + 1)
-      = (3 ^ (n + 1) * (x / 3 ^ n / 3) + (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n)) % 3 ^ (n + 1) :=
+      = (3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n + 3 ^ (n + 1) * (x / 3 ^ n / 3)) % 3 ^ (n + 1) :=
         congrArg (fun y => y % 3 ^ (n + 1)) hx
     _ = 3 ^ n * (x / 3 ^ n % 3) + x % 3 ^ n := hmod
 
