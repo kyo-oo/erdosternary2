@@ -152,7 +152,7 @@ theorem quietB_eq_of_iff {n x y : Nat} (h : quietN n x ↔ quietN n y) : quietB 
   cases hx : quietB n x with
   | true =>
     have hy : quietB n y = true := (quietB_iff n y).mpr (h.mp ((quietB_iff n x).mp hx))
-    rw [hx, hy]
+    rw [hy]
   | false =>
     cases hy : quietB n y with
     | true =>
@@ -166,10 +166,10 @@ theorem quietN_lift (n b r : Nat) : quietN (n + 1) (r + b * 3 ^ n) ↔ quietN (n
     fun q hq => digits_lift n r b hq
   constructor
   · intro h q hq
-    rw [hkey q (by omega)]
+    rw [← hkey q (by omega)]
     exact h q hq
   · intro h q hq
-    rw [← hkey q (by omega)]
+    rw [hkey q (by omega)]
     exact h q hq
 
 /-- The Boolean quietness of an exponent at depth n + 1 has period 3 ^ n. -/
