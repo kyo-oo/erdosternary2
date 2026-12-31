@@ -133,12 +133,12 @@ theorem digit_of_decomp (col : Nat → Nat → Nat) (y m n Z : Nat) (h : m * y =
     rw [show (j + 1 + k) - 1 + 1 = j + 1 + k from by omega] at hd
     exact hd
   have h2 : d j (trAcc col y (j + 1) + 3 ^ (j + 1) * W) = d j (trAcc col y (j + 1)) :=
-    digit_add_multiple _ _ j j (Nat.le_refl j)
+    digit_add_multiple _ _ j j (Nat.le_refl (j + 1))
   rw [h, h1, hW, h2, trDig_trAcc]
 
-/-- CARRY BOUND.  If the raw sums of the columns below n are at most 3, the carry into column n
-is at most 1. -/
-theorem trCar_le_one (col : Nat → Nat → Nat) (y : Nat) : ∀ n, (∀ j, j < n → col y j ≤ 3) →
+/-- CARRY BOUND.  If the raw sums of the columns below n are at most 4, the carry into column n
+is at most 1 (the carry into column 0 is 0, and (4 + 1) / 3 = 1). -/
+theorem trCar_le_one (col : Nat → Nat → Nat) (y : Nat) : ∀ n, (∀ j, j < n → col y j ≤ 4) →
     trCar col y n ≤ 1 := by
   intro n
   induction n with
@@ -193,7 +193,7 @@ theorem sixteen_decomp (y : Nat) : ∀ i, 16 * (y % 3 ^ (i + 2))
       rw [h1]
       omega
     have hE1 : E16 y 1 = e16 y 0 := by
-      rw [show (1 : Nat) = 0 + 1 from rfl, E16_succ, E16_zero, Nat.pow_zero, Nat.mul_one, Nat.zero_add]
+      rw [show (1 : Nat) = 0 + 1 from rfl, E16_succ, E16_zero, Nat.pow_zero, Nat.one_mul, Nat.zero_add]
     have hE2 : E16 y 2 = e16 y 0 + 3 * e16 y 1 := by
       rw [show (2 : Nat) = 1 + 1 from rfl, E16_succ, hE1, show (3 : Nat) ^ 1 = 3 from rfl]
     have he0 : e16 y 0 = (d 0 y + 0) % 3 := rfl
@@ -210,9 +210,17 @@ theorem sixteen_decomp (y : Nat) : ∀ i, 16 * (y % 3 ^ (i + 2))
       rw [h]; nring
     have hkey : 16 * d (i + 2) y + (c16 y (i + 2) + 5 * d (i + 1) y + d i y)
         = e16 y (i + 2) + 3 * (c16 y (i + 3) + 5 * d (i + 2) y + d (i + 1) y) := by
-      rw [show i + 3 = i + 2 + 1 from by omega, e16_def, c16_succ]
+      have he := e16_def y (i + 2)
+      have hc := c16_succ_two y i
       have hcol := col16_two y i
-      have hdm := (Nat.div_add_mod (col16 y (i + 2) + c16 y (i + 2)) 3).symm
+      rw [← hcol] at hc
+      rw [he, hc]
+      obtain ⟨S, hS⟩ : ∃ S, col16 y (i + 2) + c16 y (i + 2) = S := ⟨_, rfl⟩
+      have hdm : 3 * (S / 3) + S % 3 = S := by
+        have h := Nat.div_add_mod (col16 y (i + 2) + c16 y (i + 2)) 3
+        rw [← hS] at h
+        exact h
+      rw [← hS]
       omega
     calc 16 * (y % 3 ^ (i + 3))
         = 16 * (y % 3 ^ (i + 2)) + 3 ^ (i + 2) * (16 * d (i + 2) y) := by rw [hmod]; nring
@@ -276,9 +284,10 @@ theorem c16_two (y : Nat) : c16 y 2 = (d 1 y + 2 * d 0 y) / 3 := by
   rw [c16_one] at h
   exact h
 
-/-- The raw sums of the columns of a quiet window are at most 3. -/
-theorem col16_le_three_window (y m j : Nat) (hy : ∀ k, k ≤ m → d k y ≠ 2) (hj : j ≤ m) :
-    col16 y j ≤ 3 := by
+/-- The raw sums of the columns of a quiet window are at most 4 (the digits 1, 1, 1 in three
+consecutive columns give 1 + 2 + 1). -/
+theorem col16_le_four_window (y m j : Nat) (hy : ∀ k, k ≤ m → d k y ≠ 2) (hj : j ≤ m) :
+    col16 y j ≤ 4 := by
   have hl : ∀ k, k ≤ m → d k y ≤ 1 := by
     intro k hk
     have := hy k hk
@@ -286,13 +295,13 @@ theorem col16_le_three_window (y m j : Nat) (hy : ∀ k, k ≤ m → d k y ≠ 2
     omega
   cases j with
   | zero =>
-    show d 0 y ≤ 3
+    show d 0 y ≤ 4
     have := hl 0 (by omega)
     omega
   | succ j =>
     cases j with
     | zero =>
-      show d 1 y + 2 * d 0 y ≤ 3
+      show d 1 y + 2 * d 0 y ≤ 4
       have := hl 1 (by omega)
       have := hl 0 (by omega)
       omega
@@ -305,7 +314,7 @@ theorem col16_le_three_window (y m j : Nat) (hy : ∀ k, k ≤ m → d k y ≠ 2
 
 /-- CARRY BOUND.  For quiet y every carry of 16 * y is 0 or 1. -/
 theorem c16_le_one (y : Nat) (hy : quiet y) (j : Nat) : c16 y j ≤ 1 :=
-  trCar_le_one col16 y j (fun k hk => col16_le_three_window y j k (fun k' _ => hy k') (by omega))
+  trCar_le_one col16 y j (fun k hk => col16_le_four_window y j k (fun k' _ => hy k') (by omega))
 
 /-- LOUDNESS ABOVE A LONE DIGIT 1.  If the digits of y up to column t avoid 2, column t carries
 1, columns t + 1 and t + 2 carry 0 and the carry into column t + 2 is at most 1, then 16 * y
@@ -348,7 +357,7 @@ theorem lt_three_pow_self (y : Nat) : y < 3 ^ y := by
 theorem exists_digit : ∀ (n x : Nat), x % 3 ^ n ≠ 0 → ∃ j, j < n ∧ d j x ≠ 0 := by
   intro n
   induction n with
-  | zero => intro x h; exact h (Nat.mod_one x)
+  | zero => intro x h; simp at h
   | succ n ih =>
     intro x h
     have hs := R1B.mod_split x n
@@ -498,7 +507,7 @@ theorem sixty_four_decomp (y : Nat) : ∀ i, 64 * (y % 3 ^ (i + 3))
       rw [h1, h2]
       omega
     have hE1 : E64 y 1 = e64 y 0 := by
-      rw [show (1 : Nat) = 0 + 1 from rfl, E64_succ, E64_zero, Nat.pow_zero, Nat.mul_one, Nat.zero_add]
+      rw [show (1 : Nat) = 0 + 1 from rfl, E64_succ, E64_zero, Nat.pow_zero, Nat.one_mul, Nat.zero_add]
     have hE2 : E64 y 2 = e64 y 0 + 3 * e64 y 1 := by
       rw [show (2 : Nat) = 1 + 1 from rfl, E64_succ, hE1, show (3 : Nat) ^ 1 = 3 from rfl]
     have hE3 : E64 y 3 = e64 y 0 + 3 * e64 y 1 + 9 * e64 y 2 := by
@@ -519,9 +528,17 @@ theorem sixty_four_decomp (y : Nat) : ∀ i, 64 * (y % 3 ^ (i + 3))
       rw [h]; nring
     have hkey : 64 * d (i + 3) y + (c64 y (i + 3) + 21 * d (i + 2) y + 7 * d (i + 1) y + 2 * d i y)
         = e64 y (i + 3) + 3 * (c64 y (i + 4) + 21 * d (i + 3) y + 7 * d (i + 2) y + 2 * d (i + 1) y) := by
-      rw [show i + 4 = i + 3 + 1 from by omega, e64_def, c64_succ]
+      have he := e64_def y (i + 3)
+      have hc := c64_succ_three y i
       have hcol := col64_succ y i
-      have hdm := (Nat.div_add_mod (col64 y (i + 3) + c64 y (i + 3)) 3).symm
+      rw [← hcol] at hc
+      rw [he, hc]
+      obtain ⟨S, hS⟩ : ∃ S, col64 y (i + 3) + c64 y (i + 3) = S := ⟨_, rfl⟩
+      have hdm : 3 * (S / 3) + S % 3 = S := by
+        have h := Nat.div_add_mod (col64 y (i + 3) + c64 y (i + 3)) 3
+        rw [← hS] at h
+        exact h
+      rw [← hS]
       omega
     calc 64 * (y % 3 ^ (i + 4))
         = 64 * (y % 3 ^ (i + 3)) + 3 ^ (i + 3) * (64 * d (i + 3) y) := by rw [hmod]; nring
@@ -677,6 +694,9 @@ theorem force64_zero (y : Nat) (hy : quiet y) (hY : quiet (64 * y)) (h0 : d 0 y 
   have hY2 : d 2 (64 * y) ≠ 2 := hY 2
   have hY3 : d 3 (64 * y) ≠ 2 := hY 3
   have hY4 : d 4 (64 * y) ≠ 2 := hY 4
+  have hl2 : d 2 y ≤ 1 := hl 2 (by omega)
+  have hl3 : d 3 y ≤ 1 := hl 3 (by omega)
+  have hl4 : d 4 y ≤ 1 := hl 4 (by omega)
   omega
 
 /-- THE FORCED PATTERN, INDUCTION STEP.  If y and 64 * y are quiet and the block of digits
@@ -684,8 +704,8 @@ theorem force64_zero (y : Nat) (hy : quiet y) (hY : quiet (64 * y)) (h0 : d 0 y 
 and 1 into column n + 4, then the next block (n+3, ..., n+7) = (1, 0, 0, 1, 0) comes with the
 carries 0 into column n + 5 and n + 8 and 1 into column n + 7. -/
 theorem force64_step (y n : Nat) (hy : quiet y) (hY : quiet (64 * y))
-    (h0 : d n y = 1) (h1 : d (n + 1) y = 0) (h2 : d (n + 2) y = 0) (hc2 : c64 y (n + 2) = 0)
-    (h3 : d (n + 3) y = 1) (hc4 : c64 y (n + 4) = 1) (h4 : d (n + 4) y = 0) (hc5 : c64 y (n + 5) = 0) :
+    (_h0 : d n y = 1) (_h1 : d (n + 1) y = 0) (h2 : d (n + 2) y = 0) (_hc2 : c64 y (n + 2) = 0)
+    (h3 : d (n + 3) y = 1) (_hc4 : c64 y (n + 4) = 1) (h4 : d (n + 4) y = 0) (hc5 : c64 y (n + 5) = 0) :
     d (n + 3) y = 1 ∧ d (n + 4) y = 0 ∧ d (n + 5) y = 0 ∧ c64 y (n + 5) = 0 ∧
       d (n + 6) y = 1 ∧ c64 y (n + 7) = 1 ∧ d (n + 7) y = 0 ∧ c64 y (n + 8) = 0 := by
   have hl : ∀ k, d k y ≤ 1 := by
@@ -756,7 +776,7 @@ theorem sixty_four_loud_of_ten (y : Nat) (hy : quiet y) (h0 : d 0 y = 1) (h1 : d
   intro hY
   have hall := force64_all y hy hY h0 h1
   have hm : y % 3 = 1 := by
-    rw [R1B.digit_zero]
+    rw [← R1B.digit_zero]
     exact h0
   have hpos : 0 < y := by omega
   obtain ⟨t, ht1, htvan⟩ := top_column y hy hpos
@@ -804,7 +824,8 @@ theorem top_digit (y m : Nat) (hy : ∀ j, j ≤ m + 1 → d j y ≠ 2) (hY : �
   have hN0 : N ≠ 0 := by
     intro h0'
     subst h0'
-    exact h0 (hN 0 (Nat.zero_le 0) (Nat.le_refl _))
+    have hz : d 0 y = 0 := hN 0 (Nat.zero_le 0) (Nat.le_refl _)
+    omega
   obtain ⟨t, rfl⟩ : ∃ t, N = t + 1 := Nat.exists_eq_succ_of_ne_zero hN0
   have hfail : ¬ (∀ j, t ≤ j → j ≤ m + 1 → d j y = 0) := by
     intro hc
@@ -828,7 +849,7 @@ theorem top_digit (y m : Nat) (hy : ∀ j, j ≤ m + 1 → d j y ≠ 2) (hY : �
   by_cases htw : t + 2 ≤ m + 1
   · exfalso
     have hc : c16 y (t + 2) ≤ 1 :=
-      trCar_le_one col16 y (t + 2) (fun k hk => col16_le_three_window y (m + 1) k hy (by omega))
+      trCar_le_one col16 y (t + 2) (fun k hk => col16_le_four_window y (m + 1) k hy (by omega))
     have h2 : d (t + 1) y = 0 := hN (t + 1) (Nat.le_refl _) (by omega)
     have h3 : d (t + 2) y = 0 := hN (t + 2) (by omega) (by omega)
     rcases loud_above_lone_one y t (fun j hj => hy j (by omega)) hc ht1 h2 h3 with h | h
@@ -888,8 +909,12 @@ theorem sixty_four_four_quiet : quiet (64 * 4) := by
 
 /-- Receipt for the rigidity theorem: for quiet y < 501 (16 · y < 3 ^ 9), the digits of 16 * y
 below column 9 avoid 2 exactly when y = 0. -/
-theorem sixteen_instances : ∀ y, y < 501 → (∀ p, p < 9 → d p y ≠ 2) →
-    ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0) := by
+theorem sixteen_instances : (∀ y, y < 100 → (∀ p, p < 9 → d p y ≠ 2) →
+      ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
+    (∀ y, 100 ≤ y → y < 200 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
+    (∀ y, 200 ≤ y → y < 300 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
+    (∀ y, 300 ≤ y → y < 400 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) ∧
+    (∀ y, 400 ≤ y → y < 501 → (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)) := by
   decide
 
 /-- Receipt for the multiplier 64: for quiet y < 100 (64 · y < 3 ^ 8), the digits of 64 * y below
@@ -921,7 +946,7 @@ theorem sixty_four_instances : ∀ y, y < 100 → (∀ p, p < 5 → d p y ≠ 2)
 #print axioms c16_succ_two
 #print axioms c16_one
 #print axioms c16_two
-#print axioms col16_le_three_window
+#print axioms col16_le_four_window
 #print axioms c16_le_one
 #print axioms loud_above_lone_one
 #print axioms lt_three_pow_self
