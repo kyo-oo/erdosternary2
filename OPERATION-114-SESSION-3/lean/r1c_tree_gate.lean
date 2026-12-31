@@ -1,5 +1,7 @@
 import quiet_tree
 
+namespace R1C
+
 /-
 r1c_tree_gate.lean — finite determination of quietness, the gate of the powers-of-4 problem
 written as an integer-point exclusion in the survivor tree, and the density law of the quiet
@@ -414,3 +416,5 @@ theorem quiet_density_zero (n N : Nat) :
 #print axioms length_le_of_subset
 #print axioms quiet_exponents_bound
 #print axioms quiet_density_zero
+
+end R1C

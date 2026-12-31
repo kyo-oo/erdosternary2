@@ -1,5 +1,7 @@
 import spine
 
+namespace R1A
+
 /-
 r1a_roof.lean — SELECTOR ROUND r1a — THE ROOF-CUT DESCENT (BRIDGE A) AND THE LEAST COUNTEREXAMPLE
 
@@ -245,3 +247,5 @@ theorem erdos_pow4_of_cut_selector
 #print axioms gate_of_selector
 #print axioms loud_witness
 #print axioms erdos_pow4_of_cut_selector
+
+end R1A
