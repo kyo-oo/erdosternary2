@@ -204,7 +204,7 @@ check('4e REFUTED form: ascending filter = R4D.level8 is false (index 1: 1 again
 # shadow_survivor_seven: every exponent whose power of 4 is quiet (exact, every column) has its
 # residue modulo 2187 in the table. All K < 729 are checked in full; above, the three known quiet
 # exponents 0, 1, 4 (the data seat found no other below 3 ^ 16).
-quiet_exponents = [K for K in range(729) if 2 not in digits_low(1 << (2 * K), 2 * K + 1)] + [0, 1, 4]
+quiet_exponents = sorted({K for K in range(729) if 2 not in digits_low(1 << (2 * K), 2 * K + 1)} | {0, 1, 4})
 check('4f shadow_survivor_seven: K % 2187 in R4D.level8 for every quiet exponent checked',
       quiet_exponents == [0, 1, 4] and all(K % 2187 in level8 for K in quiet_exponents))
 

@@ -206,43 +206,37 @@ power of 4 is evaluated. -/
 theorem kill_124984 : R4A.killColumn 124984 = some 36 := by
   obtain ⟨hlow, hd, _⟩ := record_124984
   exact R4A.firstTwoFrom_eq_of_least 0 (2 * 124984) 36 124984 (Nat.zero_le 36) (by decide)
-    (by rw [← digitMod_eq]; exact hd) (fun q _ hq => by rw [← digitMod_eq]; exact hlow q hq)
+    ((digitMod_eq 124984 36).symm.trans hd)
+    (fun q _ hq h => hlow q hq ((digitMod_eq 124984 q).trans h))
 
 /-- THE KILL COLUMN OF 4 ^ 4538457 IS 42. -/
 theorem kill_4538457 : R4A.killColumn 4538457 = some 42 := by
   obtain ⟨hlow, hd, _⟩ := record_4538457
   exact R4A.firstTwoFrom_eq_of_least 0 (2 * 4538457) 42 4538457 (Nat.zero_le 42) (by decide)
-    (by rw [← digitMod_eq]; exact hd) (fun q _ hq => by rw [← digitMod_eq]; exact hlow q hq)
+    ((digitMod_eq 4538457 42).symm.trans hd)
+    (fun q _ hq h => hlow q hq ((digitMod_eq 4538457 q).trans h))
 
 /-- The two record exponents are loud: their powers of 4 carry the digit 2 (in columns 36 and 42). -/
 theorem loud_124984 : ¬ R4D.Shadow 124984 := by
-  intro h
   obtain ⟨_, hd, _⟩ := record_124984
-  have h36 : d 36 (4 ^ 124984) = 2 := by rw [← digitMod_eq]; exact hd
-  exact h 36 h36
+  exact fun h => h 36 ((digitMod_eq 124984 36).symm.trans hd)
 
 /-- 4538457 is loud: column 42 of 4 ^ 4538457 carries the digit 2. -/
 theorem loud_4538457 : ¬ R4D.Shadow 4538457 := by
-  intro h
   obtain ⟨_, hd, _⟩ := record_4538457
-  have h42 : d 42 (4 ^ 4538457) = 2 := by rw [← digitMod_eq]; exact hd
-  exact h 42 h42
+  exact fun h => h 42 ((digitMod_eq 4538457 42).symm.trans hd)
 
 /-- The candidate kill bound `R4A.KillBound` at the exponent 124984: a digit 2 in a column at most
 3 * D(124984) + 3 = 36 (the bound is attained). -/
 theorem kill_bound_124984 : ∃ p, p ≤ 3 * R4A.D 124984 + 3 ∧ d p (4 ^ 124984) = 2 := by
   obtain ⟨_, hd, hD⟩ := record_124984
-  refine ⟨36, ?_, ?_⟩
-  · rw [hD]; decide
-  · rw [← digitMod_eq]; exact hd
+  exact ⟨36, by rw [hD]; decide, (digitMod_eq 124984 36).symm.trans hd⟩
 
 /-- The candidate kill bound `R4A.KillBound` at the exponent 4538457: a digit 2 in a column at most
 3 * D(4538457) + 3 = 45 (the kill column 42 lies below the bound). -/
 theorem kill_bound_4538457 : ∃ p, p ≤ 3 * R4A.D 4538457 + 3 ∧ d p (4 ^ 4538457) = 2 := by
   obtain ⟨_, hd, hD⟩ := record_4538457
-  refine ⟨42, ?_, ?_⟩
-  · rw [hD]; decide
-  · rw [← digitMod_eq]; exact hd
+  exact ⟨42, by rw [hD]; decide, (digitMod_eq 4538457 42).symm.trans hd⟩
 
 open R4D in
 /-- QUIETNESS RECEIPT. The number 256 = 4 ^ 4 = 100111 subscript 3 has no ternary digit 2: the
