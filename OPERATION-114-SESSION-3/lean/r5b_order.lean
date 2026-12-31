@@ -120,7 +120,7 @@ theorem four_pow_sub_one_not_dvd (n c : Nat) (hc0 : 0 < c) (hc : c < 3 ^ n) :
     · exfalso
       have hp : 3 ^ n ∣ 3 ^ v3 c := Nat.pow_dvd_pow 3 (by omega)
       have hp2 : 3 ^ v3 c ∣ c := ⟨_, hm⟩
-      have hle := Nat.le_of_dvd (three_pow_pos n) (Nat.dvd_trans hp hp2)
+      have hle := Nat.le_of_dvd hc0 (Nat.dvd_trans hp hp2)
       omega
   obtain ⟨hdvd1, hndvd2⟩ := lte_pow4 c hc0
   have hle : n + 1 ≤ v3 c + 2 := by omega
@@ -258,7 +258,7 @@ theorem e_mod_nine_step (s : Nat) (hs : 1 ≤ s) : e (s + 1) % 9 = e s % 9 := by
   have h1 : 3 ^ (s + 1) % 9 = 0 := pow3_mod_nine (s + 1) (by omega)
   have h2 : 3 ^ (2 * s + 1) % 9 = 0 := pow3_mod_nine (2 * s + 1) (by omega)
   have hG : (1 + 3 ^ (s + 1) * e s + 3 ^ (2 * s + 1) * e s * e s) % 9 = 1 := by
-    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_add, Nat.add_zero,
+    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_mul, Nat.add_zero,
       Nat.zero_mod, h1, h2] <;> omega
   rw [e_succ, Nat.mul_mod, hG, Nat.mul_one, Nat.mod_mod]
 
@@ -280,7 +280,7 @@ theorem e_mod_27_step (s : Nat) (hs : 2 ≤ s) : e (s + 1) % 27 = e s % 27 := by
   have h1 : 3 ^ (s + 1) % 27 = 0 := pow3_mod_27 (s + 1) (by omega)
   have h2 : 3 ^ (2 * s + 1) % 27 = 0 := pow3_mod_27 (2 * s + 1) (by omega)
   have hG : (1 + 3 ^ (s + 1) * e s + 3 ^ (2 * s + 1) * e s * e s) % 27 = 1 := by
-    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_add, Nat.add_zero,
+    simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, Nat.zero_mul, Nat.add_zero,
       Nat.zero_mod, h1, h2] <;> omega
   rw [e_succ, Nat.mul_mod, hG, Nat.mul_one, Nat.mod_mod]
 
