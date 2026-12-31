@@ -91,7 +91,8 @@ theorem quiet_zero : quiet (4 ^ 0) := by
   rw [Nat.pow_zero]
   refine quiet_of_lt (show 1 < 3 ^ 1 by decide) ?_
   intro p hp
-  exact absurd hp (by omega)
+  obtain rfl : p = 0 := by omega
+  decide
 
 /-- 4 ^ 1 = 4 = 11₃ is quiet. -/
 theorem quiet_one : quiet (4 ^ 1) := by
@@ -140,6 +141,9 @@ def ProperCut (m L : Nat) : Prop :=
 (bridge A); the remainder is below m, so it is 2 or 3 (loud) or at least 5 (a smaller counterexample). -/
 theorem least_counterexample_no_cut (m : Nat) (hm : 5 ≤ m) (hq : quiet (4 ^ m))
     (hleast : ∀ K, 5 ≤ K → K < m → ¬ quiet (4 ^ K)) (L : Nat) : ¬ ProperCut m L := by
+  -- The binder `hm` belongs to the statement (it is what `cut_selector` has available);
+  -- the argument itself needs only `hq` and `hleast`, so `hm` is recorded and not used further.
+  have _hm : 5 ≤ m := hm
   intro hcut
   obtain ⟨hroof, hne, hnot⟩ := hcut
   have hqr : quiet (4 ^ (m % 3 ^ L)) := roof_descent_mod m L hroof hq
@@ -175,7 +179,7 @@ theorem nat_least_witness {p : Nat → Prop} (hex : ∃ n, p n) : ∃ m, p m ∧
         exact ⟨m, hm, hmin⟩
       · refine ⟨n, hn, ?_⟩
         intro k hk
-        rcases Nat.lt_or_ge n k with hlt | hge
+        rcases Nat.lt_or_ge k n with hlt | hge
         · exact (hsmall ⟨k, hlt, hk⟩).elim
         · exact hge
   obtain ⟨n, hn⟩ := hex
