@@ -37,8 +37,10 @@ open GSTGraphV2OmegaWaveLaw (omega_cut_digit)  -- REPAIR (wave-18/RX): the name 
 def ax2Word (H b : Nat) : Nat → Nat := fun j => gstDigitS (gstNavigationConstant H b) j
 
 /-- Dimension law at horizon 3, through PD's count. -/
-theorem ax2_probe_dimension_3 : (op114_pd_surv 3).length = 16 := by
-  rw [op114_pd_surv_length]
+-- REPAIR (wave-19/RY): on the kernel lane `rw [op114_pd_surv_length]` left the numeral goal `2 ^ (3 + 1) = 16`
+-- open; the count is now composed explicitly with the closed numeral (same statement).
+theorem ax2_probe_dimension_3 : (op114_pd_surv 3).length = 16 :=
+  (op114_pd_surv_length 3).trans (by decide)
 
 /-- Gate row 0 (S7 cut law read through the bridge): class 2 mod 3 is dead at every horizon. -/
 theorem ax2_probe_gate (H : Nat) : ¬ op114_pd_free H 2 := by

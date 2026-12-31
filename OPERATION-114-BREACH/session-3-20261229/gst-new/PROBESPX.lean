@@ -94,7 +94,30 @@ example : (3 : Nat) ^ 3 = 27 := rfl
 -- ===== LANE-ONLY: closed-numeral instances of the two cases of the master law at s = 3 (t = 0) =====
 -- DESTROY case: b = 43 (K = 3^3 * 43 = 321): rows 0..7 of 4^321 are 1,0,0,0,1,1,1,1 and 3^8 | W_3(43), 3^9 ∤ W_3(43).
 -- NEITHER case: b = 7 (K = 189): rows 0..7 are 1,0,0,0,1,1,0,1 and 3^7 ∤ W_3(7).
-example : digit3 (4^(3^3 * 43)) 6 = 1 ∧ digit3 (4^(3^3 * 43)) 7 = 1 := by decide
+-- REPAIR (wave-19/RY): `by decide` on the first example below exceeded the elaborator's recursion depth on the
+-- kernel lane (the power `4 ^ 1161` is above the exponentiation threshold, so it was unfolded one factor at a time).
+-- The statements are unchanged.  A digit of `R` is read off the residue `R % 3 ^ (p + 1)` (the lemma below, core
+-- arithmetic only); each residue is decided after splitting the exponent with `Nat.pow_mul` / `Nat.pow_mod`, so the
+-- decided numerals are `4 ^ 27` and `(4 ^ 27 % 3 ^ 8) ^ 43` instead of `4 ^ 1161`.
+theorem op114_px_digit_of_residue (R p c : Nat) (h : R % 3 ^ (p + 1) = c) : digit3 R p = c / 3 ^ p % 3 := by
+  obtain ⟨Q, hR⟩ : ∃ Q, R = c + 3 ^ (p + 1) * Q :=
+    ⟨R / 3 ^ (p + 1), by rw [← h]; exact (Nat.mod_add_div R (3 ^ (p + 1))).symm⟩
+  rw [hR]
+  show (c + 3 ^ (p + 1) * Q) / 3 ^ p % 3 = c / 3 ^ p % 3
+  rw [Nat.pow_succ, Nat.mul_assoc, Nat.add_mul_div_left _ _ (Nat.pow_pos (by decide)),
+    Nat.add_mul_mod_self_left]
+
+example : digit3 (4^(3^3 * 43)) 6 = 1 ∧ digit3 (4^(3^3 * 43)) 7 = 1 := by
+  have h6 : 4 ^ (3 ^ 3 * 43) % 3 ^ (6 + 1) = 1054 :=
+    calc 4 ^ (3 ^ 3 * 43) % 3 ^ (6 + 1)
+        = (4 ^ 3 ^ 3 % 3 ^ (6 + 1)) ^ 43 % 3 ^ (6 + 1) := by rw [Nat.pow_mul, Nat.pow_mod]
+      _ = 1054 := by decide
+  have h7 : 4 ^ (3 ^ 3 * 43) % 3 ^ (7 + 1) = 3241 :=
+    calc 4 ^ (3 ^ 3 * 43) % 3 ^ (7 + 1)
+        = (4 ^ 3 ^ 3 % 3 ^ (7 + 1)) ^ 43 % 3 ^ (7 + 1) := by rw [Nat.pow_mul, Nat.pow_mod]
+      _ = 3241 := by decide
+  exact ⟨(op114_px_digit_of_residue _ _ _ h6).trans (by decide),
+         (op114_px_digit_of_residue _ _ _ h7).trans (by decide)⟩
 example : digit3 (4^(3^3 * 7)) 6 = 0 := by decide
 example : (3 : Int)^8 ∣ GSTWorldtraceMahler.worldtraceWitness 43 3 := by decide
 example : ¬ (3 : Int)^9 ∣ GSTWorldtraceMahler.worldtraceWitness 43 3 := by decide

@@ -291,8 +291,9 @@ theorem mx3_seed_carry_shift (D X : Nat) :
   intro j
   induction j with
   | zero =>
-      simp only [gstAffineMulCarry, gstStepCarry, gstDigit, Nat.pow_zero, Nat.mod_one, Nat.mul_zero,
-        Nat.add_zero, Nat.div_one]
+      -- REPAIR (wave-19/RY): `3 ^ (0 + 1)` is not a syntactic `3 ^ 1` under Mathlib's `simp only`; reduce it explicitly.
+      simp only [gstAffineMulCarry, gstStepCarry, gstDigit, Nat.pow_zero, Nat.zero_add, Nat.pow_one, Nat.mod_one,
+        Nat.mul_zero, Nat.add_zero, Nat.div_one]
   | succ j ih =>
       rw [gst_affine_mul_carry_forward, ih, gst_affine_mul_carry_forward, mx3_seed_digit_shift]
 
