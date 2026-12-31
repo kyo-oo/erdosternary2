@@ -165,9 +165,9 @@ theorem small_covered_core {m c k j u : Nat} (hcov : R6A.CoveredAnchor m c k j) 
     (hu : u = j * 4 ^ c) : u = 1 ∨ u = 2 ∨ u = 4 := by
   obtain ⟨heq, hanch, _, hdeg, hj⟩ := hcov
   have hj1 : 1 ≤ j := by
-    by_contra h0
-    have hz : j = 0 := by omega
-    exact hj (by simp [hz])
+    rcases Nat.lt_or_ge j 1 with h | h
+    · exact (hj (by omega)).elim
+    · exact h
   have hmul : 3 ^ k * j = m - c := by omega
   have hlej : 3 ^ k ≤ 3 ^ k * j := by
     have h := Nat.mul_le_mul_left (3 ^ k) hj1
@@ -196,10 +196,11 @@ theorem small_covered_core {m c k j u : Nat} (hcov : R6A.CoveredAnchor m c k j) 
       have hpos : 0 < 3 ^ (k' + 1) := three_pow_pos (k' + 1)
       omega
     have hj1' : j = 1 := by
-      by_contra hne
-      have h2 : 2 ≤ j := by omega
-      have h := Nat.mul_le_mul_left (3 ^ k) h2
-      omega
+      rcases Nat.lt_or_ge j 2 with h | h
+      · omega
+      · exfalso
+        have hmul2 := Nat.mul_le_mul_left (3 ^ k) h
+        omega
     rw [hj1'] at hu
     simp only [Nat.pow_one, Nat.mul_one] at hu
     exact Or.inr (Or.inr hu)

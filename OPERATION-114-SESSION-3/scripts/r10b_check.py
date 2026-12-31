@@ -107,14 +107,14 @@ def deg(c):
 
 
 def reps(m):
-    """All covered representations of m (one per admissible anchor)."""
+    """All covered representations of m (R6A.CoveredAnchor: one per admissible anchor, 3 ∤ j)."""
     out = []
     for c in (0, 1, 4):
         if c > m:
             continue
         k = v3(m - c)
         j = (m - c) // 3 ** k
-        if deg(c) <= k:
+        if deg(c) <= k and j % 3 != 0:
             out.append((c, k, j))
     return out
 
@@ -358,6 +358,40 @@ def main():
     # the refuted unit law: rider 3 (divisible by 3) has core 0 modulo 3
     c_ref2 = C("refuted: riderCore_unit without `m' % 3 != 0` fails at (s, m', n) = (0, 3, 1)")
     c_ref2.check(get((0, 3))[1] % 3 == 0, "(0, 3, 1)")
+    c_mixed_l = C("riderCore_mixed_left: (core 0 a + core 1 b) % 3^n = core 0 (a - b) for b <= a")
+    c_mixed_r = C("riderCore_mixed_right: (core 0 a + core 1 b) % 3^n = core 1 (b - a) for a <= b")
+    for a in (0, 1, 2, 5, 7, 12, 40):
+        for b in (0, 1, 2, 5, 9, 40):
+            for n in range(0, DEPTH + 1):
+                tot = (get((0, a))[n] + get((1, b))[n]) % 3 ** n
+                if b <= a:
+                    c_mixed_l.check(tot == get((0, a - b))[n], (a, b, n))
+                if a <= b:
+                    c_mixed_r.check(tot == get((1, b - a))[n], (a, b, n))
+    c_four = C("riderCore_four_receipts: the level-4 cores are 38, 23, 53, 28, 58, 43")
+    c_four.check([CORES[r][4] for r in RIDERS] == [38, 23, 53, 28, 58, 43], [CORES[r][4] for r in RIDERS])
+
+    # ---- the companion file, Section 3: the small covered cores and the lanes on m >= 5
+    c_small = C("small_covered_core: the covered core of an exponent m < 5 is 1, 2 or 4")
+    c_notfour = C("small_cores_not_level_four: 1, 2, 4 fail level 4 for all six riders")
+    c_lane5 = C("the lanes on m >= 5: below 5 no covered core agrees with a rider core through level 4 "
+                "(so the lane hypotheses are contradictory there)")
+    small_cores = set()
+    for m in range(0, 5):
+        for (c, k, j) in reps(m):
+            u = j * 4 ** c
+            small_cores.add(u)
+            c_small.check(u in (1, 2, 4), (m, c, k, j))
+            for r in RIDERS:
+                s, mp = r
+                lv4 = level(s, mp, 4, u)
+                c_notfour.check(not lv4, (r, u))
+                agree = all(u % 3 ** n == CORES[r][n] for n in range(0, 5))
+                c_lane5.check(not agree and thin_depth(s, mp, u) < 4, (m, r))
+    print("covered cores of the exponents below 5:", sorted(small_cores))
+    # the refuted form of the companion header: 1 passes levels 1..3 for +5, 4 passes levels 1..3 for -7
+    c_ref3 = C("refuted: level 4 is needed (core 1 passes levels 1..3 for (0, 5); core 4 for (1, 7))")
+    c_ref3.check(thin_depth(0, 5, 1) == 3 and thin_depth(1, 7, 4) == 3, "(0, 5, 1), (1, 7, 4)")
 
     for c in counters:
         c.report()
