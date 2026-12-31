@@ -509,6 +509,10 @@ theorem navigation_iff_shared_digit (N : Nat) : Navigation N ↔ ∃ p, d p N = 
     obtain ⟨p, hp⟩ := h
     exact ⟨p, (happy_eq _ _).2 ((R10A.happy_iff_shared_digit N p).2 hp)⟩
 
+/-- `Navigation N` in the words of the climb module: some column of `N` is a Happy cell of R10A. -/
+theorem navigation_iff_R10A (N : Nat) : Navigation N ↔ ∃ p, R10A.HappyCell (R10A.carry4 N p) (d p N) :=
+  Iff.rfl
+
 /-- A number that navigates is loud. -/
 theorem loud_of_navigation (N : Nat) (h : Navigation N) : ∃ p, d p N = 2 := by
   obtain ⟨p, hp⟩ := h
@@ -604,6 +608,7 @@ theorem no_common_two_forbids_d (K : Nat)
 #print axioms carry4_succ
 #print axioms digit_mul_four_carry
 #print axioms navigation_iff_shared_digit
+#print axioms navigation_iff_R10A
 #print axioms loud_of_navigation
 #print axioms navigation_of_climb
 #print axioms not_navigation_seven
