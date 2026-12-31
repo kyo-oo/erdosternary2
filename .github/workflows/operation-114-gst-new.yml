@@ -51,17 +51,40 @@ jobs:
           done
           echo "== new law files =="
           : > /tmp/gst-new/summary.txt
-          for pass in 1 2 3; do
+          # Import order (dependencies first) so that a law file importing another law file compiles after it
+          # within the first pass; the repeated passes remain as a fallback.
+          python3 - "$D" > /tmp/gst-new/order.txt <<'PY'
+          import glob, os, re, sys
+          d = sys.argv[1]
+          deps = {}
+          for f in sorted(glob.glob(os.path.join(d, "*.lean"))):
+              names = re.findall(r"^import\s+(\S+)", open(f, errors="replace").read(), re.M)
+              deps[os.path.basename(f)[:-5]] = [n for n in names if os.path.exists(os.path.join(d, n + ".lean"))]
+          depth, visiting = {}, set()
+          def depth_of(m):
+              if m in depth: return depth[m]
+              if m in visiting: return 0
+              visiting.add(m)
+              depth[m] = 1 + max([depth_of(x) for x in deps.get(m, [])] or [0])
+              visiting.discard(m)
+              return depth[m]
+          sys.stdout.write("\n".join(sorted(deps, key=lambda m: (depth_of(m), m))) + "\n")
+          PY
+          echo "law files in import order: $(wc -l < /tmp/gst-new/order.txt)"
+          for pass in 1 2 3 4 5 6; do
             added=0
-            for f in $D/*.lean; do
+            for m in $(cat /tmp/gst-new/order.txt); do
+              f="$D/$m.lean"
               [ -f "$f" ] || continue
-              b=$(basename "$f"); m="${b%.lean}"
+              b=$(basename "$f")
               grep -q " $b$" /tmp/gst-new/summary.txt && continue
-              if lake env bash -c "LEAN_PATH=\"$PWD/build/gst-new:$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/gst-new/$m.olean $f" > "/tmp/gst-new/$b.log" 2>&1; then
+              echo "== law pass $pass: $b" > "/tmp/gst-new/$b.log"
+              if lake env bash -c "LEAN_PATH=\"$PWD/build/gst-new:$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/gst-new/$m.olean $f" >> "/tmp/gst-new/$b.log" 2>&1; then
                 echo "PASS $b" >> /tmp/gst-new/summary.txt; added=$((added+1))
               elif grep -q "unknown module" "/tmp/gst-new/$b.log"; then echo "WAIT $b" >> /tmp/gst-new/summary.txt
               else echo "FAIL $b" >> /tmp/gst-new/summary.txt; fi
             done
+            echo "law pass $pass: $added compiled, $(grep -c '^WAIT' /tmp/gst-new/summary.txt) waiting on imports"
             sed -i '/^WAIT /d' /tmp/gst-new/summary.txt
             [ "$added" = 0 ] && break
           done
