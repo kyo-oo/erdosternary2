@@ -115,8 +115,10 @@ def OK : Int → List Bool → Prop
   | z, [] => z = 0 ∨ z = 1
   | z, b :: w => (z = 0 ∨ z = 1) ∧ OK (((R4B.bit b : Nat) : Int) - z) w
 
+/-- The empty string is accepted from the state z exactly when z is 0 or 1. -/
 theorem OK_nil (z : Int) : OK z [] ↔ (z = 0 ∨ z = 1) := Iff.rfl
 
+/-- Reading a digit b from the state z: the state must be 0 or 1 and the rest is read from bit b - z. -/
 theorem OK_cons (z : Int) (b : Bool) (w : List Bool) :
     OK z (b :: w) ↔ ((z = 0 ∨ z = 1) ∧ OK (((R4B.bit b : Nat) : Int) - z) w) := Iff.rfl
 
@@ -197,34 +199,45 @@ def TilPref (w : List Bool) : Prop := tilpref w = true
 /-- The pending condition: the string is empty, or starts with a digit 1 (the block 11 can be completed). -/
 def Pend (w : List Bool) : Prop := w = [] ∨ ∃ w', w = true :: w' ∧ TilPref w'
 
+/-- The defining equations of `tiling`: a block 0 or a block 11 can be stripped off the front; the
+pattern 10 cannot start a tiling; the single digit 1 is not a tiling. -/
 theorem tiling_false_cons (s : List Bool) : tiling (false :: s) = tiling s := rfl
 theorem tiling_true_true_cons (s : List Bool) : tiling (true :: true :: s) = tiling s := rfl
 theorem tiling_true_false_cons (s : List Bool) : tiling (true :: false :: s) = false := rfl
 theorem tiling_singleton_true : tiling [true] = false := rfl
 
+/-- The defining equations of `tilpref`: as for `tiling`, except that the single digit 1 is a prefix
+of a tiling. -/
 theorem tilpref_false_cons (s : List Bool) : tilpref (false :: s) = tilpref s := rfl
 theorem tilpref_true_true_cons (s : List Bool) : tilpref (true :: true :: s) = tilpref s := rfl
 theorem tilpref_true_false_cons (s : List Bool) : tilpref (true :: false :: s) = false := rfl
 
+/-- A string starting with 0 tiles exactly when the rest tiles. -/
 theorem tiling_false_iff (s : List Bool) : Tiling (false :: s) ↔ Tiling s := by
   unfold Tiling; rw [tiling_false_cons]
+/-- A string starting with 11 tiles exactly when the rest tiles. -/
 theorem tiling_true_true_iff (s : List Bool) : Tiling (true :: true :: s) ↔ Tiling s := by
   unfold Tiling; rw [tiling_true_true_cons]
+/-- A string starting with 10 does not tile. -/
 theorem tiling_true_false (s : List Bool) : ¬ Tiling (true :: false :: s) := by
   intro h
   have h' : tiling (true :: false :: s) = true := h
   rw [tiling_true_false_cons] at h'
   exact Bool.noConfusion h'
+/-- The single digit 1 does not tile. -/
 theorem tiling_singleton_true_not : ¬ Tiling [true] := by
   intro h
   have h' : tiling [true] = true := h
   rw [tiling_singleton_true] at h'
   exact Bool.noConfusion h'
 
+/-- A string starting with 0 is a prefix of a tiling exactly when the rest is. -/
 theorem tilpref_false_iff (s : List Bool) : TilPref (false :: s) ↔ TilPref s := by
   unfold TilPref; rw [tilpref_false_cons]
+/-- A string starting with 11 is a prefix of a tiling exactly when the rest is. -/
 theorem tilpref_true_true_iff (s : List Bool) : TilPref (true :: true :: s) ↔ TilPref s := by
   unfold TilPref; rw [tilpref_true_true_cons]
+/-- A string starting with 10 is not a prefix of a tiling. -/
 theorem tilpref_true_false (s : List Bool) : ¬ TilPref (true :: false :: s) := by
   intro h
   have h' : tilpref (true :: false :: s) = true := h
@@ -300,8 +313,15 @@ theorem ok_zero_one : ∀ (w : List Bool), (OK 0 w ↔ TilPref w) ∧ (OK 1 w �
       · intro _; exact Or.inl rfl
       · intro _; exact Or.inr rfl
   | cons b w ih =>
+    -- the four states reached after reading one digit, as explicit rewrites to the literals 0, 1 and
+    -- -1 (the state `↑(bit false) - 1` is not accepted in place of `-1` by unification)
+    have e0 : (((0 : Nat) : Int)) - (0 : Int) = 0 := by omega
+    have e1 : (((0 : Nat) : Int)) - (1 : Int) = -1 := by omega
+    have e2 : (((1 : Nat) : Int)) - (0 : Int) = 1 := by omega
+    have e3 : (((1 : Nat) : Int)) - (1 : Int) = 0 := by omega
     cases b with
     | false =>
+      rw [OK_cons, OK_cons, R4B.bit_false, e0, e1]
       constructor
       · constructor
         · intro h
@@ -314,6 +334,7 @@ theorem ok_zero_one : ∀ (w : List Bool), (OK 0 w ↔ TilPref w) ∧ (OK 1 w �
         · intro h
           exact (pend_false w h).elim
     | true =>
+      rw [OK_cons, OK_cons, R4B.bit_true, e2, e3]
       constructor
       · constructor
         · intro h
@@ -458,7 +479,7 @@ theorem window_ok_iff (x y n : Nat) (hx : x = 4 * y) (hxq : ∀ i, i ≤ n → d
     rw [halt i hi]
     exact states_of_digits x y n hx h i hi
   · intro h p hp
-    apply digits_of_states x y n hx
+    refine digits_of_states x y n hx ?_ p hp
     intro i hi
     rw [← halt i hi]
     exact h i hi
@@ -470,6 +491,8 @@ theorem window_tilpref_iff (x y n : Nat) (hx : x = 4 * y) (hxq : ∀ i, i ≤ n 
     (∀ p, p ≤ n → d p y ≠ 2) ↔ TilPref (R4B.bits x (n + 1)) := by
   rw [window_ok_iff x y n hx hxq, (ok_zero_one _).1]
 
+/-- The rendered digits of x in columns 0..k are the digit of column 0 followed by the rendered
+digits of x / 3 in columns 0..k-1. -/
 theorem bits_succ (x k : Nat) : R4B.bits x (k + 1) = decide (d 0 x = 1) :: R4B.bits (x / 3) k := rfl
 
 /-- The rendered digits of x in columns 0..k are the digits in columns 0..k-1 followed by column k. -/
@@ -508,16 +531,23 @@ def runsOf (l : List Nat) : List Nat := runsFrom 0 (l.map (fun a => decide (a = 
 /-- Every entry of the list is even. -/
 def AllEven (l : List Nat) : Prop := ∀ r, r ∈ l → r % 2 = 0
 
+/-- The defining equations of `runsFrom`: without a pending block, a digit 0 changes nothing and a
+digit 1 opens a block; a pending block of c + 1 digits 1 is closed by a digit 0 (it is recorded) and
+extended by a digit 1; at the end of the string a pending block is recorded. -/
 theorem runsFrom_zero_nil : runsFrom 0 [] = [] := rfl
 theorem runsFrom_succ_nil (c : Nat) : runsFrom (c + 1) [] = [c + 1] := rfl
 theorem runsFrom_zero_false (t : List Bool) : runsFrom 0 (false :: t) = runsFrom 0 t := rfl
+theorem runsFrom_zero_true (t : List Bool) : runsFrom 0 (true :: t) = runsFrom 1 t := rfl
 theorem runsFrom_succ_false (c : Nat) (t : List Bool) :
     runsFrom (c + 1) (false :: t) = (c + 1) :: runsFrom 0 t := rfl
 theorem runsFrom_succ_true (c : Nat) (t : List Bool) :
     runsFrom (c + 1) (true :: t) = runsFrom (c + 2) t := rfl
 
+/-- The empty list of blocks satisfies the parity condition. -/
 theorem allEven_nil : AllEven [] := fun r hr => absurd hr (by simp)
 
+/-- A list of blocks satisfies the parity condition exactly when its first entry is even and the rest
+satisfies it. -/
 theorem allEven_cons (a : Nat) (l : List Nat) : AllEven (a :: l) ↔ (a % 2 = 0 ∧ AllEven l) := by
   constructor
   · intro h
@@ -527,6 +557,7 @@ theorem allEven_cons (a : Nat) (l : List Nat) : AllEven (a :: l) ↔ (a % 2 = 0 
     · exact h.1
     · exact h.2 r hr
 
+/-- A single block satisfies the parity condition exactly when its length is even. -/
 theorem allEven_singleton (a : Nat) : AllEven [a] ↔ a % 2 = 0 := by
   constructor
   · intro h; exact h a (List.mem_singleton.mpr rfl)
@@ -656,6 +687,8 @@ def digs (x : Nat) : Nat → List Nat
   | 0 => []
   | k + 1 => d 0 x :: digs (x / 3) k
 
+/-- The digits of x in columns 0..k are the digit of column 0 followed by the digits of x / 3 in
+columns 0..k-1. -/
 theorem digs_succ (x k : Nat) : digs x (k + 1) = d 0 x :: digs (x / 3) k := rfl
 
 /-- Rendering the digits of x in columns 0..k-1 gives the Boolean string `bits x k` of R4B. -/
@@ -668,7 +701,9 @@ theorem digs_map_bits : ∀ (k x : Nat), (digs x k).map (fun a => decide (a = 1)
     rw [digs_succ, List.map_cons, bits_succ, ih (x / 3)]
 
 /-- The maximal blocks of digits 1 of the digit list of x are the blocks of its rendered digits. -/
-theorem runsOf_digs (x k : Nat) : runsOf (digs x k) = runsFrom 0 (R4B.bits x k) := digs_map_bits k x
+theorem runsOf_digs (x k : Nat) : runsOf (digs x k) = runsFrom 0 (R4B.bits x k) := by
+  show runsFrom 0 ((digs x k).map (fun a => decide (a = 1))) = runsFrom 0 (R4B.bits x k)
+  exact congrArg (runsFrom 0) (digs_map_bits k x)
 
 /-- THE DIVISION LAW IN TILING FORM. For a quiet x = 4 · y below 3 ^ k: y is quiet exactly when the
 digits of x in columns 0..k-1 (which are all the digits of x) tile by the blocks 0 and 11. -/
@@ -682,10 +717,10 @@ theorem div_four_tiling_iff (x y k : Nat) (hq : R1B.quiet x) (hx : x = 4 * y) (h
   have hwin := window_tiling_iff x y k hx hxq hxn
   constructor
   · intro h
-    exact hwin.mpr (fun p _ => h p)
+    exact hwin.mp (fun p _ => h p)
   · intro h p
     by_cases hp : p < k
-    · exact (hwin.mp h) p (by omega)
+    · exact (hwin.mpr h) p (by omega)
     · rw [R1A.digits_above_of_lt hy_lt (show k ≤ p by omega)]
       exact (by decide : (0 : Nat) ≠ 2)
 
@@ -712,6 +747,7 @@ def fib : Nat → Nat
   | 1 => 1
   | n + 2 => fib (n + 1) + fib n
 
+/-- The recursion of the Fibonacci numbers. -/
 theorem fib_succ_succ (n : Nat) : fib (n + 2) = fib (n + 1) + fib n := rfl
 
 /-- All binary strings of length n, in an explicit list (a string of length n + 1 is 0 or 1 followed
@@ -720,6 +756,8 @@ def strings : Nat → List (List Bool)
   | 0 => [[]]
   | n + 1 => (strings n).map (fun s => false :: s) ++ (strings n).map (fun s => true :: s)
 
+/-- The strings of length n + 1 are 0 followed by a string of length n, then 1 followed by a string
+of length n. -/
 theorem strings_succ (n : Nat) :
     strings (n + 1) = (strings n).map (fun s => false :: s) ++ (strings n).map (fun s => true :: s) := rfl
 
@@ -840,6 +878,8 @@ theorem count_tiling_rec (n : Nat) :
   have ht : (fun s => tiling (true :: true :: s)) = tiling := funext (fun s => tiling_true_true_cons s)
   rw [h0, ht, Nat.zero_add]
 
+/-- The two counts of tilings, for the lengths n and n + 1, at once (the induction form of
+`count_tilings`). -/
 theorem count_tilings_aux (n : Nat) :
     ((strings n).filter tiling).length = fib (n + 1) ∧
       ((strings (n + 1)).filter tiling).length = fib (n + 2) := by
@@ -868,6 +908,8 @@ theorem count_tilpref_rec (n : Nat) :
   have ht : (fun s => tilpref (true :: true :: s)) = tilpref := funext (fun s => tilpref_true_true_cons s)
   rw [h0, ht, Nat.zero_add]
 
+/-- The two counts of the prefixes of tilings, for the lengths n and n + 1, at once (the induction
+form of `count_tilpref`). -/
 theorem count_tilpref_aux (n : Nat) :
     ((strings n).filter tilpref).length = fib (n + 2) ∧
       ((strings (n + 1)).filter tilpref).length = fib (n + 3) := by
@@ -938,8 +980,13 @@ in level n + 1 exactly when 1 :: s is a prefix of a tiling. -/
 theorem pred_string_iff (n : Nat) (hn : 1 ≤ n) (s : List Bool) (hs : s.length = n) :
     (0 < R4B.phi n s ∧ R4B.phi n s - 1 ∈ surv (n + 1)) ↔ TilPref (true :: s) := by
   by_cases hpos : 0 < R4B.phi n s
-  · rw [pred_both_quiet_iff n _ (R4B.phi_mem n s) hpos, R4B.digitsOf_phi n s hs]
-    exact ⟨fun h => ⟨hpos, h⟩, fun h => h.2⟩
+  · have h1 := pred_both_quiet_iff n (R4B.phi n s) (R4B.phi_mem n s) hpos
+    rw [R4B.digitsOf_phi n s hs] at h1
+    constructor
+    · intro h
+      exact ⟨hpos, h1.mp h⟩
+    · intro h
+      exact h1.mpr h.2
   · have h0 : R4B.phi n s = 0 := by omega
     have hs0 : s = R4B.zeros n := by
       refine R4B.phi_inj n s (R4B.zeros n) hs (zeros_length n) ?_
@@ -954,7 +1001,7 @@ theorem pred_string_iff (n : Nat) (hn : 1 ≤ n) (s : List Bool) (hs : s.length 
     · rintro ⟨h, _⟩
       exact absurd h (by omega)
     · intro h
-      exact h1 h
+      exact (h1 h).elim
 
 /-- THE COUNT OF THE CLASSES WHOSE PREDECESSOR SURVIVES. At level n + 2 the classes K with K ≥ 1 and
 K - 1 in the level are fib (n + 2) many (one Fibonacci number below the size 2 ^ (n + 1) of the level). -/
@@ -975,7 +1022,7 @@ theorem count_pred_survivors (n : Nat) :
         obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hx
         have hs1 := (List.mem_filter.mp hs).1
         have htil := (List.mem_filter.mp hs).2
-        have h := (pred_string_iff (n + 1) (Nat.succ_pos n) s (strings_length (n + 1) s hs1)).mp htil
+        have h := (pred_string_iff (n + 1) (by omega) s (strings_length (n + 1) s hs1)).mpr htil
         exact List.mem_filter.mpr ⟨R4B.phi_mem (n + 1) s, decide_eq_true_iff.mpr ⟨h.1, h.2⟩⟩
       · intro hx
         have hx1 := (List.mem_filter.mp hx).1
@@ -983,8 +1030,8 @@ theorem count_pred_survivors (n : Nat) :
         refine List.mem_map.mpr ⟨R4B.digitsOf x (n + 1),
           List.mem_filter.mpr ⟨mem_strings (n + 1) _ (R4B.digitsOf_length x (n + 1)),
             (pred_both_quiet_iff (n + 1) x hx1 hpos).mp hpred⟩,
-          ((surv_bijection (n + 1) x ((surv_mem (n + 1) x).mp hx1).1).mp hx1).symm⟩
-  exact key.symm.trans ((List.length_map _ _).trans (count_pred_strings n))
+          ((R4B.surv_bijection (n + 1) x ((surv_mem (n + 1) x).mp hx1).1).mp hx1).symm⟩
+  exact key.symm.trans ((List.length_map _).trans (count_pred_strings n))
 
 /-- THE COUNT OF THE CLASSES WHOSE SUCCESSOR SURVIVES: the same Fibonacci number. r and r + 1 are
 both members of level n + 2 for fib (n + 2) classes r. -/
@@ -1012,7 +1059,7 @@ theorem count_succ_survivors (n : Nat) :
         have hsucc : decide (x - 1 + 1 ∈ surv (n + 2)) = true :=
           decide_eq_true_iff.mpr (by rw [he]; exact hx1)
         exact List.mem_map.mpr ⟨x - 1, List.mem_filter.mpr ⟨hp, hsucc⟩, he⟩
-  exact ((List.length_map _ _).symm.trans key).trans (count_pred_survivors n)
+  exact ((List.length_map _).symm.trans key).trans (count_pred_survivors n)
 
 /-- For a class r of level n + 1, the states of 4 ^ (r + 1) up to n + 1 are the digits of 4 ^ r as
 long as 4 ^ r has no two adjacent digits 1 in columns 0..i. -/
