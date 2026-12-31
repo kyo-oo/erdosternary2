@@ -209,7 +209,7 @@ theorem lift_mem_iff (n r t : Nat) (hr : r ∈ surv (n + 1)) (ht : t < 3) :
     exact ((surv_mem (n + 1) (lift n r t)).mp h).2 (n + 1) (by omega)
   · intro h
     exact (surv_mem (n + 1) (lift n r t)).mpr
-      ⟨lift_lt n r t hq.1 ht, (quiet_lift_iff n r t).mpr ⟨hq.2, h⟩⟩
+      ⟨R4B.lift_lt n r t hq.1 ht, (quiet_lift_iff n r t).mpr ⟨hq.2, h⟩⟩
 
 /-- THE LIFT LAW OF A PAIR.  Let r and r + 1 both be members of level n + 1 and let t < 3 be a lift
 digit.  The lifts of the two members by one and the same digit t form a pair of level n + 2 exactly
@@ -222,7 +222,7 @@ theorem pair_lift_iff (n r : Nat) (hr : r ∈ surv (n + 1)) (hr1 : r + 1 ∈ sur
     (lift n r t ∈ surv (n + 2) ∧ lift n r t + 1 ∈ surv (n + 2)) ↔
       (d (n + 1) (4 ^ r) + t) % 3 ≠ 2 ∧ (d (n + 1) (4 ^ r) + t + d n (4 ^ r)) % 3 ≠ 2 := by
   have hq := (surv_mem n r).mp hr
-  have hlt : lift n r t < 3 ^ n := lift_lt n r t hq.1 ht
+  have hlt : lift n r t < 3 ^ n := R4B.lift_lt n r t hq.1 ht
   have hmem : lift n r t ∈ surv (n + 1) :=
     (surv_mem n (lift n r t)).mpr ⟨hlt, fun q hq' => by
       rw [digits_lift n r t (show q ≤ n by omega)]
@@ -250,8 +250,11 @@ theorem pair_children (n r : Nat) (hr : r ∈ surv (n + 1)) (hr1 : r + 1 ∈ sur
   have hcongr : (List.range 3).filter (fun t => decide (lift n r t ∈ surv (n + 2) ∧ lift n r t + 1 ∈ surv (n + 2))) =
       (List.range 3).filter (fun t => decide ((d (n + 1) (4 ^ r) + t) % 3 ≠ 2 ∧
         (d (n + 1) (4 ^ r) + t + d n (4 ^ r)) % 3 ≠ 2)) :=
-    List.filter_congr fun t ht =>
-      decide_eq_decide (pair_lift_iff n r hr hr1 t (List.mem_range.mp ht))
+    List.filter_congr fun t ht => by
+      have hiff := pair_lift_iff n r hr hr1 t (List.mem_range.mp ht)
+      by_cases hp : lift n r t ∈ surv (n + 2) ∧ lift n r t + 1 ∈ surv (n + 2)
+      · rw [decide_eq_true hp, decide_eq_true (hiff.mp hp)]
+      · rw [decide_eq_false hp, decide_eq_false fun h' => hp (hiff.mpr h')]
   rw [hcongr]
   have ha : d (n + 1) (4 ^ r) = 0 ∨ d (n + 1) (4 ^ r) = 1 ∨ d (n + 1) (4 ^ r) = 2 := by
     have h := digit_lt (n + 1) (4 ^ r)
@@ -308,6 +311,8 @@ theorem pair_parent (n r : Nat) (hn : 1 ≤ n) (hr : r ∈ surv (n + 2)) (hr1 : 
     omega
   have hl1 : r + 1 = lift n (r % 3 ^ n + 1) (r / 3 ^ n) := by
     unfold lift
+    have hdm := Nat.div_add_mod r (3 ^ n)
+    rw [Nat.mul_comm] at hdm
     omega
   have hne2 : r % 3 ^ n + 1 < 3 ^ n := by
     apply Classical.byContradiction
@@ -442,8 +447,9 @@ theorem pair_portrait (K : Nat) (hK : 1 ≤ K) (hq : R1D.quiet (4 ^ K)) (hq1 : R
     rw [Nat.mod_mod_of_dvd K (by decide)]
     exact h3
   have h4 : 4 ^ (K + 1) % 4 = 0 := by
-    rw [Nat.pow_succ, Nat.mul_mod_right]
-  refine ⟨h3, hd1, hnoadj, fun p => ?_, hlevels, ?_, R4C.no_gap_two_powers K ⟨hq, hq1⟩,
+    rw [Nat.pow_succ]
+    omega
+  refine ⟨h3, hd1, hnoadj, fun p => ?_, hlevels, ?_, fun h => R4C.no_gap_two_powers K ⟨hq, h⟩,
     R4C.loud_succ_three K h3 hq, ?_, ⟨h56.1, h56.2, ?_⟩, ?_, ?_, ?_, ?_⟩
   · have h := R1B.digit_mul_four (4 ^ K) hq p
     rw [four_mul_pow K] at h
@@ -463,12 +469,12 @@ theorem pair_portrait (K : Nat) (hK : 1 ≤ K) (hq : R1D.quiet (4 ^ K)) (hq1 : R
     · exact ⟨fun h => R6B.no_shadow_pair 21 R6B.dead_twentyone K ⟨hq, h⟩,
         fun h => R6B.no_shadow_pair 21 R6B.dead_twentyone (K + 1) ⟨hq1, h⟩⟩
   · intro h
-    exact hq 2 ((R14A.row_two_single_iff K).mpr h)
+    exact hq 2 ((R14A.row_two_single_iff K).mpr (Or.inr (Or.inr h)))
   · omega
-  · have hQ1 : R9B.Quiet (4 ^ (K + 1)) := (R9B.quiet_iff_Quiet _).mpr hq1
+  · have hQ1 : R9B.Quiet (4 ^ (K + 1)) := (R9B.quiet_iff_Quiet _).mp hq1
     have hQK : R9B.Quiet (4 ^ (K + 1 - 1)) := by
       rw [Nat.add_sub_cancel]
-      exact (R9B.quiet_iff_Quiet _).mpr hq
+      exact (R9B.quiet_iff_Quiet _).mp hq
     exact (R9B.quiet_pass_language_div4 (4 ^ (K + 1)) hQ1 h4).mp
       ((R9B.quiet_pass_power_iff (K + 1) (by omega) hQ1).mpr hQK)
   · intro p h
@@ -541,6 +547,155 @@ theorem record_pair_sixteen : (∀ p, p < 28 → R4C2.digitMod 10905609 p ≠ 2)
     R4C2.digitMod 10905610 36 = 2 := by
   decide
 
+/-- The adjacent pairs of level 13: the classes r < 3 ^ 12 whose powers 4 ^ r and 4 ^ (r + 1) are
+both quiet in the columns 0..12, in ascending order (the paid pair (0, 1) first).  The literal is
+produced by `../scripts/r15d_research.py`; `pairs_thirteen` receives it. -/
+def pairsThirteen : List Nat :=
+[    0, 1227, 5346, 7398, 7788, 8460, 9840, 9975, 11457, 13215, 16038, 17508,
+    20532, 22464, 28755, 30387, 32400, 33627, 36948, 38016, 38151, 39378, 39486, 39888,
+    40188, 43209, 45639, 47178, 47979, 48114, 50313, 55269, 58644, 64395, 67509, 68889,
+    69024, 78597, 78732, 79581, 81648, 86220, 88572, 88707, 91449, 95997, 97200, 99237,
+    99264, 99507, 100197, 102258, 102882, 103626, 105825, 105948, 109872, 114453, 118620, 128802,
+    129153, 132042, 134001, 135714, 136431, 137793, 137901, 144207, 144342, 145593, 151830, 157176,
+    158556, 161931, 168921, 177012, 177147, 178239, 178374, 181614, 184635, 184800, 184935, 187551,
+    188175, 190362, 193185, 193383, 194763, 198612, 199611, 203391, 204228, 204363, 204642, 210879,
+    215163, 217035, 222786, 225585, 227460, 227568, 232416, 236196, 243984, 244809, 244944, 249411,
+    254214, 255591, 255744, 258660, 258795, 263367, 264339, 265719, 265854, 269094, 276084, 276411,
+    276789, 277344, 280773, 281835, 282972, 283095, 286509, 288279, 289935, 291195, 291465, 291600,
+    291798, 294030, 299088, 302643, 305949, 306192, 309189, 312753, 313578, 314940, 315048, 317844,
+    321354, 324000, 334323, 339822, 342021, 343224, 343359, 350649, 353889, 354159, 355386, 358761,
+    359640, 361782, 361947, 362754, 364134, 364269, 364698, 364998, 365322, 365751, 368238, 370530,
+    372627, 373989, 374097, 374826, 375759, 380403, 381375, 381510, 384681, 386694, 387921, 391242,
+    392445, 393672, 393780, 394482, 397503, 401472, 402732, 404715, 413208, 420831, 420996, 421956,
+    422091, 423747, 424371, 431361, 432738, 433026, 434808, 440559, 441486, 446241, 453801, 453936,
+    457176, 463764, 464166, 465426, 467082, 468342, 468945, 471177, 472914, 476235, 479790, 483339,
+    483447, 488295, 489900, 490008, 490410, 491787, 498636, 499887, 501147, 506124, 512985, 520371,
+    520506, 526131, 527391, 527994, 531036,]
+
+/-- The number of adjacent pairs of level 13 (fib 13). -/
+theorem pairs_thirteen_length : pairsThirteen.length = 233 := by
+  rfl
+
+/-- KERNEL RECEIPT: the pairs of level 13 are exactly the classes of the level-12 table of R11B
+(the members of `surv 13`) whose successor passes the modular test of level 13.  The kernel
+evaluates 4096 modular tests of 13 digits. -/
+theorem pairs_thirteen : (R11B.levelUp 12).filter (fun r => R4C2.quietMod 13 (r + 1)) = pairsThirteen := by
+  decide
+
+/-- A list all of whose entries pass a decidable test satisfies the property. -/
+theorem all_decide_imp {α : Type} (p : α → Prop) [DecidablePred p] : ∀ (l : List α),
+    l.all (fun x => decide (p x)) = true → ∀ x ∈ l, p x := by
+  intro l
+  induction l with
+  | nil => intro _ x hx; cases hx
+  | cons a l ih =>
+    intro h x hx
+    have hcons : decide (p a) && l.all (fun x => decide (p x)) = true := h
+    cases h1 : decide (p a) with
+    | true =>
+      rw [h1] at hcons
+      have h2 : l.all (fun x => decide (p x)) = true := hcons
+      have ha : p a := of_decide_eq_true h1
+      rcases List.mem_cons.mp hx with hx | hx
+      · rw [hx]; exact ha
+      · exact ih h2 x hx
+    | false =>
+      rw [h1] at hcons
+      simp at hcons
+
+/-- KERNEL RECEIPT: one member of every pair of level 13 other than the paid pair has its first
+digit 2 at a column at most 23.  REFUTED FORM: both members at a column at most 23 is false
+(r = 161931: kill columns 31 and 18). -/
+theorem pairs_thirteen_die :
+    ((pairsThirteen.filter (fun r => decide (0 < r))).all
+      (fun r => decide (killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23))) = true := by
+  decide
+
+/-- RECEIPT: for every pair of level 13 other than the paid pair one of the two members has its
+first digit 2 at a column at most 23. -/
+theorem pairs_thirteen_die' : ∀ r ∈ pairsThirteen, r ≠ 0 →
+    killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23 := by
+  intro r hr hr0
+  exact all_decide_imp (fun r => killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23)
+    (pairsThirteen.filter (fun r => decide (0 < r))) pairs_thirteen_die r
+    (List.mem_filter.mpr ⟨hr, decide_eq_true_iff.mpr hr0⟩)
+
+/-- The kill columns of both members of every pair of level 13, in the order of the list; the cap
+77 = 13 + 64 marks a member without a digit 2 below column 77 (the paid pair). -/
+def killsThirteen : List (Nat × Nat) :=
+[    (77, 77), (13, 13), (14, 14), (14, 14), (20, 19), (16, 17), (14, 14), (17, 15),
+    (15, 13), (14, 17), (13, 13), (16, 19), (15, 13), (13, 13), (14, 14), (14, 14),
+    (20, 13), (14, 14), (14, 13), (13, 13), (13, 18), (14, 13), (13, 19), (15, 15),
+    (15, 13), (14, 13), (13, 13), (15, 20), (23, 17), (14, 14), (14, 14), (22, 15),
+    (17, 16), (13, 13), (13, 13), (14, 14), (15, 19), (13, 13), (13, 14), (21, 19),
+    (15, 16), (17, 17), (16, 16), (14, 14), (15, 22), (14, 15), (20, 14), (21, 17),
+    (14, 17), (15, 13), (14, 14), (17, 17), (15, 13), (14, 21), (14, 14), (16, 18),
+    (17, 19), (13, 13), (18, 13), (23, 23), (22, 17), (16, 16), (13, 15), (13, 16),
+    (13, 13), (16, 14), (13, 13), (14, 15), (15, 15), (13, 14), (16, 23), (14, 16),
+    (16, 24), (31, 18), (13, 13), (13, 13), (13, 15), (14, 20), (17, 13), (16, 14),
+    (13, 13), (14, 14), (13, 16), (13, 13), (13, 13), (14, 14), (14, 13), (13, 13),
+    (13, 13), (18, 18), (16, 13), (13, 13), (17, 19), (14, 14), (17, 14), (13, 13),
+    (19, 13), (14, 14), (14, 13), (18, 16), (13, 15), (14, 14), (13, 14), (14, 15),
+    (13, 13), (17, 19), (15, 15), (14, 14), (21, 14), (17, 22), (18, 13), (14, 14),
+    (13, 14), (13, 17), (14, 14), (13, 17), (13, 16), (23, 19), (13, 13), (14, 14),
+    (14, 20), (13, 27), (20, 15), (21, 15), (13, 20), (13, 22), (13, 13), (14, 14),
+    (16, 16), (18, 14), (15, 15), (21, 13), (19, 20), (14, 21), (17, 14), (14, 14),
+    (13, 22), (13, 13), (13, 27), (21, 22), (14, 13), (22, 22), (14, 13), (15, 15),
+    (18, 18), (14, 14), (16, 16), (13, 13), (13, 13), (16, 15), (14, 14), (14, 14),
+    (16, 16), (14, 13), (14, 14), (17, 15), (13, 13), (20, 13), (13, 15), (13, 13),
+    (13, 13), (13, 13), (18, 13), (13, 13), (14, 13), (14, 14), (13, 13), (17, 13),
+    (15, 15), (24, 15), (14, 15), (15, 15), (13, 14), (13, 13), (13, 14), (13, 16),
+    (13, 13), (16, 15), (13, 13), (14, 14), (16, 14), (14, 14), (15, 14), (15, 15),
+    (15, 15), (13, 13), (13, 16), (13, 16), (15, 15), (14, 14), (13, 13), (13, 15),
+    (13, 18), (15, 15), (14, 17), (15, 15), (13, 14), (16, 16), (18, 19), (15, 14),
+    (13, 15), (13, 14), (15, 15), (14, 14), (15, 15), (13, 13), (13, 13), (13, 15),
+    (13, 14), (16, 27), (14, 14), (15, 17), (21, 21), (15, 15), (13, 24), (14, 13),
+    (13, 13), (14, 16), (13, 14), (15, 15), (13, 13), (20, 14), (13, 13), (16, 16),
+    (13, 17), (13, 13), (14, 14), (13, 14), (13, 15), (18, 14), (13, 13), (13, 13),
+    (14, 14),]
+
+/-- KERNEL RECEIPT: the table of the kill columns of the pairs of level 13.  The deepest pair is
+r = 128802 with the kill columns (23, 23); the largest kill column is 31 (r = 161931). -/
+theorem pairs_thirteen_kill_table :
+    pairsThirteen.map (fun r => (killFrom r 13 64, killFrom (r + 1) 13 64)) = killsThirteen := by
+  decide
+
+/-- The members of the list are exactly the pairs of classes of level 13. -/
+theorem mem_pairsThirteen_iff (r : Nat) (hr : r < 3 ^ 12) :
+    r ∈ pairsThirteen ↔ (r ∈ surv 13 ∧ r + 1 ∈ surv 13) := by
+  have h1 : r ∈ pairsThirteen ↔ (r ∈ R11B.levelUp 12 ∧ R4C2.quietMod 13 (r + 1) = true) := by
+    rw [pairs_thirteen]
+    exact List.mem_filter
+  rw [h1, R11B.mem_twelve, R4C2.quietMod_iff]
+  have hm := surv_mem 12 (r + 1)
+  constructor
+  · rintro ⟨⟨h2, h3⟩, h4⟩
+    have hq := (surv_mem 12 r).mp h2
+    refine ⟨⟨h2, h3⟩, ?_⟩
+    refine hm.mpr ⟨?_, h4⟩
+    have hr3 : r % 3 ≠ 2 := fun h => hq.2 1 (by decide) (rung_two r h)
+    have hm3 : 3 ^ 12 % 3 = 0 := by decide
+    omega
+  · rintro ⟨⟨h2, h3⟩, h4⟩
+    exact ⟨⟨h2, h3⟩, (hm.mp h4).2⟩
+
+/-- RECEIPT: no two consecutive quiet powers of 4 for 1 ≤ K < 3 ^ 12.  A pair of quiet powers
+below 3 ^ 12 would be a pair of classes of level 13, hence an entry of the received list, and
+one of its members would carry the digit 2 at a column at most 23. -/
+theorem no_adjacent_below_three_pow_twelve : ∀ K : Nat, 1 ≤ K → K < 3 ^ 12 →
+    ¬ (R1D.quiet (4 ^ K) ∧ R1D.quiet (4 ^ (K + 1))) := by
+  intro K hK hKlt hpair
+  obtain ⟨hq, hq1⟩ := hpair
+  have hr3 : K % 3 ≠ 2 := fun h => hq 1 (rung_two K h)
+  have hm3 : 3 ^ 12 % 3 = 0 := by decide
+  have hlt1 : K + 1 < 3 ^ 12 := by omega
+  have hmem : K ∈ pairsThirteen :=
+    (mem_pairsThirteen_iff K hKlt).mpr ⟨(surv_mem 12 K).mpr ⟨hKlt, fun q hq' => hq q⟩,
+      (surv_mem 12 (K + 1)).mpr ⟨hlt1, fun q hq' => hq1 q⟩⟩
+  rcases pairs_thirteen_die' K hmem (by omega) with h | h
+  · exact hq (killFrom K 13 64) (killFrom_lt K 13 64 (by omega))
+  · exact hq1 (killFrom (K + 1) 13 64) (killFrom_lt (K + 1) 13 64 (by omega))
+
 /-! ### Audit: axioms of the main theorems -/
 
 #print axioms paid_pair
@@ -563,5 +718,13 @@ theorem record_pair_sixteen : (∀ p, p < 28 → R4C2.digitMod 10905609 p ≠ 2)
 #print axioms killFrom_lt
 #print axioms no_adjacent_below_501
 #print axioms record_pair_sixteen
+#print axioms pairs_thirteen_length
+#print axioms pairs_thirteen
+#print axioms all_decide_imp
+#print axioms pairs_thirteen_die
+#print axioms pairs_thirteen_die'
+#print axioms pairs_thirteen_kill_table
+#print axioms mem_pairsThirteen_iff
+#print axioms no_adjacent_below_three_pow_twelve
 
 end R15D

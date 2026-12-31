@@ -203,7 +203,32 @@ def main():
         if c:
             runs.append(c)
         ok = ok and all(run % 2 == 0 for run in runs[:-1])  # the last run may continue above the level
-    print(f"for every pair the runs of 1s of 4^(K+1) below column 16 are even (R9B {0,11}* language): {ok}")
+    print(f"for every pair the runs of 1s of 4^(K+1) below column 16 are even (the 0/11 tiling of R9B): {ok}")
+    # sparse strings survive slightly deeper; the depth is mildly inherited from the parent pair
+    import statistics
+    deep = sorted(rows, key=lambda t: -t[3])[:50]
+    zrun = lambda r: max(len(x) for x in strs[r].split('1'))
+    print(f"mean weight of the string: deepest 50 pairs {statistics.mean(strs[r].count('1') for r, *_ in deep):.2f}, "
+          f"all pairs {statistics.mean(strs[r].count('1') for r, *_ in rows):.2f}")
+    print(f"mean longest run of zeros: deepest 50 pairs {statistics.mean(zrun(r) for r, *_ in deep):.2f}, "
+          f"all pairs {statistics.mean(zrun(r) for r, *_ in rows):.2f}")
+    par_child = []
+    for n in (12, 13, 14, 15):
+        for r in pairs_of(surv_level(n + 1)):
+            par = r % 3 ** n
+            if par == 0:
+                continue
+            a1, b1 = kill(par, n + 1), kill(par + 1, n + 1)
+            a2, b2 = kill(r, n + 2), kill(r + 1, n + 2)
+            if None in (a1, b1, a2, b2):
+                continue
+            par_child.append((min(a1, b1) - n, min(a2, b2) - n - 1))
+    mx = statistics.mean(x for x, _ in par_child)
+    my = statistics.mean(y for _, y in par_child)
+    cov = sum((x - mx) * (y - my) for x, y in par_child) / len(par_child)
+    corr = cov / (statistics.pstdev([x for x, _ in par_child]) * statistics.pstdev([y for _, y in par_child]))
+    print(f"depth excess over the level, child against parent ({len(par_child)} pairs of levels 13..16): "
+          f"correlation {corr:.2f}; no string feature separates the deepest pairs")
 
     print()
     print("=== (3) the pair tree")
