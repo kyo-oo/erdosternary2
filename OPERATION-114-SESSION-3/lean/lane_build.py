@@ -94,19 +94,27 @@ def order_and_hashes():
 
 
 def audit(name, out):
-    """Return True when the output of a module is acceptable; print the summary lines."""
+    """Return True when the output of a module is acceptable; print the summary lines.
+
+    Lean prints `'foo' depends on axioms: [propext, Quot.sound]` (a colon before the bracket in
+    this toolchain) or `'foo' does not depend on any axioms`; both forms are counted.
+    """
     bad = False
     for line in out.splitlines():
         if re.search(r'\berror\b', line) or re.search(r'\bsorry\b|\badmit\b', line):
             print('   ' + line, flush=True)
             bad = True
-    axioms = sorted(set(re.findall(r'depends on axioms \[([^\]]*)\]', out)))
+    axioms = sorted(set(re.findall(r'depends on axioms:?\s*\[([^\]]*)\]', out)))
     for a in axioms:
         used = {x.strip() for x in a.split(',') if x.strip()}
         if not used <= STANDARD:
             print(f'   NON-STANDARD AXIOMS [{a}]', flush=True)
             bad = True
-    print(f'   axiom sets: {axioms if axioms else "no #print axioms line"}', flush=True)
+    bracketed = len(re.findall(r'depends on axioms:?\s*\[', out))
+    plain = len(re.findall(r'does not depend on any axioms', out))
+    print(f'   axiom sets: {axioms if axioms else "none with axioms"}', flush=True)
+    print(f'   axiom-audited declarations: {bracketed + plain} ({bracketed} with axioms, {plain} without)',
+          flush=True)
     return not bad
 
 
@@ -141,7 +149,8 @@ def main():
             out, code = 'TIMEOUT\n', 124
         (LANE / f'{n}.log').write_text(out, encoding='utf8')
         print(f'   exit {code}', flush=True)
-        ok = code == 0 and audit(n, out)
+        audited = audit(n, out)
+        ok = code == 0 and audited
         if ok:
             lfile.write_text(out, encoding='utf8')
             hfile.write_text(digest)
