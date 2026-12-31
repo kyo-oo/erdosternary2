@@ -117,7 +117,9 @@ def EvenLoud : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, d p (4 ^ K) = 2
 theorem carry4_lt_four (N p : Nat) : carry4 N p < 4 := by
   unfold carry4
   apply Nat.div_lt_of_lt_mul
-  calc 4 * (N % 3 ^ p) < 4 * 3 ^ p := Nat.mul_lt_mul_left _ (Nat.mod_lt _ (three_pow_pos p))
+  have h1 : 4 * (N % 3 ^ p + 1) ≤ 4 * 3 ^ p :=
+    Nat.mul_le_mul_left _ (Nat.lt_succ_iff.mp (Nat.mod_lt _ (three_pow_pos p)))
+  calc 4 * (N % 3 ^ p) < 4 * 3 ^ p := by omega
     _ = 3 ^ p * 4 := Nat.mul_comm _ _
 
 /-- THE CARRY BOUND: the carry of `4 * N` is at most three. -/
@@ -146,22 +148,24 @@ carry, modulo 3.  (`carry4 N p` is the carry INTO column `p`.) -/
 theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (carry4 N p + d p N) % 3 := by
   have hp : 0 < 3 ^ p := three_pow_pos p
   have hdm : 3 ^ p * (N / 3 ^ p) + N % 3 ^ p = N := Nat.div_add_mod N (3 ^ p)
-  have hc : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
+  have hc0 : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
     Nat.div_add_mod _ _
+  have hc : 3 ^ p * (4 * (N / 3 ^ p)) + (3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p) =
+      3 ^ p * (4 * (N / 3 ^ p)) + 4 * (N % 3 ^ p) := by rw [hc0]
   have h4 : 4 * N = 3 ^ p * (4 * (N / 3 ^ p) + carry4 N p) + (4 * (N % 3 ^ p)) % 3 ^ p := by
     calc 4 * N = 4 * (3 ^ p * (N / 3 ^ p) + N % 3 ^ p) := by rw [hdm]
       _ = 3 ^ p * (4 * (N / 3 ^ p)) + 4 * (N % 3 ^ p) := by nring
-      _ = 3 ^ p * (4 * (N / 3 ^ p)) + (3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p) := by
-        rw [← hc]
+      _ = 3 ^ p * (4 * (N / 3 ^ p)) + (3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p) :=
+        hc.symm
       _ = 3 ^ p * (4 * (N / 3 ^ p) + carry4 N p) + (4 * (N % 3 ^ p)) % 3 ^ p := by nring
   have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ hp
   -- the quotient of 4 * N by 3 ^ p
   generalize hB : 3 ^ p * (4 * (N / 3 ^ p) + carry4 N p) = B at h4
   have hlo : (4 * (N / 3 ^ p) + carry4 N p) * 3 ^ p ≤ 4 * N := by
-    rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p) (3 ^ p), ← hB]; omega
+    rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p) (3 ^ p), hB]; omega
   have hhi : 4 * N < (4 * (N / 3 ^ p) + carry4 N p + 1) * 3 ^ p := by
     have hcomm : (4 * (N / 3 ^ p) + carry4 N p + 1) * 3 ^ p = B + 3 ^ p := by
-      rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p + 1) (3 ^ p), Nat.add_mul, ← hB]; nring
+      rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p + 1) (3 ^ p), Nat.add_mul, hB]; nring
     omega
   have hdiv : 4 * N / 3 ^ p = 4 * (N / 3 ^ p) + carry4 N p := Nat.div_eq_of_lt_le hlo hhi
   unfold d
@@ -218,15 +222,18 @@ theorem digit_mul_four_of_carry (y : Nat) (hy : R1B.quiet y) (i : Nat) :
 
 /-- Carry zero: the fourfold prefix stays below the modulus. -/
 theorem carry4_eq_zero_iff (N p : Nat) : carry4 N p = 0 ↔ 4 * (N % 3 ^ p) < 3 ^ p := by
-  unfold carry4
-  rcases Nat.lt_or_ge (4 * (N % 3 ^ p)) (3 ^ p) with hlt | hge
-  · exact ⟨fun _ => hlt, fun _ => Nat.div_eq_of_lt hlt⟩
-  · have hdm : 3 ^ p * (4 * (N % 3 ^ p) / 3 ^ p) + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
-      Nat.div_add_mod _ _
-    have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
-    have hpos : 0 < 3 ^ p := three_pow_pos p
-    generalize hA : 3 ^ p * (4 * (N % 3 ^ p) / 3 ^ p) = A at hdm
-    exact ⟨fun h0 => by omega, fun hcon => by omega⟩
+  constructor
+  · intro h
+    rcases Nat.lt_or_ge (4 * (N % 3 ^ p)) (3 ^ p) with hlt | hge
+    · exact hlt
+    · exfalso
+      have hdm : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
+        Nat.div_add_mod _ _
+      have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ (three_pow_pos p)
+      rw [h, Nat.mul_zero, Nat.zero_add] at hdm
+      omega
+  · intro h
+    exact Nat.div_eq_of_lt h
 
 /-- Carry three: the fourfold prefix reaches three times the modulus. -/
 theorem carry4_eq_three_iff (N p : Nat) : carry4 N p = 3 ↔ 3 * 3 ^ p ≤ 4 * (N % 3 ^ p) := by
@@ -363,7 +370,7 @@ theorem no_happy_above_iff_gap_law (N q : Nat) (hq : d q N = 2)
       ∀ p, q < p → d p N = 2 → d (p - 1) N = 1 ∨ (d (p - 1) N = 0 ∧ d (p - 2) N = 2) := by
   have hq1 : 1 ≤ q := by
     rcases Nat.eq_or_lt_of_le (Nat.zero_le q) with hq0 | hq1
-    · rw [hq0] at hc
+    · rw [← hq0] at hc
       have h0 := carry4_zero N
       omega
     · exact hq1
@@ -390,10 +397,12 @@ theorem no_happy_above_iff_gap_law (N q : Nat) (hq : d q N = 2)
       unfold HappyCell at hnh1
       omega
   · intro hgap p hp hcell
+    unfold HappyCell at hcell
     obtain ⟨hd, h0 | h3⟩ := hcell
     have hkey := carry_two_above_of_gap_law N q hq hc hgap (p - q + 1) p hp (by omega) hd
-    · omega
-    · omega
+    rcases hkey with h1 | h2
+    · rw [h0] at h1; omega
+    · rw [h3] at h2; omega
 
 /-- The obstruction to the climb at one exponent, in words: if `4 ^ K` carries the digit 2 in
 a column q with carry 1 or 2 and owns no Happy cell above q, then every digit 2 of `4 ^ K`
