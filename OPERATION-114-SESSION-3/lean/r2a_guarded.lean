@@ -104,7 +104,7 @@ theorem block_first (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L
   rw [Nat.add_zero] at h
   rw [h, digit_zero]
   have hdvd : 3 ∣ 3 ^ (L + 1) :=
-    ⟨3 ^ L, (Nat.mul_comm 3 (3 ^ L)).trans (Nat.pow_add_one 3 L).symm⟩
+    ⟨3 ^ L, (Nat.pow_add_one 3 L).trans (Nat.mul_comm (3 ^ L) 3)⟩
   have hmod : (4 ^ r * t * e L) % 3 ^ (L + 1) % 3 = (4 ^ r * t * e L) % 3 :=
     Nat.mod_mod_of_dvd _ hdvd
   rw [hmod]
@@ -120,7 +120,7 @@ theorem block_first (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L
   have hexp : (3 * (4 ^ r / 3) + 1) * t * (3 * (e L / 3) + 1)
       = t + 3 * (3 * (4 ^ r / 3) * (e L / 3) * t + (4 ^ r / 3) * t + (e L / 3) * t) := by
     nring
-  rw [h4, he, hexp, Nat.add_mul_mod_self_right]
+  rw [h4, he, hexp, Nat.add_mul_mod_self_left]
 
 /-- FAMILY KILL.  For a paid roof r ∈ {0, 1, 4}, a depth L ≥ 5 and a t ≡ 2 (mod 3) the power
 4 ^ (r + 3 ^ L * t) carries the digit 2 in column L + 1. -/
@@ -203,6 +203,54 @@ theorem guarded_mod_low (n L : Nat) (hL : L ≤ 7) : guarded n % 3 ^ L = 858 % 3
     rw [hg, ← Nat.mul_div_cancel' hdvd, Nat.add_mul_mod_self_left]
     exact ih
 
+/-- The induction core of `three_pow_ge`: m + 3 ≤ 3 ^ (m + 1) for every m. -/
+theorem three_pow_ge_succ (m : Nat) : m + 3 ≤ 3 ^ (m + 1) := by
+  induction m with
+  | zero =>
+    have h0 : (3 : Nat) ^ 0 = 1 := Nat.pow_zero 3
+    omega
+  | succ m ih => omega
+
+/-- 3 ^ m outgrows m: m + 2 ≤ 3 ^ m for every m ≥ 1. -/
+theorem three_pow_ge (m : Nat) (hm : 1 ≤ m) : m + 2 ≤ 3 ^ m := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  have h := three_pow_ge_succ k
+  omega
+
+/-- HIGH RESIDUES.  For 7 ≤ k ≤ 7 + n the residue guarded n % 3 ^ (k + 1) is at least 3 ^ k:
+column k of guarded n carries the digit 1. -/
+theorem guarded_mod_high : ∀ (n k : Nat), 7 ≤ k → k ≤ 7 + n → 3 ^ k ≤ guarded n % 3 ^ (k + 1) := by
+  intro n
+  induction n with
+  | zero =>
+    intro k hk1 hk2
+    have hke : k = 7 := by omega
+    subst hke
+    have hlt : guarded 0 < 3 ^ (7 + 1) := guarded_lt 0
+    have hge : (3 : Nat) ^ 7 ≤ guarded 0 := guarded_ge 0
+    rw [Nat.mod_eq_of_lt hlt]
+    exact hge
+  | succ n ih =>
+    intro k hk1 hk2
+    have hg : guarded (n + 1) = guarded n + 3 ^ (8 + n) := rfl
+    by_cases hsmall : k ≤ 7 + n
+    · -- the roof 3 ^ (k + 1) swallows the new term 3 ^ (8 + n)
+      have hdvd : 3 ^ (k + 1) ∣ 3 ^ (8 + n) := Nat.pow_dvd_pow 3 (show k + 1 ≤ 8 + n by omega)
+      have hmod : (guarded n + 3 ^ (8 + n)) % 3 ^ (k + 1) = guarded n % 3 ^ (k + 1) := by
+        rw [← Nat.mul_div_cancel' hdvd, Nat.add_mul_mod_self_left]
+      rw [hg, hmod]
+      exact ih k hk1 hsmall
+    · -- k = 8 + n: the residue is guarded n + 3 ^ (8 + n) itself
+      have hke : k = 8 + n := by omega
+      subst hke
+      rw [hg]
+      have hpow : (3 : Nat) ^ (8 + n + 1) = 3 ^ (8 + n) * 3 := Nat.pow_add_one 3 (8 + n)
+      have hlt : guarded n + 3 ^ (8 + n) < 3 ^ (8 + n + 1) := by
+        have h := guarded_lt n
+        omega
+      rw [Nat.mod_eq_of_lt hlt]
+      omega
+
 /-! ### Audit: axioms of every theorem in this file -/
 
 #print axioms paid_lt_zero
@@ -220,3 +268,6 @@ theorem guarded_mod_low (n L : Nat) (hL : L ≤ 7) : guarded n % 3 ^ L = 858 % 3
 #print axioms guarded_lt
 #print axioms guarded_ge
 #print axioms guarded_mod_low
+#print axioms three_pow_ge_succ
+#print axioms three_pow_ge
+#print axioms guarded_mod_high
