@@ -348,12 +348,12 @@ theorem B_bound (x : Nat) : ∀ n, (∀ j, j ≤ n → alt x j = 0 ∨ alt x j =
   | zero => intro _; simp [B]
   | succ n ih =>
     intro h
-    obtain ⟨h0, h1⟩ := ih (fun j hj => h j (show j ≤ n by omega))
+    obtain ⟨h0, h1⟩ := ih (fun j hj => h j (show j ≤ n + 1 by omega))
     have ha := h (n + 1) (show n + 1 ≤ n + 1 by omega)
     have hmul : alt x (n + 1) * ((3 ^ n : Nat) : Int) = 0 ∨ alt x (n + 1) * ((3 ^ n : Nat) : Int) = ((3 ^ n : Nat) : Int) := by
       rcases ha with hz | ho
       · left; rw [hz]; simp
-      · right; rw [ho]; exact Int.mul_one _
+      · right; rw [ho]; exact Int.one_mul _
     have hpos : 0 < ((3 ^ n : Nat) : Int) := three_pow_pos_int n
     rw [B_succ x n, three_pow_cast n]
     constructor <;> omega
@@ -368,6 +368,8 @@ theorem state_residue (x y n : Nat) (hx : x = 4 * y) (h : ∀ j ≤ n, alt x j =
   have hrec := alt_rec x n
   have hn := h n (Nat.le_refl n)
   have hdlt := digit_lt n x
+  have hd0 : (0 : Int) ≤ (d n x : Int) := Int.natCast_nonneg _
+  have hQ : (0 : Int) ≤ ((x / 3 ^ (n + 1) : Nat) : Int) := Int.natCast_nonneg _
   have hwpos : 0 ≤ w := by omega
   obtain ⟨hB0, hB1⟩ := B_bound x n h
   refine ⟨w.toNat, ?_, ?_, ?_⟩
@@ -401,7 +403,7 @@ theorem state_residue_mod (x y n : Nat) (hx : x = 4 * y) (h : ∀ j ≤ n, alt x
   have hW : W = 3 * (W / 3) + W % 3 := (Nat.div_add_mod W 3).symm
   have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
   have hfull : 3 ^ n * W = 3 ^ n * (W % 3) + 3 ^ (n + 1) * (W / 3) :=
-    (congrArg (fun z => 3 ^ n * z) hW).trans (by nringh hp)
+    (congrArg (fun z : Nat => 3 ^ n * z) hW).trans (by nringh hp)
   have hmul : 3 ^ n * (W % 3) ≤ 3 ^ n * 2 := Nat.mul_le_mul_left _ (Nat.mod_lt W (by decide))
   have hlt : (B x n).toNat + 3 ^ n * (W % 3) < 3 ^ (n + 1) := by
     rw [hp]; omega
@@ -423,6 +425,7 @@ theorem alt_digits (x y : Nat) (hx : x = 4 * y) (h : ∀ k, alt x k = 0 ∨ alt 
   intro p
   obtain ⟨W, _, hd, hw⟩ := state_residue x y p hx (fun j _ => h j)
   have ha := h (p + 1)
+  have hmod : ((W % 3 : Nat) : Int) = ((W : Nat) : Int) % 3 := Int.natCast_emod W 3
   rw [hd]
   omega
 
@@ -446,6 +449,8 @@ theorem alt_neg_loud (x y : Nat) (hx : x = 4 * y) (k : Nat)
   have hrec := alt_rec x k
   have hk := h k (Nat.le_refl k)
   have hdlt := digit_lt k x
+  have hd0 : (0 : Int) ≤ (d k x : Int) := Int.natCast_nonneg _
+  have hmod : ((W % 3 : Nat) : Int) = ((W : Nat) : Int) % 3 := Int.natCast_emod W 3
   rw [hd]
   omega
 
@@ -458,6 +463,8 @@ theorem alt_bad_loud (x y : Nat) (hx : x = 4 * y) (k : Nat)
   have hrec := alt_rec x k
   have hk := h k (Nat.le_refl k)
   have hdlt := digit_lt k x
+  have hd0 : (0 : Int) ≤ (d k x : Int) := Int.natCast_nonneg _
+  have hmod : ((W % 3 : Nat) : Int) = ((W : Nat) : Int) % 3 := Int.natCast_emod W 3
   rw [hd]
   omega
 
