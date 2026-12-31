@@ -12,7 +12,9 @@ of the lane (3 ^ 7 = 2187, 0 < 3), and no `exponentiation.threshold`.
 Vocabulary of the lane.  `d p x = x / 3 ^ p % 3` (LSB-indexed ternary digit).  The modules R1A, R1B,
 R1C, R1D, R4C, R4D and R6B each define `quiet x := ∀ p, d p x ≠ 2` in their own namespace; the
 definitions are the same expression, and this file passes a proof of one to a theorem expecting another
-(the elaborator unfolds both).  A SHADOW is `R4D.Shadow m := R4D.quiet (4 ^ m)` (the monolith's
+(the elaborator unfolds both).  The file `r3a_descent.lean` declares no namespace: its theorems
+(`gate_of_state_selector`, `least_descent_column`, `loud_of_lowest_two`, `rung_two`) live at the root
+and are quoted here without a prefix.  A SHADOW is `R4D.Shadow m := R4D.quiet (4 ^ m)` (the monolith's
 `EternallyShadowed m`): no ternary digit of 4 ^ m equals 2.
 
 Part 1 — THE OPEN PROPOSITION in its equivalent forms (closed theorems, no hypothesis):
@@ -98,12 +100,14 @@ monolith has a clean stream (`R6A.ustar_socket`, through `R6A.ustar_socket_iff`)
 theorem gate_iff_socket : R1D.Gate ↔ R6A.ustar_socket :=
   gate_iff_no_shadow.trans R6A.ustar_socket_iff.symm
 
-/-- THE FOUR FORMS OF THE BRIEF, AS A CHAIN (read right-associated: the gate is equivalent to the
-tree gate, which is equivalent to the conjecture, which is equivalent to the set form; the
-conjunction `equivalent_forms` below carries the pairwise statements). -/
+/-- THE FOUR FORMS OF THE BRIEF, AS A CHAIN.  The chain `Gate ↔ TreeGate ↔ ErdosTernary2 ↔ set form`
+of the brief is written with explicit parentheses (Lean core declares `↔` without associativity, so the
+bare chain does not parse).  The conjunction `equivalent_forms` above carries the pairwise statements;
+this chain is their parity form: the gate holds exactly when the tree gate is equivalent to the
+equivalence of the conjecture and the set form. -/
 theorem gate_iff_all :
-    R1D.Gate ↔ R2B.TreeGate ↔ R1D.ErdosTernary2 ↔
-      (∀ m, R4D.Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4) := by
+    R1D.Gate ↔ (R2B.TreeGate ↔ (R1D.ErdosTernary2 ↔
+      (∀ m, R4D.Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4))) := by
   constructor
   · intro hG
     have hT : R2B.TreeGate := gate_iff_tree_gate.mp hG
@@ -128,7 +132,7 @@ theorem equivalent_forms :
       (R1D.Gate ↔ ∀ m, 5 ≤ m → ¬ R4D.Shadow m) ∧
       ((∀ m, 5 ≤ m → ¬ R4D.Shadow m) ↔ R6A.ustar_socket) :=
   ⟨gate_iff_tree_gate, R2B.erdos_ternary_2_iff_tree_gate.symm, R4D.shadow_set_iff_exhibited.symm,
-    gate_iff_no_shadow, R6A.ustar_socket_iff⟩
+    gate_iff_no_shadow, R6A.ustar_socket_iff.symm⟩
 
 /-! ### Part 2 — the sufficient conditions that are not proved -/
 
@@ -136,7 +140,7 @@ theorem equivalent_forms :
 proved in this repository; every conclusion is the gate `R1D.Gate`.  In order:
   1. the cut selector — a proper cut for every least counterexample (r1a_roof, `R1A.gate_of_cut_selector`);
   2. the state selector — every least counterexample m ≥ 6 keeps all its alternating states of 4 ^ m
-     inside {0, 1} (r3a_descent, `R3A.gate_of_state_selector`);
+     inside {0, 1} (r3a_descent, `gate_of_state_selector`);
   3. the candidate kill bound `R7C.KillBound5` (r7c_records, `R7C.gate_of_kill_bound5`);
   4. any sub-linear window: a digit 2 of 4 ^ K at a column at most f K ≤ K (r4a_kill,
      `R4A.gate_of_sublinear_window`);
@@ -158,7 +162,7 @@ theorem sufficient_conditions :
       (∀ v, 1 ≤ v → ¬ R1A.quiet (4 ^ (3 * v))) → R1D.Gate) ∧
     ((hsel : ∀ m, 5 ≤ m → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) → R1A.quiet (4 ^ m) → False) →
       R1D.Gate) :=
-  ⟨R1A.gate_of_cut_selector, R3A.gate_of_state_selector, R7C.gate_of_kill_bound5,
+  ⟨R1A.gate_of_cut_selector, gate_of_state_selector, R7C.gate_of_kill_bound5,
     R4A.gate_of_sublinear_window,
     fun h1 h2 h3 => gate_iff_no_shadow.mpr (R6A.no_shadow_of_dispatch h1 h2 h3),
     fun hs => gate_iff_no_shadow.mpr (R6A.no_shadow_of_socket hs),
@@ -197,34 +201,33 @@ theorem shadow_ge_2187 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) : 2187 ≤ m 
 /-- THE LOWEST NONZERO TERNARY DIGIT OF A POSITIVE SHADOW IS 1.  For a positive shadow m there is a
 column j such that m ≡ 3 ^ j (mod 3 ^ (j + 1)): the digits of m below column j are 0 and the digit in
 column j is 1.  (The column is v3 m: by `v3_spec` the quotient m / 3 ^ (v3 m) is not divisible by 3;
-if it were ≡ 2 (mod 3), then m ≡ 2 · 3 ^ (v3 m) (mod 3 ^ (v3 m + 1)) and `R3A.loud_of_lowest_two`
+if it were ≡ 2 (mod 3), then m ≡ 2 · 3 ^ (v3 m) (mod 3 ^ (v3 m + 1)) and `loud_of_lowest_two`
 would kill 4 ^ m.) -/
 theorem shadow_lowest_digit (m : Nat) (hm : 1 ≤ m) (h : R4D.Shadow m) :
     ∃ j, m % 3 ^ (j + 1) = 3 ^ j := by
   obtain ⟨hspec, hq0⟩ := v3_spec m hm
-  obtain ⟨v, hv⟩ : ∃ v, v3 m = v := ⟨_, rfl⟩
-  rw [hv] at hspec hq0
-  have hmod0 : m % 3 ^ v = 0 := Nat.mod_eq_zero_of_dvd ⟨m / 3 ^ v, hspec⟩
-  have hsplit : m % 3 ^ (v + 1) = 3 ^ v * d v m + m % 3 ^ v := R1B.mod_split m v
+  have hmod0 : m % 3 ^ v3 m = 0 := Nat.mod_eq_zero_of_dvd ⟨m / 3 ^ v3 m, hspec⟩
+  have hsplit : m % 3 ^ (v3 m + 1) = 3 ^ v3 m * d (v3 m) m + m % 3 ^ v3 m :=
+    R1B.mod_split m (v3 m)
   rw [hmod0, Nat.add_zero] at hsplit
-  have hlt : m / 3 ^ v % 3 < 3 := Nat.mod_lt _ (by decide : 0 < 3)
-  have hc : m / 3 ^ v % 3 = 0 ∨ m / 3 ^ v % 3 = 1 ∨ m / 3 ^ v % 3 = 2 := by omega
-  have hq1 : m / 3 ^ v % 3 = 1 := by
+  have hlt : m / 3 ^ v3 m % 3 < 3 := Nat.mod_lt _ (by decide : 0 < 3)
+  have hc : m / 3 ^ v3 m % 3 = 0 ∨ m / 3 ^ v3 m % 3 = 1 ∨ m / 3 ^ v3 m % 3 = 2 := by omega
+  have hq1 : m / 3 ^ v3 m % 3 = 1 := by
     rcases hc with h0 | h1 | h2
     · exact absurd h0 hq0
     · exact h1
     · exfalso
-      have hd2 : d v m = 2 := h2
-      rw [hd2, Nat.mul_comm (3 ^ v) 2] at hsplit
-      exact R3A.loud_of_lowest_two m v hsplit h
-  have hd1 : d v m = 1 := hq1
+      have hd2 : d (v3 m) m = 2 := h2
+      rw [hd2, Nat.mul_comm (3 ^ v3 m) 2] at hsplit
+      exact loud_of_lowest_two m (v3 m) hsplit h
+  have hd1 : d (v3 m) m = 1 := hq1
   rw [hd1, Nat.mul_one] at hsplit
-  exact ⟨v, hsplit⟩
+  exact ⟨v3 m, hsplit⟩
 
 /-- NO LOWEST DIGIT 2.  A shadow m never satisfies m ≡ 2 · 3 ^ j (mod 3 ^ (j + 1)): such an exponent
-is killed in column j + 1 (`R3A.loud_of_lowest_two`). -/
+is killed in column j + 1 (`loud_of_lowest_two`). -/
 theorem shadow_no_lowest_two (m : Nat) (h : R4D.Shadow m) : ∀ j, ¬ m % 3 ^ (j + 1) = 2 * 3 ^ j :=
-  fun j hj => R3A.loud_of_lowest_two m j hj h
+  fun j hj => loud_of_lowest_two m j hj h
 
 /-- THE NEXT DIGIT OF A SHADOW (the proved form).  If the lowest nonzero ternary digit of a shadow m
 is a 1 in column j ≥ 1, then the digit of m in column j + 1 is 1 or 2: by `R5C.second_digit_surv`
@@ -294,10 +297,13 @@ theorem shadow_cube (m : Nat) (hm : 1 ≤ m) (h : R4D.Shadow m) (h9 : m % 9 = 1)
     rw [h9] at hdm
     have hq : (m - 1) / 9 = m / 9 := by omega
     omega
+  -- write m as 1 + 9 * t in every hypothesis
   intro hs3
-  have h1 : R6B.quiet (4 ^ (1 + 9 * ((m - 1) / 9))) := by rw [← hsplit]; exact h
-  have h3 : R6B.quiet (4 ^ (3 * (1 + 9 * ((m - 1) / 9)))) := by rw [← hsplit]; exact hs3
-  exact R6B.cube_shadow_nine ((m - 1) / 9) ⟨h1, h3⟩
+  have key : ∀ t : Nat, m = 1 + 9 * t → False := by
+    intro t heq
+    subst heq
+    exact R6B.cube_shadow_nine t ⟨h, hs3⟩
+  exact key ((m - 1) / 9) hsplit
 
 /-- THE FULL PORTRAIT OF A SHADOW.  If m ≥ 5 is a shadow, then:
   * 6 ≤ m, 501 ≤ m, 2187 ≤ m (5 is loud; the kernel receipts below 501; the level-7 table);
@@ -306,7 +312,7 @@ theorem shadow_cube (m : Nat) (hm : 1 ≤ m) (h : R4D.Shadow m) (h9 : m % 9 = 1)
   * m % 2187 is one of the 128 members of the level-8 table (`R4D.shadow_survivor_seven`);
   * no shadow at distance 2, 6, 10, 13, 17 or 21 of m, on either side (`R6B`);
   * no shadow at m + 3 when 3 ∣ m (`R4C.loud_succ_three`), none at 3 m when m ≡ 1 (mod 9) (`R6B`);
-  * the lowest nonzero ternary digit of m is a 1 (`R3A.loud_of_lowest_two`, `spine.v3_spec`);
+  * the lowest nonzero ternary digit of m is a 1 (`loud_of_lowest_two`, `spine.v3_spec`);
   * when that digit sits in column j ≥ 1, the digit of m in column j + 1 is 1 or 2 (`R5C`);
   * the kill column of 4 ^ m is `none` (`R4A.killColumn_none_iff_quiet`);
   * a proper cut of m produces a smaller shadow that is at least 5 (`R1A.roof_descent_mod`).
@@ -335,7 +341,7 @@ theorem shadow_portrait (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
     `R1A.least_counterexample_no_cut`);
   * the loud power 4 ^ (m - 1) has a column k carrying the digit 2, and k is the index of the last
     alternating state of 4 ^ m inside {0, 1}: the states alt (4 ^ m) 0, …, alt (4 ^ m) k are 0 or 1
-    (`R3A.least_descent_column`);
+    (`least_descent_column`);
   * m % 2187 is in the level-8 table, the kill column of 4 ^ m is `none`, and 2187 ≤ m.
 The whole portrait of a shadow (`shadow_portrait`) holds for m as well. -/
 theorem least_counterexample_portrait (m : Nat) (hm : 5 ≤ m) (hq : R4D.Shadow m)
@@ -346,15 +352,15 @@ theorem least_counterexample_portrait (m : Nat) (hm : 5 ≤ m) (hq : R4D.Shadow 
       m % 2187 ∈ R4D.level8 ∧ R4A.killColumn m = none ∧ 2187 ≤ m :=
   obtain ⟨h6, hmod3, hsurv, hlevels, hnocut⟩ := R2B.least_portrait m hm hq hleast
   exact ⟨h6, hmod3, hsurv, hlevels, hnocut,
-    R3A.least_descent_column m h6 hq hleast,
+    least_descent_column m h6 hq hleast,
     R4D.shadow_survivor_seven m hm hq, shadow_kill_column m (by omega) hq, shadow_ge_2187 m hm hq⟩
 
 /-! ### Part 4 — the loud majority -/
 
 /-- K ≡ 2 (mod 3) IS LOUD AT COLUMN 1.  Every exponent K ≡ 2 (mod 3) has the digit 2 in column 1 of
-4 ^ K (`R3A.rung_two`), so it is not a shadow. -/
+4 ^ K (`rung_two`), so it is not a shadow. -/
 theorem loud_mod_three (K : Nat) (hK : K % 3 = 2) : d 1 (4 ^ K) = 2 ∧ ¬ R4D.Shadow K :=
-  ⟨R3A.rung_two K hK, fun hs => hs 1 (R3A.rung_two K hK)⟩
+  ⟨rung_two K hK, fun hs => hs 1 (rung_two K hK)⟩
 
 /-- THE 2059 KILLED CLASSES MODULO 2187.  If the residue r of an exponent modulo 2187 = 3 ^ 7 is
 not one of the 128 members of the level-8 table, then 4 ^ (r + 2187 * t) carries the digit 2 in a
@@ -472,7 +478,7 @@ theorem loud_majority :
     (∀ K, 5 ≤ K → K < 501 → ∃ p, p ≤ 3 * R4A.D K + 3 ∧ d p (4 ^ K) = 2) ∧
     (∀ ρ ∈ [2, 3, 5, 6, 7, 8, 11, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26],
       ∀ t, ∃ p, p ≤ 6 ∧ d p (4 ^ (ρ + 27 * t)) = 2) :=
-  ⟨fun K hK => R3A.rung_two K hK,
+  ⟨fun K hK => rung_two K hK,
     fun r t hr h => by
       obtain ⟨p, hp1, hp7, _, hp2, _⟩ := loud_off_table r t hr h
       exact ⟨p, hp1, hp7, hp2⟩,
@@ -525,7 +531,7 @@ None of the following is proved in this repository; each implies the gate `R1D.G
    hsel : ∀ m, 5 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) →
      ∃ L, R1A.ProperCut m L
    ```
-2. The state selector (r3a_descent.lean, `R3A.gate_of_state_selector`):
+2. The state selector (r3a_descent.lean, `gate_of_state_selector`):
    ```lean
    hsel : ∀ m, 6 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) →
      ∀ k, R1B.alt (4 ^ m) k = 0 ∨ R1B.alt (4 ^ m) k = 1
