@@ -130,6 +130,7 @@ print('   D   2^D   max c   c/D   rand   maximiser   #max  ternary            '
       '#c>=3D  viol  max(c-3D)  max(c-3D(K))  maxc at D(K)')
 rows = []
 records = []
+EQUALS = []
 best = -1
 for D in range(1, DMAX + 1):
     S = levels[D]
@@ -152,6 +153,9 @@ for D in range(1, DMAX + 1):
         argmax = [r for r, c in zip(S, cs) if c == cmax]
     n3D = sum(1 for c in cs if c >= 3 * D)
     viol = [(r, c, Dk) for r, c, Dk in zip(S, cs, Ds) if c > 3 * Dk + 3]
+    equal = [(r, c, Dk) for r, c, Dk in zip(S, cs, Ds) if c == 3 * Dk + 3]
+    near = [(r, c, Dk) for r, c, Dk in zip(S, cs, Ds) if c >= 3 * Dk + 1]
+    EQUALS.extend((D, r, c, Dk) for r, c, Dk in equal)
     gap = cmax - 3 * D
     gapK = max([c - 3 * Dk for c, Dk in zip(cs, Ds)] + [cmax - 3 * digit_count(argmax[0])])
     rand = D + D * log32(2)
@@ -160,6 +164,8 @@ for D in range(1, DMAX + 1):
     print(f'  {D:2d}  {2 ** D:5d}   {cmax:4d}   {cmax / D:4.2f}  {rand:4.1f}  {argmax[0]:10d}  '
           f'{len(argmax):4d}  {"".join(map(str, ternary(argmax[0]))):<18} {n3D:6d}  {len(viol):4d}  '
           f'{gap:8d}   {gapK:10d}   {max(atD) if atD else "-"}')
+    if near:
+        print(f'     c (K) >= 3 D (K) + 1 below 3 ^ {D}: ' + ', '.join(f'{r} (D {Dk}, c {c})' for r, c, Dk in near))
     if cmax > best:
         best = cmax
         records.append((D, min(argmax), cmax, len(argmax)))
@@ -246,7 +252,7 @@ print(f'\n=== 4. the candidate bound c (K) <= 3 D (K) + 3 through D = {DMAX}')
 ok = all(not row[5] for row in rows)
 print('  ' + ('no violation: the candidate bound holds for every 1 <= K < 3 ^ %d' % DMAX if ok
               else 'VIOLATIONS FOUND'))
-tight = [(D, r, c) for D, r, c, _ in records if c == 3 * digit_count(r) + 3]
-print(f'  equality cases c (K) = 3 D (K) + 3 among the record holders: {tight}')
+print(f'  equality cases c (K) = 3 D (K) + 3 among all K < 3 ^ {DMAX} (first level of appearance): '
+      f'{[(r, c, Dk) for D, r, c, Dk in EQUALS]}')
 print(f'  largest c − 3 D over K < 3 ^ D: {[(row[0], row[6]) for row in rows]}')
 print(f'  largest c − 3 D (K) over K < 3 ^ D: {[(row[0], row[7]) for row in rows]}')
