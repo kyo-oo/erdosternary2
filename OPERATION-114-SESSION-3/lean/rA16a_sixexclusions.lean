@@ -65,7 +65,7 @@ riders and the first digit 2 of their powers.
 
 Exact-arithmetic cross-check: `../scripts/r16a_check.py` (all covered anchors c ∈ {0, 1, 4}, k ≤ 12,
 j < 3 ^ 6 with 3 ∤ j, all exponents m < 3 ^ 12 through their covered anchors, the rider cores at the
-scales σ ≤ 12, the truncated ghost rays u < 3 ^ 9): 1 154 071 matches, 0 mismatches.
+scales σ ≤ 12, the truncated ghost rays u < 3 ^ 9): 1 154 078 matches, 0 mismatches.
 -/
 
 import spine
