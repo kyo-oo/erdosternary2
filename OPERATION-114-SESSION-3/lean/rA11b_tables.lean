@@ -797,7 +797,13 @@ test `quietMod (L + 1)` is the table: both are ascending lists with the same mem
 theorem table_eq_of (L : Nat) (h : ∀ x, x ∈ levelUp L ↔ x ∈ surv (L + 1))
     (hasc : ascB (levelUp L) = true) :
     (List.range (3 ^ L)).filter (fun r => R4C2.quietMod (L + 1) r) = levelUp L :=
-  filter_range_eq _ _ _ hasc (fun x => (mem_levelUp_iff L h x).symm)
+  by
+    apply eq_of_asc_of_mem
+    · exact asc_filter (fun r => R4C2.quietMod (L + 1) r) _ (asc_range (3 ^ L))
+    · exact asc_of_ascB (levelUp L) hasc
+    · intro x
+      rw [List.mem_filter, List.mem_range]
+      exact (mem_levelUp_iff L h x).symm
 
 /-- KERNEL RECEIPT, LEVEL 12: the filter of the 531441 residue classes modulo 3 ^ 12 by the modular
 test `quietMod 13` is the table `levelUp 12` (through the tree receipt above; the filter itself is
