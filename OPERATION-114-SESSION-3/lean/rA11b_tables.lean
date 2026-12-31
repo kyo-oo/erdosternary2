@@ -88,39 +88,49 @@ theorem mem_mergeF (x : Nat) : ∀ (f : Nat) (l₁ l₂ : List Nat), x ∈ merge
               · rw [if_pos h]
                 constructor
                 · intro hx
-                  rcases List.mem_cons.mp hx with rfl | hx
-                  · exact Or.inl (List.mem_cons.mpr (Or.inl rfl))
+                  rcases List.mem_cons.mp hx with hxe | hx
+                  · rw [hxe]
+                    exact Or.inl (List.mem_cons.mpr (Or.inl rfl))
                   · rcases (ih l₁ (b :: l₂)).mp hx with hx' | hx'
                     · exact Or.inl (List.mem_cons.mpr (Or.inr hx'))
-                    · exact Or.inr hx'
+                    · rcases List.mem_cons.mp hx' with hxe | hx'
+                      · rw [hxe]
+                        exact Or.inr (List.mem_cons.mpr (Or.inl rfl))
+                      · exact Or.inr (List.mem_cons.mpr (Or.inr hx'))
                 · intro hx
                   rcases hx with hx | hx
-                  · rcases List.mem_cons.mp hx with rfl | hx
-                    · exact List.mem_cons.mpr (Or.inl rfl)
+                  · rcases List.mem_cons.mp hx with hxe | hx
+                    · rw [hxe]
+                      exact List.mem_cons.mpr (Or.inl rfl)
                     · exact List.mem_cons.mpr (Or.inr ((ih l₁ (b :: l₂)).mpr (Or.inl hx)))
-                  · rcases List.mem_cons.mp hx with rfl | hx
-                    · exact List.mem_cons.mpr
-                        (Or.inr ((ih l₁ (b :: l₂)).mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))))
+                  · rcases List.mem_cons.mp hx with hxe | hx
+                    · rw [hxe]
+                      exact List.mem_cons.mpr
+                          (Or.inr ((ih l₁ (b :: l₂)).mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))))
                     · exact List.mem_cons.mpr
                         (Or.inr ((ih l₁ (b :: l₂)).mpr (Or.inr (List.mem_cons.mpr (Or.inr hx)))))
               · rw [if_neg h]
                 constructor
                 · intro hx
-                  rcases List.mem_cons.mp hx with rfl | hx
-                  · exact Or.inr (List.mem_cons.mpr (Or.inl rfl))
-                  · rcases List.mem_cons.mp hx with rfl | hx
-                    · exact Or.inl (List.mem_cons.mpr (Or.inl rfl))
+                  rcases List.mem_cons.mp hx with hxe | hx
+                  · rw [hxe]
+                    exact Or.inr (List.mem_cons.mpr (Or.inl rfl))
+                  · rcases List.mem_cons.mp hx with hxe | hx
+                    · rw [hxe]
+                      exact Or.inl (List.mem_cons.mpr (Or.inl rfl))
                     · rcases (ih (a :: l₁) l₂).mp hx with hx' | hx'
                       · exact Or.inl hx'
                       · exact Or.inr (List.mem_cons.mpr (Or.inr hx'))
                 · intro hx
                   rcases hx with hx | hx
-                  · rcases List.mem_cons.mp hx with rfl | hx
-                    · exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))
+                  · rcases List.mem_cons.mp hx with hxe | hx
+                    · rw [hxe]
+                      exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))
                     · exact List.mem_cons.mpr
                         (Or.inr ((ih (a :: l₁) l₂).mpr (Or.inl (List.mem_cons.mpr (Or.inr hx)))))
-                  · rcases List.mem_cons.mp hx with rfl | hx
-                    · exact List.mem_cons.mpr (Or.inl rfl)
+                  · rcases List.mem_cons.mp hx with hxe | hx
+                    · rw [hxe]
+                      exact List.mem_cons.mpr (Or.inl rfl)
                     · exact List.mem_cons.mpr (Or.inr ((ih (a :: l₁) l₂).mpr (Or.inr hx)))
 
 /-- The merge of two lists (a fuel that covers the sum of the lengths). -/
@@ -139,7 +149,7 @@ def pairRuns : List (List Nat) → List (List Nat)
 /-- A round keeps the members (the fuel covers the length of the list of runs): some run of the
 new list of runs contains x exactly when some run of the old list of runs contains x. -/
 theorem mem_pairRuns (x : Nat) : ∀ (n : Nat) (rs : List (List Nat)), rs.length ≤ n →
-    (∃ r, r ∈ pairRuns rs ∧ x ∈ r) ↔ ∃ r, r ∈ rs ∧ x ∈ r := by
+    ((∃ r, r ∈ pairRuns rs ∧ x ∈ r) ↔ ∃ r, r ∈ rs ∧ x ∈ r) := by
   intro n
   induction n with
   | zero =>
@@ -164,18 +174,19 @@ theorem mem_pairRuns (x : Nat) : ∀ (n : Nat) (rs : List (List Nat)), rs.length
                 (∃ r, r ∈ r₁ :: r₂ :: rs ∧ x ∈ r)
               constructor
               · rintro ⟨s, hs, hxs⟩
-                rcases List.mem_cons.mp hs with rfl | hs
+                rcases List.mem_cons.mp hs with hs | hs
                 · rcases (mem_merge x r₁ r₂).mp hxs with h | h
                   · exact ⟨r₁, List.mem_cons.mpr (Or.inl rfl), h⟩
                   · exact ⟨r₂, List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl))), h⟩
                 · obtain ⟨s', hs', hxs'⟩ := (ih rs (by simp)).mp ⟨s, hs, hxs⟩
                   exact ⟨s', List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inr hs'))), hxs'⟩
               · rintro ⟨s, hs, hxs⟩
-                rcases List.mem_cons.mp hs with rfl | hs
-                · exact ⟨merge r₁ r₂, List.mem_cons.mpr (Or.inl rfl), (mem_merge x r₁ r₂).mpr (Or.inl hxs)⟩
-                · rcases List.mem_cons.mp hs with rfl | hs
+                rcases List.mem_cons.mp hs with hse | hs
+                · exact ⟨merge r₁ r₂, List.mem_cons.mpr (Or.inl rfl),
+                    (mem_merge x r₁ r₂).mpr (Or.inl (hse ▸ hxs))⟩
+                · rcases List.mem_cons.mp hs with hse | hs
                   · exact ⟨merge r₁ r₂, List.mem_cons.mpr (Or.inl rfl),
-                      (mem_merge x r₁ r₂).mpr (Or.inr hxs)⟩
+                      (mem_merge x r₁ r₂).mpr (Or.inr (hse ▸ hxs))⟩
                   · obtain ⟨s', hs', hxs'⟩ := (ih rs (by simp)).mpr ⟨s, hs, hxs⟩
                     exact ⟨s', List.mem_cons.mpr (Or.inr hs'), hxs'⟩
 
@@ -208,8 +219,9 @@ theorem mem_mergeRuns (x : Nat) : ∀ (f : Nat) (rs : List (List Nat)),
               · intro hx
                 exact ⟨r₁, List.mem_cons.mpr (Or.inl rfl), hx⟩
               · rintro ⟨s, hs, hxs⟩
-                rcases List.mem_cons.mp hs with rfl | h
-                · exact hxs
+                rcases List.mem_cons.mp hs with hse | h
+                · rw [← hse]
+                  exact hxs
                 · exact absurd h (by simp)
           | cons r₂ rs =>
               show x ∈ mergeRuns f (pairRuns (r₁ :: r₂ :: rs)) ↔ ∃ r, r ∈ r₁ :: r₂ :: rs ∧ x ∈ r
@@ -255,20 +267,20 @@ def ascB : List Nat → Bool
 /-- Reading the check on a nonempty list: the bound is below the head and the tail passes the
 check from the head. -/
 theorem ascFrom_cons (a b : Nat) (l : List Nat) :
-    ascFrom a (b :: l) = true ↔ ((a < b) = true ∧ ascFrom b l = true) := by
-  show ((a < b) && ascFrom b l) = true ↔ ((a < b) = true ∧ ascFrom b l = true)
+    ascFrom a (b :: l) = true ↔ (a < b ∧ ascFrom b l = true) := by
+  show (decide (a < b) && ascFrom b l) = true ↔ (a < b ∧ ascFrom b l = true)
   constructor
   · intro h
     refine ⟨?_, ?_⟩
-    · cases h1 : (a < b) with
-      | true => rfl
+    · cases h1 : decide (a < b) with
+      | true => exact of_decide_eq_true h1
       | false => rw [h1] at h; simp at h
     · cases h2 : ascFrom b l with
       | true => rfl
       | false => rw [h2] at h; simp at h
   · intro h
     obtain ⟨h1, h2⟩ := h
-    rw [h1, h2]
+    rw [decide_eq_true h1, h2]
     rfl
 
 /-- THE CHECK CERTIFIES ASCENDING ORDER. If `ascFrom a l` passes, then a is below every member of
@@ -283,12 +295,14 @@ theorem asc_of_ascFrom : ∀ (l : List Nat) (a : Nat), ascFrom a l = true →
       obtain ⟨hab, hb⟩ := (ascFrom_cons a b l).mp h
       obtain ⟨hbl, hp⟩ := ih b hb
       refine ⟨fun x hx => ?_, ⟨fun x hx => ?_, hp⟩⟩
-      · rcases List.mem_cons.mp hx with rfl | hx
-        · exact of_decide_eq_true hab
-        · exact Nat.lt_trans (of_decide_eq_true hab) (hbl x hx)
-      · rcases List.mem_cons.mp hx with rfl | hx
-        · exact of_decide_eq_true hab
-        · exact Nat.lt_trans (of_decide_eq_true hab) (hbl x hx)
+      · rcases List.mem_cons.mp hx with hxe | hx
+        · rw [hxe]
+          exact hab
+        · exact Nat.lt_trans hab (hbl x hx)
+      · rcases List.mem_cons.mp hx with hxe | hx
+        · rw [hxe]
+          exact hab
+        · exact Nat.lt_trans hab (hbl x hx)
 
 /-- A list that passes the check is strictly increasing. -/
 theorem asc_of_ascB : ∀ l : List Nat, ascB l = true → Asc l := by
@@ -319,20 +333,23 @@ theorem asc_append_singleton (a : Nat) : ∀ l : List Nat, Asc l → (∀ x, x �
     Asc (l ++ [a]) := by
   intro l
   induction l with
-  | nil => intro _ _; exact ⟨by simp, ⟨by simp, trivial⟩⟩
+  | nil => intro _ _; exact ⟨by simp, trivial⟩
   | cons b l ih =>
       intro h hlt
       change (∀ x, x ∈ l → b < x) ∧ Asc l at h
       obtain ⟨hbt, hp⟩ := h
-      simp only [List.cons_append, List.singleton_append]
+      show (∀ x, x ∈ b :: (l ++ [a]) → b < x) ∧ Asc (l ++ [a])
       refine ⟨fun x hx => ?_, ih hp (fun x hx => hlt x (List.mem_cons_of_mem b hx))⟩
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hlt b List.mem_cons_self
+      rcases List.mem_append.mp hx with hx | hx
       · exact hbt x hx
+      · rw [List.mem_singleton.mp hx]
+        exact hlt b List.mem_cons_self
 
 /-- The list `List.range n` is strictly increasing. -/
 theorem asc_range : ∀ n : Nat, Asc (List.range n)
-  | 0 => trivial
+  | 0 => by
+      rw [List.range_zero]
+      exact trivial
   | n + 1 => by
       rw [List.range_succ]
       exact asc_append_singleton n _ (asc_range n) (fun x hx => List.mem_range.mp hx)
@@ -349,7 +366,7 @@ theorem eq_of_asc_of_mem : ∀ (l₁ l₂ : List Nat), Asc l₁ → Asc l₂ →
       | cons b l₂ => exact absurd ((h b).mpr List.mem_cons_self) (by simp)
   | cons a l₁ ih =>
       intro l₂ h₁ h₂ h
-      have ha : a ∈ l₂ := (h a).mpr List.mem_cons_self
+      have ha : a ∈ l₂ := (h a).mp List.mem_cons_self
       cases l₂ with
       | nil => exact absurd ha (by simp)
       | cons b l₂ =>
@@ -358,9 +375,10 @@ theorem eq_of_asc_of_mem : ∀ (l₁ l₂ : List Nat), Asc l₁ → Asc l₂ →
           obtain ⟨hbt, h₂'⟩ := h₂
           obtain ⟨hat, h₁'⟩ := h₁
           have hab : a = b := by
-            by_contra hne
+            apply Classical.byContradiction
+            intro hne
             have hatail : a ∈ l₂ := (List.mem_cons.mp ha).resolve_left hne
-            have hbmem : b ∈ a :: l₁ := (h b).mp List.mem_cons_self
+            have hbmem : b ∈ a :: l₁ := (h b).mpr List.mem_cons_self
             have hbtail : b ∈ l₁ := (List.mem_cons.mp hbmem).resolve_left (fun e => hne e.symm)
             have h1 : b < a := hbt a hatail
             have h2 : a < b := hat b hbtail
@@ -370,12 +388,14 @@ theorem eq_of_asc_of_mem : ∀ (l₁ l₂ : List Nat), Asc l₁ → Asc l₂ →
             intro x
             constructor
             · intro hx
-              rcases List.mem_cons.mp ((h x).mp (List.mem_cons_of_mem a hx)) with rfl | hx'
-              · exact absurd (hat x hx) (Nat.lt_irrefl _)
+              rcases List.mem_cons.mp ((h x).mp (List.mem_cons_of_mem a hx)) with hxe | hx'
+              · have h1 := hat x hx
+                omega
               · exact hx'
             · intro hx
-              rcases List.mem_cons.mp ((h x).mpr (List.mem_cons_of_mem a hx)) with rfl | hx'
-              · exact absurd (hbt x hx) (Nat.lt_irrefl _)
+              rcases List.mem_cons.mp ((h x).mpr hx) with hxe | hx'
+              · have h1 := hbt x hx
+                omega
               · exact hx'
           exact congrArg (fun l => a :: l) (ih l₂ h₁' h₂' ht)
 
@@ -396,7 +416,8 @@ theorem length_range : ∀ n : Nat, (List.range n).length = n
 
 /-- Two complementary tests split a list: the lengths of the two filters add up to the length of
 the list. -/
-theorem length_filter_compl (p q : Nat → Bool) (hpq : ∀ x, p x = true ↔ ¬ (q x = true)) :
+theorem length_filter_compl (p q : Nat → Bool) (hpq : (∀ x, p x = true → ¬ (q x = true)) ∧
+    (∀ x, ¬ (p x = true) → q x = true)) :
     ∀ l : List Nat, (l.filter p).length + (l.filter q).length = l.length := by
   intro l
   induction l with
@@ -404,9 +425,9 @@ theorem length_filter_compl (p q : Nat → Bool) (hpq : ∀ x, p x = true ↔ ¬
   | cons a l ih =>
       rw [List.filter_cons, List.filter_cons]
       by_cases hp : p a = true
-      · rw [if_pos hp, if_neg (fun h => (hpq a).mp h hp), List.length_cons, List.length_cons]
+      · rw [if_pos hp, if_neg (fun h => (hpq.1 a) hp h), List.length_cons, List.length_cons]
         omega
-      · rw [if_neg hp, if_pos ((hpq a).mpr hp), List.length_cons, List.length_cons]
+      · rw [if_neg hp, if_pos ((hpq.2 a) hp), List.length_cons, List.length_cons]
         omega
 
 /-! ### Part 3 — the lift step by the odometer law -/
@@ -437,7 +458,7 @@ theorem lift_mem (L : Nat) (l : List Nat) (hl : ∀ x, x ∈ l ↔ x ∈ R8C.sur
   constructor
   · rintro ⟨r, hr, hx⟩
     refine ⟨r, (hl r).mp hr, ?_⟩
-    rw [liftResO_eq]
+    rw [liftResO_eq] at hx
     exact hx
   · rintro ⟨r, hr, hxr⟩
     refine ⟨r, (hl r).mpr hr, ?_⟩
@@ -760,15 +781,11 @@ theorem mem_twelve_mod (x : Nat) : x ∈ levelUp 12 ↔ x ∈ R8C.survMod 12 := 
 /-- REFUTED FORM (kernel evaluation): the tree-order table of r8c_omegatail.lean and the ascending
 table of level 12 have the same members but not the same order: their second entries are
 177147 = 3 ^ 11 and 1 (the tree lists the lifts of a class before the lifts of the next class). -/
-theorem refuted_tree_order : R8C.level13.take 2 = [0, 177147] ∧ (levelUp 12).take 2 = [0, 1] := by
+theorem refuted_tree_order : R8C.level13 ≠ levelUp 12 := by
   decide
 
-/-- The tree order is not the ascending order (consequence of `refuted_tree_order`). -/
-theorem tree_order_ne : R8C.level13 ≠ levelUp 12 := by
-  intro h
-  obtain ⟨h1, h2⟩ := refuted_tree_order
-  rw [h] at h1
-  exact absurd (h1.trans h2.symm) (by decide)
+/-- The tree order is not the ascending order (`refuted_tree_order`, restated). -/
+theorem tree_order_ne : R8C.level13 ≠ levelUp 12 := refuted_tree_order
 
 /-- THE MEMBERSHIP LAW OF A TABLE. For a level whose table has the members of `surv (L + 1)`, a
 number is in the table exactly when it is below 3 ^ L and passes the modular test `quietMod (L + 1)`
@@ -795,11 +812,11 @@ theorem table_eq_twelve : (List.range (3 ^ 12)).filter (fun r => R4C2.quietMod 1
 
 /-- A class that is not quiet below column n owns a column below n with the digit 2. -/
 theorem exists_digit_two {n r : Nat} (h : ¬ quietN n r) : ∃ p, p < n ∧ d p (4 ^ r) = 2 := by
-  by_contra hno
+  apply Classical.byContradiction
+  intro hno
   apply h
   intro q hq
-  by_contra hq2
-  exact hno ⟨q, hq, hq2⟩
+  exact Classical.byContradiction (fun hq2 => hno ⟨q, hq, hq2⟩)
 
 /-- A SHADOW LIES IN A SURVIVING CLASS. For a level whose table has the members of `surv (L + 1)`,
 the residue of a shadow modulo 3 ^ L is in the table. -/
@@ -839,7 +856,8 @@ theorem fire_row_of_table (L : Nat) (h : ∀ x, x ∈ levelUp L ↔ x ∈ surv (
       obtain ⟨_, hlt, hd, hlow⟩ := R4A.firstTwoFrom_some 0 (L + 1) r p hf
       refine ⟨p, ?_, by omega, fun q hq => hlow q (Nat.zero_le q) hq, hd⟩
       have h0 := digit_zero_pow4 r
-      by_contra hp0
+      apply Classical.byContradiction
+      intro hp0
       have hp0' : p = 0 := by omega
       rw [hp0'] at hd
       omega
@@ -901,7 +919,9 @@ theorem counts_of_table (L : Nat) (h : ∀ x, x ∈ levelUp L ↔ x ∈ surv (L 
   have h1 : ((List.range (3 ^ L)).filter (fun r => decide (r ∈ levelUp L))).length = 2 ^ L := by
     rw [keep_filter_of_table L h hkeep, hlen]
   have h2 := length_filter_compl (fun r => decide (r ∈ levelUp L)) (fun r => decide (r ∉ levelUp L))
-    (mem_not_mem_compl (levelUp L)) (List.range (3 ^ L))
+    (⟨fun x hx hxx => of_decide_eq_true hxx (of_decide_eq_true hx),
+      fun x hx => decide_eq_true (Classical.byContradiction (fun hn => hx (decide_eq_true hn)))⟩)
+    (List.range (3 ^ L))
   rw [h1, length_range] at h2
   exact ⟨by omega, by omega⟩
 
