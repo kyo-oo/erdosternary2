@@ -437,7 +437,7 @@ core `u` and every remainder `r < 3 ^ v`, the digit of `4 ^ (3 ^ v * u + r)` at 
 (any `j ≤ v`) is the digit at that row of the explicit prefaced object
 `4 ^ r + 3 ^ (v + 1) * (4 ^ r * e v * u)`: the two numbers differ by a multiple of `3 ^ (2 v + 2)`,
 and `v + 1 + j + 1 ≤ 2 v + 2`. -/
-theorem prefaced_window_law (v u r j : Nat) (hr : r < 3 ^ v) (hj : j ≤ v) :
+theorem prefaced_window_law (v u r j : Nat) (_hr : r < 3 ^ v) (hj : j ≤ v) :
     d (v + 1 + j) (4 ^ (3 ^ v * u + r)) =
       d (v + 1 + j) (4 ^ r + 3 ^ (v + 1) * (4 ^ r * e v * u)) := by
   obtain ⟨c, hc⟩ := four_pow_K_decomp r u v
@@ -624,7 +624,7 @@ theorem the_completed_read_receipt :
     (∀ K : Nat, K % 81 = 55 ∨ K % 81 = 58 ∨ K % 81 = 64 ∨ K % 81 = 67 ∨ K % 81 = 73 ∨ K % 81 = 76 →
       d 4 (4 ^ K) = 2) ∧
     (R10A.EvenLoud ↔ ¬ ∃ K : Nat, 8 ≤ K ∧ CantorianPower K) ∧
-    (∀ h : ¬ ∃ K : Nat, 8 ≤ K ∧ CantorianPower K, R8C.TailF) ∧
+    (∀ _h : ¬ ∃ K : Nat, 8 ≤ K ∧ CantorianPower K, R8C.TailF) ∧
     (CantorianPower 0 ∧ CantorianPower 1 ∧ CantorianPower 4 ∧
       ¬ CantorianPower 2 ∧ ¬ CantorianPower 3 ∧ ¬ CantorianPower 5 ∧ ¬ CantorianPower 6 ∧
       ¬ CantorianPower 7) ∧
@@ -734,9 +734,7 @@ theorem omega_cut_word_lift_one (s core : Nat) (hs : 1 ≤ s) (hfree : core % 3 
   have hsq : (R8C.omegaCutWord s core * R8C.omegaCutWord s core) % 3 = 1 := by
     rcases hmod3 with h | h
     · rw [Nat.mul_mod, h]
-      decide
     · rw [Nat.mul_mod, h]
-      decide
   obtain ⟨u, hu⟩ : ∃ u : Nat,
       R8C.omegaCutWord s core * R8C.omegaCutWord s core = 1 + 3 * u :=
     ⟨(R8C.omegaCutWord s core * R8C.omegaCutWord s core - 1) / 3, by omega⟩
@@ -855,11 +853,21 @@ theorem mod_slice_up (X j : Nat) : X % 3 ^ (j + 1) = X % 3 ^ j + 3 ^ j * d j X :
 
 /-- Multiplicative congruence transfer (the monolith's `mul_congr_mod`). -/
 theorem mul_congr_mod (a b c m : Nat) (h : a % m = b % m) : (a * c) % m = (b * c) % m := by
-  rw [Nat.mul_mod, Nat.mul_mod, h]
+  obtain ⟨qa, ha⟩ : ∃ q : Nat, a = m * q + a % m := ⟨a / m, (Nat.div_add_mod a m).symm⟩
+  obtain ⟨qb, hb⟩ : ∃ q : Nat, b = m * q + b % m := ⟨b / m, (Nat.div_add_mod b m).symm⟩
+  rw [ha, hb, h]
+  have e1 : (m * qa + b % m) * c = b % m * c + m * (qa * c) := by nring
+  have e2 : (m * qb + b % m) * c = b % m * c + m * (qb * c) := by nring
+  rw [e1, e2, Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left]
 
 /-- Additive congruence transfer (the monolith's `add_congr_mod`). -/
 theorem add_congr_mod (a b c m : Nat) (h : a % m = b % m) : (a + c) % m = (b + c) % m := by
-  rw [Nat.add_mod, Nat.add_mod, h]
+  obtain ⟨qa, ha⟩ : ∃ q : Nat, a = m * q + a % m := ⟨a / m, (Nat.div_add_mod a m).symm⟩
+  obtain ⟨qb, hb⟩ : ∃ q : Nat, b = m * q + b % m := ⟨b / m, (Nat.div_add_mod b m).symm⟩
+  rw [ha, hb, h]
+  have e1 : m * qa + b % m + c = b % m + c + m * qa := by nring
+  have e2 : m * qb + b % m + c = b % m + c + m * qb := by nring
+  rw [e1, e2, Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left]
 
 /-! ### Part 7 — the six-point pin and the extermination -/
 
@@ -933,11 +941,11 @@ theorem never_firing_level5_pin {core : Nat} (hfree : core % 3 = 1 ∨ core % 3 
   have h3b : core % 3 < 3 := Nat.mod_lt core (by decide)
   have hval : e 4 * core % 243 = core % 3 + 3 * d 1 (7 * core) + 117 := by omega
   have hid : 2 * (e 4 * core) + 9
-      = 243 * (2 * (e 4 * core / 243) + 1) + (2 * (core % 3) + 6 * d 1 (7 * core)) := by
+      = (2 * (core % 3) + 6 * d 1 (7 * core)) + 243 * (2 * (e 4 * core / 243) + 1) := by
     have hdm := Nat.div_add_mod (e 4 * core) 243
     omega
-  rw [show 2 * e 4 * core + 9 = 2 * (e 4 * core) + 9 from by nring, hid, Nat.add_mul_mod_self_left,
-    Nat.mod_eq_of_lt (by omega)]
+  rw [show 2 * e 4 * core + 9 = 2 * (e 4 * core) + 9 from by nring, hid, Nat.add_mul_mod_self_left]
+  exact Nat.mod_eq_of_lt (by omega)
 
 /-- **THE CANCELLATION PIN FOR THE CLASS 113** (the monolith's `pin_of_113`): `113 * core ≡ -7
 (mod 243)` forces `core ≡ 58 (mod 243)`, through the relation `43 * 113 + 1 = 20 * 243`. -/
@@ -994,10 +1002,9 @@ theorem never_firing_fire_frozen {core : Nat} (h : NeverFiringTower core) (h1 : 
     rw [ht, digit_add_multiple _ _ 1 1 (by omega)]
   have he1 : e 1 = 7 := by decide
   have hd : d 1 (7 * core) = 2 := by
-    have h7m : (7 * core) % 9 = 7 := by rw [Nat.mul_mod, h1]; decide
+    have h7m : (7 * core) % 9 = 7 := by rw [Nat.mul_mod, h1]
     rw [digit3_eq_mod_slice, show (3 : Nat) ^ (1 + 1) = 9 from by decide,
       show (3 : Nat) ^ 1 = 3 from by decide, h7m]
-    decide
   rw [hw, he1, hd] at ho
   exact h 1 1 ho
 
@@ -1011,13 +1018,12 @@ theorem never_firing_fire_deepA {core : Nat} (h : NeverFiringTower core) (h4 : c
   have hpin := never_firing_level5_pin hfree h
   have ht0 : core % 3 = 1 := by omega
   have ht1 : d 1 (7 * core) = 0 := by
-    have h7m : (7 * core) % 9 = 1 := by rw [Nat.mul_mod, h4]; decide
+    have h7m : (7 * core) % 9 = 1 := by rw [Nat.mul_mod, h4]
     rw [digit3_eq_mod_slice, show (3 : Nat) ^ (1 + 1) = 9 from by decide,
       show (3 : Nat) ^ 1 = 3 from by decide, h7m]
-    decide
   rw [ht0, ht1] at hpin
   have hL4m : e 4 % 243 = 178 := lteCoeff_four_mod
-  have h113c : (2 * e 4) % 243 = 113 := by rw [Nat.mul_mod, hL4m]; decide
+  have h113c : (2 * e 4) % 243 = 113 := by rw [Nat.mul_mod, hL4m]
   have hme : (2 * e 4 * core) % 243 = (113 * core) % 243 := mul_congr_mod _ _ core _ h113c
   rw [add_congr_mod _ _ 9 _ hme] at hpin
   have hA : (113 * core + 7) % 243 = 0 := by
@@ -1042,7 +1048,6 @@ theorem never_firing_fire_deepA {core : Nat} (h : NeverFiringTower core) (h4 : c
     have h31 : (3 : Nat) ^ 1 = 3 := by decide
     rw [h5, hs, show (3 : Nat) ^ (5 + 1) = 729 from by decide,
       show (3 : Nat) ^ 5 = 243 from by decide, h31, hexp]
-    decide
   exact h 1 3 hd
 
 /-- **KILL FOUR — THE DEEP CUT AT ROW SIX** (the monolith's `never_firing_fire_deepB`).  A
@@ -1055,13 +1060,12 @@ theorem never_firing_fire_deepB {core : Nat} (h : NeverFiringTower core) (h7 : c
   have hpin := never_firing_level5_pin hfree h
   have ht0 : core % 3 = 1 := by omega
   have ht1 : d 1 (7 * core) = 1 := by
-    have h7m : (7 * core) % 9 = 4 := by rw [Nat.mul_mod, h7]; decide
+    have h7m : (7 * core) % 9 = 4 := by rw [Nat.mul_mod, h7]
     rw [digit3_eq_mod_slice, show (3 : Nat) ^ (1 + 1) = 9 from by decide,
       show (3 : Nat) ^ 1 = 3 from by decide, h7m]
-    decide
   rw [ht0, ht1] at hpin
   have hL4m : e 4 % 243 = 178 := lteCoeff_four_mod
-  have h113c : (2 * e 4) % 243 = 113 := by rw [Nat.mul_mod, hL4m]; decide
+  have h113c : (2 * e 4) % 243 = 113 := by rw [Nat.mul_mod, hL4m]
   have hme : (2 * e 4 * core) % 243 = (113 * core) % 243 := mul_congr_mod _ _ core _ h113c
   rw [add_congr_mod _ _ 9 _ hme] at hpin
   have hA : (113 * core + 1) % 243 = 0 := by
@@ -1086,7 +1090,6 @@ theorem never_firing_fire_deepB {core : Nat} (h : NeverFiringTower core) (h7 : c
     have h31 : (3 : Nat) ^ 1 = 3 := by decide
     rw [h6, hs, show (3 : Nat) ^ (6 + 1) = 2187 from by decide,
       show (3 : Nat) ^ 6 = 729 from by decide, h31, hexp]
-    decide
   exact h 1 4 hd
 
 /-- **THE TOWER DUST IS EMPTY** (the monolith's `tower_dust_empty`).  No three-free core has a
@@ -1120,7 +1123,7 @@ theorem the_tower_dust_is_empty_receipt :
     (∀ core : Nat, ¬ 3 ∣ core → ¬ NeverFiringTower core) ∧
     (∀ core : Nat, core % 3 = 1 ∨ core % 3 = 2 → ¬ NeverFiringTower core) ∧
     (R10A.EvenLoud ↔ ¬ ∃ K : Nat, 8 ≤ K ∧ CantorianPower K) ∧
-    (∀ h : ¬ ∃ K : Nat, 8 ≤ K ∧ CantorianPower K, R8C.TailF) :=
+    (∀ _h : ¬ ∃ K : Nat, 8 ≤ K ∧ CantorianPower K, R8C.TailF) :=
   ⟨tower_dust_empty,
     fun core hfree => tower_dust_empty core (by omega),
     the_act_iff_no_cantorian, hTailF_of_no_cantorian⟩
