@@ -984,9 +984,9 @@ theorem pred_string_iff (n : Nat) (hn : 1 ≤ n) (s : List Bool) (hs : s.length 
     rw [R4B.digitsOf_phi n s hs] at h1
     constructor
     · intro h
-      exact ⟨hpos, h1.mp h⟩
+      exact h1.mp h.2
     · intro h
-      exact h1.mpr h.2
+      exact ⟨hpos, h1.mpr h⟩
   · have h0 : R4B.phi n s = 0 := by omega
     have hs0 : s = R4B.zeros n := by
       refine R4B.phi_inj n s (R4B.zeros n) hs (zeros_length n) ?_
