@@ -581,7 +581,7 @@ theorem cut_residue_modPow (E s m W : Nat) (hX : 4 ^ E = 1 + 3 ^ (s + 1) * W) (h
       Nat.mul_le_mul_left _ (by omega)
     have heq : 3 ^ (s + 1) * (W % 3 ^ m + 1) = 3 ^ (s + 1) * (W % 3 ^ m) + 3 ^ (s + 1) := by
       rw [Nat.mul_add, Nat.mul_one]
-    rw [heq]
+    rw [← heq]
     exact hle
   have h1M : 1 % (3 ^ (s + 1) * 3 ^ m) = 1 :=
     Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le h1 (Nat.le_mul_of_pos_right _ (three_pow_pos m)))
