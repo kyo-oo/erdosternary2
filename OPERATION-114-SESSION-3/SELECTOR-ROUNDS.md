@@ -112,8 +112,9 @@ digits of K. It implies `Gate` because `3 * D(K) + 3 ≤ 2 * K` for K ≥ 5. It 
 
 ## Audit
 
-An independent exact-arithmetic audit (session workspace, `scripts/ternary/audit/AUDIT_R1.md`) translated all
-83 theorems of `r1a_roof`, `r1c_tree_gate`, `r1d_statement` to Python and tested them on large samples:
-83 MATCH, 0 MISMATCH, 0 UNTESTED. One defect found and fixed: the cut selector of `r1a_roof.lean` first
-ranged over all m ≥ 5 without a smaller quiet exponent, which made its hypothesis unsatisfiable; it now
-ranges over the quiet ones.
+Independent exact-arithmetic audits (session workspace, `scripts/ternary/audit/`) translated the theorems of
+`r1a_roof`, `r1c_tree_gate`, `r1d_statement` (83), `r1b_runs`, `r2a_guarded`, `r2b_least` (67) and `r3a_descent`
+(9) to Python and tested them on large samples: 158 MATCH, 0 MISMATCH, 1 UNTESTED on real instances
+(`R3A.gate_of_state_selector`, an implication whose hypothesis has no real instance). Defects found and fixed: the
+cut selector of `r1a_roof.lean` first ranged over all m ≥ 5 without a smaller quiet exponent, which made its
+hypothesis unsatisfiable (it now ranges over the quiet ones); four comment errors.
