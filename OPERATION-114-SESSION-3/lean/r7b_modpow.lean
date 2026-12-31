@@ -83,7 +83,7 @@ theorem modPowF_eq : ∀ (f a b m : Nat), b ≤ f → modPowF f a b m = a ^ b % 
         rw [if_pos rfl, Nat.pow_zero]
       · rw [if_neg hb0]
         have hle2 : b / 2 ≤ f := by omega
-        have h := ih a (a * a % m) (b / 2) m hle2
+        have h := ih (a * a % m) (b / 2) m hle2
         rw [h, ← Nat.pow_mod, Nat.mul_pow]
         rcases Nat.mod_two_eq_zero_or_one b with hb2 | hb2
         · have h2 : a ^ b = a ^ (b / 2 + b / 2) :=
@@ -106,8 +106,9 @@ theorem modPow_eval (a b m : Nat) : modPow a b m = a ^ b % m :=
 /-- CORRECTNESS OF THE MODULAR POWER. For a positive modulus the modular power is the residue of
 the true power `a ^ b`. The hypothesis `0 < m` belongs to the statement; the law holds without it
 (`modPow_eval`). -/
-theorem modPow_eq (a b m : Nat) (hm : 0 < m) : modPow a b m = a ^ b % m :=
-  modPow_eval a b m
+theorem modPow_eq (a b m : Nat) (hm : 0 < m) : modPow a b m = a ^ b % m := by
+  have _hm : 0 < m := hm
+  exact modPow_eval a b m
 
 /-- Defining equation at exponent zero: the modular power of a ^ 0 = 1 is `1 % m`. -/
 theorem modPow_zero (a m : Nat) : modPow a 0 m = 1 % m := rfl
@@ -197,11 +198,11 @@ theorem record_4538457 : (∀ p, p < 42 → digitMod 4538457 p ≠ 2) ∧ digitM
     R4A.D 4538457 = 14 :=
   ⟨by decide, by decide, D_4538457⟩
 
+open R4D in
 /-- QUIETNESS RECEIPT. The number 256 = 4 ^ 4 = 100111 subscript 3 has no ternary digit 2: the
 columns 0..5 are free of the digit 2 by the modular test `quietMod 6 4` (kernel-evaluated), and 256
 is below 3 ^ 6 = 729, so every column from 6 on carries the digit 0 (`R4D.quiet_of_window`). This is
 the third paid shadow `R4D.shadow_four` (256 = 4 ^ 4), reached through modular arithmetic. -/
-open R4D in
 theorem quiet_256 : quiet 256 := by
   have h4 : (256 : Nat) = 4 ^ 4 := by decide
   have hwin : ∀ p, p < 6 → d p 256 ≠ 2 := by
@@ -255,8 +256,9 @@ theorem quietMod_level8_iff (r : Nat) (hr : r < 2187) : quietMod 8 r = true ↔ 
   · intro h
     have hmem : r ∈ (List.range 2187).filter (fun r => decide (r ∈ R4D.level8)) :=
       List.mem_filter.mpr ⟨List.mem_range.mpr hr, decide_eq_true h⟩
-    rw [← surv8_mod] at hmem
-    exact (List.mem_filter.mp hmem).2
+    have hmem' : r ∈ (List.range 2187).filter (fun r => quietMod 8 r) := by
+      rw [surv8_mod]; exact hmem
+    exact (List.mem_filter.mp hmem').2
 
 /-- The ascending table has the same members as `R4D.level8`. Derived from `level8Up_eq` and
 `R4D.surv8_eq` (every member of the table is a member of `surv 8`, hence below 3 ^ 7). -/
@@ -272,7 +274,7 @@ theorem level8Up_mem (r : Nat) : r ∈ level8Up ↔ r ∈ R4D.level8 := by
     have hlt : r < 2187 := by rw [← h37]; exact ((surv_mem 7 r).mp hsurv).1
     have hmem : r ∈ (List.range 2187).filter (fun r => decide (r ∈ R4D.level8)) :=
       List.mem_filter.mpr ⟨List.mem_range.mpr hlt, decide_eq_true h⟩
-    rw [level8Up_eq] at hmem
+    rw [← level8Up_eq]
     exact hmem
 
 /-- THE LEVEL-SEVEN CLASS CONSTRAINT, SECOND ROUTE. Every shadow m (4 ^ m has no ternary digit 2)
@@ -285,7 +287,7 @@ theorem shadow_survivor_seven (m : Nat) (h : R4D.Shadow m) : m % 2187 ∈ R4D.le
   have h37 : (3 : Nat) ^ 7 = 2187 := by decide
   have h1 : m % 3 ^ 7 ∈ surv 8 := (R4D.shadow_iff_levels m).mp h 7
   have h2 := (surv_mem 7 (m % 3 ^ 7)).mp h1
-  have hmod : quietMod 8 (m % 3 ^ 7) = true := (quietMod_iff 8 _).mp h2.2
+  have hmod : quietMod 8 (m % 3 ^ 7) = true := (quietMod_iff 8 _).mpr h2.2
   have hlt : m % 3 ^ 7 < 2187 := by rw [← h37]; exact h2.1
   have hmem := (quietMod_level8_iff (m % 3 ^ 7) hlt).mp hmod
   rw [h37] at hmem
