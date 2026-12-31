@@ -547,19 +547,25 @@ theorem nk_cube (k : Nat) (hk : 3 ≤ k) :
   have hA : nk k = 1 + 3 ^ k + 3 ^ (2 * k - 1) := by
     unfold nk
     omega
+  have hBA : 3 ^ (2 * k - 1) * 3 ^ k = 3 ^ k * 3 ^ (2 * k - 1) := by nring
+  have hBAA : 3 ^ (2 * k - 1) * (3 ^ k * 3 ^ k) = 3 ^ k * (3 ^ k * 3 ^ (2 * k - 1)) := by nring
+  have hBAB : 3 ^ (2 * k - 1) * (3 ^ k * 3 ^ (2 * k - 1)) =
+      3 ^ k * (3 ^ (2 * k - 1) * 3 ^ (2 * k - 1)) := by nring
   have hmain : (1 + 3 ^ k + 3 ^ (2 * k - 1)) * (1 + 3 ^ k + 3 ^ (2 * k - 1)) *
       (1 + 3 ^ k + 3 ^ (2 * k - 1)) =
       1 + 3 * 3 ^ k + 3 * 3 ^ (2 * k - 1) + 3 * (3 ^ k * 3 ^ k) +
         6 * (3 ^ k * 3 ^ (2 * k - 1)) + 3 * (3 ^ (2 * k - 1) * 3 ^ (2 * k - 1)) +
-        3 ^ k * 3 ^ k * 3 ^ k + 3 * (3 ^ k * 3 ^ k * 3 ^ (2 * k - 1)) +
-        3 * (3 ^ k * 3 ^ (2 * k - 1) * 3 ^ (2 * k - 1)) +
-        3 ^ (2 * k - 1) * 3 ^ (2 * k - 1) * 3 ^ (2 * k - 1) := by
-    nring
+        3 ^ k * (3 ^ k * 3 ^ k) + 3 * (3 ^ k * (3 ^ k * 3 ^ (2 * k - 1))) +
+        3 * (3 ^ k * (3 ^ (2 * k - 1) * 3 ^ (2 * k - 1))) +
+        3 ^ (2 * k - 1) * (3 ^ (2 * k - 1) * 3 ^ (2 * k - 1)) := by
+    simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul, Nat.mul_assoc]
+    rw [hBA, hBAA, hBAB]
+    omega
   simp only [← Nat.pow_add] at hmain
-  rw [pow3_congr _ _ (show (2 * k - 1) + (2 * k - 1) + (2 * k - 1) = 6 * k - 3 by omega),
-    pow3_congr _ _ (show k + (2 * k - 1) + (2 * k - 1) = 5 * k - 1 by omega),
-    pow3_congr _ _ (show k + k + (2 * k - 1) = 4 * k - 1 by omega),
-    pow3_congr _ _ (show k + k + k = 3 * k by omega),
+  rw [pow3_congr _ _ (show (2 * k - 1) + ((2 * k - 1) + (2 * k - 1)) = 6 * k - 3 by omega),
+    pow3_congr _ _ (show k + ((2 * k - 1) + (2 * k - 1)) = 5 * k - 1 by omega),
+    pow3_congr _ _ (show k + (k + (2 * k - 1)) = 4 * k - 1 by omega),
+    pow3_congr _ _ (show k + (k + k) = 3 * k by omega),
     pow3_congr _ _ (show (2 * k - 1) + (2 * k - 1) = 4 * k - 2 by omega),
     pow3_congr _ _ (show k + (2 * k - 1) = 3 * k - 1 by omega),
     pow3_congr _ _ (show k + k = 2 * k by omega)] at hmain
@@ -1228,9 +1234,11 @@ theorem cube_digit_gen (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
   generalize hW : sumTo (fun m => c * col y (n + 1 + m) * 3 ^ m) (3 * y) = W
   have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
   have hA : k (n + 1) * (3 ^ n * 3) + 3 ^ n * 3 * W = 3 ^ n * (3 * (k (n + 1) + W)) := by nring
-  rw [hp, Nat.add_assoc, hA, digit_add_shift,
-    digit_sumTo _ (n + 1) (fun m _ => Nat.mod_lt _ (by decide)) n (by omega)]
-  show ((c * col y n + k n) % 3 * 3 ^ n + 3 * (k (n + 1) + W)) % 3 = (c * col y n + k n) % 3
+  have hdA : d n (sumTo (fun m => (c * col y m + k m) % 3 * 3 ^ m) (n + 1)) =
+      (c * col y n + k n) % 3 :=
+    digit_sumTo (fun m => (c * col y m + k m) % 3) (n + 1) (fun m _ => Nat.mod_lt _ (by decide))
+      n (by omega)
+  rw [hp, Nat.add_assoc, hA, digit_add_shift, hdA]
   omega
 
 /-- Column n of y ^ 3 is (col y n + kappa y n) % 3 (the carry law). -/
