@@ -665,12 +665,14 @@ theorem rho_min_attained : ∀ (l : List Nat), (∃ L0, L0 ∈ l) →
             rcases List.mem_cons.mp hL' with h' | h'
             · rw [h']
               omega
-            · omega
+            · have h2 := hmin1 L' h'
+              omega
           · refine ⟨M1, List.mem_cons.mpr (Or.inr hM1), fun L' hL' => ?_⟩
             rcases List.mem_cons.mp hL' with h' | h'
             · rw [h']
               omega
-            · omega
+            · have h2 := hmin1 L' h'
+              omega
 
 /-- A SHADOW NEEDS CANCELLATION BETWEEN ITS BLOCKS.  For a shadow m ≥ 2 there is a valuation m0 (the
 minimum of the valuations of the blocks of digits 1 of 4 ^ m) such that every block has valuation at
