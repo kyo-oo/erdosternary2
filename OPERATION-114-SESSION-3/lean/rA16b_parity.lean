@@ -217,7 +217,8 @@ theorem lteCoeff_assembly (s : Nat) (hs : 1 ≤ s) :
       _ = (3 ^ (s + 1) + e s) % 3 ^ (s + 2) := R14B.add_congr_mod _ _ _ _ hB
       _ = (e s + 3 ^ (s + 1)) % 3 ^ (s + 2) :=
           congrArg (fun z => z % 3 ^ (s + 2)) (Nat.add_comm _ _)
-  exact (h1.trans (step1.trans step2)).trans (show e (s + 1) % 3 ^ (s + 2) = Lam (s + 2) from rfl)
+  exact ((h1.trans (step1.trans step2)).symm).trans
+    (show e (s + 1) % 3 ^ (s + 2) = Lam (s + 2) from rfl)
 
 /-! ### Part 2 — the trit dichotomy -/
 
@@ -239,7 +240,7 @@ theorem member_row_zero (s core : Nat) : d 0 (4 ^ (3 ^ s * core)) = 1 := by
   decide
 
 /-- Rows `1 .. s` of a member are 0. -/
-theorem member_row_succ (s core i : Nat) (hi : i ≤ s) : d (i + 1) (4 ^ (3 ^ s * core)) = 0 := by
+theorem member_row_succ (s core i : Nat) (hi : i + 1 ≤ s) : d (i + 1) (4 ^ (3 ^ s * core)) = 0 := by
   rw [member_low s core (i + 1) (by omega)]
   exact R1A.digit_zero_of_lt (R5B.three_pow_succ_gt_one i)
 
@@ -268,7 +269,7 @@ theorem sheet_read (s core : Nat) (hs : 1 ≤ s) (hc : core % 3 = 1) :
     have hlt : core % 3 < 3 := Nat.mod_lt core (by decide)
     omega
   have hv : v3 core = 0 :=
-    v3_eq_zero_of_not_dvd hpos (fun hdvd => hc (Nat.mod_eq_zero_of_dvd hdvd))
+    v3_eq_zero_of_not_dvd (n := core) hpos (fun hdvd => hc (Nat.mod_eq_zero_of_dvd hdvd))
   have h := R13A.spine_break_trap 0 s core (roof_zero s) hpos (by rw [hv]; omega)
   simp only [hv, Nat.mul_zero, Nat.add_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one] at h
   rw [h, trit_ustar (s + 2) core (s + 1) (by omega) (by omega)]
@@ -322,7 +323,7 @@ theorem wssSurvivor_iff (s c : Nat) (hs : 1 ≤ s) (hc : c % 3 = 1) :
     obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp
       (show (((List.range (s+1)).all (fun j => trit3 (Lam (j+1) * c) j != 2)) &&
         trit3 (Lam (s+2) * c) (s+1) != 0) = true from h)
-    have h1' := (List.all_eq_true _ _).mp h1
+    have h1' := (List.all_eq_true _).mp h1
     have htop : R11A.uStarMulDigit c (s + 1) ≠ 0 := by
       have hne : trit3 (Lam (s + 2) * c) (s + 1) ≠ 0 := bne_iff_ne.mp h2
       rw [trit_ustar (s + 2) c (s + 1) (by omega) (by omega)] at hne
@@ -338,8 +339,8 @@ theorem wssSurvivor_iff (s c : Nat) (hs : 1 ≤ s) (hc : c % 3 = 1) :
         trit3 (Lam (s+2) * c) (s+1) != 0) = true
     rw [Bool.and_eq_true, List.all_eq_true]
     constructor
-    · intro j _
-      have hne : R11A.uStarMulDigit c j ≠ 2 := hwin j (by omega)
+    · intro j hj
+      have hne : R11A.uStarMulDigit c j ≠ 2 := hwin j (List.mem_range.mp hj)
       have hne' : trit3 (Lam (j + 1) * c) j ≠ 2 := by
         rw [trit_ustar (j + 1) c j (by omega) (by omega)]
         exact hne
@@ -355,7 +356,7 @@ theorem allGenSurvivor_iff (s c : Nat) (hc : c % 3 = 1) :
     allGenSurvivor s c = true ↔ ∀ g : Nat, 1 ≤ g → g ≤ s → GenerationClean g c := by
   constructor
   · intro h
-    have h' := (List.all_eq_true _ _).mp
+    have h' := (List.all_eq_true _).mp
       (show ((List.range s).all (fun g => wssSurvivor (g + 1) c)) = true from h)
     intro g hg1 hgs
     have hmem := h' (g - 1) (List.mem_range.mpr (by omega))
@@ -389,14 +390,14 @@ digit 0 is 1, digit 1 is `a / 3` (`0` for `a = 1`, `1` for `a = 4`), and digit `
 theorem digits_low_block (n a : Nat) (ha : a % 3 = 1) (hlt : a < 7) :
     d 0 (a + 9 * R6C.rep (n - 2)) = 1 ∧ d 1 (a + 9 * R6C.rep (n - 2)) = a / 3 ∧
       ∀ i : Nat, d (2 + i) (a + 9 * R6C.rep (n - 2)) = d i (R6C.rep (n - 2)) := by
-  have hd : 3 ∣ 9 * R6C.rep (n - 2) := Nat.dvd_mul_of_dvd_left (by decide : 3 ∣ 9) _
+  have hd : 3 ∣ 9 * R6C.rep (n - 2) := Nat.dvd_mul_right_of_dvd (by decide : 3 ∣ 9) _
   have hdiv1 : (a + 9 * R6C.rep (n - 2)) / 3 = a / 3 + 3 * R6C.rep (n - 2) := by
     have heq : a + 9 * R6C.rep (n - 2) = a + 3 * R6C.rep (n - 2) * 3 := by nring
     rw [heq]
-    exact Nat.add_mul_div_left a (3 * R6C.rep (n - 2)) (by decide)
+    exact Nat.add_mul_div_left a 3 (by decide)
   have hdiv2 : (a + 9 * R6C.rep (n - 2)) / 3 / 3 = R6C.rep (n - 2) := by
     rw [hdiv1, show a / 3 + 3 * R6C.rep (n - 2) = a / 3 + R6C.rep (n - 2) * 3 from by nring,
-      Nat.add_mul_div_left (a / 3) (R6C.rep (n - 2)) (by decide)]
+      Nat.add_mul_div_left (a / 3) 3 (by decide)]
     omega
   refine ⟨?_, ?_, fun i => ?_⟩
   · rw [R6C.digit_zero, Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.add_zero, Nat.mod_mod, ha]
@@ -434,17 +435,14 @@ theorem residue_congr (n x a : Nat) (hn : 1 ≤ n) (ha : a % 3 = 1) (hlt : a < 7
     (h2 : ∀ j : Nat, 2 ≤ j → j < n → d j x = 1) :
     x % 3 ^ n = (a + 9 * R6C.rep (n - 2)) % 3 ^ n := by
   have hlb := digits_low_block n a ha hlt
-  have h := R5B.mod_eq_of_digits (n - 1) x (a + 9 * R6C.rep (n - 2)) (fun p hp => by
-    rcases p with
-    | zero => exact h0.trans hlb.1.symm
-    | succ p =>
-        cases p with
-        | zero => exact (h1 (by omega)).trans hlb.2.1.symm
-        | succ p =>
-            have hX := hlb.2.2 p
-            rw [show 2 + p = p + 1 + 1 from by omega] at hX
-            rw [hX, R6C.rep_digit, if_pos (show p < n - 2 by omega)]
-            exact (h2 (p + 1 + 1) (by omega) (by omega)).symm)
+  have h := R5B.mod_eq_of_digits (n - 1) x (a + 9 * R6C.rep (n - 2)) (fun p _hp => by
+    rcases p with _ | _ | p
+    · exact h0.trans hlb.1.symm
+    · exact (h1 (by omega)).trans hlb.2.1.symm
+    · have hX := hlb.2.2 p
+      rw [show 2 + p = p + 1 + 1 from by omega] at hX
+      rw [hX, R6C.rep_digit, if_pos (show p < n - 2 by omega)]
+      exact (h2 (p + 1 + 1) (by omega) (by omega)).symm)
   rw [Nat.sub_add_cancel hn] at h
   exact h
 
@@ -464,14 +462,16 @@ theorem two_class_collapse (core : Nat) (hcore : core % 3 = 1)
   have hu0' : ∀ j : Nat, 2 ≤ j → R11A.uStarMulDigit core j ≠ 0 := by
     intro j hj
     have hj1 := ((generationClean_iff (j - 1) core (by omega) hcore).mp (h (j - 1) (by omega))).2
-    rw [Nat.sub_add_cancel hj] at hj1
+    rw [Nat.sub_add_cancel (show 1 ≤ j by omega)] at hj1
     exact hj1
   have hu1 : ∀ j : Nat, 2 ≤ j → R11A.uStarMulDigit core j = 1 := by
     intro j hj
     have hlt := R11A.uStarMulDigit_lt core j
+    have h0 := hu0' j hj
+    have h2 := hu2 j (by omega)
     omega
   have hd : ∀ j : Nat, j < L → d j (Lam L * core) = R11A.uStarMulDigit core j :=
-    fun j hj => (trit_ustar L core j hL hj).symm
+    fun j hj => (trit3_eq (Lam L * core) j).trans (trit_ustar L core j hL hj)
   have key : ∀ a c : Nat, a % 3 = 1 → a < 7 → 2 * a + c = 9 → (∀ _ : 1 < L, d 1 (Lam L * core) = a / 3) →
       (2 * Lam L * core + c) % 3 ^ L = 0 := by
     intro a c ha hlt hac hd1
@@ -493,9 +493,11 @@ theorem two_class_collapse (core : Nat) (hcore : core % 3 = 1)
       (fun _ => by rw [hd 1 (by omega)]; omega)
   · right
     have hlt : R11A.uStarMulDigit core 1 < 3 := R11A.uStarMulDigit_lt core 1
-    have h1 : R11A.uStarMulDigit core 1 = 1 := by omega
+    have h1 : R11A.uStarMulDigit core 1 = 1 := by
+      have h2 := hu2 1 (by omega)
+      omega
     exact key 4 1 (by decide) (by decide) (by decide)
-      (fun _ => by rw [hd 1 (by omega), h1]; decide)
+      (fun _ => by rw [hd 1 (by omega), h1])
 
 /-- CANCELLING AN ADDEND MODULO `m`: if `A + c ≡ 0 [MOD m]` with `0 < c < m`, then
 `A ≡ m − c [MOD m]`. -/
@@ -507,9 +509,9 @@ theorem add_cancel_mod (A c m : Nat) (hc1 : 1 ≤ c) (hlt : c < m) (h : (A + c) 
     rw [h0, Nat.mul_zero] at hq
     omega
   obtain ⟨q', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hq0
-  rw [Nat.mul_add, Nat.mul_one] at hq
-  have hA : A = m * q' + (m - c) := by omega
-  rw [hA, Nat.add_mul_mod_self_left]
+  rw [Nat.add_mul, Nat.one_mul] at hq
+  have hA : A = q' * m + (m - c) := by omega
+  rw [hA, Nat.add_mul_mod_self_right]
 
 /-- A CLASS WITH THE LOW-BLOCK DIGITS SURVIVES THE GENERATION: if the pin congruence with `c`
 holds at level `g + 2` for a low block `a` (`2 a + c = 9`, `a ∈ {1, 4}`), then generation `g`
@@ -520,7 +522,7 @@ theorem pins_survive_of_low_block (g core a c : Nat) (ha : a % 3 = 1) (hlt : a <
   have hn : 1 ≤ g + 2 := by omega
   have hcpos : 1 ≤ c := by omega
   have hunit : (2 : Nat) % 3 ≠ 0 := by decide
-  have h9 : 9 ≤ 3 ^ (g + 2) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h9 : 3 ^ 2 ≤ 3 ^ (g + 2) := Nat.pow_le_pow_right (by decide) (by omega)
   have hclt : c < 3 ^ (g + 2) := by omega
   have hpow : 3 ^ (g + 2) = 9 * 3 ^ (g + 2 - 2) := by
     rw [show (9 : Nat) = 3 ^ 2 from rfl, ← Nat.pow_add]
@@ -776,28 +778,32 @@ theorem staircase_receipts (s core : Nat) (hs3 : 3 ≤ s) (hs6 : s ≤ 6)
   have hs : s = 3 ∨ s = 4 ∨ s = 5 ∨ s = 6 := by omega
   obtain ⟨r4, r5, r8, r6, r9a, r9b, r10a, r10b, r13a, r13b, r14a, r14b⟩ := pin_receipts
   rcases hs with rfl | rfl | rfl | rfl
-  · rcases h with h | h
+  · rw [show 2 * 3 + 3 = 9 from by decide] at h
+    rcases h with h | h
     · exact fire_receipt 3 9 10021 7 12 (by decide) (by decide) (by decide) r9a
         digit_receipt_3_10021.1 digit_receipt_3_10021.2
         (pin_descend 9 9 core 7 (by decide) (by decide) (by decide) h)
     · exact fire_receipt 3 9 12679 1 12 (by decide) (by decide) (by decide) r9b
         digit_receipt_3_12679.1 digit_receipt_3_12679.2
         (pin_descend 9 9 core 1 (by decide) (by decide) (by decide) h)
-  · rcases h with h | h
+  · rw [show 2 * 4 + 3 = 11 from by decide] at h
+    rcases h with h | h
     · exact fire_receipt 4 10 10021 7 14 (by decide) (by decide) (by decide) r10a
         digit_receipt_4_10021.1 digit_receipt_4_10021.2
         (pin_descend 11 10 core 7 (by decide) (by decide) (by decide) h)
     · exact fire_receipt 4 10 52045 1 14 (by decide) (by decide) (by decide) r10b
         digit_receipt_4_52045.1 digit_receipt_4_52045.2
         (pin_descend 11 10 core 1 (by decide) (by decide) (by decide) h)
-  · rcases h with h | h
+  · rw [show 2 * 5 + 3 = 13 from by decide] at h
+    rcases h with h | h
     · exact fire_receipt 5 13 187168 7 18 (by decide) (by decide) (by decide) r13a
         digit_receipt_5_187168.1 digit_receipt_5_187168.2
         (pin_descend 13 13 core 7 (by decide) (by decide) (by decide) h)
     · exact fire_receipt 5 13 937780 1 18 (by decide) (by decide) (by decide) r13b
         digit_receipt_5_937780.1 digit_receipt_5_937780.2
         (pin_descend 13 13 core 1 (by decide) (by decide) (by decide) h)
-  · rcases h with h | h
+  · rw [show 2 * 6 + 3 = 15 from by decide] at h
+    rcases h with h | h
     · exact fire_receipt 6 14 187168 7 20 (by decide) (by decide) (by decide) r14a
         digit_receipt_6_187168.1 digit_receipt_6_187168.2
         (pin_descend 15 14 core 7 (by decide) (by decide) (by decide) h)
@@ -826,9 +832,11 @@ theorem pinned_classes_die' (H : StaircaseLaw) (s core : Nat) (hs : 1 ≤ s)
     FirstFireAt (4 ^ (3 ^ s * core)) (c7Row s) := by
   have hs' : s = 1 ∨ s = 2 ∨ 3 ≤ s := by omega
   rcases hs' with rfl | rfl | hs3
-  · exact fire_receipt 1 5 43 1 6 (by decide) (by decide) (by decide) pin_receipts.2.1
+  · rw [show 2 * 1 + 3 = 5 from by decide] at h
+    exact fire_receipt 1 5 43 1 6 (by decide) (by decide) (by decide) pin_receipts.2.1
       digit_receipt_1_43.1 digit_receipt_1_43.2 h
-  · exact fire_receipt 2 6 286 1 8 (by decide) (by decide) (by decide) pin_receipts.2.2.2.1
+  · rw [show 2 * 2 + 3 = 7 from by decide] at h
+    exact fire_receipt 2 6 286 1 8 (by decide) (by decide) (by decide) pin_receipts.2.2.2.1
       digit_receipt_2_286.1 digit_receipt_2_286.2
       (pin_descend 7 6 core 1 (by decide) (by decide) (by decide) h)
   · rw [show c7Row s = stairRow s from rfl]
@@ -842,10 +850,12 @@ theorem pinned_classes_die_level (H : StaircaseLaw) (s core : Nat) (hs : 1 ≤ s
     FirstFireAt (4 ^ (3 ^ s * core)) (c4Row s) := by
   have hs' : s = 1 ∨ s = 2 ∨ 3 ≤ s := by omega
   rcases hs' with rfl | rfl | hs3
-  · exact fire_receipt 1 4 58 7 5 (by decide) (by decide) (by decide) pin_receipts.1
+  · rw [show 2 * 1 + 4 = 6 from by decide] at h
+    exact fire_receipt 1 4 58 7 5 (by decide) (by decide) (by decide) pin_receipts.1
       digit_receipt_1_58.1 digit_receipt_1_58.2
       (pin_descend 6 4 core 7 (by decide) (by decide) (by decide) h)
-  · exact fire_receipt 2 8 3460 7 10 (by decide) (by decide) (by decide) pin_receipts.2.2.1
+  · rw [show 2 * 2 + 4 = 8 from by decide] at h
+    exact fire_receipt 2 8 3460 7 10 (by decide) (by decide) (by decide) pin_receipts.2.2.1
       digit_receipt_2_3460.1 digit_receipt_2_3460.2 h
   · rw [c4Row_of_three s hs3]
     exact H s core hs3 (Or.inl (pin_descend (2 * s + 4) (2 * s + 3) core 7 (by omega) (by omega)
@@ -857,7 +867,8 @@ theorem pinned_classes_die (H : StaircaseLaw) (s core : Nat) (hs : 1 ≤ s) (hs2
     (h : (2 * Lam (2*s+3) * core + 7) % 3^(2*s+3) = 0) :
     FirstFireAt (4 ^ (3 ^ s * core)) (c4Row s) := by
   rcases (show s = 1 ∨ 3 ≤ s by omega) with rfl | hs3
-  · exact fire_receipt 1 4 58 7 5 (by decide) (by decide) (by decide) pin_receipts.1
+  · rw [show 2 * 1 + 3 = 5 from by decide] at h
+    exact fire_receipt 1 4 58 7 5 (by decide) (by decide) (by decide) pin_receipts.1
       digit_receipt_1_58.1 digit_receipt_1_58.2
       (pin_descend 5 4 core 7 (by decide) (by decide) (by decide) h)
   · rw [c4Row_of_three s hs3]
@@ -966,14 +977,12 @@ theorem dispatch_trichotomy (core : Nat) (hfree : ¬ 3 ∣ core) :
       by_cases hL2 : 2 ≤ L
       · rcases hcol L hL with hA | hB
         · exact hA
-        · exact absurd ⟨pin_descend L 2 core 7 hL (by omega) (by omega) hA,
-            pin_descend L 2 core 1 hL (by omega) (by omega) hB⟩ hdisj
+        · exact absurd ⟨h7, pin_descend L 2 core 1 hL (by omega) (by omega) hB⟩ hdisj
       · exact hA1
     · refine Or.inr (Or.inr (fun L hL => ?_))
       by_cases hL2 : 2 ≤ L
       · rcases hcol L hL with hA | hB
-        · exact absurd ⟨pin_descend L 2 core 7 hL (by omega) (by omega) hA,
-            pin_descend L 2 core 1 hL (by omega) (by omega) hB⟩ hdisj
+        · exact absurd ⟨pin_descend L 2 core 7 hL (by omega) (by omega) hA, h1⟩ hdisj
         · exact hB
       · exact hB1
   · have hex : ∃ g : Nat, 1 ≤ g ∧ ¬ GenerationClean g core := by
@@ -1000,7 +1009,7 @@ theorem dispatch_trichotomy (core : Nat) (hfree : ¬ 3 ∣ core) :
     · have hkex : ∃ k : Nat, 1 ≤ k ∧ k ≤ g + 1 ∧ d (g + k) (4 ^ (3 ^ g * core)) = 2 := by
         by_cases hkex : ∃ k : Nat, 1 ≤ k ∧ k ≤ g + 1 ∧ d (g + k) (4 ^ (3 ^ g * core)) = 2
         · exact hkex
-        · exact absurd (fun k hk1 hk2 => Classical.byContradiction (fun hcon => hkex ⟨k, hk1, hk2, hcon⟩)) hwc
+        · exact absurd (fun k hk1 hk2 => Classical.byContradiction (fun hcon => hwc (fun k hk1 hk2 hfire => hcon ⟨k, hk1, hk2, hfire⟩))) hwc
       obtain ⟨k, hk1, hk2, hkfire⟩ := hkex
       have hk' : (k - 1) + 1 = k := by omega
       rw [← hk'] at hkfire
@@ -1059,14 +1068,16 @@ theorem lift_top_position (L c t : Nat) (ht : t < 3) :
       Nat.one_mul, Nat.mod_eq_of_lt ht]
   calc (d (L + 1) (c * e (L + 1)) + t * e (L + 1)) % 3
       = (t * e (L + 1) + d (L + 1) (c * e (L + 1))) % 3 := by rw [Nat.add_comm]
-    _ = (t + d (L + 1) (c * e (L + 1))) % 3 := R14B.add_congr_mod _ _ _ _ hte
+    _ = (t + d (L + 1) (c * e (L + 1))) % 3 :=
+      R14B.add_congr_mod (t * e (L + 1)) t (d (L + 1) (c * e (L + 1))) 3
+        (by rw [Nat.mod_eq_of_lt ht]; exact hte)
     _ = (d (L + 1) (c * e (L + 1)) + t) % 3 := by rw [Nat.add_comm]
 
 /-- THE LOWER POSITIONS OF A LIFT ARE THOSE OF THE CLASS: for `j ≤ L`, position `j + 1` of
 `(c + 3 ^ (L + 1) · t) · Λ_{j + 2}` is position `j + 1` of `c · Λ_{j + 2}`. -/
 theorem lift_low_position (L c t j : Nat) (hj : j ≤ L) :
     trit3 (Lam (j + 2) * (c + 3 ^ (L + 1) * t)) (j + 1) = trit3 (Lam (j + 2) * c) (j + 1) := by
-  rw [trit3_eq, trit3_eq, Lam_eq_ustar, Lam_eq_ustar,
+  rw [trit3_eq, trit3_eq, Lam_eq_ustar,
     R11A.digit_mul_ustar (j + 2) (j + 1) (c + 3 ^ (L + 1) * t) (by omega) (by omega),
     R11A.digit_mul_ustar (j + 2) (j + 1) c (by omega) (by omega)]
   show d (j + 1) ((c + 3 ^ (L + 1) * t) * e (j + 1)) = d (j + 1) (c * e (j + 1))
@@ -1094,13 +1105,14 @@ theorem omega_survivor_two_children (L c : Nat) (_hc : c % 3 = 1)
   constructor
   · rintro ⟨ht, hall⟩
     refine ⟨ht, ?_⟩
-    have hL := (List.all_eq_true _ _).mp hall L (List.mem_range.mpr (by omega))
+    have hL := (List.all_eq_true _).mp hall L (List.mem_range.mpr (by omega))
     have hne : trit3 (Lam (L + 2) * (c + 3 ^ (L + 1) * t)) (L + 1) ≠ 2 := bne_iff_ne.mp hL
     rw [lift_top_position L c t ht] at hne
     exact bne_iff_ne.mpr hne
   · rintro ⟨ht, hb⟩
     have hne : (R11A.uStarMulDigit c (L + 1) + t) % 3 ≠ 2 := bne_iff_ne.mp hb
-    refine List.all_eq_true.mpr (fun k hk => ?_)
+    rw [List.all_eq_true]
+    intro k hk
     have hk1 : k < L + 1 := List.mem_range.mp hk
     rcases Nat.lt_or_ge k L with hkL | hkL
     · rw [lift_low_position L c t k (by omega)]
@@ -1142,9 +1154,9 @@ def NoNaturalPin : Prop := ¬ ∃ u m' : Nat, (m' = 7 ∨ m' = 1) ∧ R6A.Thin 1
 `R6A.ParityStaircaseLane` holds (its hypothesis is contradictory). -/
 theorem lane_of_no_natural_pin (H : NoNaturalPin) : R6A.ParityStaircaseLane := by
   intro m c k j hcov s m' hr hthin
-  rcases hr with ⟨hs1, hm'⟩ | ⟨hs1, hm'⟩
-  · exact absurd ⟨j * 4 ^ c, 7, Or.inl rfl, hs1 ▸ hthin⟩ H
-  · exact absurd ⟨j * 4 ^ c, 1, Or.inr rfl, hs1 ▸ hthin⟩ H
+  rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact absurd ⟨j * 4 ^ c, 7, Or.inl rfl, hthin⟩ H
+  · exact absurd ⟨j * 4 ^ c, 1, Or.inr rfl, hthin⟩ H
 
 /-- **THE MODULE'S FINAL STATEMENT.**  Under the staircase law: (1) every member of a pinned
 class at a generation `s ≥ 3` is loud, its first digit 2 at the staircase row; (2) every three-free
