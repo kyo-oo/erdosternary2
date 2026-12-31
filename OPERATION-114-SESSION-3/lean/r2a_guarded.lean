@@ -103,9 +103,9 @@ theorem block_first (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L
   have h := block_digits r t L 0 hr hL (Nat.zero_le L)
   rw [Nat.add_zero] at h
   rw [h, digit_zero]
-  have hdvd : 3 ^ 1 ∣ 3 ^ (L + 1) := Nat.pow_dvd_pow 3 (show 1 ≤ L + 1 by omega)
+  have hdvd : 3 ∣ 3 ^ (L + 1) := ⟨3 ^ L, (Nat.pow_add_one 3 L).symm⟩
   have hmod : (4 ^ r * t * e L) % 3 ^ (L + 1) % 3 = (4 ^ r * t * e L) % 3 :=
-    (Nat.mod_mod_of_dvd _ hdvd).symm
+    Nat.mod_mod_of_dvd _ hdvd
   rw [hmod]
   simp only [Nat.mul_mod, Nat.mod_mod, pow4_mod_three, e_mod_three]
   omega
@@ -115,6 +115,54 @@ theorem block_first (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L
 theorem copied_roof_two (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L) (ht : t % 3 = 2) :
     d (L + 1) (4 ^ (r + 3 ^ L * t)) = 2 := by
   rw [block_first r t L hr hL, ht]
+
+/-! ### 5. The guarded family -/
+
+/-- THE GUARDED FAMILY.  guarded n = 858 + 3 ^ 7 + 3 ^ 8 + ... + 3 ^ (7 + n).
+In ternary, guarded n is a block of n + 1 ones above the seven digits 1011210 of 858. -/
+def guarded : Nat → Nat
+  | 0 => 858 + 3 ^ 7
+  | n + 1 => guarded n + 3 ^ (8 + n)
+
+/-- The sum of a list with one element appended. -/
+theorem sum_snoc (l : List Nat) (a : Nat) : (l ++ [a]).sum = l.sum + a := by
+  induction l with
+  | nil => simp
+  | cons b l ih =>
+    show b + (l ++ [a]).sum = (b + l.sum) + a
+    rw [ih]
+    omega
+
+/-- CLOSED FORM.  guarded n = 858 + ∑ j ∈ range (n + 1), 3 ^ (7 + j). -/
+theorem guarded_eq (n : Nat) :
+    guarded n = 858 + ((List.range (n + 1)).map (fun j => 3 ^ (7 + j))).sum := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hg : guarded (n + 1) = guarded n + 3 ^ (8 + n) := rfl
+    have hr : List.range ((n + 1) + 1) = List.range (n + 1) ++ [n + 1] := by
+      rw [show (n + 1) + 1 = Nat.succ (n + 1) from rfl, List.range_succ]
+    have hm : (List.range ((n + 1) + 1)).map (fun j => 3 ^ (7 + j))
+        = (List.range (n + 1)).map (fun j => 3 ^ (7 + j)) ++ [3 ^ (7 + (n + 1))] := by
+      rw [hr]
+      exact List.map_append (fun j => 3 ^ (7 + j)) (List.range (n + 1)) [n + 1]
+    rw [hg, hm, sum_snoc, ih]
+    have hp : 8 + n = 7 + (n + 1) := by omega
+    rw [hp]
+    omega
+
+/-- SIZE.  guarded n < 3 ^ (8 + n): the family stays below its first free column. -/
+theorem guarded_lt (n : Nat) : guarded n < 3 ^ (8 + n) := by
+  induction n with
+  | zero =>
+    show 858 + 3 ^ 7 < 3 ^ 8
+    omega
+  | succ n ih =>
+    have hg : guarded (n + 1) = guarded n + 3 ^ (8 + n) := rfl
+    have hp : (3 : Nat) ^ (8 + (n + 1)) = 3 ^ (8 + n) * 3 := by
+      rw [show 8 + (n + 1) = (8 + n) + 1 by omega, Nat.pow_add_one]
+    have hpos : 1 ≤ 3 ^ (8 + n) := Nat.one_le_pow _ 3 (by decide)
+    omega
 
 /-! ### Audit: axioms of every theorem in this file -/
 
@@ -128,3 +176,6 @@ theorem copied_roof_two (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 �
 #print axioms digit_zero
 #print axioms block_first
 #print axioms copied_roof_two
+#print axioms sum_snoc
+#print axioms guarded_eq
+#print axioms guarded_lt
