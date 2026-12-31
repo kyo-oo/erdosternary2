@@ -1287,6 +1287,16 @@ theorem erdos_of_stair_socket (Hstair : R6A.ParityStaircaseLane) (Hsocket : R6A.
     R1D.ErdosTernary2 :=
   R6A.comparator_of_socket six_exclusion_lane Hstair Hsocket
 
+/-- THE MODULE STATEMENT (`six_exclusion_of_lanes`).  What this module proves and what remains:
+the six-exclusion lane is proved (so the gate is the conjunction of the parity-staircase lane and
+the u*-stratum lane), and Erdős ternary-2 follows from those two lanes; along the route of the
+monolith it follows from the two firing hypotheses of the pins and the residual ghost compression. -/
+theorem six_exclusion_of_lanes :
+    R6A.SixExclusionLane ∧
+      (R1D.Gate ↔ R6A.ParityStaircaseLane ∧ R6A.UstarLane) ∧
+      (Head4Fire → Head1Fire → ResidualGhostCompression → R1D.ErdosTernary2) :=
+  ⟨six_exclusion_lane, gate_iff_stair_ustar, fun h4 h7 hc => full_erdos_of_six_exclusions h4 h7 hc⟩
+
 end R16A
 
 /-! ### Audit: axioms of the main theorems of this file -/
@@ -1377,3 +1387,4 @@ end R16A
 #print axioms R16A.gate_iff_stair_ustar
 #print axioms R16A.erdos_of_stair_ustar
 #print axioms R16A.erdos_of_stair_socket
+#print axioms R16A.six_exclusion_of_lanes
