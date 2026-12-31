@@ -4,7 +4,17 @@ EQUIVALENT FORM THE LANE HAS PROVED, THE PORTRAIT OF A SHADOW, AND THE LOUD MAJO
 session 3).  Round r9a built the crown; round r10c (the consolidation seat) extended it with the
 modules that landed after it: r6c_cube (R6C), r8a_twoadic (R8A) and r8c_omegatail (R8C), and with the
 separation attack of r9c_separation (R9C), whose module sorts after this file and therefore cannot be
-imported here (see below).
+imported here (see below).  Round r14c (the consolidation seat with corrections) removed the refuted
+linear 2-adic law `R8A.TwoadicLaw` from `sufficient_conditions` (the audit rA12b_audit.lean refutes
+it at x = 711 830 699 769 856, `R12B.twoadic_law_refuted`; its implication `R8A.gate_of_twoadic_law`
+is vacuous) and corrected the status of the hypotheses in the comments of this file: the cut selector,
+the state selector, the general selector, the two faces and the conjunction of the three selector lanes
+are EQUIVALENT to the gate, not stronger (rA12b_audit.lean, `R12B.cut_selector_iff_gate`,
+`R12B.state_selector_iff_gate`, `R12B.selector_iff_gate`, `R12B.faces_iff_gate`,
+`R12B.lanes_iff_gate`; that module sorts after this file and cannot be imported here).  The companion
+`rA14c_crown2.lean` (namespace R14C) imports this file and the audit and carries the corrected final
+section: the equivalences, the full portrait of a shadow (this file's portrait, the level-14 table,
+the u*-stream, the covered core, the carry law) and the final ledger.
 
 Lean 4.33.0-rc2 core only.  This file imports the lane modules `r1a_roof`, `r1b_runs`, `r1c_tree_gate`,
 `r1d_statement`, `r2a_guarded`, `r2b_least`, `r3a_descent`, `r4a_kill`, `r4b_phi`, `r4c2_modpow`,
@@ -52,8 +62,12 @@ Part 2 — THE SUFFICIENT CONDITIONS that are NOT proved and are displayed as hy
   (`sufficient_conditions`): the cut selector (r1a_roof), the state selector (r3a_descent), the
   candidate kill bound `R7C.KillBound5` (r7c_records), any sub-linear window (r4a_kill), the three
   selector lanes (r6a_selector), the socket (r6a_selector), the two faces (r1d_statement), the
-  general least-counterexample selector (r1a_roof), the two 2-adic laws of r8a_twoadic (`TwoadicLaw`,
-  `TwoadicRatio`), the omega-shadow wave tail (r8c_omegatail) and the clean-word equation.
+  general least-counterexample selector (r1a_roof), the candidate ratio law `TwoadicRatio`
+  (r8a_twoadic), the omega-shadow wave tail (r8c_omegatail) and the clean-word equation.  Round r14c
+  removed the candidate linear law `R8A.TwoadicLaw` from this list: it is FALSE (`R12B.twoadic_law_refuted`).
+  Eight of the hypotheses displayed (the cut selector, the state selector, the three lanes, the socket,
+  the two faces, the general selector, the tail and the clean-word equation) are EQUIVALENT to the gate;
+  three (`KillBound5`, the sub-linear window, `TwoadicRatio`) are STRONGER than it (Part 5).
 Part 3 — THE FULL PORTRAIT OF A SHADOW (`shadow_portrait`): every necessary condition the lane has
 proved for a shadow m ≥ 5, and `least_counterexample_portrait` for a least counterexample.  Round r10c
 adds the 2-adic facts (the valuation 2 m, the digit count, the parity of the blocks of odd length,
@@ -64,8 +78,11 @@ Part 4 — THE LOUD MAJORITY (`loud_majority`): what is proved unconditionally a
 general, with the digit-count bounds of 4 ^ K, the trivial valuation bound and the two escape
 certificates of the separation attack (a dirty digit, a leading digit 2).
 Part 5 — THE OPEN PROPOSITION (`THE OPEN PROPOSITION`, a comment block at the end of the file): every
-unproved hypothesis that implies the gate, with its exact Lean statement and its status (equivalent to
-the gate, or stronger than the gate) as the theorems of the lane determine it.
+unproved hypothesis of the lane that implies the gate, with its exact Lean statement and its status
+(equivalent to the gate, stronger than the gate, or false) as the theorems of the lane determine it;
+the final ledger of round r14c, proved as theorems, is `R14C.ledger_equivalent`,
+`R14C.ledger_stronger`, `R14C.ledger_refuted` and `R14C.climb_of_even_iff_gate_imp_climb` in
+rA14c_crown2.lean.
 
 Refuted or restricted forms (exact arithmetic, `../scripts/r9a_check.py` and `../scripts/r10c_check.py`;
 see the comments):
@@ -90,7 +107,9 @@ see the comments):
 
 Every statement was checked with exact integer arithmetic (`../scripts/r9a_check.py`: the portrait
 conjuncts on the shadows 0, 1, 4; the loud-majority statements on all K < 3 ^ 12;
-`../scripts/r10c_check.py`: the new portrait conjuncts and the new equivalences on all K < 3 ^ 12).
+`../scripts/r10c_check.py`: the new portrait conjuncts and the new equivalences on all K < 3 ^ 12;
+`../scripts/r14c_check.py`: the corrected final section of the companion rA14c_crown2.lean — its
+portrait conjuncts and its equivalences on all K < 3 ^ 12).
 -/
 
 import r1a_roof
@@ -313,12 +332,24 @@ proved in this repository; every conclusion is the gate `R1D.Gate`.  In order:
   6. the socket (r6a_selector, `R6A.no_shadow_of_socket`);
   7. the two faces of the gate (r1d_statement, `R1D.gate_of_faces`);
   8. any selector that refutes every least counterexample (r1a_roof, `R1A.gate_of_selector`);
-  9. the candidate linear 2-adic law `R8A.TwoadicLaw`: v2 x ≤ D x + 2 for every quiet x ≥ 1
-     (r8a_twoadic, `R8A.gate_of_twoadic_law`);
-  10. the candidate ratio law `R8A.TwoadicRatio`: 3 · v2 x ≤ 4 · D x for every quiet x ≥ 1
-      (r8a_twoadic, `R8A.gate_of_twoadic_ratio`);
-  11. the omega-shadow wave tail of the monolith (r8c_omegatail, `R8C.gate_of_tailF`);
-  12. the clean-word equation (this file, `gate_iff_clean_word_equation`). -/
+  9. the candidate ratio law `R8A.TwoadicRatio`: 3 · v2 x ≤ 4 · D x for every quiet x ≥ 1
+     (r8a_twoadic, `R8A.gate_of_twoadic_ratio`);
+  10. the omega-shadow wave tail of the monolith (r8c_omegatail, `R8C.gate_of_tailF`);
+  11. the clean-word equation (this file, `gate_iff_clean_word_equation`).
+Round r14c removed the former item 9, the candidate linear 2-adic law `R8A.TwoadicLaw` (v2 x ≤ D x + 2
+for every quiet x ≥ 1, `R8A.gate_of_twoadic_law`): that hypothesis is FALSE — its smallest
+counterexample is x = 711 830 699 769 856 = 10110100101100110101001000110011₃, quiet, with 32 ternary
+digits and the 2-adic valuation 35 (`R12B.twoadic_counterexample`, `R12B.twoadic_law_refuted` in
+rA12b_audit.lean) — so its implication to the gate is vacuous and it is not a sufficient condition of
+the lane.  The candidate ratio law survives (no counterexample is known; 3 · 35 = 105 ≤ 4 · 32 = 128
+at the counterexample of the linear law, `R12B.twoadic_ratio_at_counterexample`).
+STATUS OF THE HYPOTHESES (the audit rA12b_audit.lean, which sorts after this file).  The hypotheses
+1, 2, 5, 6, 7, 8, 10 and 11 are EQUIVALENT to the gate (`R12B.cut_selector_iff_gate`,
+`R12B.state_selector_iff_gate`, `R12B.lanes_iff_gate`, `gate_iff_socket`, `R12B.faces_iff_gate`
+(and `R12B.faces_full_iff_gate` without the exclusion v ≠ 4), `R12B.selector_iff_gate`,
+`gate_iff_tailF`, `gate_iff_clean_word_equation`): under the gate they have no instance or their
+conclusion is the gate.  The hypotheses 3, 4 and 9 are STRONGER than the gate: they imply it, and no
+converse is proved (`R12B.window_id_of_kill_bound5`: the kill bound implies the weakest window). -/
 theorem sufficient_conditions :
     ((hsel : ∀ m, 5 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) →
         ∃ L, R1A.ProperCut m L) → R1D.Gate) ∧
@@ -333,7 +364,6 @@ theorem sufficient_conditions :
       (∀ v, 1 ≤ v → ¬ R1A.quiet (4 ^ (3 * v))) → R1D.Gate) ∧
     ((hsel : ∀ m, 5 ≤ m → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) → R1A.quiet (4 ^ m) → False) →
       R1D.Gate) ∧
-    (R8A.TwoadicLaw → R1D.Gate) ∧
     (R8A.TwoadicRatio → R1D.Gate) ∧
     (R8C.TailF → R1D.Gate) ∧
     ((∀ m : Nat, 5 ≤ m → ∃ q, d q (cleanQuot m) = 2) → R1D.Gate) :=
@@ -342,7 +372,7 @@ theorem sufficient_conditions :
     fun h1 h2 h3 => gate_iff_no_shadow.mpr (R6A.no_shadow_of_dispatch h1 h2 h3),
     fun hs => gate_iff_no_shadow.mpr (R6A.no_shadow_of_socket hs),
     R1D.gate_of_faces, R1A.gate_of_selector,
-    R8A.gate_of_twoadic_law, R8A.gate_of_twoadic_ratio, R8C.gate_of_tailF,
+    R8A.gate_of_twoadic_ratio, R8C.gate_of_tailF,
     gate_iff_clean_word_equation.mpr⟩
 
 /-! ### Part 2b — the window laws of the separation attack -/
@@ -1076,9 +1106,15 @@ and its status as the theorems of the lane determine it:
   * EQUIVALENT TO THE GATE — the lane proves both directions, so the hypothesis is the open problem
     itself in another vocabulary;
   * STRONGER THAN THE GATE — the lane proves that the hypothesis implies the gate and no converse
-    (the hypothesis says more about numbers or exponents than the gate does).
+    (the hypothesis says more about numbers or exponents than the gate does);
+  * FALSE — the hypothesis is refuted by a counterexample theorem, so its implication to the gate is
+    vacuous and it is no sufficient condition of the lane.
 
 `quiet` below is `∀ p, d p x ≠ 2` in the namespace of each module (the same expression everywhere).
+The equivalences of items 7, 8, 9, 10 and 11 and the refutations of part C are proved in
+rA12b_audit.lean (namespace R12B), which sorts after this file and cannot be imported here; they are
+collected, with the final ledger of round r14c, in rA14c_crown2.lean (`R14C.ledger_equivalent`,
+`R14C.ledger_stronger`, `R14C.ledger_refuted`, `R14C.climb_of_even_iff_gate_imp_climb`).
 
 A. EQUIVALENT TO THE GATE.
 
@@ -1118,54 +1154,45 @@ A. EQUIVALENT TO THE GATE.
    def ErdosTernary2 : Prop := ∀ n, 9 ≤ n → noTernaryTwo (2 ^ n) = false
    ∀ m, R4D.Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4
    ```
-
-B. STRONGER THAN THE GATE (each implies the gate; no converse is proved in the lane).
-
-7. The cut selector (r1a_roof.lean, `R1A.gate_of_cut_selector`; refuted as a law for all exponents by
-   `R2A.guarded_no_cut`, open for the least counterexamples):
+7. The cut selector (r1a_roof.lean, `R1A.gate_of_cut_selector`; the converse is immediate: under the
+   gate no exponent m ≥ 5 is quiet, so the hypothesis has no instance — rA12b_audit.lean,
+   `R12B.cut_selector_iff_gate`; at every instance the cut selector is refuted by
+   `R12B.cut_selector_refuted_at_least`: a least counterexample has no proper cut):
    ```lean
    theorem gate_of_cut_selector
        (hsel : ∀ m, 5 ≤ m → quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ quiet (4 ^ K)) →
          ∃ L, ProperCut m L) :
        ∀ K, 5 ≤ K → ¬ quiet (4 ^ K)
+   theorem cut_selector_iff_gate :
+       (∀ m, 5 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) →
+         ∃ L, R1A.ProperCut m L) ↔ R1D.Gate
    ```
-8. The state selector (r3a_descent.lean, `gate_of_state_selector`):
+8. The state selector (r3a_descent.lean, `gate_of_state_selector`; the converse as for the cut
+   selector — `R12B.state_selector_iff_gate`; at every instance its conclusion is refuted,
+   `R12B.least_not_all_good`):
    ```lean
    theorem gate_of_state_selector
        (hsel : ∀ m, 6 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) →
          ∀ k, R1B.alt (4 ^ m) k = 0 ∨ R1B.alt (4 ^ m) k = 1) :
        ∀ K, 5 ≤ K → ¬ R1A.quiet (4 ^ K)
+   theorem state_selector_iff_gate :
+       (∀ m, 6 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) →
+         ∀ k, R1B.alt (4 ^ m) k = 0 ∨ R1B.alt (4 ^ m) k = 1) ↔ R1D.Gate
    ```
-9. The general least-counterexample selector (r1a_roof.lean, `R1A.gate_of_selector`):
+9. The general least-counterexample selector (r1a_roof.lean, `R1A.gate_of_selector`; the converse
+   is immediate — `R12B.selector_iff_gate`):
    ```lean
    theorem gate_of_selector
        (hsel : ∀ m, 5 ≤ m → (∀ K, 5 ≤ K → K < m → ¬ quiet (4 ^ K)) → quiet (4 ^ m) → False) :
        ∀ K, 5 ≤ K → ¬ quiet (4 ^ K)
+   theorem selector_iff_gate :
+       (∀ m, 5 ≤ m → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) → R1A.quiet (4 ^ m) → False) ↔
+         R1D.Gate
    ```
-10. The candidate kill bound (r7c_records.lean, `R7C.KillBound5`; kernel receipt for 5 ≤ K < 501 in
-    `R7C.kill_bound5_501`, exact arithmetic below 3 ^ 22; the form `R4A.KillBound` of round 4 is
-    refuted at K = 1 and K = 4):
-    ```lean
-    def KillBound5 : Prop := ∀ K, 5 ≤ K → ∃ p, p ≤ 3 * R4A.D K + 3 ∧ d p (4 ^ K) = 2
-    theorem gate_of_kill_bound5 (h : KillBound5) : R1D.Gate
-    ```
-11. Any sub-linear window (r4a_kill.lean, `R4A.gate_of_sublinear_window`):
-    ```lean
-    theorem gate_of_sublinear_window (f : Nat → Nat) (hf : ∀ K, 5 ≤ K → f K ≤ K)
-        (h : ∀ K, 5 ≤ K → ∃ p, p ≤ f K ∧ d p (4 ^ K) = 2) : R1D.Gate
-    ```
-12. The candidate linear 2-adic law (r8a_twoadic.lean, `R8A.TwoadicLaw`; no counterexample among
-    the quiet numbers below 3 ^ 22, attained at x = 256):
-    ```lean
-    def TwoadicLaw : Prop := ∀ x, quiet x → 1 ≤ x → v2 x ≤ R4A.D x + 2
-    theorem gate_of_twoadic_law (h : TwoadicLaw) : R1D.Gate
-    ```
-13. The candidate ratio law (r8a_twoadic.lean, `R8A.TwoadicRatio`; no counterexample below 3 ^ 22):
-    ```lean
-    def TwoadicRatio : Prop := ∀ x, quiet x → 1 ≤ x → 3 * v2 x ≤ 4 * R4A.D x
-    theorem gate_of_twoadic_ratio (h : TwoadicRatio) : R1D.Gate
-    ```
-14. The three selector lanes (r6a_selector.lean, `R6A.no_shadow_of_dispatch`):
+10. The three selector lanes (r6a_selector.lean, `R6A.no_shadow_of_dispatch`): each lane is a
+    consequence of the gate (`R12B.lanes_of_gate`), so their conjunction is equivalent to it
+    (`R12B.lanes_iff_gate`); whether a single lane implies the gate is not proved (under
+    `R12B.NoThinCore` the stratum lane alone is the gate, `R12B.gate_of_ustar_lane_of_no_thin_core`):
     ```lean
     def SixExclusionLane : Prop :=
       ∀ m c k j : Nat, CoveredAnchor m c k j → ∀ s m' : Nat, SixRider s m' → Thin s m' (j * 4 ^ c) →
@@ -1176,12 +1203,112 @@ B. STRONGER THAN THE GATE (each implies the gate; no converse is proved in the l
     def UstarLane : Prop := ∀ m : Nat, 5 ≤ m → UstarStratumCase m → ¬ R4D.Shadow m
     theorem no_shadow_of_dispatch (Hsix : SixExclusionLane) (Hstair : ParityStaircaseLane)
         (Hsocket : UstarLane) : ∀ m : Nat, 5 ≤ m → ¬ R4D.Shadow m
+    theorem lanes_iff_gate :
+        (R6A.SixExclusionLane ∧ R6A.ParityStaircaseLane ∧ R6A.UstarLane) ↔ R1D.Gate
     ```
-15. The two faces of the gate (r1d_statement.lean, `R1D.gate_of_faces`):
+11. The two faces of the gate (r1d_statement.lean, `R1D.gate_of_faces`): each face is a consequence
+    of the gate (`R12B.face_zero_of_gate`, `R12B.face_one_of_gate`), so their conjunction is
+    equivalent to it (`R12B.faces_iff_gate`), and so is the form without the exclusion v ≠ 4
+    (`R12B.faces_full_iff_gate`; the excluded exponent 13 is loud by the receipt `R1D.kill_K13`):
     ```lean
     theorem gate_of_faces
         (h1 : ∀ v, 2 ≤ v → v ≠ 4 → ¬ quiet (4 ^ (3 * v + 1)))
         (h0 : ∀ v, 1 ≤ v → ¬ quiet (4 ^ (3 * v))) : Gate
+    theorem faces_iff_gate :
+        ((∀ v, 2 ≤ v → v ≠ 4 → ¬ R1D.quiet (4 ^ (3 * v + 1))) ∧
+          (∀ v, 1 ≤ v → ¬ R1D.quiet (4 ^ (3 * v)))) ↔ R1D.Gate
+    theorem faces_full_iff_gate :
+        ((∀ v, 2 ≤ v → ¬ R1D.quiet (4 ^ (3 * v + 1))) ∧ (∀ v, 1 ≤ v → ¬ R1D.quiet (4 ^ (3 * v)))) ↔
+          R1D.Gate
+    ```
+12. The even-exponent statement of the climb (rA10a_climb.lean, `R10A.even_iff_gate`; the
+    exponents 5, 6 and 7 are loud by receipt):
+    ```lean
+    def EvenLoud : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, d p (4 ^ K) = 2
+    theorem even_iff_gate : EvenLoud ↔ R1D.Gate
+    ```
+
+B. STRONGER THAN THE GATE (each implies the gate; no converse is proved in the lane).
+
+13. The candidate kill bound (r7c_records.lean, `R7C.KillBound5`; kernel receipt for 5 ≤ K < 501 in
+    `R7C.kill_bound5_501`, exact arithmetic below 3 ^ 16; the form `R4A.KillBound` of round 4 is
+    refuted at K = 1 and K = 4, part C):
+    ```lean
+    def KillBound5 : Prop := ∀ K, 5 ≤ K → ∃ p, p ≤ 3 * R4A.D K + 3 ∧ d p (4 ^ K) = 2
+    theorem gate_of_kill_bound5 (h : KillBound5) : R1D.Gate
+    ```
+14. Any sub-linear window (r4a_kill.lean, `R4A.gate_of_sublinear_window`); the weakest instance is
+    the window f = id, `R12B.WindowId := ∀ K, 5 ≤ K → ∃ p, p ≤ K ∧ d p (4 ^ K) = 2`, to which the
+    hypothesis is equivalent (`R14C.sublinear_window_iff_window_id`) and which the kill bound implies
+    (`R12B.window_id_of_kill_bound5`):
+    ```lean
+    theorem gate_of_sublinear_window (f : Nat → Nat) (hf : ∀ K, 5 ≤ K → f K ≤ K)
+        (h : ∀ K, 5 ≤ K → ∃ p, p ≤ f K ∧ d p (4 ^ K) = 2) : R1D.Gate
+    def WindowId : Prop := ∀ K, 5 ≤ K → ∃ p, p ≤ K ∧ d p (4 ^ K) = 2
+    theorem window_id_of_kill_bound5 (h : R7C.KillBound5) : WindowId
+    ```
+15. The candidate ratio law (r8a_twoadic.lean, `R8A.TwoadicRatio`; no counterexample below 3 ^ 22
+    and none through 44 ternary digits; it holds at the counterexample of the linear law,
+    `R12B.twoadic_ratio_at_counterexample`):
+    ```lean
+    def TwoadicRatio : Prop := ∀ x, quiet x → 1 ≤ x → 3 * v2 x ≤ 4 * R4A.D x
+    theorem gate_of_twoadic_ratio (h : TwoadicRatio) : R1D.Gate
+    ```
+16. The climb (rA10a_climb.lean, `R10A.gate_of_climb`; kernel receipt for 8 ≤ K < 200 in
+    `R10A.happy_first_two`, exact arithmetic below 3 ^ 16; its converse is the open item 21):
+    ```lean
+    def Climb : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K))
+    theorem gate_of_climb (h : Climb) : R1D.Gate
+    ```
+
+C. FALSE (refuted by a counterexample theorem; the implication to the gate is vacuous, so the
+   hypothesis is no sufficient condition of the lane).
+
+17. The candidate linear 2-adic law (r8a_twoadic.lean, `R8A.TwoadicLaw`; it held on every quiet
+    number below 3 ^ 22): FALSE, smallest counterexample x = 711 830 699 769 856 =
+    10110100101100110101001000110011₃, quiet, with 32 ternary digits and the 2-adic valuation 35.
+    Removed from `sufficient_conditions` in round r14c.
+    ```lean
+    def TwoadicLaw : Prop := ∀ x, quiet x → 1 ≤ x → v2 x ≤ R4A.D x + 2
+    theorem gate_of_twoadic_law (h : TwoadicLaw) : R1D.Gate
+    theorem twoadic_counterexample :
+        R8A.quiet 711830699769856 ∧ 1 ≤ 711830699769856 ∧ R8A.v2 711830699769856 = 35 ∧
+          R4A.D 711830699769856 = 32
+    theorem twoadic_law_refuted : ¬ R8A.TwoadicLaw
+    ```
+18. The kill bound from K = 1 (r4a_kill.lean, `R4A.KillBound`, `R4A.gate_of_kill_bound`): FALSE at
+    K = 1 (and K = 4): 4 ^ 1 = 11₃ and 4 ^ 4 = 100111₃ are quiet (`R7C.kill_bound_refuted`).
+    ```lean
+    def KillBound : Prop := ∀ K, 1 ≤ K → ∃ p, p ≤ 3 * D K + 3 ∧ d p (4 ^ K) = 2
+    theorem kill_bound_refuted : ¬ R4A.KillBound
+    ```
+19. The climb from K = 5: FALSE at K = 7 (4 ^ 7 = 2111102111₃ owns no Happy cell,
+    `R10A.no_happy_seven`; 4 ^ 5 and 4 ^ 6 own one, in column 2 only):
+    ```lean
+    theorem climb_from_five_refuted :
+        ¬ (∀ K, 5 ≤ K → ∃ p, 3 ≤ p ∧ R10A.HappyCell (R10A.carry4 (4 ^ K) p) (d p (4 ^ K)))
+    ```
+20. The two faces from v = 0 resp. v = 1: FALSE (4 ^ 0 = 1 and 4 ^ 4 = 256 are quiet):
+    ```lean
+    theorem face_zero_from_zero_refuted : ¬ (∀ v, ¬ R1D.quiet (4 ^ (3 * v)))
+    theorem face_one_from_one_refuted : ¬ (∀ v, 1 ≤ v → ¬ R1D.quiet (4 ^ (3 * v + 1)))
+    ```
+
+D. THE OPEN CONVERSE (it does not imply the gate).
+
+21. `R10A.ClimbOfEven` is the implication from the even-exponent statement to the climb, that is, the
+    converse of item 16: it is equivalent to `R1D.Gate → R10A.Climb`
+    (`R14C.climb_of_even_iff_gate_imp_climb`) and to `R10A.Climb ↔ R1D.Gate`
+    (`R14C.climb_of_even_iff_climb_iff_gate`); under the gate it gives the climb
+    (`R12B.climb_of_even_is_converse`).  It does not imply the gate: a shadow K ≥ 5 is a shadow K ≥ 2187,
+    which refutes the climb and the even statement together, so `R10A.ClimbOfEven ∨ R1D.Gate` is a
+    theorem (`R14C.climb_of_even_or_gate`).  Not proved, not refuted (it holds for every K < 3 ^ 12
+    and in the kernel for 8 ≤ K < 200).
+    ```lean
+    def ClimbOfEven : Prop := EvenLoud → Climb
+    theorem climb_of_even_is_converse (hOpen : R10A.ClimbOfEven) (hG : R1D.Gate) : R10A.Climb
+    theorem climb_of_even_iff_gate_imp_climb : R10A.ClimbOfEven ↔ (R1D.Gate → R10A.Climb)
+    theorem climb_of_even_or_gate : R10A.ClimbOfEven ∨ R1D.Gate
     ```
 -/
 
