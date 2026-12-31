@@ -42,7 +42,8 @@ Checks (each line prints MATCH/MISMATCH counts):
   4. the ghost lock: every truncated ghost ray with a unit core is a truncated thin core of the rider
      read off its first two u*-multiple digits (all u < 3 ^ 9);
   5. the kernel receipts: the rider cores at the levels of the receipts, the rows of the fixed
-     powers, the table of the six fired classes;
+     powers (the pins at the scales 0 .. 3: 16, 58, 174, 90189, 129, 2574, 342333, 270567), the
+     table of the six fired classes;
   6. the window digits of the six riders' cores (the lemmas `window_digit_*`).
 
 Usage: python3 -I r16a_check.py [--fast]      (--fast: the m < 3 ^ 12 sweep over m < 3 ^ 10)
@@ -297,9 +298,11 @@ for u in range(1, 3 ** 9):
 print('5. the kernel receipts')
 for r, lvl, val in [((0, 1), 7, 443), ((0, 7), 7, 914), ((1, 5), 7, 2159), ((0, 5), 7, 28),
                     ((1, 7), 7, 1273), ((1, 1), 7, 1744), ((0, 5), 8, 2215), ((1, 1), 3, 16),
-                    ((1, 7), 4, 58), ((1, 7), 9, 10021)]:
+                    ((1, 7), 4, 58), ((1, 7), 9, 10021), ((1, 1), 5, 43), ((1, 1), 6, 286),
+                    ((1, 1), 9, 12679)]:
     count('riderCore_%s_%d' % (RIDERS[r], lvl), CORE[r][lvl] == val, (CORE[r][lvl], val))
-for K, n in [(2215, 7), (16, 2), (58, 4), (174, 5), (90189, 10)]:
+for K, n in [(2215, 7), (16, 2), (58, 4), (174, 5), (90189, 10), (129, 6), (2574, 8), (342333, 12),
+             (270567, 12)]:
     dg = digits(K, n + 1)
     count('receipt_%d' % K, dg[n] == 2 and all(v != 2 for v in dg[:n]), dg)
 for r in RIDERS:

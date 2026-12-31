@@ -42,13 +42,14 @@ WHAT REMAINS (named hypotheses, Section 7).  The deep rows of the two pins.
   `RiderWindow`  — the corrected rider window of the monolith (`rider_window`), in residue form:
                     `8 · windowSecond σ (3 ^ σ · u) + 4 ≡ a² [MOD 3 ^ σ]` for the pin `−a`, a ∈ {1, 7}
                     (the form `rider_window_head4` and the residue form `rider_window_head1` follow).
-  `Head4Fire`, `Head4FirstTwo` — the rider `−1` fires at row `head4Row σ` (σ ≥ 1) and this is its
+  `Head4Fire`, `Head4FirstTwo` — the rider `−1` fires at row `head4Row σ` (σ ≥ 4) and this is its
                     first digit 2.
-  `Head1Fire`, `Head1FirstTwo` — the rider `−7` fires at row `head1Row σ` (σ ≥ 3) and this is its
+  `Head1Fire`, `Head1FirstTwo` — the rider `−7` fires at row `head1Row σ` (σ ≥ 4) and this is its
                     first digit 2.
   `ResidualGhostCompression` — the monolith's residual input (`GSTWorldtraceMahler`): a shadow above
                     500 has a ghost ray as its three-free core.
-  The rows at the small scales are receipts: `−1` at σ = 0 (row 2), `−7` at σ = 0, 1, 2 (rows 4, 5, 10).
+  The rows at the small scales are kernel receipts (Section 4 and Section 6): `−1` at σ = 0, 1, 2, 3
+  (rows 2, 6, 8, 12), `−7` at σ = 0, 1, 2, 3 (rows 4, 5, 10, 12).
 
 REFUTED FORMS (exact arithmetic, smallest counterexamples).
   * The natural quotient form of the rider window, `∃ t, 8 · windowSecond σ (3 ^ σ · u) + 4 =
@@ -104,6 +105,10 @@ theorem head1Row_law (σ : Nat) (hσ : 3 ≤ σ) : head1Row σ = 3 * σ + 2 + σ
   rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
 theorem head4Row_zero : head4Row 0 = 2 := by decide
+theorem head4Row_one : head4Row 1 = 6 := by decide
+theorem head4Row_two : head4Row 2 = 8 := by decide
+theorem head4Row_three : head4Row 3 = 12 := by decide
+theorem head1Row_three : head1Row 3 = 12 := by decide
 theorem head1Row_zero : head1Row 0 = 4 := by decide
 theorem head1Row_one : head1Row 1 = 5 := by decide
 theorem head1Row_two : head1Row 2 = 10 := by decide
@@ -451,6 +456,25 @@ theorem riderCore_nine_receipt : R10B.riderCore 1 7 9 = 10021 :=
   core_of_level 1 7 9 10021 (by decide)
     (level_of_mod 1 7 9 10021 (R8C.cutModB (3 ^ 8) 8 9) (by omega) e_eight_mod_nine (by decide))
 
+/-- The level-5 core of `−1` is 43 (through `R8C.cutModB`: the level congruence
+`2 · 43 · e 5 ≡ target 1 1 5 [MOD 3 ^ 5]`). -/
+theorem riderCore_one_one_five : R10B.riderCore 1 1 5 = 43 :=
+  core_of_level 1 1 5 43 (by decide)
+    (level_of_mod 1 1 5 43 (R8C.cutModB (3 ^ 5) 5 5) (by omega) (R8C.e_mod_modPow 5 5 (by omega))
+      (by decide))
+
+/-- The level-6 core of `−1` is 286 (through `R8C.cutModB`). -/
+theorem riderCore_one_one_six : R10B.riderCore 1 1 6 = 286 :=
+  core_of_level 1 1 6 286 (by decide)
+    (level_of_mod 1 1 6 286 (R8C.cutModB (3 ^ 6) 6 6) (by omega) (R8C.e_mod_modPow 6 6 (by omega))
+      (by decide))
+
+/-- The level-9 core of `−1` is 12679 (through `R8C.cutModB`). -/
+theorem riderCore_one_one_nine : R10B.riderCore 1 1 9 = 12679 :=
+  core_of_level 1 1 9 12679 (by decide)
+    (level_of_mod 1 1 9 12679 (R8C.cutModB (3 ^ 9) 9 9) (by omega) (R8C.e_mod_modPow 9 9 (by omega))
+      (by decide))
+
 /-- A digit of a fixed power through the modular arithmetic of the lane. -/
 theorem digit_of_digitMod (K p : Nat) (h : R7B.digitMod K p = 2) : d p (4 ^ K) = 2 :=
   (R7B.digitMod_eq K p).symm.trans h
@@ -462,12 +486,19 @@ theorem rows_clean_of_quietMod (n K : Nat) (h : R7B.quietMod n K = true) :
 /-- THE RECEIPTS OF THE FIXED POWERS (kernel evaluation through `R7B.digitMod`, `R7B.quietMod`):
 `4 ^ 2215` is clean in rows 0 .. 6 and fires in row 7; `4 ^ 16` is clean in rows 0, 1 and fires in
 row 2; `4 ^ 58` is clean in rows 0 .. 3 and fires in row 4; `4 ^ 174` is clean in rows 0 .. 4 and
-fires in row 5; `4 ^ 90189` is clean in rows 0 .. 9 and fires in row 10. -/
+fires in row 5; `4 ^ 90189` is clean in rows 0 .. 9 and fires in row 10.  The scales 1, 2, 3 of
+the pin `−1` and the scale 3 of the pin `−7`: `4 ^ 129` is clean in rows 0 .. 5 and fires in row 6;
+`4 ^ 2574` is clean in rows 0 .. 7 and fires in row 8; `4 ^ 342333` and `4 ^ 270567` are clean in
+rows 0 .. 11 and fire in row 12. -/
 theorem receipt_m5 : R7B.quietMod 7 2215 = true ∧ R7B.digitMod 2215 7 = 2 := by decide
 theorem receipt_mm1 : R7B.quietMod 2 16 = true ∧ R7B.digitMod 16 2 = 2 := by decide
 theorem receipt_mm7_0 : R7B.quietMod 4 58 = true ∧ R7B.digitMod 58 4 = 2 := by decide
 theorem receipt_mm7_1 : R7B.quietMod 5 174 = true ∧ R7B.digitMod 174 5 = 2 := by decide
 theorem receipt_mm7_2 : R7B.quietMod 10 90189 = true ∧ R7B.digitMod 90189 10 = 2 := by decide
+theorem receipt_mm1_1 : R7B.quietMod 6 129 = true ∧ R7B.digitMod 129 6 = 2 := by decide
+theorem receipt_mm1_2 : R7B.quietMod 8 2574 = true ∧ R7B.digitMod 2574 8 = 2 := by decide
+theorem receipt_mm1_3 : R7B.quietMod 12 342333 = true ∧ R7B.digitMod 342333 12 = 2 := by decide
+theorem receipt_mm7_3 : R7B.quietMod 12 270567 = true ∧ R7B.digitMod 270567 12 = 2 := by decide
 
 /-- THE TABLE OF THE SIX FIRED CLASSES.  For each rider the level-7 core `ρ` (the residue class of
 the thin cores modulo `3 ^ 7`), the clean rows of `4 ^ ρ` below its first digit 2 and that row:
@@ -667,6 +698,45 @@ theorem pin_seven_receipts (u : Nat) (h : R6A.Thin 1 7 u) :
     rw [h2] at hr
     exact hr
 
+/-- THE RECEIPTS OF THE PIN `−1` AT THE SCALES 1, 2, 3: the level-5 core 43 gives the rows of
+`4 ^ 129` (rows up to 6), the level-6 core 286 those of `4 ^ 2574` (rows up to 8), the level-9 core
+12679 those of `4 ^ 342333` (rows up to 12). -/
+theorem pin_one_receipts (u : Nat) (h : R6A.Thin 1 1 u) :
+    (∀ p : Nat, p ≤ 6 → d p (4 ^ (3 ^ 1 * u)) = d p (4 ^ 129)) ∧
+      (∀ p : Nat, p ≤ 8 → d p (4 ^ (3 ^ 2 * u)) = d p (4 ^ 2574)) ∧
+      (∀ p : Nat, p ≤ 12 → d p (4 ^ (3 ^ 3 * u)) = d p (4 ^ 342333)) := by
+  have hm5 : u % 3 ^ 5 = 43 := by
+    rw [thin_mod 1 1 u 5 sign_one h, riderCore_one_one_five]
+  have hm6 : u % 3 ^ 6 = 286 := by
+    rw [thin_mod 1 1 u 6 sign_one h, riderCore_one_one_six]
+  have hm9 : u % 3 ^ 9 = 12679 := by
+    rw [thin_mod 1 1 u 9 sign_one h, riderCore_one_one_nine]
+  have h1 : 3 ^ 1 * 43 = 129 := by decide
+  have h2 : 3 ^ 2 * 286 = 2574 := by decide
+  have h3 : 3 ^ 3 * 12679 = 342333 := by decide
+  refine ⟨fun p hp => ?_, fun p hp => ?_, fun p hp => ?_⟩
+  · have hr := rows_of_receipt u 1 5 43 p hm5 hp
+    rw [h1] at hr
+    exact hr
+  · have hr := rows_of_receipt u 2 6 286 p hm6 hp
+    rw [h2] at hr
+    exact hr
+  · have hr := rows_of_receipt u 3 9 12679 p hm9 hp
+    rw [h3] at hr
+    exact hr
+
+/-- THE RECEIPT OF THE PIN `−7` AT THE SCALE 3: the level-9 core 10021 gives the rows of
+`4 ^ 270567` (rows up to 12). -/
+theorem pin_seven_receipt_three (u : Nat) (h : R6A.Thin 1 7 u) :
+    ∀ p : Nat, p ≤ 12 → d p (4 ^ (3 ^ 3 * u)) = d p (4 ^ 270567) := by
+  have hm9 : u % 3 ^ 9 = 10021 := by
+    rw [thin_mod 1 7 u 9 sign_one h, riderCore_nine_receipt]
+  have h3 : 3 ^ 3 * 10021 = 270567 := by decide
+  intro p hp
+  have hr := rows_of_receipt u 3 9 10021 p hm9 hp
+  rw [h3] at hr
+  exact hr
+
 /-- Rows 0 .. 3 of `4 ^ 58` carry no digit 2. -/
 theorem rows_receipt_58 : ∀ p : Nat, p < 4 → d p (4 ^ 58) ≠ 2 := fun p hp =>
   rows_clean_of_quietMod 4 58 receipt_mm7_0.1 p hp
@@ -678,6 +748,22 @@ theorem rows_receipt_174 : ∀ p : Nat, p < 5 → d p (4 ^ 174) ≠ 2 := fun p h
 /-- Rows 0 .. 9 of `4 ^ 90189` carry no digit 2. -/
 theorem rows_receipt_90189 : ∀ p : Nat, p < 10 → d p (4 ^ 90189) ≠ 2 := fun p hp =>
   rows_clean_of_quietMod 10 90189 receipt_mm7_2.1 p hp
+
+/-- Rows 0 .. 5 of `4 ^ 129` carry no digit 2. -/
+theorem rows_receipt_129 : ∀ p : Nat, p < 6 → d p (4 ^ 129) ≠ 2 := fun p hp =>
+  rows_clean_of_quietMod 6 129 receipt_mm1_1.1 p hp
+
+/-- Rows 0 .. 7 of `4 ^ 2574` carry no digit 2. -/
+theorem rows_receipt_2574 : ∀ p : Nat, p < 8 → d p (4 ^ 2574) ≠ 2 := fun p hp =>
+  rows_clean_of_quietMod 8 2574 receipt_mm1_2.1 p hp
+
+/-- Rows 0 .. 11 of `4 ^ 342333` carry no digit 2. -/
+theorem rows_receipt_342333 : ∀ p : Nat, p < 12 → d p (4 ^ 342333) ≠ 2 := fun p hp =>
+  rows_clean_of_quietMod 12 342333 receipt_mm1_3.1 p hp
+
+/-- Rows 0 .. 11 of `4 ^ 270567` carry no digit 2. -/
+theorem rows_receipt_270567 : ∀ p : Nat, p < 12 → d p (4 ^ 270567) ≠ 2 := fun p hp =>
+  rows_clean_of_quietMod 12 270567 receipt_mm7_3.1 p hp
 
 /-! ### Section 7 — the hypotheses: the deep rows of the pins and the rider window -/
 
@@ -694,25 +780,25 @@ def RiderWindow : Prop :=
   ∀ a : Nat, a = 1 ∨ a = 7 → ∀ u : Nat, R6A.Thin 1 a u → ∀ σ : Nat,
     (8 * windowSecond σ (3 ^ σ * u) + 4) % 3 ^ σ = (a * a) % 3 ^ σ
 
-/-- HYPOTHESIS (`fires_mm1_head4` of the monolith, scales σ ≥ 1): a core thin for the rider `−1`
-fires at row `head4Row σ`. -/
+/-- HYPOTHESIS (`fires_mm1_head4` of the monolith, scales σ ≥ 4; the scales 0 .. 3 are kernel
+receipts, `fires_mm1_head4`): a core thin for the rider `−1` fires at row `head4Row σ`. -/
 def Head4Fire : Prop :=
-  ∀ u : Nat, R6A.Thin 1 1 u → ∀ σ : Nat, 1 ≤ σ → d (head4Row σ) (4 ^ (3 ^ σ * u)) = 2
+  ∀ u : Nat, R6A.Thin 1 1 u → ∀ σ : Nat, 4 ≤ σ → d (head4Row σ) (4 ^ (3 ^ σ * u)) = 2
 
-/-- HYPOTHESIS (`first_two_mm1_head4` of the monolith, scales σ ≥ 1): for a core thin for the rider
-`−1`, the law row is the first digit 2. -/
+/-- HYPOTHESIS (`first_two_mm1_head4` of the monolith, scales σ ≥ 4; the scales 0 .. 3 are kernel
+receipts): for a core thin for the rider `−1`, the law row is the first digit 2. -/
 def Head4FirstTwo : Prop :=
-  ∀ u : Nat, R6A.Thin 1 1 u → ∀ σ : Nat, 1 ≤ σ → ∀ p : Nat, p < head4Row σ → d p (4 ^ (3 ^ σ * u)) ≠ 2
+  ∀ u : Nat, R6A.Thin 1 1 u → ∀ σ : Nat, 4 ≤ σ → ∀ p : Nat, p < head4Row σ → d p (4 ^ (3 ^ σ * u)) ≠ 2
 
-/-- HYPOTHESIS (`fires_mm7_head1` of the monolith, scales σ ≥ 3): a core thin for the rider `−7`
-fires at row `head1Row σ`. -/
+/-- HYPOTHESIS (`fires_mm7_head1` of the monolith, scales σ ≥ 4; the scales 0 .. 3 are kernel
+receipts, `fires_mm7_head1`): a core thin for the rider `−7` fires at row `head1Row σ`. -/
 def Head1Fire : Prop :=
-  ∀ u : Nat, R6A.Thin 1 7 u → ∀ σ : Nat, 3 ≤ σ → d (head1Row σ) (4 ^ (3 ^ σ * u)) = 2
+  ∀ u : Nat, R6A.Thin 1 7 u → ∀ σ : Nat, 4 ≤ σ → d (head1Row σ) (4 ^ (3 ^ σ * u)) = 2
 
-/-- HYPOTHESIS (`first_two_mm7_head1` of the monolith, scales σ ≥ 3): for a core thin for the rider
-`−7`, the law row is the first digit 2. -/
+/-- HYPOTHESIS (`first_two_mm7_head1` of the monolith, scales σ ≥ 4; the scales 0 .. 3 are kernel
+receipts): for a core thin for the rider `−7`, the law row is the first digit 2. -/
 def Head1FirstTwo : Prop :=
-  ∀ u : Nat, R6A.Thin 1 7 u → ∀ σ : Nat, 3 ≤ σ → ∀ p : Nat, p < head1Row σ → d p (4 ^ (3 ^ σ * u)) ≠ 2
+  ∀ u : Nat, R6A.Thin 1 7 u → ∀ σ : Nat, 4 ≤ σ → ∀ p : Nat, p < head1Row σ → d p (4 ^ (3 ^ σ * u)) ≠ 2
 
 /-- HYPOTHESIS (the monolith's `GSTWorldtraceMahler.ResidualGhostCompression`): a shadow above 500
 whose three-free core is `u` has the ghost ray `u`. -/
@@ -751,30 +837,81 @@ theorem rider_window_head1 (HW : RiderWindow) (u : Nat) (h : R6A.Thin 1 7 u) (σ
   exact R10B.add_cancel_mod (3 ^ σ) (8 * windowSecond σ (3 ^ σ * u)) 45 4 (three_pow_pos σ) h
 
 /-- `fires_mm1_head4` of the monolith: a core thin for the rider `−1` fires at row `head4Row σ`
-(the receipt at σ = 0, the hypothesis `Head4Fire` from σ = 1 on). -/
+(the receipts at σ ≤ 3, the hypothesis `Head4Fire` from σ = 4 on). -/
 theorem fires_mm1_head4 (H4 : Head4Fire) (u : Nat) (h : R6A.Thin 1 1 u) (σ : Nat) :
     d (head4Row σ) (4 ^ (3 ^ σ * u)) = 2 := by
-  by_cases hσ : σ = 0
-  · subst hσ
-    exact (pin_one_receipt u h).1
-  · exact H4 u h σ (by omega)
+  by_cases hσ : 4 ≤ σ
+  · exact H4 u h σ hσ
+  · have hr := pin_one_receipts u h
+    have hr0 := pin_one_receipt u h
+    rcases Nat.lt_or_ge σ 1 with h0 | h1
+    · have hz : σ = 0 := by omega
+      subst hz
+      exact hr0.1
+    · rcases Nat.lt_or_ge σ 2 with h1' | h2
+      · have ho : σ = 1 := by omega
+        subst ho
+        rw [head4Row_one]
+        have hr1 := hr.1 6 (by decide)
+        rw [hr1]
+        exact digit_of_digitMod 129 6 receipt_mm1_1.2
+      · rcases Nat.lt_or_ge σ 3 with h2' | h3
+        · have hw : σ = 2 := by omega
+          subst hw
+          rw [head4Row_two]
+          have hr2 := hr.2.1 8 (by decide)
+          rw [hr2]
+          exact digit_of_digitMod 2574 8 receipt_mm1_2.2
+        · have hx : σ = 3 := by omega
+          subst hx
+          rw [head4Row_three]
+          have hr3 := hr.2.2 12 (by decide)
+          rw [hr3]
+          exact digit_of_digitMod 342333 12 receipt_mm1_3.2
 
 /-- `first_two_mm1_head4` of the monolith: for a core thin for `−1`, row `head4Row σ` is the first
-digit 2 (the receipt at σ = 0, the hypothesis `Head4FirstTwo` from σ = 1 on). -/
+digit 2 (the receipts at σ ≤ 3, the hypothesis `Head4FirstTwo` from σ = 4 on). -/
 theorem first_two_mm1_head4 (H4 : Head4FirstTwo) (u : Nat) (h : R6A.Thin 1 1 u) (σ : Nat) :
     ∀ p : Nat, p < head4Row σ → d p (4 ^ (3 ^ σ * u)) ≠ 2 := by
-  by_cases hσ : σ = 0
-  · subst hσ
-    exact (pin_one_receipt u h).2
-  · exact H4 u h σ (by omega)
+  by_cases hσ : 4 ≤ σ
+  · exact H4 u h σ hσ
+  · have hr := pin_one_receipts u h
+    have hr0 := pin_one_receipt u h
+    rcases Nat.lt_or_ge σ 1 with h0 | h1
+    · have hz : σ = 0 := by omega
+      subst hz
+      exact hr0.2
+    · rcases Nat.lt_or_ge σ 2 with h1' | h2
+      · have ho : σ = 1 := by omega
+        subst ho
+        rw [head4Row_one]
+        intro p hp
+        have hr1 := hr.1 p (by omega)
+        rw [hr1]
+        exact rows_receipt_129 p hp
+      · rcases Nat.lt_or_ge σ 3 with h2' | h3
+        · have hw : σ = 2 := by omega
+          subst hw
+          rw [head4Row_two]
+          intro p hp
+          have hr2 := hr.2.1 p (by omega)
+          rw [hr2]
+          exact rows_receipt_2574 p hp
+        · have hx : σ = 3 := by omega
+          subst hx
+          rw [head4Row_three]
+          intro p hp
+          have hr3 := hr.2.2 p (by omega)
+          rw [hr3]
+          exact rows_receipt_342333 p hp
 
 /-- `fires_mm7_head1` of the monolith: a core thin for the rider `−7` fires at row `head1Row σ`
-(the receipts at σ ≤ 2, the hypothesis `Head1Fire` from σ = 3 on). -/
+(the receipts at σ ≤ 3, the hypothesis `Head1Fire` from σ = 4 on). -/
 theorem fires_mm7_head1 (H7 : Head1Fire) (u : Nat) (h : R6A.Thin 1 7 u) (σ : Nat) :
     d (head1Row σ) (4 ^ (3 ^ σ * u)) = 2 := by
-  by_cases hσ : 3 ≤ σ
+  by_cases hσ : 4 ≤ σ
   · have hfire := H7 u h σ hσ
-    rw [head1Row_law σ hσ] at hfire
+    rw [head1Row_law σ (by omega)] at hfire
     exact hfire
   · have hr := pin_seven_receipts u h
     rcases Nat.lt_or_ge σ 1 with h0 | h1
@@ -791,18 +928,25 @@ theorem fires_mm7_head1 (H7 : Head1Fire) (u : Nat) (h : R6A.Thin 1 7 u) (σ : Na
         have hr1 := hr.2.1 5 (by decide)
         rw [hr1]
         exact digit_of_digitMod 174 5 receipt_mm7_1.2
-      · have hw : σ = 2 := by omega
-        subst hw
-        rw [head1Row_two]
-        have hr2 := hr.2.2 10 (by decide)
-        rw [hr2]
-        exact digit_of_digitMod 90189 10 receipt_mm7_2.2
+      · rcases Nat.lt_or_ge σ 3 with h2' | h3
+        · have hw : σ = 2 := by omega
+          subst hw
+          rw [head1Row_two]
+          have hr2 := hr.2.2 10 (by decide)
+          rw [hr2]
+          exact digit_of_digitMod 90189 10 receipt_mm7_2.2
+        · have hx : σ = 3 := by omega
+          subst hx
+          rw [head1Row_three]
+          have hr3 := pin_seven_receipt_three u h 12 (by decide)
+          rw [hr3]
+          exact digit_of_digitMod 270567 12 receipt_mm7_3.2
 
 /-- `first_two_mm7_head1` of the monolith: for a core thin for `−7`, row `head1Row σ` is the first
-digit 2 (the receipts at σ ≤ 2, the hypothesis `Head1FirstTwo` from σ = 3 on). -/
+digit 2 (the receipts at σ ≤ 3, the hypothesis `Head1FirstTwo` from σ = 4 on). -/
 theorem first_two_mm7_head1 (H7 : Head1FirstTwo) (u : Nat) (h : R6A.Thin 1 7 u) (σ : Nat) :
     ∀ p : Nat, p < head1Row σ → d p (4 ^ (3 ^ σ * u)) ≠ 2 := by
-  by_cases hσ : 3 ≤ σ
+  by_cases hσ : 4 ≤ σ
   · exact H7 u h σ hσ
   · have hr := pin_seven_receipts u h
     rcases Nat.lt_or_ge σ 1 with h0 | h1
@@ -821,13 +965,21 @@ theorem first_two_mm7_head1 (H7 : Head1FirstTwo) (u : Nat) (h : R6A.Thin 1 7 u) 
         have hr1 := hr.2.1 p (by omega)
         rw [hr1]
         exact rows_receipt_174 p hp
-      · have hw : σ = 2 := by omega
-        subst hw
-        rw [head1Row_two]
-        intro p hp
-        have hr2 := hr.2.2 p (by omega)
-        rw [hr2]
-        exact rows_receipt_90189 p hp
+      · rcases Nat.lt_or_ge σ 3 with h2' | h3
+        · have hw : σ = 2 := by omega
+          subst hw
+          rw [head1Row_two]
+          intro p hp
+          have hr2 := hr.2.2 p (by omega)
+          rw [hr2]
+          exact rows_receipt_90189 p hp
+        · have hx : σ = 3 := by omega
+          subst hx
+          rw [head1Row_three]
+          intro p hp
+          have hr3 := pin_seven_receipt_three u h p (by omega)
+          rw [hr3]
+          exact rows_receipt_270567 p hp
 
 /-- A thin core of the pin `−1` is never a shadow at the anchor 0 (under `Head4Fire`). -/
 theorem pin_one_dead_of_fire (H4 : Head4Fire) (u : Nat) (h : R6A.Thin 1 1 u) (σ : Nat) :
@@ -1193,6 +1345,15 @@ end R16A
 #print axioms R16A.window_clean_pin_seven
 #print axioms R16A.pin_one_receipt
 #print axioms R16A.pin_seven_receipts
+#print axioms R16A.pin_one_receipts
+#print axioms R16A.pin_seven_receipt_three
+#print axioms R16A.riderCore_one_one_five
+#print axioms R16A.riderCore_one_one_six
+#print axioms R16A.riderCore_one_one_nine
+#print axioms R16A.receipt_mm1_1
+#print axioms R16A.receipt_mm1_2
+#print axioms R16A.receipt_mm1_3
+#print axioms R16A.receipt_mm7_3
 #print axioms R16A.rider_window_head4
 #print axioms R16A.rider_window_head1
 #print axioms R16A.fires_mm1_head4
