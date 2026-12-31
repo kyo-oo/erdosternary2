@@ -635,8 +635,8 @@ theorem lang_of_digits : ∀ (l : List Nat), (∀ a ∈ l, a = 0 ∨ a = 1) → 
   | cons a l ih =>
       intro h c
       rw [Lang_cons]
-      have ha : a = 0 ∨ a = 1 := h a (List.mem_cons_self a l)
-      exact ⟨Or.inl (by omega), ih (fun b hb => h b (List.mem_cons_of_mem a hb)) _⟩
+      have ha : a = 0 ∨ a = 1 := h a (by simp)
+      exact ⟨Or.inl (by omega), ih (fun b hb => h b (by simp [hb])) _⟩
 
 /-- Reading a string of digits 0 and 1, then the digits 1 and 2, from a carry below four ends in
 the carry 3 and creates no Happy cell: after the digit 1 the carry is 1 or 2, so the digit 2 is
@@ -654,9 +654,9 @@ theorem lang_ones_two : ∀ (u : List Nat), (∀ a ∈ u, a = 0 ∨ a = 1) → �
   | cons a u ih =>
       intro h c hc l hl
       rw [List.cons_append, Lang_cons]
-      have ha : a = 0 ∨ a = 1 := h a (List.mem_cons_self a u)
+      have ha : a = 0 ∨ a = 1 := h a (by simp)
       exact ⟨Or.inl (by omega),
-        ih (fun b hb => h b (List.mem_cons_of_mem a hb)) ((c + 4 * a) / 3) (by omega) l hl⟩
+        ih (fun b hb => h b (by simp [hb])) ((c + 4 * a) / 3) (by omega) l hl⟩
 
 /-- THE BLOCK FORM of the obstruction language above a non-Happy digit 2 (the carry into the next
 column is 3): a sequence of blocks "0 2" and "u 1 2" (u a string of digits 0 and 1), ending with a
