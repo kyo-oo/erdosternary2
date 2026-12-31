@@ -996,9 +996,8 @@ theorem quiet_eq_bval (x k : Nat) (hx : x < 3 ^ k) (hq : quiet x) : R4B.bval (R4
   rw [h, Nat.mod_eq_of_lt hx]
 
 /-- A quiet number below 3 ^ k is the run decomposition of its digit string. -/
-theorem quiet_eq_rval (x k : Nat) (hx : x < 3 ^ k) (hq : quiet x) : x = rval 0 (R4B.bits x k) := by
-  rw [← quiet_eq_bval x k hx hq]
-  exact bval_eq_rval (R4B.bits x k)
+theorem quiet_eq_rval (x k : Nat) (hx : x < 3 ^ k) (hq : quiet x) : x = rval 0 (R4B.bits x k) :=
+  (quiet_eq_bval x k hx hq).symm.trans (bval_eq_rval (R4B.bits x k))
 
 /-- LOWER BOUND, DIVISIBILITY FORM: if every block of the quiet number x below 3 ^ k has valuation at
 least m, then 2 ^ m divides x. -/
@@ -1223,7 +1222,7 @@ theorem shadow_not_single_run (K L : Nat) (hK : 2 ≤ K) (hq : quiet (4 ^ K)) :
     exact Nat.le_refl _
   have hmem : L ∈ runsOf (4 ^ K) := by
     rw [hr]
-    decide
+    exact List.mem_singleton.mpr rfl
   have hex : ∃ L', L' ∈ runsOf (4 ^ K) ∧ rho L' = rho L := ⟨L, hmem, rfl⟩
   have h := shadow_cancellation K (rho L) hK hq hle hex
   rw [hr] at h
