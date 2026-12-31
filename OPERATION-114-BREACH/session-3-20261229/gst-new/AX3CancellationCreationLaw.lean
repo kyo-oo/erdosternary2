@@ -470,27 +470,35 @@ theorem op114_ax3_mirrorWorld_event (R : Nat) :
   have hme : digit3 (op114_ax3_mirrorWorld R) 2 = digit3 (4 * R) 2 :=
     (op114_ax3_mirrorWorld_cells R).1.trans (op114_pf_cell_horizontal R 2).symm
   have hout := op114_ax3_mirrorWorld_output R
-  rcases he : pbRowEvent R 2 with _ | _ | _ | _
-  · have hd := (h.1).1 he
-    have hmde : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.destroy :=
-      (hm.2.1).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.create = GSTOmegaEvent.destroy := rfl
-    exact hmde.trans hmir.symm
-  · have hd := (h.2.1).1 he
-    have hmcr : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.create :=
-      (hm.1).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.destroy = GSTOmegaEvent.create := rfl
-    exact hmcr.trans hmir.symm
-  · have hd := (h.2.2).1 he
-    have hmsu : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.survive :=
-      (hm.2.2).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.survive = GSTOmegaEvent.survive := rfl
-    exact hmsu.trans hmir.symm
-  · have hd := (op114_ax3_event_neither R 2).1 he
-    have hmne : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.neither :=
-      (op114_ax3_event_neither _ 2).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
-    have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.neither = GSTOmegaEvent.neither := rfl
-    exact hmne.trans hmir.symm
+  have key : ∀ e : GSTOmegaEvent, pbRowEvent R 2 = e →
+      pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.mirror e := by
+    intro e he
+    cases e with
+    | create =>
+        have hd := (h.1).1 he
+        have hmde : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.destroy :=
+          (hm.2.1).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
+        have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.create = GSTOmegaEvent.destroy := rfl
+        exact hmde.trans hmir.symm
+    | destroy =>
+        have hd := (h.2.1).1 he
+        have hmcr : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.create :=
+          (hm.1).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
+        have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.destroy = GSTOmegaEvent.create := rfl
+        exact hmcr.trans hmir.symm
+    | survive =>
+        have hd := (h.2.2).1 he
+        have hmsu : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.survive :=
+          (hm.2.2).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
+        have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.survive = GSTOmegaEvent.survive := rfl
+        exact hmsu.trans hmir.symm
+    | neither =>
+        have hd := (op114_ax3_event_neither R 2).1 he
+        have hmne : pbRowEvent (op114_ax3_mirrorWorld R) 2 = GSTOmegaEvent.neither :=
+          (op114_ax3_event_neither _ 2).2 ⟨by rw [hme]; exact hd.2, by rw [hout]; exact hd.1⟩
+        have hmir : GSTOmegaEvent.mirror GSTOmegaEvent.neither = GSTOmegaEvent.neither := rfl
+        exact hmne.trans hmir.symm
+  exact key _ rfl
 #print axioms op114_ax3_mirrorWorld_event
 
 /-- **THE MIRROR MAPS CREATION WORLDS TO CANCELLATION WORLDS.** -/
