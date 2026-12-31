@@ -907,13 +907,13 @@ theorem sixty_four_four_quiet : quiet (64 * 4) := by
   refine R1A.quiet_of_lt (show 256 < 3 ^ 7 by decide) ?_
   decide
 
-/-- Receipt for the rigidity theorem: for quiet y < 501 (16 · y < 3 ^ 9), the digits of 16 * y
-below column 9 avoid 2 exactly when y = 0. -/
 /-- The finite form of the rigidity receipt for one y: if y is quiet below column 9, then 16 * y
 is quiet below column 9 exactly when y = 0 (16 · y < 3 ^ 9 for y < 501). -/
 abbrev quiet16_digits (y : Nat) : Prop :=
   (∀ p, p < 9 → d p y ≠ 2) → ((∀ p, p < 9 → d p (16 * y) ≠ 2) ↔ y = 0)
 
+/-- Receipt for the rigidity theorem: for every quiet y < 501 (16 · y < 3 ^ 9), the digits of 16 * y
+below column 9 avoid 2 exactly when y = 0.  The range is covered by five blocks. -/
 theorem sixteen_instances : (∀ y, y < 100 → quiet16_digits y) ∧ (∀ y, y < 100 → quiet16_digits (y + 100)) ∧
     (∀ y, y < 100 → quiet16_digits (y + 200)) ∧ (∀ y, y < 100 → quiet16_digits (y + 300)) ∧
     (∀ y, y < 101 → quiet16_digits (y + 400)) := by
