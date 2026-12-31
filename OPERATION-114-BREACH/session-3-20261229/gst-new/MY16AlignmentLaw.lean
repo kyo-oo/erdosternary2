@@ -498,8 +498,9 @@ theorem my16_alignment_law_two (s : My16State 2) (hs : s.Aligned 2) (hz : s.w �
       (my16_cellEvent_survive_iff _ _).2 ⟨by decide, by decide⟩
     have hm : (⟨3, 8, by decide, by decide⟩ : My16State 2).mass 2 = 35 := by decide
     refine ⟨rfl, rfl, e1, e2, ?_, ?_, hs.1⟩
-    · rw [my16Rot2_w, hm]
-    · rw [my16Rot2_C, hm]
+    -- REPAIR (lane run 52932963568): under Mathlib the rewritten numeral goals stay open; close them explicitly.
+    · rw [my16Rot2_w, hm] <;> decide
+    · rw [my16Rot2_C, hm] <;> decide
 
 /-- The SURVIVE state is the unique state of the ×4 chart whose two rows both SURVIVE (kernel-decided on the 36
 states). -/
