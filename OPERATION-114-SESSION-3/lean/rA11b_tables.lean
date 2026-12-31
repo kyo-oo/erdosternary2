@@ -402,7 +402,7 @@ its members are exactly the numbers below n that pass `p`, then the filter of `L
 theorem filter_range_eq (n : Nat) (p : Nat → Bool) (l : List Nat) (hasc : ascB l = true)
     (hmem : ∀ x, x ∈ l ↔ (x < n ∧ p x = true)) : (List.range n).filter p = l :=
   eq_of_asc_of_mem _ _ (asc_filter p _ (asc_range n)) (asc_of_ascB l hasc)
-    (by intro x; rw [List.mem_filter, List.mem_range]; exact hmem x)
+    (by intro x; rw [List.mem_filter, List.mem_range]; exact (hmem x).symm)
 
 /-- The length of `List.range n` is n. -/
 theorem length_range : ∀ n : Nat, (List.range n).length = n
@@ -888,6 +888,18 @@ theorem mem_not_mem_compl (l : List Nat) : ∀ x, decide (x ∈ l) = true ↔ ¬
     refine decide_eq_true (Classical.byContradiction (fun hn => hx ?_))
     exact decide_eq_true hn
 
+/-- The complementary tests of membership, as two implications (the second by contradiction). -/
+theorem mem_compl_tests (l : List Nat) :
+    (∀ x, decide (x ∈ l) = true → ¬ (decide (x ∉ l) = true)) ∧
+      (∀ x, ¬ (decide (x ∈ l) = true) → decide (x ∉ l) = true) := by
+  constructor
+  · intro x hx hxx
+    exact of_decide_eq_true hxx (of_decide_eq_true hx)
+  · intro x hx
+    apply Classical.byContradiction
+    intro h
+    exact hx ((mem_not_mem_compl l x).mpr h)
+
 /-- THE TABLE IS THE MEMBERSHIP FILTER. For a level whose table is the range filter of the modular
 test, the filter of `List.range (3 ^ L)` by membership in the table is the table itself. -/
 theorem keep_filter_of_table (L : Nat) (h : ∀ x, x ∈ levelUp L ↔ x ∈ surv (L + 1))
@@ -916,10 +928,7 @@ theorem counts_of_table (L : Nat) (h : ∀ x, x ∈ levelUp L ↔ x ∈ surv (L 
   have h1 : ((List.range (3 ^ L)).filter (fun r => decide (r ∈ levelUp L))).length = 2 ^ L := by
     rw [keep_filter_of_table L h hkeep, hlen]
   have h2 := length_filter_compl (fun r => decide (r ∈ levelUp L)) (fun r => decide (r ∉ levelUp L))
-    (⟨fun x hx hxx => of_decide_eq_true hxx (of_decide_eq_true hx),
-      fun x hx => decide_eq_true (Classical.byContradiction
-        (fun h => hx ((mem_not_mem_compl (levelUp L) x).mpr h)))⟩)
-    (List.range (3 ^ L))
+    (mem_compl_tests (levelUp L)) (List.range (3 ^ L))
   rw [h1, length_range] at h2
   exact ⟨by omega, by omega⟩
 
@@ -1019,6 +1028,7 @@ theorem killed_twelve_numerals :
 #print axioms fire_row_of_table
 #print axioms fire_row_lift_of_table
 #print axioms mem_not_mem_compl
+#print axioms mem_compl_tests
 #print axioms keep_filter_of_table
 #print axioms counts_of_table
 #print axioms killed_classes_of_table
