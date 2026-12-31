@@ -816,8 +816,8 @@ def KappaRational (w a : Nat) : Prop :=
 
 /-- Every residue `ustar s` is below `3 ^ s`. -/
 theorem ustar_lt (s : Nat) : ustar s < 3 ^ s := by
-  rw [ustar_eq]
-  exact R11A.uStarMod_lt s
+  unfold ustar
+  exact Nat.mod_lt _ (three_pow_pos s)
 
 /-- THE COHERENCE OF `u*`: the residue of level `s + 1` reduces to the residue of level `s`
 (`R11A.uStarMod_coherent`). -/
@@ -999,6 +999,7 @@ theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM 
     ¬ KappaRational w a := by
   intro hrat
   apply Hirr
+  simp only [KappaRational] at hrat
   obtain ⟨p, q, hq, hq3, hsign⟩ := hrat
   have hlt : a < 3 ^ w := Mset_lt w a haM
   have hw : 1 ≤ w := by
@@ -1124,12 +1125,9 @@ theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM 
           have hzero' : ∀ s : Nat, 1 ≤ s → q * c % 3 ^ (w + s) = 0 := by
             intro s hs
             have h := hcong' s hs
-            rw [← heq, show q * a * ustar (w + s) = ustar (w + s) * (q * a) from by nring,
-              ← Nat.zero_add (ustar (w + s) * (q * a))] at h
-            have hcancel := add_cancel_mod (3 ^ (w + s)) (q * c) 0 (ustar (w + s) * (q * a))
+            rw [← heq, show q * a * ustar (w + s) = ustar (w + s) * (q * a) from by nring] at h
+            exact add_cancel_mod_self (3 ^ (w + s)) (q * c) (ustar (w + s) * (q * a))
               (three_pow_pos _) h
-            rw [Nat.zero_mod] at hcancel
-            exact hcancel
           have hbig := hzero' (q * c + 1) (by omega)
           have hltbig : q * c < 3 ^ (w + (q * c + 1)) := by
             have h1 := lt_three_pow_succ (q * c)
@@ -1157,14 +1155,11 @@ theorem kappa_irrational (Hirr : UstarIrrational) (w a : Nat) (ha : 0 < a) (haM 
           intro s hs
           have h := hcong' s hs
           rw [hQ] at h
-          have hcomm2 : ustar (w + s) * (Q + q * a)
-              = Q * ustar (w + s) + ustar (w + s) * (q * a) := by nring
           have hcomm3 : (Q + q * a) * ustar (w + s)
               = Q * ustar (w + s) + q * a * ustar (w + s) := by nring
-          rw [hcomm2, hcomm3, Nat.mul_comm (ustar (w + s)) (q * a), ← Nat.add_assoc] at h
+          rw [hcomm3, Nat.mul_comm (ustar (w + s)) (q * a), ← Nat.add_assoc] at h
           have hcancel := add_cancel_mod_self (3 ^ (w + s)) (q * c + Q * ustar (w + s))
             (q * a * ustar (w + s)) (three_pow_pos _) h
-          rw [Nat.zero_mod] at hcancel
           rw [Nat.add_comm]
           exact hcancel
   -- the candidate for the levels w + s is a candidate for every level
@@ -1620,5 +1615,15 @@ theorem gate_of_socket_of_bridge (Hride : ShadowCoreRides) (Hsocket : UstarSocke
 #print axioms R16C.window_iff_core
 #print axioms R16C.covered_anchor_exists
 #print axioms R16C.gate_of_socket_of_bridge
+#print axioms R16C.ustar_lt
+#print axioms R16C.ustar_coh
+#print axioms R16C.ustar_mod_congr
+#print axioms R16C.ustarInv_congr
+#print axioms R16C.mod_mul_congr
+#print axioms R16C.unit_cancel
+#print axioms R16C.add_cancel_mod
+#print axioms R16C.add_cancel_mod_self
+#print axioms R16C.rational_cancel
+#print axioms R16C.kappa_irrational
 
 end R16C
