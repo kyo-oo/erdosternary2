@@ -22,9 +22,8 @@ Two spaces carry the same graph.  (a) THE Ω STATE SPACE: the operator `mx3F` on
 keeps the state bad", §1); the repository's `GSTOmegaInfiniteBadTrace s k m` is its greatest fixed point read on
 the canonical initial state `gstOmega s k m 0` (§4).  (b) THE STREAM SPACE of module 0035 §13: the carry-indexed
 sets `B_D` are the repository's seeded language `GSTSeededAffineBadTrace D` (the carry injected by the seed IS
-the initial carry); its unfold equations are §6 (the four equations of module 0035 L377-383 are PROVED exactly as printed), its
-mod-27 residual decomposition §7.  Nothing is baked
-into a definition: every `mx3_` name below is either a transparent definition in repository objects or a theorem.
+the initial carry); its unfold equations are §6 (the four equations of module 0035 L377-383 are PROVED exactly
+as printed), its mod-27 residual decomposition §7.  Nothing is baked into a definition: every `mx3_` name below is either a transparent definition in repository objects or a theorem.
 Tactics: exact, intro, rw, simp only (core lemmas), unfold, induction, rcases, omega, decide on closed numerals
 (27 residue classes; 4^5 = 1024), funext.  No sorry / admit / axiom / native_decide / set_option.  No Mathlib tactic.
 -/
@@ -137,13 +136,26 @@ theorem mx3_greatest_fixed_point (A : Nat) (X : GSTOmegaState → Prop) (hX : mx
 /-- The bad space is the intersection of all its finite approximations. -/
 theorem mx3BadSpace_iff_all_approx (A : Nat) (w : GSTOmegaState) :
     mx3BadSpace A w ↔ ∀ N, mx3BadApprox A N w :=
-  ⟨fun h N j _ => h j, fun h j => h (j+1) j (Nat.lt_succ_self j)⟩
+  ⟨fun h _ j _ => h j, fun h j => h (j+1) j (Nat.lt_succ_self j)⟩
 
 /-- The approximations are the iterates of the graph operator on the full space. -/
 theorem mx3BadApprox_eq_F (A : Nat) (N : Nat) :
     mx3F A (mx3BadApprox A N) = mx3BadApprox A (N+1) := by
   funext w
   exact propext ((mx3BadApprox_succ A N w).symm)
+
+/-- The iterates of the graph operator on the full space. -/
+def mx3FPow (A : Nat) : Nat → (GSTOmegaState → Prop)
+  | 0 => fun _ => True
+  | N+1 => mx3F A (mx3FPow A N)
+
+/-- The level-`N` approximation IS the `N`-th iterate of the graph operator on the full space; hence the bad
+space, the greatest fixed point, is the intersection `⋂_N mx3FPow A N` of all the iterates. -/
+theorem mx3FPow_iff (A : Nat) : ∀ N w, mx3FPow A N w ↔ mx3BadApprox A N w
+  | 0, _ => ⟨fun _ j hj => absurd hj (Nat.not_lt_zero j), fun _ => trivial⟩
+  | N+1, w => by
+      show (mx3BadCell w ∧ mx3FPow A N (gstOmegaStep A w)) ↔ _
+      rw [mx3FPow_iff A N, ← mx3BadApprox_succ]
 
 /-! ## 3. The no-finite-search principle, made exact -/
 
@@ -279,7 +291,7 @@ theorem mx3_seed_carry_shift (D X : Nat) :
   intro j
   induction j with
   | zero =>
-      simp only [gstAffineMulCarry, gstStepCarry, gstDigit, Nat.pow_zero, Nat.pow_one, Nat.mod_one, Nat.mul_zero,
+      simp only [gstAffineMulCarry, gstStepCarry, gstDigit, Nat.pow_zero, Nat.mod_one, Nat.mul_zero,
         Nat.add_zero, Nat.div_one]
   | succ j ih =>
       rw [gst_affine_mul_carry_forward, ih, gst_affine_mul_carry_forward, mx3_seed_digit_shift]
@@ -329,6 +341,52 @@ theorem mx3_seed_unfold (D X : Nat) :
       rw [mx3_seed_carry_shift D X j', mx3_seed_digit_shift X j']
       exact h j'
 
+/-- **THE STREAM OPERATOR**: `mx3G B D X` holds when the first cell of `X` read from `D` is bad and the rest
+of `X` is in `B` from the next carry -- the operator of module 0035 §13 on carry-indexed families. -/
+def mx3G (B : Nat → Nat → Prop) : Nat → Nat → Prop :=
+  fun D X => GSTBadPair D (gstDigit X 0) ∧ B (gstStepCarry D (gstDigit X 0)) (X / 3)
+
+/-- The seeded language is a fixed point of the stream operator. -/
+theorem mx3G_fixed_point :
+    mx3G (fun D X => GSTSeededAffineBadTrace D X) = fun D X => GSTSeededAffineBadTrace D X := by
+  funext D X
+  exact propext (mx3_seed_unfold D X).symm
+
+theorem mx3_seed_carry_step (D X N : Nat) :
+    gstAffineMulCarry 4 D X (N+1) = gstStepCarry (gstAffineMulCarry 4 D X N) (gstDigit X N) :=
+  gst_affine_mul_carry_forward 4 D X N
+
+theorem mx3_digit_shiftN (X : Nat) : ∀ N j, gstDigit (X / 3^N) j = gstDigit X (N + j)
+  | 0, _ => by simp only [Nat.pow_zero, Nat.div_one, Nat.zero_add]
+  | N+1, j => by
+      have e3 : X / 3^(N+1) = X / 3^N / 3 := by rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul]
+      rw [e3, ← mx3_seed_digit_shift (X / 3^N) j, mx3_digit_shiftN X N (j+1)]
+      congr 1
+      omega
+
+/-- **THE GREATEST-FIXED-POINT LAW, STREAM FORM.**  Every fixed point of the stream operator lies inside the
+repository's seeded language. -/
+theorem mx3G_greatest (B : Nat → Nat → Prop) (hB : mx3G B = B) (D X : Nat) (h : B D X) :
+    GSTSeededAffineBadTrace D X := by
+  have hall : ∀ N, B (gstAffineMulCarry 4 D X N) (X / 3^N) := by
+    intro N
+    induction N with
+    | zero =>
+        rw [mx3_affine_carry_zero, Nat.pow_zero, Nat.div_one]
+        exact h
+    | succ N ih =>
+        have hstep : mx3G B (gstAffineMulCarry 4 D X N) (X / 3^N) := by rw [hB]; exact ih
+        obtain ⟨_, htail⟩ := hstep
+        have e3 : (X / 3^N) / 3 = X / 3^(N+1) := by
+          rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul]
+        rw [mx3_digit_shiftN X N 0, Nat.add_zero, ← mx3_seed_carry_step, e3] at htail
+        exact htail
+  intro j
+  have hstep : mx3G B (gstAffineMulCarry 4 D X j) (X / 3^j) := by rw [hB]; exact hall j
+  obtain ⟨hb, _⟩ := hstep
+  rw [mx3_digit_shiftN X j 0, Nat.add_zero] at hb
+  exact hb
+
 /-- **THE DEPTH-`N` UNFOLD**: `X` is bad from `D` iff its first `N` cells are bad and the tail `X / 3^N` is bad
 from the carry those `N` cells produce. -/
 theorem mx3_seed_depth (N : Nat) : ∀ D X, GSTSeededAffineBadTrace D X ↔
@@ -361,7 +419,7 @@ theorem mx3_seed_depth (N : Nat) : ∀ D X, GSTSeededAffineBadTrace D X ↔
 /-- The no-finite-search principle on the stream space. -/
 theorem mx3_seed_space_iff_all_approx (D X : Nat) :
     GSTSeededAffineBadTrace D X ↔ ∀ N, mx3SeedApprox D X N :=
-  ⟨fun h N j _ => h j, fun h j => h (j+1) j (Nat.lt_succ_self j)⟩
+  ⟨fun h _ j _ => h j, fun h j => h (j+1) j (Nat.lt_succ_self j)⟩
 
 theorem mx3_seed_approx_decreasing (D X : Nat) (N : Nat) (h : mx3SeedApprox D X (N+1)) :
     mx3SeedApprox D X N := fun j hj => h j (Nat.lt_succ_of_lt hj)
@@ -455,9 +513,20 @@ theorem mx3_bad_digit_two_enters_plus (R : Nat) (p : Nat) (hC : carry4 R p = 1 �
     (hd : digit3 R p = 2) : carry4 R (p+1) = 3 :=
   (op114_pf_carry_three_entry R p).2 ⟨hd, by rcases hC with h | h <;> rw [h] <;> decide⟩
 
-/-- PF's quiet move table: a quiet cell is bad, whatever its carry. -/
-theorem mx3_quiet_cell_bad (R : Nat) (p : Nat) (hq : digit3 R p ≠ 2) : GSTBadPair (carry4 R p) (digit3 R p) :=
-  fun h => hq h.1
+/-- PF's quiet move table: a quiet cell (digit `0` or `1`, by the table) is bad, whatever its carry. -/
+theorem mx3_quiet_cell_bad (R : Nat) (p : Nat) (hq : digit3 R p ≠ 2) : GSTBadPair (carry4 R p) (digit3 R p) := by
+  have hd : digit3 R p = 0 ∨ digit3 R p = 1 := by
+    rcases op114_pf_quiet_move_table R p hq with ⟨_, h0, _⟩ | ⟨_, h⟩ | ⟨_, h1, _⟩
+    · exact Or.inl h0
+    · rcases h with ⟨_, h0⟩ | ⟨h0, _⟩
+      · exact Or.inl h0
+      · exact Or.inr h0
+    · exact Or.inr h1
+  intro h
+  rw [h.1] at hd
+  rcases hd with h0 | h1
+  · exact absurd h0 (by decide)
+  · exact absurd h1 (by decide)
 
 /-! ## 7. The residual decomposition modulo 27 -/
 
@@ -507,6 +576,8 @@ def mx3BallBelow (P : Nat → Prop) [DecidablePred P] : (n : Nat) → Decidable 
 -- `0, 1, 3, 4` hand over carry `0`; `7, 9, 10, 12, 13` carry `1`; `16` carry `2`; `21, 22` carry `3` -- and the
 other fifteen contain a Happy Gate. -/
 local instance mx3Good3Decidable (r : Nat) : Decidable (mx3Good3 r) := mx3BallBelow _ 3
+
+local instance mx3SeedApproxDecidable (D X N : Nat) : Decidable (mx3SeedApprox D X N) := mx3BallBelow _ N
 
 theorem mx3_good3_table : ∀ r, r < 27 → (mx3Good3 r ↔ r ∈ [0, 1, 3, 4, 7, 9, 10, 12, 13, 16, 21, 22]) := by
   decide
@@ -569,35 +640,22 @@ theorem mx3_s3_24_exit (R : Nat) (hR : R % 27 = 24) : ¬ mx3SeedApprox 0 R 2 := 
   rw [mx3_seed_zero_carry, hc, hd] at h1
   exact h1 ⟨rfl, Or.inl rfl⟩
 
-/-- **The cells of S3's digit-2-with-carry classes.**  `R ≡ 21, 22 (mod 27)`: rows 0 and 1 are the quiet
-cells `(0,0)`, `(0,1)` (bad whatever the carry: PF's quiet cells) and row 2 is the cell `(1,2)` -- a digit two
-with carry one, i.e. S3's ALT- vertex, which PF's carry-three entry sends into the GST+ channel. -/
-theorem mx3_s3_carry1_cells (R : Nat) (hR : R % 27 = 21 ∨ R % 27 = 22) :
-    gstCarry R 0 = 0 ∧ gstDigit R 0 = 0 ∧ gstCarry R 1 = 0 ∧ gstDigit R 1 = 1 ∧
-      gstCarry R 2 = 1 ∧ gstDigit R 2 = 2 := by
-  have e0 := mx3_seed_residue_cells R (by decide : 0 < 3)
-  have e1 := mx3_seed_residue_cells R (by decide : 1 < 3)
-  have e2 := mx3_seed_residue_cells R (by decide : 2 < 3)
-  rcases hR with h | h <;>
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> first
-    | (rw [← mx3_seed_zero_carry R 0, e0.1, h]; decide)
-    | (rw [e0.2, h]; decide)
-    | (rw [← mx3_seed_zero_carry R 1, e1.1, h]; decide)
-    | (rw [e1.2, h]; decide)
-    | (rw [← mx3_seed_zero_carry R 2, e2.1, h]; decide)
-    | (rw [e2.2, h]; decide)
-
-/-- **S3's digit-2-with-carry classes survive three rows** and enter the GST+ channel: the class is in the
-approximation through level 3 and hands carry three to row 3. -/
+/-- **S3's digit-2-with-carry classes survive three rows** and enter the GST+ channel.  `R ≡ 21, 22 (mod 27)`:
+row 2 is the cell `(1,2)` -- a digit two with carry one, S3's ALT- vertex, which PF's carry-three entry sends into
+the GST+ channel -- and rows 0 and 1 are quiet cells (`210₃`, `211₃`: bad whatever their carry). -/
 theorem mx3_s3_carry1_survive (R : Nat) (hR : R % 27 = 21 ∨ R % 27 = 22) :
     mx3SeedApprox 0 R 3 ∧ gstCarry R 3 = 3 := by
-  obtain ⟨hc0, hd0, hc1, hd1, hc, hd⟩ := mx3_s3_carry1_cells R hR
-  refine ⟨fun j hj => ?_, ?_⟩
-  · rcases (show j = 0 ∨ j = 1 ∨ j = 2 by omega) with h | h | h
-    · rw [h, mx3_seed_zero_carry, hc0, hd0]; decide
-    · rw [h, mx3_seed_zero_carry, hc1, hd1]; decide
-    · rw [h, mx3_seed_zero_carry, hc, hd]; decide
-  · exact mx3_bad_digit_two_enters_plus R 2 (Or.inl hc) hd
+  obtain ⟨hd, hc, _⟩ := op114_s3_residue_carry1_cells R hR
+  have e0 := mx3_seed_residue_cells R (by decide : 0 < 3)
+  have e1 := mx3_seed_residue_cells R (by decide : 1 < 3)
+  refine ⟨fun j hj => ?_, mx3_bad_digit_two_enters_plus R 2 (Or.inl hc) hd⟩
+  rcases (show j = 0 ∨ j = 1 ∨ j = 2 by omega) with h | h | h
+  · rw [h, e0.1, e0.2]
+    rcases hR with h' | h' <;> rw [h'] <;> decide
+  · rw [h, e1.1, e1.2]
+    rcases hR with h' | h' <;> rw [h'] <;> decide
+  · rw [h, mx3_seed_zero_carry, hc, hd]
+    decide
 
 /-- **S3's residue navigation law, read in the bad space.**  For `s ≥ 2`: the exponent classes `b ≡ 3, 25 (mod 27)`
 put `Nav s b` into the digit-2-with-carry classes (it survives three rows and enters GST+); the classes
@@ -623,3 +681,210 @@ theorem mx3_omega_trace_decomposition (s k m : Nat) :
           (gstAffineMulCarry 4 ((4 * (c s % 3^k)) / 3^k) (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) 3)
           ((c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) / 3^3) :=
   (gst_omega_infiniteBadTrace_iff_seededAffine s k m).trans (mx3_seed_depth 3 _ _)
+
+/-! ## 8. Tested exponents: which powers of four the bad space contains, and where the others leave it -/
+
+/-- **PA (FORCING LAW 1), STREAM FORM.**  A Cantorian power lies in the bad space `B₀`: quietness is the
+complete bad language (L8495). -/
+theorem mx3_cantorian_stream_in_space (K : Nat) (hC : CantorianPower K) : GSTSeededAffineBadTrace 0 (4^K) :=
+  (mx3_seed_zero_iff_complete _).2 (op114_pa_complete_bad_of_quiet _ (op114_pa_cantorian_power_quiet K hC))
+
+/-- The two quiet powers `4^1 = 11₃` and `4^4 = 100111₃` (PA) never leave any approximation. -/
+theorem mx3_cantorian_one_four_in_space : GSTSeededAffineBadTrace 0 (4^1) ∧ GSTSeededAffineBadTrace 0 (4^4) :=
+  ⟨mx3_cantorian_stream_in_space 1 op114_pa_cantorian_one_and_four.1,
+    mx3_cantorian_stream_in_space 4 op114_pa_cantorian_one_and_four.2⟩
+
+/-- The all-zero stream is bad from the NULL carry: every cell is `(0,0)`. -/
+theorem mx3_zero_stream : GSTSeededAffineBadTrace 0 0 := by
+  intro j h
+  have hd : gstDigit 0 j = 0 := by simp only [gstDigit, Nat.zero_div, Nat.zero_mod]
+  rw [hd] at h
+  exact absurd h.1 (by decide)
+
+/-- `4^2 = 16 = 121₃`: a digit two at row 1 with carry one (ALT-, not a gate) and then the zero stream -- `16`
+is in the bad space although it is not Cantorian. -/
+theorem mx3_sixteen_in_space : GSTSeededAffineBadTrace 0 (4^2) := by
+  have h := (mx3_seed_depth 4 0 16).2
+  have e : gstAffineMulCarry 4 0 16 4 = 0 ∧ 16 / 3^4 = 0 := by decide
+  rw [e.1, e.2] at h
+  exact h ⟨by decide, mx3_zero_stream⟩
+
+/-- `4^3 = 64 = 2101₃`: a digit two at row 3 with carry one (ALT-, not a gate) and then the zero stream. -/
+theorem mx3_sixty_four_in_space : GSTSeededAffineBadTrace 0 (4^3) := by
+  have h := (mx3_seed_depth 6 0 64).2
+  have e : gstAffineMulCarry 4 0 64 6 = 0 ∧ 64 / 3^6 = 0 := by decide
+  rw [e.1, e.2] at h
+  exact h ⟨by decide, mx3_zero_stream⟩
+
+/-- **THE EXIT LEVEL OF A POWER.**  If `p` is the first Happy cell of `4^K` read from the NULL carry, `4^K` is in
+the approximation through level `p` and leaves it exactly at level `p+1`. -/
+theorem mx3_power_exit (K p : Nat) (hp : mx3SeedFirstHappyAt 0 (4^K) p) :
+    mx3SeedApprox 0 (4^K) p ∧ ¬ mx3SeedApprox 0 (4^K) (p+1) :=
+  mx3_seed_exit_level 0 (4^K) p hp
+
+/-- **THE EXIT LEVEL OF `4^5`** (kernel-checked): `4^5 = 1024 = 1101221₃`; row 1 is the ALT- cell `(1,2)`, row 2
+is the GST+ cell `(3,2)` -- a Happy Gate.  So `4^5` is in the approximation through level 2 and leaves it at
+level 3. -/
+theorem mx3_four_pow_five_exit : mx3SeedApprox 0 (4^5) 2 ∧ ¬ mx3SeedApprox 0 (4^5) 3 := by decide
+
+/-- A power that is not in the bad space leaves at some finite level (the contrapositive of containment). -/
+theorem mx3_power_leaves_of_not_in_space (K : Nat) (h : ¬ GSTSeededAffineBadTrace 0 (4^K)) :
+    ∃ p, mx3SeedApprox 0 (4^K) p ∧ ¬ mx3SeedApprox 0 (4^K) (p+1) := by
+  obtain ⟨p, _, hp, hpmin⟩ := (mx3_seed_approx_differs 0 (4^K) 0).1 ⟨fun j hj => absurd hj (Nat.not_lt_zero j), h⟩
+  exact ⟨p, fun j hj => hpmin j (by omega), fun hall => hp (hall p (Nat.lt_succ_self p))⟩
+
+/-! ## 9. The boss-level consequence: Cantorian orbits, termination, and the exact residual -/
+
+/-- **PA (FORCING LAW 2) INSIDE THE FIXED POINT.**  A Cantorian residual exponent puts its Ω orbit inside the
+greatest fixed point of the graph operator -- and therefore inside every finite approximation. -/
+theorem mx3_cantorian_orbit_in_space (s k m : Nat) (hs : 1 ≤ s)
+    (hC : CantorianPower (3^s * (1 + 3^k * m))) :
+    mx3BadSpace (4^(3^s)) (gstOmega s k m 0) :=
+  (mx3_omega_bad_iff_space s k m).1 (op114_pa_cantorian_omega_bad s k m hs hC)
+
+/-- **PY (TERMINATION, BOUNDARY FORM) INSIDE THE FIXED POINT.**  Under residual Ω termination every residual orbit
+with a witnessed child has a first Happy cell: it is one of the states of the difference law (§3). -/
+theorem mx3_termination_exit (h : GSTResidualOmegaTermination) (s k m : Nat) (hs : 1 ≤ s) (hk : 1 ≤ k)
+    (hm : 1 ≤ m) (hm3 : m % 3 ≠ 0) (hb : GSTResidualBoundary s k (m % 3))
+    (hw : GSTNavigationWitness (gstNavigationConstant (s+k) m)) :
+    ∃ p, mx3FirstHappyAt (4^(3^s)) (gstOmega s k m 0) p :=
+  mx3_omega_exit_of_no_trace s k m (op114_py_termination_iff_boundary.1 h s k m hs hk hm hm3 hb hw)
+
+/-- **THE BOSS-LEVEL CONSEQUENCE.**  Under residual Ω termination no residual Cantorian exponent has a witnessed
+child: a Cantorian power's orbit can lie in the bad space only where termination fails, the origin is closed,
+or the child Navigation state has no witness. -/
+theorem mx3_no_cantorian_orbit_of_termination (h : GSTResidualOmegaTermination) (s k m : Nat) (hs : 1 ≤ s)
+    (hk : 1 ≤ k) (hm : 1 ≤ m) (hm3 : m % 3 ≠ 0) (hb : GSTResidualBoundary s k (m % 3))
+    (hw : GSTNavigationWitness (gstNavigationConstant (s+k) m)) :
+    ¬ CantorianPower (3^s * (1 + 3^k * m)) := fun hC =>
+  (op114_py_termination_iff_boundary.1 h s k m hs hk hm hm3 hb hw) (op114_pa_cantorian_omega_bad s k m hs hC)
+
+/-- **THE RESIDUAL, exact form.**  If a residual Cantorian exponent exists, then residual Ω termination fails, OR
+its origin is not on the residual boundary, OR its child Navigation state has no witness.  This is what would
+have to hold for the bad space to contain the orbit of a Cantorian residual exponent. -/
+theorem mx3_cantorian_residual (s k m : Nat) (hs : 1 ≤ s) (hk : 1 ≤ k) (hm : 1 ≤ m) (hm3 : m % 3 ≠ 0)
+    (hC : CantorianPower (3^s * (1 + 3^k * m))) :
+    ¬ GSTResidualOmegaTermination ∨ ¬ GSTResidualBoundary s k (m % 3) ∨
+      ¬ GSTNavigationWitness (gstNavigationConstant (s+k) m) := by
+  by_cases hb : GSTResidualBoundary s k (m % 3)
+  · by_cases hw : GSTNavigationWitness (gstNavigationConstant (s+k) m)
+    · exact Or.inl (fun h => mx3_no_cantorian_orbit_of_termination h s k m hs hk hm hm3 hb hw hC)
+    · exact Or.inr (Or.inr hw)
+  · exact Or.inr (Or.inl hb)
+
+/-- **THE RESIDUAL, bad-language form.**  The third alternative reads: the child Navigation state is a complete
+bad trace (no Happy Gate anywhere) -- the descent situation of PZ. -/
+theorem mx3_cantorian_residual_trace (s k m : Nat) (hs : 1 ≤ s) (hk : 1 ≤ k) (hm : 1 ≤ m) (hm3 : m % 3 ≠ 0)
+    (hC : CantorianPower (3^s * (1 + 3^k * m))) :
+    ¬ GSTResidualOmegaTermination ∨ ¬ GSTResidualBoundary s k (m % 3) ∨
+      GSTCompleteBadTrace (gstNavigationConstant (s+k) m) := by
+  rcases mx3_cantorian_residual s k m hs hk hm hm3 hC with h | h | h
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · refine Or.inr (Or.inr (fun j => Classical.byContradiction (fun hbad => ?_)))
+    exact h ((gstNavigationWitness_iff_not_badTrace _).2 (fun hall => hbad (hall j)))
+
+/-- **THE RESIDUAL AT LEVEL ONE.**  At `k = 1` every origin is on the residual boundary (the repository's
+`gst_origin_not_closed_boundary`, L5980), so the middle alternative vanishes: a Cantorian exponent
+`3^s (1 + 3m)` with `s ≥ 1` whose child `Nav (s+1, m)` has a witness forces the failure of termination. -/
+theorem mx3_cantorian_level_one_residual (s m : Nat) (hs : 1 ≤ s) (hm : 1 ≤ m) (hm3 : m % 3 ≠ 0)
+    (hC : CantorianPower (3^s * (1 + 3 * m))) :
+    ¬ GSTResidualOmegaTermination ∨ ¬ GSTNavigationWitness (gstNavigationConstant (s+1) m) := by
+  have hr : m % 3 = 1 ∨ m % 3 = 2 := by omega
+  have hnc : ¬ GSTOriginClosed s 1 (m % 3) := by
+    intro hc
+    simp only [GSTOriginClosed, GSTLargePrefixClosed] at hc
+    omega
+  have hb := gst_origin_not_closed_boundary s 1 (m % 3) hs (by omega) hr hnc
+  have hC' : CantorianPower (3^s * (1 + 3^1 * m)) := by simpa only [Nat.pow_one] using hC
+  rcases mx3_cantorian_residual s 1 m hs (by omega) hm hm3 hC' with h | h | h
+  · exact Or.inl h
+  · exact absurd hb h
+  · exact Or.inr h
+
+/-- **PZ DESCENT LAW INSIDE THE FIXED POINT.**  The repository's Ω orbit is in the bad space iff every
+handwritten U-jump along it is nonnegative (PZ's exact Lyapunov reading). -/
+theorem mx3_omega_space_iff_jumps (s k m : Nat) :
+    mx3BadSpace (4^(3^s)) (gstOmega s k m 0) ↔
+      ∀ j, 0 ≤ gstHandwrittenUJumpS
+        (gstAffineMulCarryS 4 ((4 * (c s % 3^k)) / 3^k) (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) j)
+        (gstDigitS (c s / 3^k + 4^(3^s) * gstNavigationConstant (s+k) m) j) :=
+  (mx3_omega_bad_iff_space s k m).symm.trans (op114_pz_omega_bad_iff_jumps_nonnegative s k m)
+
+#print axioms mx3_gate_ne_zero_iff_bad_cell
+#print axioms mx3Orbit_succ
+#print axioms mx3Orbit_shift
+#print axioms mx3BadApprox_succ
+#print axioms mx3BadSpace_unfold
+#print axioms mx3BadSpace_fixed_point
+#print axioms mx3_greatest_fixed_point
+#print axioms mx3BadSpace_iff_all_approx
+#print axioms mx3BadApprox_eq_F
+#print axioms mx3FPow_iff
+#print axioms mx3BadApprox_decreasing
+#print axioms mx3BadSpace_subset_approx
+#print axioms mx3_least
+#print axioms mx3FirstHappyAt_exists
+#print axioms mx3FirstHappyAt_unique
+#print axioms mx3_approx_differs_general
+#print axioms mx3_approx_differs
+#print axioms mx3_exit_level
+#print axioms mx3_omega_eq_orbit
+#print axioms mx3_omega_bad_iff_space
+#print axioms mx3_omega_trace_subset_approx
+#print axioms mx3_omega_exit_of_no_trace
+#print axioms mx3_affine_carry_zero
+#print axioms mx3_digit_zero
+#print axioms mx3_seed_digit_shift
+#print axioms mx3_seed_carry_shift
+#print axioms mx3SeedApprox_succ
+#print axioms mx3_seed_unfold
+#print axioms mx3G_fixed_point
+#print axioms mx3_seed_carry_step
+#print axioms mx3_digit_shiftN
+#print axioms mx3G_greatest
+#print axioms mx3_seed_depth
+#print axioms mx3_seed_space_iff_all_approx
+#print axioms mx3_seed_approx_decreasing
+#print axioms mx3_seed_approx_differs
+#print axioms mx3_seed_exit_level
+#print axioms mx3_seed_step
+#print axioms mx3_gate_at
+#print axioms mx3_p35_B0
+#print axioms mx3_p35_B1
+#print axioms mx3_p35_B2
+#print axioms mx3_p35_B3
+#print axioms mx3_matrix_M
+#print axioms mx3_digit_two_cell
+#print axioms mx3_bad_digit_two_enters_plus
+#print axioms mx3_quiet_cell_bad
+#print axioms mx3_three_pow_dvd_27
+#print axioms mx3_seed_residue_cells
+#print axioms mx3_carry_three
+#print axioms mx3_good3_table
+#print axioms mx3_good3_carry
+#print axioms mx3_residual_decomposition
+#print axioms mx3_seed_zero_carry
+#print axioms mx3_carry_zero
+#print axioms mx3_seed_zero_iff_complete
+#print axioms mx3_s3_null2_exit
+#print axioms mx3_s3_23_exit
+#print axioms mx3_s3_24_exit
+#print axioms mx3_s3_carry1_survive
+#print axioms mx3_nav_classes
+#print axioms mx3_omega_trace_decomposition
+#print axioms mx3_cantorian_stream_in_space
+#print axioms mx3_cantorian_one_four_in_space
+#print axioms mx3_zero_stream
+#print axioms mx3_sixteen_in_space
+#print axioms mx3_sixty_four_in_space
+#print axioms mx3_power_exit
+#print axioms mx3_four_pow_five_exit
+#print axioms mx3_power_leaves_of_not_in_space
+#print axioms mx3_cantorian_orbit_in_space
+#print axioms mx3_termination_exit
+#print axioms mx3_no_cantorian_orbit_of_termination
+#print axioms mx3_cantorian_residual
+#print axioms mx3_cantorian_residual_trace
+#print axioms mx3_cantorian_level_one_residual
+#print axioms mx3_omega_space_iff_jumps
