@@ -114,6 +114,40 @@ rider congruence to depth 24). The kill column satisfies `c(K) ≤ 3 D(K) + 3` t
 K = 567 (21) and K = 124984 (36); the record holders are K = 2, 3, 13, 36, 166, 567, 12729, 124984, 4538457 (42);
 the 24 exponents below 3 ^ 16 with `c(K) ≥ 2.5 D(K)` share no structure beyond the lane's laws (exact arithmetic).
 
+## Files of rounds 6 and 7 (second part)
+
+| module | namespace | content |
+|---|---|---|
+| `r6b_distances.lean` | `R6B` | multiplication by 4 ^ d as a carry transducer for every d; the deadness criterion `Half` (a multiplier in the upper half of a ternary window kills every quiet y > 0); the dead distances 2, 6, 10, 13, 17, 21; the exact criterion for quiet (64 * y); forced digits of a quiet number with a quiet cube |
+| `r7a_generator.lean` | `R7A` | the monolith's generator law and shadow logarithm in core: `pow4_generator_surj`, a computable `shadowLog`, its identification with the lane's `phi` on clean words, `shadow_class_iff`, `shadow_count_exact`, `survivors_are_lived_in` |
+| `r7b_modpow.lean` | `R7B` | kernel-checked modular exponentiation (`modPow_eq`), digits of 4 ^ K at arbitrary exponents (`digitMod_eq`), `quietMod_iff`, the record receipts K = 124984 (36) and K = 4538457 (42), and the level-7 table through modular arithmetic with the default threshold |
+
+```lean
+-- R6B
+theorem dead_of_half (m j : Nat) (h : Half m j) (y : Nat) (hy : quiet y) : quiet (m * y) ↔ y = 0
+theorem dead_distance (dd : Nat) (h : DeadDist dd) (y : Nat) (hy : quiet y) : quiet (4 ^ dd * y) ↔ y = 0
+theorem no_shadow_pair (dd : Nat) (h : DeadDist dd) (K : Nat) : ¬ (quiet (4 ^ K) ∧ quiet (4 ^ (K + dd)))
+theorem cube_shadow_nine (t : Nat) : ¬ (quiet (4 ^ (1 + 9 * t)) ∧ quiet (4 ^ (3 * (1 + 9 * t))))
+theorem cube_force (y : Nat) (hy : quiet y) (h3 : quiet (y ^ 3)) (h0 : d 0 y = 1) (h1 : d 1 y = 1) : d 2 y = 1
+-- R7A
+theorem pow4_generator_surj : ∀ (L z : Nat), z < 3 ^ L →
+    ∃ r : Nat, r < 3 ^ L ∧ 4 ^ r % 3 ^ (L + 1) = (1 + 3 * z) % 3 ^ (L + 1)
+theorem shadowLog_residue : ∀ (L z : Nat), 4 ^ shadowLog L z % 3 ^ (L + 1) = (1 + 3 * z) % 3 ^ (L + 1)
+theorem shadowLog_eq_phi (L z : Nat) (hz : z ∈ cleanList L) : shadowLog L z = R4B.phi L (R4B.bits z L)
+theorem shadow_class_iff (L r : Nat) : quietN (L + 1) r ↔ ∃ z, z ∈ cleanList L ∧ 4 ^ r % 3 ^ (L + 1) = 1 + 3 * z
+theorem survivors_are_lived_in (L r : Nat) (hr : r < 3 ^ L) (hsurv : quietN (L + 1) r) :
+    ∀ m, m % 3 ^ L = r → ∀ p, p < L + 1 → d p (4 ^ m) ≠ 2
+-- R7B
+theorem modPow_eq (a b m : Nat) (hm : 0 < m) : modPow a b m = a ^ b % m
+theorem digitMod_eq (K p : Nat) : digitMod K p = d p (4 ^ K)
+theorem record_4538457 : (∀ p, p < 42 → digitMod 4538457 p ≠ 2) ∧ digitMod 4538457 42 = 2 ∧ R4A.D 4538457 = 14
+theorem shadow_survivor_seven (m : Nat) (h : R4D.Shadow m) : m % 2187 ∈ R4D.level8
+```
+
+Facts: no two shadows sit at distance 2, 6, 10, 13, 17 or 21; no shadow K ≡ 1 (mod 9) has 3 K as a shadow;
+the record holder of the kill column among K < 3 ^ 16 is 4538457 (kill column 42, 14 ternary digits), and the
+candidate bound `c(K) ≤ 3 D(K) + 3` is attained at K = 567 and K = 124984 only.
+
 ## Closed statements (no unproved hypothesis)
 
 ```lean
