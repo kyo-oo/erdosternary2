@@ -297,7 +297,7 @@ theorem equivalent_forms :
       (R1D.Gate ↔ RemainingContent) :=
   ⟨gate_iff_tree_gate, R2B.erdos_ternary_2_iff_tree_gate.symm, R4D.shadow_set_iff_exhibited.symm,
     gate_iff_no_shadow, R6A.ustar_socket_iff.symm, gate_iff_tailF, R8C.tailF_iff_erdos_ternary_2,
-    gate_iff_clean_word_equation, gate_iff_eight, remaining_content_iff_gate⟩
+    gate_iff_clean_word_equation, gate_iff_eight, remaining_content_iff_gate.symm⟩
 
 /-! ### Part 2 — the sufficient conditions that are not proved -/
 
@@ -636,7 +636,7 @@ theorem runs_pow_four_mem (m : Nat) : ∃ L, L ∈ R8A.runsOf (4 ^ m) := by
   obtain ⟨n, hn⟩ : ∃ n, R4A.D (4 ^ m) = n + 1 := ⟨R4A.D (4 ^ m) - 1, by omega⟩
   have hb : R4B.bits (4 ^ m) (n + 1) = decide (d 0 (4 ^ m) = 1) :: R4B.bits ((4 ^ m) / 3) n := rfl
   have hd : d 0 (4 ^ m) = 1 := digit_zero_pow4 m
-  have hdec : decide (d 0 (4 ^ m) = 1) = true := decide_eq_true.mpr hd
+  have hdec : decide (d 0 (4 ^ m) = 1) = true := (decide_eq_true_iff).mpr hd
   show ∃ L, L ∈ R5A.runsFrom 0 (R4B.bits (4 ^ m) (R4A.D (4 ^ m)))
   rw [hn, hb, hdec]
   exact runsFrom_zero_true_mem _
@@ -657,18 +657,20 @@ theorem rho_min_attained : ∀ (l : List Nat), (∃ L0, L0 ∈ l) →
       | nil =>
           refine ⟨L, List.mem_cons.mpr (Or.inl rfl), fun L' hL' => ?_⟩
           rw [List.mem_singleton.mp hL']
+          omega
       | cons L1 t1 =>
           obtain ⟨M1, hM1, hmin1⟩ := ih ⟨L1, List.mem_cons.mpr (Or.inl rfl)⟩
           by_cases hle : R8A.rho L ≤ R8A.rho M1
           · refine ⟨L, List.mem_cons.mpr (Or.inl rfl), fun L' hL' => ?_⟩
             rcases List.mem_cons.mp hL' with h' | h'
             · rw [h']
-            · exact hle.trans (hmin1 L' h')
+              omega
+            · omega
           · refine ⟨M1, List.mem_cons.mpr (Or.inr hM1), fun L' hL' => ?_⟩
             rcases List.mem_cons.mp hL' with h' | h'
             · rw [h']
-              exact Nat.le_of_lt hle
-            · exact hmin1 L' h'
+              omega
+            · omega
 
 /-- A SHADOW NEEDS CANCELLATION BETWEEN ITS BLOCKS.  For a shadow m ≥ 2 there is a valuation m0 (the
 minimum of the valuations of the blocks of digits 1 of 4 ^ m) such that every block has valuation at
@@ -745,7 +747,8 @@ theorem shadow_cube_core (m : Nat) (h : R4D.Shadow m) (hm3 : m % 3 = 0) :
     have hz1 : d 1 4 = 1 := by decide
     have hz2 : d 2 4 = 0 := by decide
     rw [hz1, hz2] at hd3
-    exact h 3 (by rw [hd3]; omega)
+    -- the rewrite leaves `(2 * 1 + 0) % 3 = 2`, which `rw` closes by evaluation
+    exact h 3 (by rw [hd3])
   refine ⟨k, hk, hk3, hk9, hF0, hd0, h9, hd2, hd3, ?_⟩
   intro hsk hd1k
   have hy : R6B.quiet (4 ^ k) := hsk
