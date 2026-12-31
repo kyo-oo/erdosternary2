@@ -23,6 +23,8 @@ Lean 4.33.0-rc2 core only (plus `spine.lean`).  No new axioms.
 
 import spine
 
+namespace R1D
+
 /-! ### 1. The monolith's definitions (verbatim) -/
 
 def noTernaryTwo (n : Nat) : Bool :=
@@ -393,3 +395,5 @@ theorem loud_below_nine : ∀ n, n < 9 → n ≠ 0 → n ≠ 2 → n ≠ 8 → n
 #print axioms quiet_pow_two_two
 #print axioms quiet_pow_two_eight
 #print axioms loud_below_nine
+
+end R1D
