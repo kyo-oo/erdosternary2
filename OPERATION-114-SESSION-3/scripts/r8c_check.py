@@ -245,24 +245,36 @@ print(f'   running totals: MATCH {match} MISMATCH {mismatch}')
 
 # ----------------------------------------------------------------------------------------------
 print('6. refuted forms')
-first = None
-for r in level:
-    if 500 < r and not omega_tail(r, v3(r), r // 3 ** v3(r)):
-        first = r
-        break
-check(first is not None, 'the full clause set on all level-13 survivors above 500 is refutable')
+
+
+def clauses(r):
+    s = v3(r)
+    core = r // 3 ** s
+    x = sheet_mod(s, core)
+    return (sheet_class(s, core),
+            cut_mod(r, s, s + 2) < 2 * 3 ** (s + 1),
+            s == 0 or core % 9 != 4 or 3 ** (s + 2) <= x,
+            s == 0 or core % 9 != 7 or (x < 3 ** (s + 2) or 2 * 3 ** (s + 2) <= x),
+            s != 0 or all(cut_mod(r, 0, j + 1) < 2 * 3 ** j for j in range(2, 2 * r + 2)),
+            all(cut_mod(r, s, k) < 2 * 3 ** (k - 1) for k in range(3, s + 2)))
+
+
+names = ['sheet class', 'clause 2', 'clause 3', 'clause 4', 'clause 5', 'clause 6']
+smallest = {}
+for i, nm in enumerate(names):
+    f = sorted(r for r in level if 500 < r and not clauses(r)[i])
+    smallest[i] = f[0] if f else None
+    print(f'   {nm}: {len(f)} level-13 survivors above 500 fail; smallest K = {smallest[i]}')
+check(smallest[0] == 177147 and smallest[1] == 5103 and smallest[2] == 16038 and smallest[3] == 5103
+      and smallest[4] == 1228 and smallest[5] == 16038,
+      'smallest counterexamples 177147, 5103, 16038, 5103, 1228, 16038 of the six clauses')
+first = min(r for r in level if 500 < r and not all(clauses(r)))
+check(first == 1228, 'smallest counterexample of the full clause set is 1228')
 print(f'   refuted: "every level-13 survivor above 500 satisfies OmegaTail"; smallest counterexample K = {first} '
-      f'(v3 = {v3(first) if first else None}); its clause 2 concerns column {2 * v3(first) + 2 if first else None} >= 13')
-first5 = None
-for r in level:
-    if r % 3 != 0 and r % 9 in (1, 4) and 500 < r:
-        j = 2
-        while cut_mod(r, 0, j + 1) < 2 * 3 ** j:
-            j += 1
-        if first5 is None or r < first5:
-            first5 = r
-check(first5 is not None, 'clause 5 fails on the sheet-zero survivors of level 13')
-print(f'   refuted: "clause 5 holds on the sheet-zero survivors of level 13"; smallest counterexample K = {first5}')
+      f'(v3 = {v3(first)}; clause 5 fails: the digit 2 of 4 ^ {first} sits in column 13, beyond the 13 columns '
+      f'of level 13). The sheet class fails only at K = 177147 = 3 ^ 11; clauses 2 and 4 first fail at '
+      f'K = 5103 = 3 ^ 6 * 7 and clauses 3 and 6 at K = 16038 = 3 ^ 6 * 22 (v3 = 6: their columns 14 and 15 '
+      f'lie beyond column 12).')
 print(f'   running totals: MATCH {match} MISMATCH {mismatch}')
 
 # ----------------------------------------------------------------------------------------------

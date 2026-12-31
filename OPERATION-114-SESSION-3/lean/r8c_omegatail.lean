@@ -43,6 +43,14 @@ This file defines every notion of that statement in core Lean and proves, uncond
      `tail_window_zero` (the sheet-zero classes, 2044 of them, satisfy the sheet class, the cut-word
      window and the row condition up to column 12), the modular survivor tree `survMod 12 = level13`.
 
+Refuted forms (exact arithmetic, `../scripts/r8c_check.py`):
+  * "every survivor class r of level 13 with 500 < r satisfies OmegaTail r" — false. Smallest
+    counterexample K = 1228 (v3 = 0): its fifth clause fails (4 ^ 1228 carries the digit 2 in column
+    13). The sheet class fails only at K = 177147 = 3 ^ 11; the second and fourth clauses first fail
+    at K = 5103 = 3 ^ 6 * 7 and the third and sixth at K = 16038 = 3 ^ 6 * 22 (columns 14 and 15,
+    beyond the 13 columns that level 13 sees). The true forms are `tail_clauses_survivors`
+    (1 ≤ v3 r ≤ 4: 1918 classes) and `tail_window_zero` (v3 r = 0: 2044 classes).
+
 Exact-arithmetic cross-check: `../scripts/r8c_check.py`.
 -/
 
@@ -284,7 +292,7 @@ theorem cut_word_mod_cubed (s core : Nat) (hs : 1 ≤ s) :
   have hsplit : 3 ^ (s + 1) * (q core * e s * e s + 3 ^ (s + 1) * t) =
       3 ^ (s + 1) * (q core * e s * e s) + 3 ^ (2 * s + 2) * t := by
     rw [h1, h2, pow3_sq s]
-  rw [ht, hsplit, ← hm, ← Nat.add_assoc, Nat.add_mul_mod_self_left]
+  rw [ht, hsplit, hm, ← Nat.add_assoc, Nat.add_mul_mod_self_left]
 
 /-- THE SECOND-SHEET GATE, FOUR-SHEET (the monolith's `omega_sheet2_gate_four`, contrapositive
 form). If s ≥ 1, core ≡ 4 (mod 9) and the sheet word `e s * core` has digit 0 in column s + 2
@@ -388,7 +396,7 @@ theorem tail_window (s core : Nat) (hcore : ¬ 3 ∣ core)
       have hmod : 3 ^ s * core % 3 ^ (s + 1) = 3 ^ s * 2 := by
         rw [Nat.pow_succ, mul_mod_mul_left _ _ _ (three_pow_pos _) (by decide), hc2]
       have hk := low_digit_lift (3 ^ s * core) s 2 (Or.inr rfl) (by rw [hmod]; nring)
-      exact hlow (s + 1) (Nat.le_refl _) hk
+      exact hlow (s + 1) (by omega) hk
   -- the cut-word window (clause 2)
   have hc2 : omegaCutWord s core % 3 ^ (s + 2) < 2 * 3 ^ (s + 1) := by
     have h := window_lt_two (omegaCutWord s core) (s + 1) (hW (s + 1) (by omega))
@@ -564,7 +572,7 @@ def sheetWordB (s core : Nat) : Nat := cutModB (3 ^ s) s (s + 3) * core % 3 ^ (s
 modulo 3 ^ (m + s + 1) is `1 + 3 ^ (s + 1) * (W % 3 ^ m)`, so the kernel never forms 4 ^ E. -/
 theorem cut_residue_modPow (E s m W : Nat) (hX : 4 ^ E = 1 + 3 ^ (s + 1) * W) (hm : 1 ≤ m) :
     W % 3 ^ m = (R7B.modPow 4 E (3 ^ (m + s + 1)) - 1) / 3 ^ (s + 1) % 3 ^ m := by
-  rw [R7B.modPow_eq _ _ (three_pow_pos _)]
+  rw [R7B.modPow_eval]
   have hpow : 3 ^ (m + s + 1) = 3 ^ (s + 1) * 3 ^ m := by rw [← Nat.pow_add]; congr 1; omega
   have hlt : W % 3 ^ m < 3 ^ m := Nat.mod_lt _ (three_pow_pos m)
   have h1 : 1 < 3 ^ (s + 1) := R5B.three_pow_succ_gt_one s
@@ -629,7 +637,9 @@ theorem v3f_eq (f : Nat) : ∀ r : Nat, r < 3 ^ f → v3f f r = v3 r := by
       intro r hr
       by_cases hr0 : r = 0
       · subst hr0
-        simp only [v3f, v3]
+        show (if (0 : Nat) = 0 then 0 else if (0 : Nat) % 3 = 0 then v3f f (0 / 3) + 1 else 0) = v3 0
+        rw [if_pos rfl]
+        simp only [v3]
       · obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr0
         show (if n + 1 = 0 then 0 else if (n + 1) % 3 = 0 then v3f f ((n + 1) / 3) + 1 else 0) = v3 (n + 1)
         rw [if_neg (Nat.succ_ne_zero n)]
@@ -649,8 +659,7 @@ theorem filter_congr {α : Type} {p q : α → Bool} : ∀ (l : List α), (∀ x
   | nil => intro _; rfl
   | cons a l ih =>
       intro h
-      rw [List.filter_cons, List.filter_cons, h a (List.mem_cons_self a l),
-        ih (fun x hx => h x (List.mem_cons_of_mem a hx))]
+      rw [List.filter_cons, List.filter_cons, h a (by simp), ih (fun x hx => h x (by simp [hx]))]
 
 /-- The lifts of r that stay quiet at column n + 1, read by modular arithmetic (`R7B.digitMod`). -/
 def liftsMod (n r : Nat) : List Nat :=
@@ -1023,9 +1032,9 @@ theorem tailReceipt_iff (s core : Nat) :
     · intro k hk
       by_cases hk3 : 3 ≤ k
       · right
-        rw [cut_word_one, ← sheet_word_mod s core k (by omega), ← hcut k (by omega)]
+        rw [cut_word_one, sheet_word_mod s core k (by omega), hcut k (by omega)]
         exact h5 k hk3 (by omega)
-      · exact Or.inl hk3
+      · exact Or.inl (by omega)
 
 /-- KERNEL RECEIPT (1918 classes). Among the survivor classes r of level 13 with 500 < r and
 1 ≤ v3 r ≤ 4, none fails the modular reading of the tail clauses. -/
@@ -1042,7 +1051,7 @@ theorem tail_clauses_survivors : ∀ r ∈ surv 13, 500 < r → 1 ≤ v3 r → v
   intro r hr h500 hs1 hs4
   have hlt : r < 3 ^ 12 := ((surv_mem 12 r).mp hr).1
   have hv : v3f 12 r = v3 r := v3f_eq 12 r hlt
-  have hmem : r ∈ level13 := (level13_mem r).mp hr
+  have hmem : r ∈ level13 := (level13_mem r).mpr hr
   have hrec : TailReceipt (v3 r) (r / 3 ^ v3 r) := by
     apply Classical.byContradiction
     intro hcon
@@ -1080,7 +1089,7 @@ theorem tail_window_zero : ∀ r ∈ surv 13, 500 < r → v3 r = 0 →
   intro r hr h500 hs0
   have hlt : r < 3 ^ 12 := ((surv_mem 12 r).mp hr).1
   have hv : v3f 12 r = v3 r := v3f_eq 12 r hlt
-  have hmem : r ∈ level13 := (level13_mem r).mp hr
+  have hmem : r ∈ level13 := (level13_mem r).mpr hr
   have hrec : TailReceiptZero r := by
     apply Classical.byContradiction
     intro hcon
