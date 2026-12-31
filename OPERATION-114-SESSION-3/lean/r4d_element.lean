@@ -278,7 +278,7 @@ theorem mem_surv13_iff (m : Nat) (hm : m < 2187) : m ∈ surv 13 ↔ m ∈ candi
   have h312 : (3 : Nat) ^ 12 = 531441 := by decide
   have hlt7 : m < 3 ^ 7 := Nat.lt_of_lt_of_le hm (Nat.le_of_eq h37.symm)
   have hlt12 : m < 3 ^ 12 :=
-    Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hm (by decide : 2187 < 531441)) (Nat.le_of_eq h312.symm)
+    Nat.lt_of_lt_of_le (Nat.lt_trans hm (by decide : 2187 < 531441)) (Nat.le_of_eq h312.symm)
   constructor
   · intro h
     have hq : quietN 13 m := ((surv_mem 12 m).mp h).2
@@ -329,7 +329,7 @@ theorem shadow_below_three_pow : ∀ m, m < 2187 → (Shadow m ↔ m = 0 ∨ m =
   intro m hm
   have h312 : (3 : Nat) ^ 12 = 531441 := by decide
   have hlt12 : m < 3 ^ 12 :=
-    Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hm (by decide : 2187 < 531441)) (Nat.le_of_eq h312.symm)
+    Nat.lt_of_lt_of_le (Nat.lt_trans hm (by decide : 2187 < 531441)) (Nat.le_of_eq h312.symm)
   constructor
   · intro hs
     have hcand : m ∈ candidates13 := (mem_surv13_iff m hm).mp (shadow_in_level m 12 hs hlt12)
