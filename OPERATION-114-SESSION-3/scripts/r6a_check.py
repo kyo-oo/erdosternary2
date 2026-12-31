@@ -120,18 +120,26 @@ def thin(s, mp, u):
     return thin_upto(s, mp, u) == DEPTH
 
 
-def six_case(m):
+def six_case(m, thinpred=thin):
     return (not class_kernel_case(m)) and any(
-        (s, mp) in SIX_RIDERS and thin(s, mp, j * 4 ** c) for (c, k, j) in reps(m) for (s, mp) in SIX_RIDERS)
+        (s, mp) in SIX_RIDERS and thinpred(s, mp, j * 4 ** c)
+        for (c, k, j) in reps(m) for (s, mp) in SIX_RIDERS)
 
 
-def stair_case(m):
-    return ((not class_kernel_case(m)) and (not six_case(m)) and any(
-        thin(s, mp, j * 4 ** c) for (c, k, j) in reps(m) for (s, mp) in PINNED_RIDERS))
+def stair_case(m, thinpred=thin):
+    return ((not class_kernel_case(m)) and (not six_case(m, thinpred)) and any(
+        thinpred(s, mp, j * 4 ** c) for (c, k, j) in reps(m) for (s, mp) in PINNED_RIDERS))
 
 
-def ustar_case(m):
-    return (not class_kernel_case(m)) and (not six_case(m)) and (not stair_case(m))
+def ustar_case(m, thinpred=thin):
+    return ((not class_kernel_case(m)) and (not six_case(m, thinpred))
+            and (not stair_case(m, thinpred)))
+
+
+def thin_two_levels(s, mp, u):
+    """A RELAXED thinness oracle (passes at least 2 levels): it over-fills cases (b) and (c), so
+    that the partition `selector_exactly_one` is exercised on all four arms."""
+    return thin_upto(s, mp, u) >= 2
 
 
 class Counter:
@@ -168,9 +176,11 @@ def main():
     c_ontable = Counter("on-table classes: columns 0..7 of 4^m free of 2")
     c_window = Counter("window law: columns 0..7 of 4^m = columns of 4^(m % 2187)")
     c_partition = Counter("selector_exactly_one")
+    c_partition_relaxed = Counter("selector_exactly_one with the relaxed thinness oracle (>= 2 levels)")
     c_socket = Counter("ustar_socket on the covered representations of m (no clean stream, all columns)")
     c_clean = Counter("UstarClean c k j <-> Shadow (c + 3^k j) (all columns)")
     case_count = {"(a) class kernel": 0, "(b) six exclusion": 0, "(c) parity staircase": 0, "(d) u*-stratum": 0}
+    case_count_relaxed = {"(a) class kernel": 0, "(b) six exclusion": 0, "(c) parity staircase": 0, "(d) u*-stratum": 0}
     shadows = []
     seam_count = 0
     for m in range(LIM):
@@ -208,6 +218,13 @@ def main():
             for name, b in zip(case_count, cases):
                 if b:
                     case_count[name] += 1
+            # the partition with the relaxed thinness oracle (all four arms populated)
+            cases_r = [kc, six_case(m, thin_two_levels), stair_case(m, thin_two_levels),
+                       ustar_case(m, thin_two_levels)]
+            c_partition_relaxed.check(sum(1 for b in cases_r if b) == 1, m)
+            for name, b in zip(case_count_relaxed, cases_r):
+                if b:
+                    case_count_relaxed[name] += 1
             # the socket on the covered representations of m
             if kc:
                 # a digit 2 in a column <= 7: the stream is not clean, on every covered representation
@@ -221,10 +238,11 @@ def main():
                 if is_shadow:
                     shadows.append(m)
     for c in (c_deg, c_c0, c_c0_zero, c_exists, c_spec, c_seam, c_kernel, c_ontable, c_window,
-              c_partition, c_clean, c_socket):
+              c_partition, c_partition_relaxed, c_clean, c_socket):
         c.report()
     print("seam instances:", seam_count)
     print("case counts among 5 <= m < LIM:", case_count)
+    print("case counts among 5 <= m < LIM with the relaxed thinness oracle:", case_count_relaxed)
     print("shadows (R4D.Shadow m) found among 5 <= m < LIM:", shadows)
     # information on the riders: the thin cores found, by rider
     found = {}
@@ -260,7 +278,8 @@ def main():
           f"truncated form holds: {truncated}; intended reading holds: {intended}; "
           f"R6A.Thin 0 1 0 levels passed: {thin_upto(0, 1, 0)}")
     total_mismatch = sum(c.mismatch for c in (c_deg, c_c0, c_c0_zero, c_exists, c_spec, c_seam, c_kernel,
-                                              c_ontable, c_window, c_partition, c_clean, c_socket))
+                                              c_ontable, c_window, c_partition, c_partition_relaxed,
+                                              c_clean, c_socket))
     print("TOTAL MISMATCH", total_mismatch)
     return 0 if total_mismatch == 0 else 1
 

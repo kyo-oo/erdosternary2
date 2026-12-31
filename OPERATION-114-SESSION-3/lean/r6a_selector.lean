@@ -8,7 +8,9 @@ is a placeholder.  This file ports the selector into Lean core on the lane vocab
 everything that does not depend on a lane hypothesis.  The integer ring ℤ of the monolith is avoided:
 the thin lock carries its sign as a natural number (Section 2).
 
-Lean 4.33.0-rc2 core only (imports `spine`, `quiet_tree`, …, `r4d_element` through `r4d_element`).
+Lean 4.33.0-rc2 core only (imports `r4a_kill` for the window law and the search for the first
+digit 2, and `r4d_element` for the shadow vocabulary and the level-8 table; both sort before this
+file).
 No placeholders, no new axioms, no kernel-bypass tactics, no kernel evaluation beyond the closed
 constant 3 ^ 7 = 2187.
 
@@ -33,19 +35,21 @@ Contents.
   `comparator_of_dispatch`, `comparator_of_socket`.
 
 THE SIGN CONVENTION OF THE THIN LOCK.  `Thin s m' u` reads the integer congruence
-`2 * u * Λ = m'` (s = 1) resp. `2 * u * Λ = -m'` (s = 0), level by level, where Λ is the tower
+`2 * u * Λ = -m'` (s = 1) resp. `2 * u * Λ = m'` (s = 0), level by level, where Λ is the tower
 limit and `e (i - 1)` is its level-i representative: for every i ≥ 1,
-  s = 1 (m' is ADDED):      3 ^ i ∣ 2 * u * e (i - 1) + m',
-  s = 0 (m' is SUBTRACTED): 2 * u * e (i - 1) ≡ m' [MOD 3 ^ i], i.e. 3 ^ i divides the integer
-                           difference 2 * u * e (i - 1) - m'.
+  s = 1 (m' is ADDED to the product): 3 ^ i ∣ 2 * u * e (i - 1) + m',
+  s = 0 (m' is SUBTRACTED):        2 * u * e (i - 1) ≡ m' [MOD 3 ^ i], i.e. 3 ^ i divides the
+                                   integer difference 2 * u * e (i - 1) - m'.
 The subtraction is written as a congruence because the truncated difference of ℕ would create
 spurious solutions at small u.  The monolith's `ThinSolution m' u := ∀ i ≥ 1, 3 ^ i ∣ 2 * u * c (i - 1) - m'`
-over ℤ is therefore `Thin 0 a u` for the integer rider m' = +a and `Thin 1 a u` for m' = -a: the four
-non-pinned riders {+1, +7, -5, +5} are `SixRider` and the two pins {-7, -1} are `PinnedRider`.
+over ℤ (`c (i - 1) = e (i - 1)`, GSTTowerFire) is therefore `Thin 0 a u` for the integer rider
+m' = +a and `Thin 1 a u` for m' = -a: the four non-pinned riders {+1, +7, -5, +5} are `SixRider`
+`(s, m') ∈ {(0, 1), (0, 7), (1, 5), (0, 5)}` and the two pins {-7, -1} are `PinnedRider`
+`(s, m') ∈ {(1, 7), (1, 1)}`.
 
-Refuted forms (exact arithmetic, `../scripts/r6a_check.py`): the thin lock of the task statement,
-`∀ i ≥ 1, 3 ^ i ∣ 2 * u * e (i - 1) + s * m'` with a natural sign `s` read as "added when s = 1,
-subtracted when s = 0", does not subtract anything at s = 0 (the term `0 * m'` vanishes), and
+Refuted forms (exact arithmetic, `../scripts/r6a_check.py`): the one-term form of the thin lock
+over ℕ, `∀ i ≥ 1, 3 ^ i ∣ 2 * u * e (i - 1) + s * m'` with a natural sign `s` read as "added when
+s = 1, subtracted when s = 0", does not subtract anything at s = 0 (the term `0 * m'` vanishes), and
 writing the subtraction with the truncated difference of ℕ (`3 ^ i ∣ 2 * u * e (i - 1) - m'`)
 creates spurious solutions.  Smallest counterexample to both readings, at level i = 1:
 (s, m', u) = (0, 1, 0) — both forms give `3 ∣ 0`, the intended reading gives `3 ∤ 0 - 1`.  The
@@ -55,6 +59,7 @@ Every statement was checked with exact integer arithmetic (`../scripts/r6a_check
 on all 5 ≤ m < 20000 (the anchor statements on all m < 20000).
 -/
 
+import r4a_kill
 import r4d_element
 
 set_option maxHeartbeats 1000000
@@ -89,7 +94,7 @@ theorem anchor_c0_universal (m : Nat) (hm : 5 ≤ m) :
   unfold CoveredAnchor
   refine ⟨?_, Or.inl rfl, ?_, Nat.zero_le _, h2⟩
   · rw [Nat.zero_add]
-    exact h1.symm
+    exact h1
   · rfl
 
 /-- The c = 4 representation is covered as soon as its scale reaches `deg 4 = 5`. -/
@@ -174,11 +179,12 @@ def Thin (s : Nat) (m' : Nat) (u : Nat) : Prop :=
   ∀ i : Nat, 1 ≤ i →
     (s = 1 ∧ 3 ^ i ∣ 2 * u * e (i - 1) + m') ∨ (s = 0 ∧ 2 * u * e (i - 1) % 3 ^ i = m' % 3 ^ i)
 
-/-- The four NON-PINNED riders of the monolith, `{+1, +7, -5, +5}`, as signed magnitudes. -/
+/-- The four NON-PINNED riders of the monolith, `{+1, +7, -5, +5}`, as signed magnitudes
+`(s, m')`: the integer rider `+a` is `(0, a)` and `-a` is `(1, a)` (see the header). -/
 def SixRider (s m' : Nat) : Prop :=
   (s = 0 ∧ m' = 1) ∨ (s = 0 ∧ m' = 7) ∨ (s = 1 ∧ m' = 5) ∨ (s = 0 ∧ m' = 5)
 
-/-- The TWO PINNED riders of the monolith, `{-7, -1}`, as signed magnitudes. -/
+/-- The TWO PINNED riders of the monolith, `{-7, -1}`, as signed magnitudes `(s, m')` (header). -/
 def PinnedRider (s m' : Nat) : Prop :=
   (s = 1 ∧ m' = 7) ∨ (s = 1 ∧ m' = 1)
 
@@ -301,23 +307,25 @@ theorem kernel_fire_row (m : Nat) (hcase : ClassKernelCase m) :
     rw [R4D.surv8_eq] at hmem
     exact h hmem
   have hnq : ¬ quietN 8 (m % 2187) := fun hq => hmem ((surv_mem 7 (m % 2187)).mpr ⟨hlt, hq⟩)
-  rcases hf : R4A.firstTwoFrom 0 8 (m % 2187) with _ | p
-  · apply hnq
-    intro q hq
-    exact R4A.firstTwoFrom_none 0 8 (m % 2187) hf q (Nat.zero_le q) hq
-  · obtain ⟨-, hp8, hp2, hpmin⟩ := R4A.firstTwoFrom_some 0 8 (m % 2187) p hf
-    have hp1 : 1 ≤ p := by
-      by_cases hpz : p = 0
-      · subst hpz
-        rw [digit_zero_pow4] at hp2
-        exact absurd hp2 (by decide)
-      · omega
-    refine ⟨p, hp1, by omega, ?_, ?_⟩
-    · intro q hq
-      rw [digits_window_eight m q (by omega)]
-      exact hpmin q (Nat.zero_le q) hq
-    · rw [digits_window_eight m p (by omega)]
-      exact hp2
+  cases hf : R4A.firstTwoFrom 0 8 (m % 2187) with
+  | none =>
+      apply hnq
+      intro q hq
+      exact R4A.firstTwoFrom_none 0 8 (m % 2187) hf q (Nat.zero_le q) hq
+  | some p =>
+      obtain ⟨_, hp8, hp2, hpmin⟩ := R4A.firstTwoFrom_some 0 8 (m % 2187) p hf
+      have hp1 : 1 ≤ p := by
+        by_cases hpz : p = 0
+        · subst hpz
+          rw [digit_zero_pow4] at hp2
+          exact absurd hp2 (by decide)
+        · omega
+      refine ⟨p, hp1, by omega, ?_, ?_⟩
+      · intro q hq
+        rw [digits_window_eight m q (by omega)]
+        exact hpmin q (Nat.zero_le q) hq
+      · rw [digits_window_eight m p (by omega)]
+        exact hp2
 
 /-- THE CLASS-KERNEL LANE IS PROVED. -/
 theorem kernel_lane : ClassKernelLane := by
@@ -341,9 +349,9 @@ theorem selector_dispatch (Hsix : SixExclusionLane) (Hstair : ParityStaircaseLan
     exact Or.inl ⟨hc, p, hp1, hp7, hmin, hp2, kernel_case_dead m hm hc⟩
   · rcases (selector_exactly_one m hm).1 with ha | hb | hs | hu
     · exact absurd ha hc
-    · obtain ⟨-, c, k, j, hcov, s, m', hr, hthin⟩ := hb
+    · obtain ⟨_, c, k, j, hcov, s, m', hr, hthin⟩ := hb
       exact Or.inr (Or.inl ⟨hb, Hsix m c k j hcov s m' hr hthin⟩)
-    · obtain ⟨-, -, c, k, j, hcov, s, m', hr, hthin⟩ := hs
+    · obtain ⟨_, _, c, k, j, hcov, s, m', hr, hthin⟩ := hs
       exact Or.inr (Or.inr (Or.inl ⟨hs, Hstair m c k j hcov s m' hr hthin⟩))
     · exact Or.inr (Or.inr (Or.inr hu))
 
@@ -397,9 +405,7 @@ theorem no_shadow_of_socket (Hsocket : ustar_socket) : ∀ m : Nat, 5 ≤ m → 
 is a shadow at the exponent `c + 3 ^ k * j ≥ 5`. -/
 theorem socket_of_no_shadow (hns : ∀ m : Nat, 5 ≤ m → ¬ R4D.Shadow m) : ustar_socket := by
   intro c k j _ _ _ h5 hclean
-  apply hns (c + 3 ^ k * j) h5
-  rw [ustarClean_iff]
-  exact hclean
+  exact hns (c + 3 ^ k * j) h5 ((ustarClean_iff c k j).mpr hclean)
 
 /-- THE SOCKET IS THE WHOLE STATEMENT.  The socket holds exactly when no exponent `≥ 5` is a
 shadow — with no lane hypothesis. -/
