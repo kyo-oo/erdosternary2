@@ -153,6 +153,47 @@ Facts: no two shadows sit at distance 2, 6, 10, 13, 17 or 21; no shadow K ≡ 1 
 the record holder of the kill column among K < 3 ^ 16 is 4538457 (kill column 42, 14 ternary digits), and the
 candidate bound `c(K) ≤ 3 D(K) + 3` is attained at K = 567 and K = 124984 only.
 
+## Files of rounds 6c, 7c, 8 and 9
+
+| module | namespace | content |
+|---|---|---|
+| `r6c_cube.lean` | `R6C` | the cube faces of the gate: repunits (`repunit_cube`, the digit blocks), the odd core family `nk` (nine-power expansion, quiet cube, digit 2 at column 2k + 1 after the factor 4), the carry law of the cube (`cube_digit`, `cube_digit_four`), the mod-3 column law (`col_mod`, `col_three`), Corollary C1 (low-digit conditions of a core) |
+| `r7c_records.lean` | `R7C` | the corrected kill-bound hypothesis `KillBound5` (the original `KillBound` is refuted at K = 1), level laws of the survivor tree (`surv_mono`, `kill_ge_of_surv`, `surv_below`, `kill_max_surv`), kernel receipts for every record holder of the kill column |
+| `r8a_twoadic.lean` | `R8A` | the 2-adic valuation of quiet numbers: `v2_spec`, `shadow_twoadic`, `four_pow_lt`, `four_pow_gt`, the run valuation law (`rho_odd`, `rho_even`), `quiet_v2_ge`, `shadow_cancellation`, two sufficient 2-adic conditions for the gate |
+| `r8c_omegatail.lean` | `R8C` | the monolith's residual input in core: `lteCoeff = e`, the cut word, `OmegaTail` (the monolith's `omegaShadowTailF`), `TailF`, `shadow_imp_tail`, `tailF_iff_gate`, the computed base |
+| `r9a_crown.lean` | `R9A` | the crown: `equivalent_forms`, `sufficient_conditions`, `shadow_portrait`, `least_counterexample_portrait`, `loud_majority` |
+| `r4c2_modpow.lean` | `R4C2` | the modular mirror `survM` of the survivor tree (`survM_eq`), the modular level-7 table; since this module `r4d_element.lean` needs no threshold option |
+| `r9c_separation.lean` | `R9C` | the separation attack and the perfect tree in core: the clean quotient (`eternally_shadowed_iff_clean_quotient`, `crown_of_clean_word_equation`, `gate_iff_clean_word_equation`), the window laws (`clean_window_bottom_half`, `dirty_digit_top_escape`, `eternally_shadowed_iff_bottom_half`, `separated_of_dirty_digit`), `shadow_two_children`, `shadow_perfect_binary_tree`, the level 5, 6, 7 tables identified with the lane's survivor lists |
+
+```lean
+-- R6C
+theorem cube_digit (y n : Nat) : d n (y ^ 3) = (col y n + kappa y n) % 3
+theorem col_mod (y n : Nat) (hn : ¬ 3 ∣ n) : col y n % 3 = 0
+theorem repunit_cube (t : Nat) (_ht : 1 ≤ t) : 4 * rep t ^ 3 = rep (3 * t) - 3 ^ (t + 1) * rep t
+theorem nk_not_mem_F1 (k : Nat) (hk : 3 ≤ k) : ¬ F1 (nk k)
+-- R7C
+theorem kill_bound_refuted : ¬ R4A.KillBound
+theorem gate_of_kill_bound5 (h : KillBound5) : R1D.Gate
+theorem surv_below (K D : Nat) (hK : K < 3 ^ D) : K ∈ surv (D + 1) ↔ ∀ c, R4A.killColumn K = some c → D + 1 ≤ c
+-- R8A
+theorem shadow_twoadic (K : Nat) (hq : quiet (4 ^ K)) (hK : 1 ≤ K) : v2 (4 ^ K) = 2 * K ∧ 4 ^ K < 3 ^ (2 * K)
+theorem gate_of_twoadic_ratio (h : TwoadicRatio) : R1D.Gate      -- TwoadicRatio : ∀ x, quiet x → 1 ≤ x → 3 * v2 x ≤ 4 * D x
+-- R8C
+theorem tailF_iff_gate : TailF ↔ R1D.Gate
+theorem shadow_imp_tail : ∀ K : Nat, 500 < K → R4D.Shadow K → OmegaTail K
+-- R9C
+theorem gate_iff_clean_word_equation : R1D.Gate ↔ ∀ m, 5 ≤ m → ∃ q, d q (cleanQuot m) = 2
+theorem eternally_shadowed_iff_bottom_half (m : Nat) : EternallyShadowed m ↔ ∀ k, 4 ^ m % 3 ^ k ≤ (3 ^ k - 1) / 2
+-- R9A
+theorem shadow_portrait (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) : …   -- every necessary condition in one conjunction
+```
+
+Facts: the candidate kill bound `c(K) ≤ 3 D(K) + 3` holds through D = 22 (maximisers 45031339 → 49, 150948939 → 55,
+5932892100 → 56, 28235272252 → 62) and the quiet exponents below 3 ^ 22 are exactly 0, 1, 4; over the survivors at
+level D + 1 the excess `c − D` is geometric with ratio 2 / 3 (the random model); no 2-adic obstruction was found (the
+largest valuation of a quiet core with n' digits is 8 at 256 for n' = 6 and stays below 0.9 n' from n' = 11 on, while a
+shadow needs 1.585 n'); the monolith's `four_power_omega_shadow_wave_tailF` is the gate in core Lean.
+
 ## Closed statements (no unproved hypothesis)
 
 ```lean
