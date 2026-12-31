@@ -139,10 +139,14 @@ theorem my19_class_mod (s k b : Nat) :
 -- its three side conditions discharged): the MY11 origin-modulus route `Q_s(b) ≡ Q_s(13) (mod 3^3)`.
 theorem my19_world13_residue (s b : Nat) (hs : 2 ≤ s) (hb : b % 27 = 13) :
     gstNavigationConstant s b % 27 = 19 := by
-  rw [my19_class_mod s 3 b, hb]
+  -- REPAIR (lane run 52963038739): under Mathlib `27` and `3 ^ 3` are not matched; route each step explicitly.
   have h : (3:Nat) ^ 3 = 27 := by decide
-  rw [h]
-  exact op114_s3_navigation_constant_thirteen_mod27 s hs
+  have hb' : b % 3 ^ 3 = 13 := by rw [h]; exact hb
+  calc gstNavigationConstant s b % 27 = gstNavigationConstant s b % 3 ^ 3 := by rw [h]
+    _ = gstNavigationConstant s (b % 3 ^ 3) % 3 ^ 3 := my19_class_mod s 3 b
+    _ = gstNavigationConstant s 13 % 3 ^ 3 := by rw [hb']
+    _ = gstNavigationConstant s 13 % 27 := by rw [h]
+    _ = 19 := op114_s3_navigation_constant_thirteen_mod27 s hs
 
 /-! ## 2. The mod-27 cylinder as a family of worlds -/
 
