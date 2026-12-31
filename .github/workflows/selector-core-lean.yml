@@ -1,0 +1,50 @@
+name: Selector rounds core Lean lane
+
+on:
+  push:
+    branches: ['astra/selector-rounds', 'astra/selector-rounds/**']
+    paths:
+      - 'OPERATION-114-SESSION-3/lean/**'
+      - '.github/workflows/selector-core-lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install exact Lean RC2
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile every lane file and audit axioms
+        run: |
+          set -uo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd OPERATION-114-SESSION-3/lean
+          rc=0
+          echo "=== spine.lean"
+          if timeout 900 lean -o spine.olean spine.lean > spine.lean.log 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
+          grep -E 'error|warning' spine.lean.log || true
+          for f in $(ls *.lean | grep -v '^spine.lean$' | sort); do
+            echo "=== $f"
+            if timeout 900 env LEAN_PATH=. lean "$f" > "$f.log" 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
+            grep -E 'error|warning' "$f.log" | head -80 || true
+            if grep -q -E '\bsorry\b|admit' "$f.log"; then echo "SORRY/ADMIT IN OUTPUT"; rc=1; fi
+            if grep -q 'sorryAx' "$f.log"; then echo "sorryAx"; rc=1; fi
+            if grep -q -E 'native_decide' "$f"; then echo "NATIVE_DECIDE IN SOURCE"; rc=1; fi
+            if grep -q -E '^[[:space:]]*axiom[[:space:]]' "$f"; then echo "AXIOM IN SOURCE"; rc=1; fi
+            grep 'depends on axioms' "$f.log" | sed 's/.*: //' | sort | uniq -c || true
+            grep -c 'depends on axioms' "$f.log" | sed 's/^/axiom-audited declarations: /' || true
+          done
+          echo "=== non-standard axiom lines (must be 0):"
+          cat *.log | grep 'depends on axioms' | grep -v -E '\[(propext(, Classical\.choice)?(, Quot\.sound)?|propext, Quot\.sound)?\]$' | tee /dev/stderr | wc -l
+          echo "=== lane result: $rc"
+          exit $rc
