@@ -60,7 +60,9 @@ kernel (`R4A.KillBound` itself is refuted at K = 1; the hypothesis that implies 
 by the kernel for 5 ≤ K < 501 and by exact arithmetic below 3 ^ 22) (and for K < 20000 plus samples by exact arithmetic), and the sharper `c(K) ≤ 3 D(K) + 2` is false (K = 567, kill
 column 21); among quiet y only y = 0 has a quiet 16 y, so no two shadows sit at distance 2; the survivor classes at level 7
 are 128 of the 2187 residue classes modulo 2187. Options: `r4a_kill.lean` sets `exponentiation.threshold 1000`;
-`r4d_element.lean` sets `exponentiation.threshold 1000000` for its one kernel evaluation `surv 8 = level8`
+`r4d_element.lean` used `exponentiation.threshold 1000000` for its kernel evaluation `surv 8 = level8`; since round 8
+(`r4c2_modpow.lean`, seat r8b) the table is evaluated through the modular mirror of the survivor tree and the lane's
+round files set no threshold above 1000 (the base-lane file `residue_kills.lean` of the earlier campaign is unchanged).
 (exponents up to 2186), as `residue_kills.lean` of the base lane does.
 
 ## Files of rounds 5 and 6 (first part)

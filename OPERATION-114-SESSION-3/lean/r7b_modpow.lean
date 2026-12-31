@@ -319,7 +319,8 @@ theorem level8Up_mem (r : Nat) : r ∈ level8Up ↔ r ∈ R4D.level8 := by
 
 /-- THE LEVEL-SEVEN CLASS CONSTRAINT, SECOND ROUTE. Every shadow m (4 ^ m has no ternary digit 2)
 has its residue modulo 2187 in the level-8 table. The route of `R4D.shadow_survivor_seven` goes
-through the kernel evaluation of `surv 8 = level8` (which needs `exponentiation.threshold`); this
+through the kernel evaluation of `surv 8 = level8` (since round 8 through the modular mirror
+`R4C2.survM`, with no threshold option); this
 route goes through the modular table `surv8_mod` and the element law `R4D.shadow_iff_levels`: a
 shadow is in every level of the survivor tree, so its residue passes `quietN 8`, hence the modular
 test, hence it is a member of the table. -/
