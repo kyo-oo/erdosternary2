@@ -15,14 +15,15 @@ has no digit 2 in the columns 0..n (`surv_mem`, `surv_length`, `surv_nodup`).
 
 Contents.
   0. Arithmetic helpers: `mul_mod_three_ne_zero`, `dvd_three_of_mul` (Euclid's lemma for 3),
-     `dvd_three_pow_of_mul` (for powers of 3), `dvd_cancel_three`, `digits_all_one`
+     `dvd_cancel_three`, `dvd_three_pow_of_mul` (for powers of 3), `digits_all_one`
      (3 ^ n | 2 y + 1 forces the n low digits of y to be 1), `eq_of_digits_below`,
      `pow3_mod_nine`, `pow3_add_two`, `two_pow_ge_sixteen`.
   1. Existence from the survivor count (no bounded window can settle the gate):
      `surv_five`, `small_deep_exist`, `deep_count`.
   2. The low-digit laws in kill-column form: `digit_pow4_zero_ne_two`, `kill_ge_of_mod`,
      `kill_ge_of_lowest_one`, `kill_of_lowest_two`.
-  3. The shift law of the kill column: `mod_lift`, `digits_shift`, `kill_shift`, `kill_shift_ge`.
+  3. The shift law of the kill column: `mod_lift`, `digits_shift`, `kill_shift`, `kill_shift_ge`,
+     `kill_shift_bound`.
   4. The all-ones family: `ones`, `ones_two_mul`, `ones_lt`, `ones_digits`, `pow4_sq_of_odd`,
      `two_mul_add_one_lift`, `ones_pow_dvd`, `ones_pow_digits`, `ones_pow_digits'`,
      `pow4_ones_mod`, `ones_mod_of_pow4`, `ones_pow_digit`, `digitsOf_ones`, `phi_ones`,
@@ -72,12 +73,23 @@ theorem mul_mod_three_ne_zero (x y : Nat) (hx : x < 3) (hy : y < 3) (hx0 : x ≠
 /-- EUCLID'S LEMMA FOR 3.  If 3 divides a product and does not divide its second factor, it divides
 the first one. -/
 theorem dvd_three_of_mul (a b : Nat) (h : 3 ∣ a * b) (hb : ¬ 3 ∣ b) : 3 ∣ a := by
-  by_contra ha
+  refine Classical.byContradiction fun ha => ?_
   have h1 : ¬ a % 3 = 0 := fun h0 => ha ⟨a / 3, by omega⟩
   have h2 : ¬ b % 3 = 0 := fun h0 => hb ⟨b / 3, by omega⟩
   have h3 : (a * b) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
   simp only [Nat.mul_mod, Nat.mod_mod] at h3
   exact mul_mod_three_ne_zero (a % 3) (b % 3) (Nat.mod_lt _ (by decide)) (Nat.mod_lt _ (by decide)) h1 h2 h3
+
+/-- Cancelling a factor 3 in a divisibility. -/
+theorem dvd_cancel_three (n a : Nat) (h : 3 ^ (n + 1) ∣ 3 * a) : 3 ^ n ∣ a := by
+  obtain ⟨w, hw⟩ := h
+  have hpow : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
+  rw [hpow] at hw
+  refine ⟨w, ?_⟩
+  have h3 : 3 * a = 3 * (3 ^ n * w) := calc
+    3 * a = 3 ^ n * 3 * w := hw
+    _ = 3 * (3 ^ n * w) := by nring
+  omega
 
 /-- EUCLID'S LEMMA FOR POWERS OF 3.  If 3 ^ n divides a product and 3 does not divide its second
 factor, then 3 ^ n divides the first one (induction on n). -/
@@ -104,17 +116,6 @@ theorem dvd_three_pow_of_mul : ∀ (n a b : Nat), 3 ^ n ∣ a * b → ¬ 3 ∣ b
       calc a = 3 * (a / 3) := ha'
         _ = 3 * (3 ^ n * w) := by rw [hw]
         _ = 3 ^ (n + 1) * w := by rw [Nat.pow_succ]; nring
-
-/-- Cancelling a factor 3 in a divisibility. -/
-theorem dvd_cancel_three (n a : Nat) (h : 3 ^ (n + 1) ∣ 3 * a) : 3 ^ n ∣ a := by
-  obtain ⟨w, hw⟩ := h
-  have hpow : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
-  rw [hpow] at hw
-  refine ⟨w, ?_⟩
-  have h3 : 3 * a = 3 * (3 ^ n * w) := calc
-    3 * a = 3 ^ n * 3 * w := hw
-    _ = 3 * (3 ^ n * w) := by nring
-  omega
 
 /-- ALL ONES.  If 3 ^ n divides 2 * y + 1, the n low ternary digits of y are all 1 (induction on n:
 3 | 2y + 1 gives y % 3 = 1, and y = 3 * (y / 3) + 1 turns 3 ^ (n + 1) | 2y + 1 into
@@ -263,8 +264,8 @@ theorem digit_pow4_zero_ne_two (q : Nat) : d q (4 ^ 0) ≠ 2 := by
 /-- TRAILING ZEROS OF THE EXPONENT.  If 3 ^ j divides K, the columns 0..j - 1 of 4 ^ K are those of
 4 ^ 0 = 1, so the kill column of K (when it exists) is at least j. -/
 theorem kill_ge_of_mod (K j c : Nat) (h : K % 3 ^ j = 0) (hc : R4A.killColumn K = some c) : j ≤ c := by
-  obtain ⟨_, hd, hlow⟩ := R4A.killColumn_some K c hc
-  by_contra hcon
+  obtain ⟨_, hd, _⟩ := R4A.killColumn_some K c hc
+  refine Classical.byContradiction fun hcon => ?_
   have hq : d c (4 ^ K) = d c (4 ^ 0) := by rw [R4A.digits_below_mod' j K c (by omega), h]
   rw [hq] at hd
   exact digit_pow4_zero_ne_two c hd
@@ -274,7 +275,7 @@ theorem kill_ge_of_mod (K j c : Nat) (h : K % 3 ^ j = 0) (hc : R4A.killColumn K 
 the kill column of K (when it exists) is at least j + 2. -/
 theorem kill_ge_of_lowest_one (K j c : Nat) (h : K % 3 ^ (j + 1) = 3 ^ j)
     (hc : R4A.killColumn K = some c) : j + 2 ≤ c := by
-  have h1 : d (j + 1) (4 ^ K) = 1 := low_digit_lift K j 1 (Or.inl rfl) (by rw [Nat.mul_one]; exact h)
+  have h1 : d (j + 1) (4 ^ K) = 1 := low_digit_lift K j 1 (Or.inl rfl) (by rw [Nat.one_mul]; exact h)
   have hmod : K % 3 ^ j = 0 := by
     have hK : K = 3 ^ j + 3 ^ (j + 1) * (K / 3 ^ (j + 1)) := by
       have hmd := Nat.mod_add_div K (3 ^ (j + 1))
@@ -286,7 +287,7 @@ theorem kill_ge_of_lowest_one (K j c : Nat) (h : K % 3 ^ (j + 1) = 3 ^ j)
     exact Nat.mod_eq_zero_of_dvd (by rw [hsplit]; exact Nat.dvd_mul_right _ _)
   have hge := kill_ge_of_mod K j c hmod hc
   obtain ⟨_, hd, _⟩ := R4A.killColumn_some K c hc
-  by_contra hcon
+  refine Classical.byContradiction fun hcon => ?_
   have hcj : c = j + 1 := by omega
   rw [hcj, h1] at hd
   exact (by decide : (1 : Nat) ≠ 2) hd
@@ -347,12 +348,11 @@ theorem kill_shift (r t L c : Nat) (hr : r < 3 ^ L) (hc : c ≤ L) :
     have hwin : c < 2 * r := by
       by_cases hr0 : r = 0
       · subst hr0
-        rw [Nat.pow_zero] at hd'
         exact absurd hd' (digit_pow4_zero_ne_two c)
       · exact R4A.digit_lt_window r c (by omega) (by rw [hd']; decide)
     show R4A.firstTwoFrom 0 (2 * r) r = some c
     exact R4A.firstTwoFrom_eq_of_least 0 (2 * r) c r (Nat.zero_le _) hwin hd'
-      (fun q _ hq => by rw [digits_shift r t L q hr (by omega)]; exact hlow q hq)
+      (fun q _ hq => by rw [← digits_shift r t L q hr (by omega)]; exact hlow q hq)
   · intro h
     obtain ⟨hcwin, hd, hlow⟩ := R4A.killColumn_some r c h
     have hd' : d c (4 ^ (r + 3 ^ L * t)) = 2 := by rw [digits_shift r t L c hr hc]; exact hd
@@ -367,8 +367,25 @@ theorem kill_shift_ge (r t L c c' : Nat) (hr : r < 3 ^ L) (hc : R4A.killColumn r
     (hL : L < c) (hc' : R4A.killColumn (r + 3 ^ L * t) = some c') : L < c' := by
   obtain ⟨_, _, hlow⟩ := R4A.killColumn_some r c hc
   obtain ⟨_, hd', _⟩ := R4A.killColumn_some (r + 3 ^ L * t) c' hc'
-  by_contra hcon
+  refine Classical.byContradiction fun hcon => ?_
   exact hlow c' (by omega) (by rw [← digits_shift r t L c' hr (by omega)]; exact hd')
+
+/-- THE SHIFT LAW (COMBINED BOUND).  For r < 3 ^ L with kill column c, the kill column c' of a lift
+r + 3 ^ L · t is c when c <= L (`kill_shift`), and otherwise it is at least L + 1 (`kill_shift_ge`):
+in both cases the kill column of the lift is at least the kill column of r cut at L + 1. -/
+theorem kill_shift_bound (r t L c c' : Nat) (hr : r < 3 ^ L) (hc : R4A.killColumn r = some c)
+    (hc' : R4A.killColumn (r + 3 ^ L * t) = some c') : L + 1 ≤ c' ∨ c' = c := by
+  by_cases hLe : c ≤ L
+  · have heq : R4A.killColumn (r + 3 ^ L * t) = some c := (kill_shift r t L c hr hLe).mpr hc
+    obtain ⟨_, hd', hlow'⟩ := R4A.killColumn_some (r + 3 ^ L * t) c' hc'
+    obtain ⟨_, hd, hlow⟩ := R4A.killColumn_some (r + 3 ^ L * t) c heq
+    refine Or.inr ?_
+    refine Classical.byContradiction fun hne => ?_
+    by_cases hcc' : c < c'
+    · exact hlow' c hcc' hd
+    · have hlt : c' < c := by omega
+      exact hlow c' hlt hd'
+  · exact Or.inl (kill_shift_ge r t L c c' hr hc (by omega) hc')
 
 /-! ### 4. The all-ones family -/
 
@@ -396,7 +413,7 @@ theorem ones_lt (D : Nat) : ones D < 3 ^ D := by
 
 /-- The ternary digits of ones D are all 1. -/
 theorem ones_digits (D i : Nat) (hi : i < D) : d i (ones D) = 1 :=
-  digits_all_one D (ones D) ⟨1, by rw [Nat.mul_one]; exact ones_two_mul D⟩ hi
+  digits_all_one D (ones D) ⟨1, by rw [Nat.mul_one]; exact ones_two_mul D⟩ i hi
 
 /-- AN ODD MULTIPLE OF 3 ^ D AS EXPONENT.  If 2K + 1 = 3 ^ D · (2t + 1), then 4 ^ (2K + 1) is a power
 of 4 ^ (3 ^ D) = 1 + 3 ^ (D + 1) · e D, hence 4 · 4 ^ K · 4 ^ K = 1 + 3 ^ (D + 1) · E for some E. -/
@@ -443,7 +460,7 @@ theorem ones_pow_dvd (D t : Nat) : 3 ^ (D + 1) ∣ 2 * 4 ^ (ones D + 3 ^ D * t) 
     have h0 : s % 3 = 0 := Nat.mod_eq_zero_of_dvd hd
     have h1 := pow4_mod_three (ones D + 3 ^ D * t)
     omega
-  exact dvd_three_pow_of_mul (D + 1) (2 * 4 ^ (ones D + 3 ^ D * t) + 1) s hprod hs3
+  exact dvd_three_pow_of_mul (D + 1) (2 * 4 ^ (ones D + 3 ^ D * t) + 1) s ⟨E, hprod⟩ hs3
 
 /-- THE ALL-ONES LAW (digits).  If K agrees with ones D modulo 3 ^ D — its low D ternary digits are
 all 1 — then the digits of 4 ^ K in the columns 0..D are all 1 (`digits_all_one`). -/
@@ -471,7 +488,7 @@ theorem pow4_ones_mod (D K : Nat) (hK : K % 3 ^ D = ones D) : 4 ^ K % 3 ^ (D + 1
   have hlt : 4 ^ K % 3 ^ (D + 1) < 3 ^ (D + 1) := Nat.mod_lt _ (three_pow_pos _)
   have hlt2 : ones (D + 1) < 3 ^ (D + 1) := ones_lt (D + 1)
   refine eq_of_digits_below (D + 1) _ _ hlt hlt2 (fun q hq => ?_)
-  rw [R4B.digit_residue D (4 ^ K) q (by omega), ones_pow_digits' D K hK q hq, ones_digits (D + 1) q hq]
+  rw [R4B.digit_residue D (4 ^ K) q (by omega), ones_pow_digits' D K q hK hq, ones_digits (D + 1) q hq]
 
 /-- THE ALL-ONES LAW (converse).  If the residue of 4 ^ K modulo 3 ^ (D + 1) is 111...1₃, the residue
 of K modulo 3 ^ D is ones D: K mod 3 ^ D and ones D are two classes of level D + 1 whose powers have
@@ -480,7 +497,7 @@ theorem ones_mod_of_pow4 (D K : Nat) (h : 4 ^ K % 3 ^ (D + 1) = ones (D + 1)) : 
   have hr : K % 3 ^ D < 3 ^ D := Nat.mod_lt _ (three_pow_pos _)
   have hqr : quietN (D + 1) (K % 3 ^ D) := by
     intro q hq
-    rw [← R4A.digits_below_mod' D K q (by omega), R4B.digit_residue D (4 ^ K) q (by omega), h,
+    rw [← R4A.digits_below_mod' D K q (by omega), ← R4B.digit_residue D (4 ^ K) q (by omega), h,
       ones_digits (D + 1) q hq]
     decide
   have hqo : quietN (D + 1) (ones D) := by
@@ -489,7 +506,7 @@ theorem ones_mod_of_pow4 (D K : Nat) (h : 4 ^ K % 3 ^ (D + 1) = ones (D + 1)) : 
     decide
   refine R4B.surv_digits_inj D (K % 3 ^ D) (ones D) ((surv_mem D _).mpr ⟨hr, hqr⟩)
     ((surv_mem D _).mpr ⟨ones_lt D, hqo⟩) (fun q hq => ?_)
-  rw [← R4A.digits_below_mod' D K q (by omega), R4B.digit_residue D (4 ^ K) q (by omega), h,
+  rw [← R4A.digits_below_mod' D K q (by omega), ← R4B.digit_residue D (4 ^ K) q (by omega), h,
     ones_digits (D + 1) q hq, ones_pow_digit D q hq]
 
 /-- The all-ones string of length n. -/
@@ -570,8 +587,7 @@ theorem e_mod_nine : ∀ j : Nat, e (j + 1) % 9 = 7 := by
       rw [e_succ (j + 1)]
       have h1 : 3 ^ (j + 1 + 1) % 9 = 0 := pow3_mod_nine _ (by omega)
       have h2 : 3 ^ (2 * (j + 1) + 1) % 9 = 0 := pow3_mod_nine _ (by omega)
-      simp only [Nat.mul_mod, Nat.add_mod, Nat.mod_mod, h1, h2, ih, Nat.zero_mul, Nat.mul_zero,
-        Nat.add_zero, Nat.zero_add, Nat.mul_one, Nat.one_mul] <;>
+      simp only [Nat.mul_mod, Nat.add_mod, Nat.mod_mod, h1, h2, ih, Nat.zero_mul] <;>
         omega
 
 /-- THE SECOND LOW-DIGIT LAW.  If the lowest nonzero ternary digit of K is a 1 in column j (j >= 1)
@@ -584,47 +600,52 @@ theorem second_digit (j b t : Nat) (hj : 1 ≤ j) :
     rw [Nat.pow_zero, Nat.pow_succ]
     have hpos := three_pow_pos j
     omega
-  have hmain : d (j + 1 + 1) (4 ^ (0 + 3 ^ j * (1 + 3 * b + 9 * t))) =
-      d 1 (4 ^ 0 * (1 + 3 * b + 9 * t) * e j) := theorem_I' 0 (1 + 3 * b + 9 * t) j 1 h0 hj
-  have hp1 : 3 ^ (j + 1) = 3 ^ j * 3 := Nat.pow_succ 3 j
-  have hp2 : 3 ^ (j + 2) = 3 ^ j * 3 * 3 := pow3_add_two j
-  have hK : 3 ^ j + 3 ^ (j + 1) * b + 3 ^ (j + 2) * t = 0 + 3 ^ j * (1 + 3 * b + 9 * t) := by
-    rw [hp1, hp2]
+  have hmain : d (j + 1 + 1) (4 ^ (0 + 3 ^ j * (1 + 3 * (b + 3 * t)))) =
+      d 1 (4 ^ 0 * (1 + 3 * (b + 3 * t)) * e j) := theorem_I' 0 (1 + 3 * (b + 3 * t)) j 1 h0 hj
+  have hK : 3 ^ j + 3 ^ (j + 1) * b + 3 ^ (j + 2) * t = 3 ^ j * (1 + 3 * (b + 3 * t)) := by
+    rw [Nat.pow_succ 3 j, pow3_add_two j]
     nring
-  rw [← hK, Nat.pow_zero, Nat.one_mul] at hmain
-  show d (j + 1 + 1) (4 ^ (3 ^ j + 3 ^ (j + 1) * b + 3 ^ (j + 2) * t)) = (b + 2) % 3
-  rw [hmain]
-  have hdiv : (1 + 3 * b + 9 * t) * e j = e j + ((b + 3 * t) * e j) * 3 := by nring
-  unfold d
-  rw [Nat.pow_one, hdiv, Nat.add_mul_div_left _ _ (by decide : 0 < 3)]
-  have h1 : e j % 3 = 1 := e_mod_three j
+  rw [Nat.zero_add, ← hK, Nat.pow_zero, Nat.one_mul] at hmain
+  have hdiv : (1 + 3 * (b + 3 * t)) * e j = e j + 3 * ((b + 3 * t) * e j) := by nring
+  have hshift : d 1 (e j + 3 * ((b + 3 * t) * e j)) = (d 1 (e j) + (b + 3 * t) * e j) % 3 := by
+    have h := digit_add_shift 1 (e j) ((b + 3 * t) * e j)
+    rw [Nat.pow_one] at h
+    exact h
   have h2 : e j % 9 = 7 := by
     have hj1 : j - 1 + 1 = j := by omega
     have h := e_mod_nine (j - 1)
     rw [hj1] at h
     exact h
-  have hdm : 9 * (e j / 9) + e j % 9 = e j := Nat.div_add_mod (e j) 9
-  simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, h1, Nat.mul_one]
+  have hd1 : d 1 (e j) = 2 := by
+    unfold d
+    rw [Nat.pow_one]
+    omega
+  have hm : (b + 3 * t) * e j % 3 = b % 3 := by
+    have h1 : e j % 3 = 1 := e_mod_three j
+    have hmul : (b + 3 * t) * e j = b * e j + 3 * (t * e j) := by nring
+    rw [hmul, Nat.add_mul_mod_self_left, Nat.mul_mod, h1, Nat.mul_one, Nat.mod_mod]
+  show d (j + 1 + 1) (4 ^ (3 ^ j + 3 ^ (j + 1) * b + 3 ^ (j + 2) * t)) = (b + 2) % 3
+  rw [hmain, hdiv, hshift, hd1, Nat.add_mod, hm]
   omega
 
 /-- KILL AT COLUMN j + 2.  For j >= 1 every exponent K = 3 ^ j + 3 ^ (j + 2) · t (lowest nonzero digit
 1 in column j, digit 0 in column j + 1) has kill column j + 2. -/
 theorem kill_of_second_digit (j t : Nat) (hj : 1 ≤ j) :
     R4A.killColumn (3 ^ j + 3 ^ (j + 2) * t) = some (j + 2) := by
-  have hK : 3 ^ j + 3 ^ (j + 2) * t = 3 ^ j + 3 ^ (j + 1) * 0 + 3 ^ (j + 2) * t := by nring
-  have hd : d (j + 2) (4 ^ (3 ^ j + 3 ^ (j + 2) * t)) = 2 := by
-    rw [hK, second_digit j 0 t hj]
-    decide
+  have hK : 3 ^ j + 3 ^ (j + 2) * t = 3 ^ j + 3 ^ (j + 1) * 0 + 3 ^ (j + 2) * t := by omega
+  have hd : d (j + 2) (4 ^ (3 ^ j + 3 ^ (j + 2) * t)) = 2 :=
+    (by rw [hK]; exact second_digit j 0 t hj : d (j + 2) (4 ^ (3 ^ j + 3 ^ (j + 2) * t)) = (0 + 2) % 3)
+      |>.trans (by decide : (0 + 2) % 3 = 2)
   have hmod : (3 ^ j + 3 ^ (j + 2) * t) % 3 ^ (j + 1) = 3 ^ j := by
-    have hp : 3 ^ (j + 2) * t = 3 * t * 3 ^ (j + 1) := by
+    have hp : 3 ^ (j + 2) * t = 3 ^ (j + 1) * (3 * t) := by
       rw [show 3 ^ (j + 2) = 3 ^ (j + 1) * 3 from Nat.pow_succ 3 (j + 1)]
       nring
     rw [hp, Nat.add_mul_mod_self_left,
       Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by decide : 0 < 3) (by omega : j < j + 1))]
   have h1 : d (j + 1) (4 ^ (3 ^ j + 3 ^ (j + 2) * t)) = 1 :=
-    low_digit_lift _ j 1 (Or.inl rfl) (by rw [Nat.mul_one]; exact hmod)
+    low_digit_lift _ j 1 (Or.inl rfl) (by rw [Nat.one_mul]; exact hmod)
   have hmod0 : (3 ^ j + 3 ^ (j + 2) * t) % 3 ^ j = 0 := by
-    have hp : 3 ^ j + 3 ^ (j + 2) * t = 3 ^ j * (1 + 3 * t) := by
+    have hp : 3 ^ j + 3 ^ (j + 2) * t = 3 ^ j * (1 + 3 * (3 * t)) := by
       rw [pow3_add_two]
       nring
     rw [hp]
@@ -657,17 +678,19 @@ theorem second_digit_surv (j K : Nat) (hj : 1 ≤ j) (h : K % 3 ^ (j + 1) = 3 ^ 
   have hK : K = 3 ^ j + 3 ^ (j + 1) * (M % 3) + 3 ^ (j + 2) * (M / 3) := calc
     K = 3 ^ j + 3 ^ (j + 1) * M := hM
     _ = 3 ^ j + 3 ^ (j + 1) * (3 * (M / 3) + M % 3) := by rw [hdm]
-    _ = 3 ^ j + 3 ^ (j + 1) * (M % 3) + 3 ^ (j + 2) * (M / 3) := by rw [pow3_add_two]; nring
+    _ = 3 ^ j + 3 ^ (j + 1) * (M % 3) + 3 ^ (j + 2) * (M / 3) := by
+        rw [Nat.pow_succ 3 j, pow3_add_two j]
+        nring
   have hd := second_digit j (M % 3) (M / 3) hj
   rw [← hK, h0] at hd
-  exact hne (by rw [hd]; decide)
+  exact hne (hd.trans (by decide : (0 + 2) % 3 = 2))
 
 /-! ### Audit: axioms of every theorem in this file -/
 
 #print axioms mul_mod_three_ne_zero
 #print axioms dvd_three_of_mul
-#print axioms dvd_three_pow_of_mul
 #print axioms dvd_cancel_three
+#print axioms dvd_three_pow_of_mul
 #print axioms digits_all_one
 #print axioms eq_of_digits_below
 #print axioms pow3_mod_nine
@@ -684,6 +707,7 @@ theorem second_digit_surv (j K : Nat) (hj : 1 ≤ j) (h : K % 3 ^ (j + 1) = 3 ^ 
 #print axioms digits_shift
 #print axioms kill_shift
 #print axioms kill_shift_ge
+#print axioms kill_shift_bound
 #print axioms ones_zero
 #print axioms ones_succ
 #print axioms ones_two_mul
