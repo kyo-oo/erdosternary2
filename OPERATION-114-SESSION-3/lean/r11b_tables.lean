@@ -886,13 +886,13 @@ theorem fire_row_lift_twelve (r : Nat) (hr : r < 3 ^ 12) (h : r ∉ levelUp 12) 
     ∃ p, 1 ≤ p ∧ p ≤ 12 ∧ (∀ q, q < p → d q (4 ^ (r + 3 ^ 12 * t)) ≠ 2) ∧ d p (4 ^ (r + 3 ^ 12 * t)) = 2 :=
   fire_row_lift_of_table 12 mem_twelve r hr h t
 
-/-- THE KILLED CLASSES OF LEVEL 12: 531441 - 4096 = 527344 of the 531441 residue classes modulo
+/-- THE KILLED CLASSES OF LEVEL 12: 531441 - 4096 = 527345 of the 531441 residue classes modulo
 3 ^ 12 are outside the table. -/
 theorem killed_classes_twelve :
     ((List.range (3 ^ 12)).filter (fun r => decide (r ∉ levelUp 12))).length = 3 ^ 12 - 2 ^ 12 :=
   killed_classes_of_table 12 mem_twelve table_eq_twelve table_length_twelve
 
-/-- THE TWO NUMBERS OF LEVEL 12: the 527344 killed classes and the 4096 surviving classes are the
+/-- THE TWO NUMBERS OF LEVEL 12: the 527345 killed classes and the 4096 surviving classes are the
 531441 residue classes modulo 3 ^ 12. -/
 theorem class_numbers_twelve :
     ((List.range (3 ^ 12)).filter (fun r => decide (r ∉ levelUp 12))).length + (levelUp 12).length = 3 ^ 12
@@ -900,7 +900,7 @@ theorem class_numbers_twelve :
   class_numbers_of_table 12 mem_twelve table_eq_twelve table_length_twelve
 
 theorem killed_twelve_numerals :
-    ((List.range (3 ^ 12)).filter (fun r => decide (r ∉ levelUp 12))).length = 527344
+    ((List.range (3 ^ 12)).filter (fun r => decide (r ∉ levelUp 12))).length = 527345
       ∧ (levelUp 12).length = 4096 ∧ (3 : Nat) ^ 12 = 531441 := by
   rw [killed_classes_twelve, table_length_twelve]
   decide
