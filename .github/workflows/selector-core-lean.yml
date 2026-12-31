@@ -2,7 +2,7 @@ name: Selector rounds core Lean lane
 
 on:
   push:
-    branches: ['astra/selector-rounds', 'astra/selector-rounds/**']
+    branches: ['astra/selector-lane', 'astra/selector-rounds/**']
     paths:
       - 'OPERATION-114-SESSION-3/lean/**'
       - '.github/workflows/selector-core-lean.yml'
