@@ -57,8 +57,9 @@ import r3a_descent
 -- Lean 4.33 refuses to evaluate a power `a ^ b` with b above `exponentiation.threshold` (256 by
 -- default) while checking a closed proposition; the kernel receipts below evaluate 4 ^ K for
 -- K ≤ 567, so the threshold is raised for this file (it only allows a bigger kernel evaluation;
--- it changes no rule of inference).
-set_option exponentiation.threshold 1024
+-- it changes no rule of inference). The ledger's cap is kept: the threshold stays at 1000
+-- (the largest evaluated exponent is 567).
+set_option exponentiation.threshold 1000
 -- The kernel receipts over the 501 exponents K < 501 nest 501 bounded-quantifier steps; the
 -- default recursion depth (512) of the evaluator is too small for them.
 set_option maxRecDepth 8192
