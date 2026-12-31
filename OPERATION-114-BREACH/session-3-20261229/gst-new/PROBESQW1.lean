@@ -1,0 +1,95 @@
+-- Operation 114, seat QW1 (wave 16): PROBES for the inverse chart.  #check of every ingredient used in
+-- QW1InverseChartLaw.lean (repository definitions, repository theorems, seat laws) and of the new theorems.
+import ErdosTernary2
+import S1NavigationParadox
+import S3ResidueNavigationLaw
+import S4OdometerCutLaw
+import PDDivisionDDecimationLaw
+import PADivisionAForcingLaw
+import QW1InverseChartLaw
+
+-- repository definitions (ErdosTernary2.lean L8993, L5102, L8279, L8861; PD L171)
+#check @gstDigitS
+#check @gstNavigationConstant
+#check @gstParadoxPast
+#check @GSTCanonicalOriginEnergyS
+#check @op114_pd_free
+-- repository theorem (ErdosTernary2.lean L10354)
+#check @gst_navigation_constant_origin_energyS
+-- seat laws: S1 L23; S4 L20, L138; PD L41, L44, L56, L108, L152, L260, L339, L355
+#check @op114_s1_paradox_past_is_origin_prefixS
+#check @op114_s4_navigation_digit_is_power_digit
+#check @op114_s4_navigation_cut_law_via_odometerS
+#check @op114_pd_digit_lt
+#check @op114_pd_pow3_pos
+#check @op114_pd_nav_of_eq
+#check @op114_pd_digit_add_pow
+#check @op114_pd_rows_stable
+#check @op114_pd_rows_stabilise_digit
+#check @op114_pd_free_class
+#check @op114_pd_decimation_levels
+-- core Nat lemmas used
+#check @Nat.pow_succ
+#check @Nat.pow_zero
+#check @Nat.pow_pos
+#check @Nat.pow_add
+#check @Nat.pow_dvd_pow
+#check @Nat.mod_lt
+#check @Nat.mod_le
+#check @Nat.mod_mod
+#check @Nat.mod_one
+#check @Nat.mod_mod_of_dvd
+#check @Nat.mod_eq_of_lt
+#check @Nat.div_add_mod
+#check @Nat.div_eq_of_lt
+#check @Nat.add_mul_div_left
+#check @Nat.add_mul_mod_self_left
+#check @Nat.mul_div_cancel_left
+#check @Nat.mul_le_mul_left
+#check @Nat.mul_assoc
+#check @Nat.mul_comm
+#check @Nat.mul_sub
+#check @Nat.div_div_eq_div_mul
+-- the new theorems (QW1InverseChartLaw.lean)
+#check @op114_qw1_recover_check_2
+#check @op114_qw1_recover_check_3
+#check @op114_qw1_recognised_check_2
+#check @op114_qw1_recognised_check_3
+#check @op114_qw1_past_check
+#check @op114_qw1_class_split
+#check @op114_qw1_trit_of_residue
+#check @op114_qw1_trit_class
+#check @op114_qw1_digit_mod
+#check @op114_qw1_rows_class
+#check @op114_qw1_trit_read
+#check @op114_qw1_recover
+#check @op114_qw1_recover_agree
+#check @op114_qw1_recover_digits
+#check @op114_qw1_injective
+#check @op114_qw1_recovery
+#check @op114_qw1_memory_stabilises
+#check @op114_qw1_recover_trit
+#check @op114_qw1_left_inverse
+#check @op114_qw1_nav_eq_canonical
+#check @op114_qw1_paradox_past_inverse
+#check @op114_qw1_paradox_past_injective
+#check @op114_qw1_past_packet_digit
+#check @op114_qw1_paradox_past_inverse_navigation
+#check @op114_qw1_paradox_past_inverse_digits
+#check @op114_qw1_power_digits_inverse
+#check @op114_qw1_trits
+#check @op114_qw1_word_val
+#check @op114_qw1_recognised
+#check @op114_qw1_recognisedB
+#check @op114_qw1_recognisedB_iff
+#check @op114_qw1_word_val_lt
+#check @op114_qw1_word_val_agree
+#check @op114_qw1_recognised_lt
+#check @op114_qw1_recognised_agree
+#check @op114_qw1_word_val_trits
+#check @op114_qw1_val_trits
+#check @op114_qw1_free_iff_recognised
+#check @op114_qw1_recognised_val
+#check @op114_qw1_survivor_of
+#check @op114_qw1_survivor_bijection
+#check @op114_qw1_survivor_rows_injective
