@@ -690,7 +690,9 @@ theorem op114_my21_forcing_forbids_cantorian (hF : op114_my21_forcing) :
           exact hC 3 (by decide) (by decide)
         · exact absurd hC (op114_pa_cantorian_forbids_origin_one s (by omega))
       · have hbad : GSTOmegaInfiniteBadTrace s 1 m :=
-          op114_pa_cantorian_omega_bad s 1 m hs (by rw [← hm]; exact hC)
+          -- REPAIR (lane run 52953908261): under Mathlib the goal keeps `3 ^ 1`; reduce it before rewriting.
+          op114_pa_cantorian_omega_bad s 1 m hs
+            (by try rw [show 1 + 3 ^ 1 * m = 1 + 3 * m by rw [Nat.pow_one]]; rw [← hm]; exact hC)
         exact (op114_my21_forcing_iff_no_bad_trace.1 hF s m hs mpos) hbad
     · exact absurd hC (op114_pa_cantorian_forbids_origin_two s b hs hb hb3)
 
