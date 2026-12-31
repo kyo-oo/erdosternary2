@@ -30,11 +30,12 @@ Checks (each line prints MATCH/MISMATCH counts):
   1. the spine window (the monolith's `spine_window_read`, `spine_window_read_all`) on all paid
      anchors c in {0, 1, 4}, k <= 12, j < 3 ^ 6 (all j, also those divisible by 3);
      the refuted form without the roof hypothesis and its smallest counterexample;
-  2. the break law (`spine_break_law`, `spine_break_law_of_split`) on the same anchors with 0 < j
+  2. the break law (`spine_break_law`, `spine_break_law_of_split`), its exact break row
+     (`spine_break_row`) and the trap door (`spine_break_trap`) on the same anchors with 0 < j
      and the floor 1 <= k + v3 j; the refuted form without the floor and its smallest
      counterexample;
   3. the stream: `shadow_iff_ustar_stream_clean` on all m < 3 ^ 12 (through the survivor depth
-     30 and the exact survivor tree of level 17), and the paid streams 0, 1, 4;
+     44 and the exact survivor tree of level 17), and the paid streams 0, 1, 4;
   4. the window and the socket on all m < 3 ^ 12 with the covered anchor of m: rows 0 .. 2 k + 1
      clean iff the core rides MsetList (k + 1); the refuted level extension (smallest
      counterexample m = 10);
@@ -52,7 +53,8 @@ M_EXP = 10 if FAST else 12             # the stream and window statements on all
 K_MAX = 12                             # the anchor scale of the window and break laws
 J_MAX = 3 ** 6                         # the cores of the window and break laws
 N_MAX = 8                              # the socket laws on the levels n <= N_MAX
-DEPTH = 30                             # the clean-row depth of the stream check
+DEPTH = 44                             # the clean-row depth of the stream check (the deepest
+                                       # clean run of a non-shadow below 3 ^ 12 ends at row 36)
 
 MATCH = {}
 MISMATCH = {}
@@ -234,6 +236,11 @@ for c, k in PAID:
         bpart = r[2 * k + 2 + 2 * v] != umd(j * 4 ** c, k + 1 + 2 * v)
         check('spine_break_law (window part, paid anchors, 0 < j < 3^6, 1 <= k + v3 j)', wpart, (c, k, j))
         check('spine_break_law (break part, paid anchors, 0 < j < 3^6, 1 <= k + v3 j)', bpart, (c, k, j))
+        L = umd(j * 4 ** c, k + 1 + 2 * v)
+        check('spine_break_row (paid anchors, 0 < j < 3^6, 1 <= k + v3 j)',
+              r[2 * k + 2 + 2 * v] == (L + 2) % 3, (c, k, j))
+        check('spine_break_trap (paid anchors, 0 < j < 3^6, 1 <= k + v3 j)',
+              (r[2 * k + 2 + 2 * v] == 2) == (L == 0), (c, k, j))
         # the explicit split form
         jp = j // 3 ** v
         r2 = rows(c + 3 ** k * (3 ** v * jp), R)
@@ -295,18 +302,21 @@ S17 = surv_tree(16)
 assert len(S17) == 2 ** 16
 M_LIMIT = 3 ** M_EXP
 shadow_classes_below = sorted(x for x in S17 if x < M_LIMIT)
-# every m < 3 ^ M_EXP with 30 clean rows is 0, 1 or 4; 0, 1, 4 have clean streams
+# every m < 3 ^ M_EXP with 44 clean rows is 0, 1 or 4, and 0, 1, 4 are shadows (their powers
+# 1, 4, 256 are quiet numbers below 3 ^ 9); the survivor tree of level 17 agrees
 bad_depth = []
 for m in range(M_LIMIT):
     r = rows(m, DEPTH)
-    q30 = all(x != 2 for x in r)
+    q44 = all(x != 2 for x in r)
     shadow = (m in (0, 1, 4))
-    check('shadow_iff_ustar_stream_clean (m < 3^%d: rows 0..29 Cantor iff no digit 2)' % M_EXP,
-          q30 == all(x <= 1 for x in r))
-    if q30 != shadow:
+    check('shadow_iff_ustar_stream_clean (m < 3^%d: rows 0..43 Cantor iff no digit 2)' % M_EXP,
+          q44 == all(x <= 1 for x in r))
+    if q44 != shadow:
         bad_depth.append(m)
-check('the shadows below 3^%d are 0, 1, 4 (rows 0..29; survivor tree of level 17 agrees)' % M_EXP,
-      not bad_depth and set(shadow_classes_below) >= {0, 1, 4} and len(shadow_classes_below) < 3 ** 10,
+deep = sorted(x for x in S17 if x < M_LIMIT and quiet_depth(x, DEPTH))
+check('the shadows below 3^%d are 0, 1, 4 (rows 0..43; survivor tree of level 17 agrees)' % M_EXP,
+      not bad_depth and deep == [0, 1, 4]
+      and all(d(p, x) != 2 for x in (1, 4, 256) for p in range(9)),
       bad_depth[:5])
 check('stream_receipts_paid (0, 1, 4)', all(quiet_depth(m, DEPTH) for m in (0, 1, 4)))
 

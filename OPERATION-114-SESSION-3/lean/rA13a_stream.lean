@@ -29,9 +29,11 @@ Contents.
     smallest counterexample `(c, k, j, i) = (1, 0, 0, 0)`).
   Part 2 — the break law (the monolith's `spine_break_law`): with `v = v3 j`, the u*-read holds
     through every row `k + 1 + i` with `i ≤ k + 2 v` and the first mismatch is exactly at row
-    `2 k + 2 + 2 v`.  The floor `1 ≤ k + v3 j` is needed: without it the law fails first at
-    `(c, k, j) = (0, 0, 2)` (`refuted_break_without_floor`); the monolith's comment cites `(0, 0, 5)`,
-    a later instance of the same failure.
+    `2 k + 2 + 2 v`.  The break row is read exactly (`spine_break_row`: it is digit `k + 1 + 2 v` of
+    the core plus 2 modulo 3 — the monolith's boundary term), and it is a trap door
+    (`spine_break_trap`: digit 2 exactly when that core digit is 0).  The floor `1 ≤ k + v3 j` is
+    needed: without it the law fails first at `(c, k, j) = (0, 0, 2)` (`refuted_break_without_floor`);
+    the monolith's comment cites `(0, 0, 5)`, a later instance of the same failure.
   Part 3 — the stream (the monolith's `uStarStream`, `shadow_iff_ustar_stream_clean`): `uStarStream m`
     says that every digit of `4 ^ m` is a Cantor digit; `m` is a shadow exactly when its stream is
     clean (a digit below 3 is at most 1 exactly when it is not 2; the equivalence needs no bound on
@@ -94,7 +96,7 @@ theorem digit_shift_pow (v x i : Nat) : d (v + i) (3 ^ v * x) = d i x := by
 /-- The digits below column `v` of `3 ^ v * x` vanish. -/
 theorem digit_lt_pow (v x i : Nat) (h : i < v) : d i (3 ^ v * x) = 0 := by
   obtain ⟨w, hw⟩ : ∃ w, v = i + 1 + w := ⟨v - i - 1, by omega⟩
-  have h1 : 3 ^ (w + 1) = 3 * 3 ^ w := Nat.pow_succ 3 w
+  have h1 : 3 ^ (w + 1) = 3 ^ w * 3 := Nat.pow_succ 3 w
   have h2 : i + 1 + w = i + (w + 1) := by omega
   have hp : 3 ^ v * x = 3 ^ i * (3 * (3 ^ w * x)) := by
     rw [hw, h2, Nat.pow_add, h1]
@@ -146,7 +148,7 @@ theorem spine_window_read_all (c k j : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (i : Nat) 
 not divisible by 3, rows `k + 1 .. 2 k + 1` of `4 ^ (c + 3 ^ k * j)` are a carry-free read of the
 digits `0 .. k` of the u*-multiple `j * 4 ^ c * u*`.  The hypothesis on `j` is the monolith's; the
 law holds without it (`spine_window_read_all`). -/
-theorem spine_window_read (c k j : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hj : j % 3 ≠ 0) :
+theorem spine_window_read (c k j : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (_hj : j % 3 ≠ 0) :
     ∀ i ≤ k, d (k + 1 + i) (4 ^ (c + 3 ^ k * j)) = R11A.uStarMulDigit (j * 4 ^ c) i :=
   spine_window_read_all c k j h
 
@@ -164,18 +166,15 @@ theorem refuted_window_without_roof :
 
 /-! ### Part 2 — the break law (the monolith's `spine_break_law`) -/
 
-/-- THE BREAK LAW AT AN EXPLICIT SPLIT.  Write `j = 3 ^ v * j'` with `3 ∤ j'`, let the anchor be
-paid (`4 ^ c < 3 ^ (k + 1)`) and let `1 ≤ k + v`.  Then the u*-read of `4 ^ (c + 3 ^ k * j)` holds
-through every row `k + 1 + i` with `i ≤ k + 2 v` (rows `k + 1 .. k + v` are the zero head, the
-others are the window at the scale `k + v`), and it breaks exactly at row `2 k + 2 + 2 v`: there
-the digit of the power differs from digit `k + 1 + 2 v` of the core `j * 4 ^ c * u*` (Theorem II of
-spine.lean at the scale `k + v`). -/
-theorem spine_break_law_of_split (c k v j' : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hs : 1 ≤ k + v)
+/-- THE BREAK ROW AT AN EXPLICIT SPLIT, EXACT (the monolith's boundary term: row `2 k + 2 + 2 v`
+reads digit `k + 1 + 2 v` of the core shifted by 2 modulo 3).  Write `j = 3 ^ v * j'` with
+`3 ∤ j'`, let the anchor be paid (`4 ^ c < 3 ^ (k + 1)`) and let `1 ≤ k + v`.  Then row
+`2 k + 2 + 2 v` of `4 ^ (c + 3 ^ k * j)` is digit `k + 1 + 2 v` of the core `j * 4 ^ c * u*` plus 2,
+modulo 3 (Theorem II of spine.lean at the scale `k + v`). -/
+theorem spine_break_row_of_split (c k v j' : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hs : 1 ≤ k + v)
     (hj' : j' % 3 ≠ 0) :
-    (∀ i ≤ k + 2 * v,
-        d (k + 1 + i) (4 ^ (c + 3 ^ k * (3 ^ v * j'))) = R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) i) ∧
-      d (2 * k + 2 + 2 * v) (4 ^ (c + 3 ^ k * (3 ^ v * j')))
-        ≠ R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) (k + 1 + 2 * v) := by
+    d (2 * k + 2 + 2 * v) (4 ^ (c + 3 ^ k * (3 ^ v * j')))
+      = (R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) (k + 1 + 2 * v) + 2) % 3 := by
   have hlt : 4 ^ c < 3 ^ (k + v + 1) := by
     have hle : 3 ^ (k + 1) ≤ 3 ^ (k + v + 1) := R1A.three_pow_le (by omega)
     omega
@@ -184,11 +183,41 @@ theorem spine_break_law_of_split (c k v j' : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hs 
     nring
   have hpow : 4 ^ (c + 3 ^ k * (3 ^ v * j')) = 4 ^ (c + 3 ^ (k + v) * j') := by rw [hmul]
   rw [hpow]
+  have hII := theorem_II c j' (k + v) hs hj' hlt
+  have hidx : 2 * k + 2 + 2 * v = 2 * (k + v) + 2 := by omega
+  rw [hidx]
+  have hR : R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) (k + 1 + 2 * v)
+      = d (k + v + 1) (4 ^ c * j' * e (k + v + 1)) := by
+    have hidx2 : k + 1 + 2 * v = v + (k + v + 1) := by omega
+    rw [hidx2, show 3 ^ v * j' * 4 ^ c = 3 ^ v * (j' * 4 ^ c) from by nring, uStarMulDigit_mul_pow]
+    unfold R11A.uStarMulDigit
+    exact congrArg (d (k + v + 1)) (by nring)
+  rw [hR, hII]
+
+/-- THE BREAK LAW AT AN EXPLICIT SPLIT.  Write `j = 3 ^ v * j'` with `3 ∤ j'`, let the anchor be
+paid (`4 ^ c < 3 ^ (k + 1)`) and let `1 ≤ k + v`.  Then the u*-read of `4 ^ (c + 3 ^ k * j)` holds
+through every row `k + 1 + i` with `i ≤ k + 2 v` (rows `k + 1 .. k + v` are the zero head, the
+others are the window at the scale `k + v`), and it breaks exactly at row `2 k + 2 + 2 v`: there
+the digit of the power differs from digit `k + 1 + 2 v` of the core `j * 4 ^ c * u*`. -/
+theorem spine_break_law_of_split (c k v j' : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hs : 1 ≤ k + v)
+    (hj' : j' % 3 ≠ 0) :
+    (∀ i ≤ k + 2 * v,
+        d (k + 1 + i) (4 ^ (c + 3 ^ k * (3 ^ v * j'))) = R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) i) ∧
+      d (2 * k + 2 + 2 * v) (4 ^ (c + 3 ^ k * (3 ^ v * j')))
+        ≠ R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) (k + 1 + 2 * v) := by
+  have hrow := spine_break_row_of_split c k v j' h hs hj'
+  have hlt : 4 ^ c < 3 ^ (k + v + 1) := by
+    have hle : 3 ^ (k + 1) ≤ 3 ^ (k + v + 1) := R1A.three_pow_le (by omega)
+    omega
+  have hmul : 3 ^ k * (3 ^ v * j') = 3 ^ (k + v) * j' := by
+    rw [Nat.pow_add]
+    nring
+  have hpow : 4 ^ (c + 3 ^ k * (3 ^ v * j')) = 4 ^ (c + 3 ^ (k + v) * j') := by rw [hmul]
   refine ⟨?_, ?_⟩
   · intro i hi
-    rcases Nat.lt_or_ge i v with hlt' | hge
-    · have hrow : k + 1 + i ≤ k + v := by omega
-      rw [theorem_I_low c j' (k + v) (k + 1 + i) hrow,
+    rcases Nat.lt_or_ge i v with hlt' | _hge
+    · have hrow0 : k + 1 + i ≤ k + v := by omega
+      rw [hpow, theorem_I_low c j' (k + v) (k + 1 + i) hrow0,
         R1A.digit_zero_of_lt (show 4 ^ c < 3 ^ (k + 1 + i) from
           Nat.lt_of_lt_of_le h (R1A.three_pow_le (by omega)))]
       rw [show 3 ^ v * j' * 4 ^ c = 3 ^ v * (j' * 4 ^ c) from by nring]
@@ -196,25 +225,28 @@ theorem spine_break_law_of_split (c k v j' : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hs 
     · obtain ⟨i', rfl⟩ : ∃ i', i = v + i' := ⟨i - v, by omega⟩
       have hi' : i' ≤ k + v := by omega
       have hidx : k + 1 + (v + i') = k + v + 1 + i' := by omega
-      rw [hidx, theorem_I' c j' (k + v) i' hlt hi']
+      rw [hpow, hidx, theorem_I' c j' (k + v) i' hlt hi']
       have hR : R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) (v + i') = d i' (4 ^ c * j' * e (k + v)) := by
         rw [show 3 ^ v * j' * 4 ^ c = 3 ^ v * (j' * 4 ^ c) from by nring, uStarMulDigit_mul_pow,
           R11A.uStarMulDigit_level (4 ^ c * j') i' (k + v) hi']
         unfold R11A.uStarMulDigit
         exact congrArg (d i') (by nring)
       rw [hR]
-  · have hII := theorem_II c j' (k + v) hs hj' hlt
-    have hidx : 2 * k + 2 + 2 * v = 2 * (k + v) + 2 := by omega
-    rw [hidx]
-    have hR : R11A.uStarMulDigit (3 ^ v * j' * 4 ^ c) (k + 1 + 2 * v)
-        = d (k + v + 1) (4 ^ c * j' * e (k + v + 1)) := by
-      have hidx2 : k + 1 + 2 * v = v + (k + v + 1) := by omega
-      rw [hidx2, show 3 ^ v * j' * 4 ^ c = 3 ^ v * (j' * 4 ^ c) from by nring, uStarMulDigit_mul_pow]
-      unfold R11A.uStarMulDigit
-      exact congrArg (d (k + v + 1)) (by nring)
-    rw [hR, hII]
-    have hl := digit_lt (k + v + 1) (4 ^ c * j' * e (k + v + 1))
+  · rw [hrow]
+    have hl := R11A.uStarMulDigit_lt (3 ^ v * j' * 4 ^ c) (k + 1 + 2 * v)
     omega
+
+/-- THE BREAK ROW (the monolith's boundary term, in its exact form).  For a paid anchor, a positive
+core `j` and the floor `1 ≤ k + v3 j`: row `2 k + 2 + 2 v3 j` of `4 ^ (c + 3 ^ k * j)` is digit
+`k + 1 + 2 v3 j` of the u*-multiple `j * 4 ^ c * u*` plus 2, modulo 3. -/
+theorem spine_break_row (c k j : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hj : 0 < j)
+    (hk : 1 ≤ k + v3 j) :
+    d (2 * k + 2 + 2 * v3 j) (4 ^ (c + 3 ^ k * j))
+      = (R11A.uStarMulDigit (j * 4 ^ c) (k + 1 + 2 * v3 j) + 2) % 3 := by
+  obtain ⟨hj', hj3⟩ := v3_spec j hj
+  have hr := spine_break_row_of_split c k (v3 j) (j / 3 ^ v3 j) h hk hj3
+  rw [← hj'] at hr
+  exact hr
 
 /-- THE BREAK LAW (the monolith's `spine_break_law`).  For a paid anchor, a positive core `j` and
 the floor `1 ≤ k + v3 j`: the u*-read of `4 ^ (c + 3 ^ k * j)` holds through every row
@@ -238,6 +270,17 @@ break at row `2 k + 2 = 2`.  (The monolith's comment cites `(0, 0, 5)`; the fail
 `j = 2`.) -/
 theorem refuted_break_without_floor :
     d 2 (4 ^ (0 + 3 ^ 0 * 2)) = R11A.uStarMulDigit (2 * 4 ^ 0) 1 := by decide
+
+/-- THE TRAP DOOR AT THE BREAK ROW.  Under the hypotheses of the break law, row `2 k + 2 + 2 v3 j`
+of `4 ^ (c + 3 ^ k * j)` carries the digit 2 exactly when digit `k + 1 + 2 v3 j` of the core
+`j * 4 ^ c * u*` is 0. -/
+theorem spine_break_trap (c k j : Nat) (h : 4 ^ c < 3 ^ (k + 1)) (hj : 0 < j)
+    (hk : 1 ≤ k + v3 j) :
+    d (2 * k + 2 + 2 * v3 j) (4 ^ (c + 3 ^ k * j)) = 2 ↔
+      R11A.uStarMulDigit (j * 4 ^ c) (k + 1 + 2 * v3 j) = 0 := by
+  rw [spine_break_row c k j h hj hk]
+  have hlt := R11A.uStarMulDigit_lt (j * 4 ^ c) (k + 1 + 2 * v3 j)
+  omega
 
 /-! ### Part 3 — the stream (the monolith's `uStarStream` and `shadow_iff_ustar_stream_clean`) -/
 
@@ -263,7 +306,7 @@ theorem shadow_iff_ustar_stream_clean (m : Nat) : R4D.Shadow m ↔ uStarStream m
     omega
 
 /-- The reduction theorem in the monolith's form, with its bound on `m`. -/
-theorem shadow_iff_ustar_stream_clean_five (m : Nat) (hm : 5 ≤ m) : R4D.Shadow m ↔ uStarStream m :=
+theorem shadow_iff_ustar_stream_clean_five (m : Nat) (_hm : 5 ≤ m) : R4D.Shadow m ↔ uStarStream m :=
   shadow_iff_ustar_stream_clean m
 
 /-- The stream at an anchor is the lane's clean-stream predicate `R6A.UstarClean`. -/
@@ -316,8 +359,11 @@ anchor scale, rows `0 .. 2 k + 1` of `4 ^ (c + 3 ^ k * j)` are clean exactly whe
 `j * 4 ^ c` rides the socket set `MsetList (k + 1)`. -/
 theorem window_clean_iff_core_in_mset (c k j : Nat) (hc : R4D.quiet (4 ^ c)) (h : 4 ^ c < 3 ^ (k + 1)) :
     (∀ p : Nat, p ≤ 2 * k + 1 → d p (4 ^ (c + 3 ^ k * j)) ≠ 2) ↔
-      j * 4 ^ c % 3 ^ (k + 1) ∈ R11A.MsetList (k + 1) :=
-  ⟨core_in_mset_of_window c k j h, window_of_core_in_mset c k j hc h⟩
+      j * 4 ^ c % 3 ^ (k + 1) ∈ R11A.MsetList (k + 1) := by
+  constructor
+  · intro hwin
+    exact core_in_mset_of_window c k j h (fun i hi => hwin (k + 1 + i) (by omega))
+  · exact window_of_core_in_mset c k j hc h
 
 /-- A SHADOW PUTS ITS CORE IN THE STRATUM (the lane's `R11A.shadow_core_in_strata_of_shadow`).  If
 `m = c + 3 ^ k * j` is a covered anchor decomposition of a shadow `m`, the core `j * 4 ^ c` rides
@@ -374,8 +420,7 @@ theorem refuted_window_extension :
 `ustarInv n` and `ustarInv (n + 1)` agree modulo `3 ^ n`. -/
 theorem ustarInv_succ_congr (n : Nat) : R11A.ustarInv n % 3 ^ n = R11A.ustarInv (n + 1) % 3 ^ n := by
   rcases Nat.eq_zero_or_pos n with hn | hn
-  · rw [hn]
-    simp
+  · rw [hn, Nat.pow_zero, Nat.mod_one]
   · have h1 := R11A.ustarInv_spec n hn
     have h2 := R11A.ustarInv_spec (n + 1) (by omega)
     have hlt1 : 1 < 3 ^ n := by
@@ -384,7 +429,7 @@ theorem ustarInv_succ_congr (n : Nat) : R11A.ustarInv n % 3 ^ n = R11A.ustarInv 
     have hdvd : 3 ^ n ∣ 3 ^ (n + 1) := Nat.pow_dvd_pow 3 (by omega)
     have hmod : R11A.ustar (n + 1) * R11A.ustarInv (n + 1) % 3 ^ n = 1 := by
       have h := Nat.mod_mod_of_dvd (R11A.ustar (n + 1) * R11A.ustarInv (n + 1)) hdvd
-      rw [h2.2, Nat.mod_eq_of_lt hlt1] at h
+      rw [h2.2, Nat.mod_eq_of_lt (R5B.three_pow_succ_gt_one n), Nat.mod_eq_of_lt hlt1] at h
       exact h.symm
     have hcoh : R11A.ustar n % 3 ^ n = R11A.ustar (n + 1) % 3 ^ n := by
       rw [R11A.ustar_eq_uStarMod n hn, R11A.ustar_eq_uStarMod (n + 1) (by omega)]
@@ -407,10 +452,11 @@ theorem ustarInv_succ_mul_congr (n c : Nat) :
 `3 ^ (n + 1)`. -/
 theorem mul_three_mod (x n : Nat) : 3 * x % 3 ^ (n + 1) = 3 * (x % 3 ^ n) % 3 ^ (n + 1) := by
   have hdm := Nat.div_add_mod x (3 ^ n)
-  have h3x : 3 * x = 3 ^ (n + 1) * (x / 3 ^ n) + 3 * (x % 3 ^ n) := by
+  have hps : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
+  have h3x : 3 * x = 3 * (x % 3 ^ n) + 3 ^ (n + 1) * (x / 3 ^ n) := by
     calc 3 * x = 3 * (3 ^ n * (x / 3 ^ n) + x % 3 ^ n) := by rw [hdm]
-      _ = 3 * 3 ^ n * (x / 3 ^ n) + 3 * (x % 3 ^ n) := by nring
-      _ = 3 ^ (n + 1) * (x / 3 ^ n) + 3 * (x % 3 ^ n) := by rw [Nat.pow_succ]
+      _ = 3 * (x % 3 ^ n) + 3 ^ n * 3 * (x / 3 ^ n) := by nring
+      _ = 3 * (x % 3 ^ n) + 3 ^ (n + 1) * (x / 3 ^ n) := by rw [hps]
   rw [h3x, Nat.add_mul_mod_self_left]
 
 /-- Multiplying by three raises a congruence from `3 ^ n` to `3 ^ (n + 1)`. -/
@@ -436,14 +482,14 @@ theorem cleanList_three_one (n c : Nat) (hc : c ∈ R7A.cleanList n) : 3 * c + 1
   rw [R7A.cleanList_succ]
   exact List.mem_append_right _ (List.mem_map.mpr ⟨c, hc, rfl⟩)
 
-/-- A member `c'` of the clean list of level `n + 1` is `3 * (c' / 3)` or `3 * (c' / 3) + 1`, with
-`c' / 3` in the clean list of level `n`. -/
+/-- A member `c'` of the clean list of level `n + 1` is `3 * c''` or `3 * c'' + 1` for a member
+`c''` of the clean list of level `n` (namely `c'' = c' / 3`). -/
 theorem cleanList_div_three (n c' : Nat) (hc' : c' ∈ R7A.cleanList (n + 1)) :
-    c' / 3 ∈ R7A.cleanList n ∧ (c' = 3 * (c' / 3) ∨ c' = 3 * (c' / 3) + 1) := by
+    ∃ c'' : Nat, c'' ∈ R7A.cleanList n ∧ (c' = 3 * c'' ∨ c' = 3 * c'' + 1) := by
   have hb := R7A.cleanList_bound (n + 1) c' hc'
+  have hpow : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
   have hmem : c' / 3 ∈ R7A.cleanList n := by
     rw [R7A.cleanList_mem_iff]
-    have hpow : 3 ^ (n + 1) = 3 * 3 ^ n := Nat.pow_succ 3 n
     refine ⟨by omega, ?_⟩
     intro q hq
     rw [R4B.digit_shift_down]
@@ -454,7 +500,7 @@ theorem cleanList_div_three (n c' : Nat) (hc' : c' ∈ R7A.cleanList (n + 1)) :
   have hz : d 0 c' = c' % 3 := by
     unfold d
     rw [Nat.pow_zero, Nat.div_one]
-  exact ⟨hmem, by omega⟩
+  exact ⟨c' / 3, hmem, by omega⟩
 
 /-- The residue of the inverse of `u*` at a level `n + 1` is 1. -/
 theorem ustarInv_mod_three (n : Nat) : R11A.ustarInv (n + 1) % 3 = 1 := by
@@ -480,7 +526,7 @@ theorem multiple_ifs (n : Nat) :
         (∃ x : Nat, x ∈ R11A.MsetList n ∧ y = (R11A.ustarInv (n + 1) + 3 * x) % 3 ^ (n + 1))) ∧
     (∀ x : Nat, x ∈ R11A.MsetList n → 3 * x % 3 = 0) ∧
     (∀ x : Nat, x ∈ R11A.MsetList n → (R11A.ustarInv (n + 1) + 3 * x) % 3 ^ (n + 1) % 3 = 1) := by
-  have hpow : 3 ^ (n + 1) = 3 * 3 ^ n := Nat.pow_succ 3 n
+  have hpow : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
   -- both images of a member lie in the socket set of the next level
   have himg : ∀ x : Nat, x ∈ R11A.MsetList n →
       3 * x ∈ R11A.MsetList (n + 1) ∧
@@ -511,37 +557,38 @@ theorem multiple_ifs (n : Nat) :
     exact ⟨List.mem_map.mpr ⟨3 * c, cleanList_three n c hc, himg0.symm⟩,
       List.mem_map.mpr ⟨3 * c + 1, cleanList_three_one n c hc, himg1.symm⟩⟩
   refine ⟨?_, ?_, ?_⟩
-  · intro y hy
-    unfold R11A.MsetList at hy
-    obtain ⟨c', hc', hyc'⟩ := List.mem_map.mp hy
-    have hyc'' : R11A.ustarInv (n + 1) * c' % 3 ^ (n + 1) = y := hyc'
-    obtain ⟨hc'', hsplit⟩ := cleanList_div_three n c' hc'
-    have hcore : 3 * (R11A.ustarInv (n + 1) * (c' / 3)) % 3 ^ (n + 1)
-        = 3 * (R11A.ustarInv n * (c' / 3)) % 3 ^ (n + 1) :=
-      mul_three_congr _ _ n (ustarInv_succ_mul_congr n (c' / 3)).symm
-    have hxlt : R11A.ustarInv n * (c' / 3) % 3 ^ n < 3 ^ n := Nat.mod_lt _ (three_pow_pos n)
-    have hxmem : R11A.ustarInv n * (c' / 3) % 3 ^ n ∈ R11A.MsetList n :=
-      List.mem_map.mpr ⟨c' / 3, hc'', rfl⟩
-    rcases hsplit with hs0 | hs1
-    · refine Or.inl ⟨_, hxmem, ?_⟩
-      have hsplit3 : R11A.ustarInv (n + 1) * c' = 3 * (R11A.ustarInv (n + 1) * (c' / 3)) := by
-        conv_lhs => rw [hs0]
-        nring
-      rw [← hyc'', hsplit3]
-      calc 3 * (R11A.ustarInv (n + 1) * (c' / 3)) % 3 ^ (n + 1)
-          = 3 * (R11A.ustarInv n * (c' / 3)) % 3 ^ (n + 1) := hcore
-        _ = 3 * (R11A.ustarInv n * (c' / 3) % 3 ^ n) % 3 ^ (n + 1) := (mul_three_mod _ n).symm
-        _ = 3 * (R11A.ustarInv n * (c' / 3) % 3 ^ n) := Nat.mod_eq_of_lt (by omega)
-    · refine Or.inr ⟨_, hxmem, ?_⟩
-      have hsplit3 : R11A.ustarInv (n + 1) * c'
-          = R11A.ustarInv (n + 1) + 3 * (R11A.ustarInv (n + 1) * (c' / 3)) := by
-        conv_lhs => rw [hs1]
-        nring
-      rw [← hyc'', hsplit3]
-      apply add_congr_left
-      calc 3 * (R11A.ustarInv (n + 1) * (c' / 3)) % 3 ^ (n + 1)
-          = 3 * (R11A.ustarInv n * (c' / 3)) % 3 ^ (n + 1) := hcore
-        _ = 3 * (R11A.ustarInv n * (c' / 3) % 3 ^ n) % 3 ^ (n + 1) := (mul_three_mod _ n).symm
+  · intro y
+    constructor
+    · intro hy
+      unfold R11A.MsetList at hy
+      obtain ⟨c', hc', hyc'⟩ := List.mem_map.mp hy
+      have hyc'' : R11A.ustarInv (n + 1) * c' % 3 ^ (n + 1) = y := hyc'
+      obtain ⟨c'', hc'', hsplit⟩ := cleanList_div_three n c' hc'
+      have hcore : 3 * (R11A.ustarInv (n + 1) * c'') % 3 ^ (n + 1)
+          = 3 * (R11A.ustarInv n * c'') % 3 ^ (n + 1) :=
+        mul_three_congr _ _ n (ustarInv_succ_mul_congr n c'').symm
+      have hxlt : R11A.ustarInv n * c'' % 3 ^ n < 3 ^ n := Nat.mod_lt _ (three_pow_pos n)
+      have hxmem : R11A.ustarInv n * c'' % 3 ^ n ∈ R11A.MsetList n :=
+        List.mem_map.mpr ⟨c'', hc'', rfl⟩
+      rcases hsplit with hs0 | hs1
+      · refine Or.inl ⟨_, hxmem, ?_⟩
+        rw [← hyc'', hs0,
+          show R11A.ustarInv (n + 1) * (3 * c'') = 3 * (R11A.ustarInv (n + 1) * c'') from by nring]
+        calc 3 * (R11A.ustarInv (n + 1) * c'') % 3 ^ (n + 1)
+            = 3 * (R11A.ustarInv n * c'') % 3 ^ (n + 1) := hcore
+          _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) % 3 ^ (n + 1) := (mul_three_mod _ n).symm
+          _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) := Nat.mod_eq_of_lt (by omega)
+      · refine Or.inr ⟨_, hxmem, ?_⟩
+        rw [← hyc'', hs1,
+          show R11A.ustarInv (n + 1) * (3 * c'' + 1)
+            = R11A.ustarInv (n + 1) + 3 * (R11A.ustarInv (n + 1) * c'') from by nring]
+        apply add_congr_left
+        calc 3 * (R11A.ustarInv (n + 1) * c'') % 3 ^ (n + 1)
+            = 3 * (R11A.ustarInv n * c'') % 3 ^ (n + 1) := hcore
+          _ = 3 * (R11A.ustarInv n * c'' % 3 ^ n) % 3 ^ (n + 1) := (mul_three_mod _ n).symm
+    · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩)
+      · exact (himg x hx).1
+      · exact (himg x hx).2
   · intro x _
     exact Nat.mul_mod_right 3 x
   · intro x _
@@ -602,14 +649,18 @@ theorem decimation_recursion (j w : Nat) :
     udigit j w = (j / 3 ^ w + udigit (j % 3 ^ w) w) % 3 := by
   rw [udigit_eq, udigit_eq]
   unfold R11A.uStarMulDigit
+  have hdm := Nat.div_add_mod j (3 ^ w)
   have hsplit : j * e w = j % 3 ^ w * e w + (j / 3 ^ w * e w) * 3 ^ w := by
-    have hdm := Nat.div_add_mod j (3 ^ w)
-    have hj : j = 3 ^ w * (j / 3 ^ w) + j % 3 ^ w := hdm
-    calc j * e w = (3 ^ w * (j / 3 ^ w) + j % 3 ^ w) * e w := by rw [hj]
+    calc j * e w = (3 ^ w * (j / 3 ^ w) + j % 3 ^ w) * e w := by rw [hdm]
       _ = j % 3 ^ w * e w + (j / 3 ^ w * e w) * 3 ^ w := by nring
+  have hdiv : j * e w / 3 ^ w = j % 3 ^ w * e w / 3 ^ w + j / 3 ^ w * e w := by
+    rw [hsplit]
+    exact Nat.add_mul_div_left _ _ (three_pow_pos w)
   unfold d
-  rw [hsplit, Nat.add_mul_div_left _ _ (three_pow_pos w), Nat.add_mod, Nat.mul_mod, e_mod_three,
-    Nat.mul_one, Nat.mod_mod]
+  rw [hdiv]
+  rw [Nat.add_mod (j % 3 ^ w * e w / 3 ^ w) (j / 3 ^ w * e w) 3, Nat.mul_mod (j / 3 ^ w) (e w) 3,
+    e_mod_three w, Nat.mul_one, Nat.mod_mod]
+  rw [Nat.add_mod (j / 3 ^ w) (j % 3 ^ w * e w / 3 ^ w % 3) 3, Nat.mod_mod]
   omega
 
 /-! ### Part 6 — receipts -/
@@ -619,6 +670,13 @@ theorem stream_receipts_paid : uStarStream 0 ∧ uStarStream 1 ∧ uStarStream 4
   ⟨(shadow_iff_ustar_stream_clean 0).mp R4D.shadow_zero,
     (shadow_iff_ustar_stream_clean 1).mp R4D.shadow_one,
     (shadow_iff_ustar_stream_clean 4).mp R4D.shadow_four⟩
+
+/-- THE STREAM DIGITS OF THE PAID EXPONENTS 1 AND 4, as lists (`4 ^ 1 = 11₃`,
+`4 ^ 4 = 100111₃`; the stream of 0 is the single digit 1). -/
+theorem stream_digits_paid :
+    (List.range 3).map (fun p => d p (4 ^ 1)) = [1, 1, 0] ∧
+      (List.range 8).map (fun p => d p (4 ^ 4)) = [1, 1, 1, 0, 0, 1, 0, 0] := by
+  decide
 
 /-- THE STREAM OF THE SEAM EXPONENT 13 (covered anchor `(1, 1, 4)`): rows 0 .. 9 are Cantor digits
 and row 10 carries the digit 2 (`4 ^ 13 = 1111001111 2 0 …₃`). -/
@@ -661,9 +719,12 @@ end R13A
 #print axioms R13A.spine_window_read_all
 #print axioms R13A.spine_window_read
 #print axioms R13A.refuted_window_without_roof
+#print axioms R13A.spine_break_row_of_split
 #print axioms R13A.spine_break_law_of_split
+#print axioms R13A.spine_break_row
 #print axioms R13A.spine_break_law
 #print axioms R13A.refuted_break_without_floor
+#print axioms R13A.spine_break_trap
 #print axioms R13A.shadow_iff_ustar_stream_clean
 #print axioms R13A.shadow_iff_ustar_stream_clean_five
 #print axioms R13A.uStarStream_iff_UstarClean
@@ -695,6 +756,7 @@ end R13A
 #print axioms R13A.udigit_eq
 #print axioms R13A.decimation_recursion
 #print axioms R13A.stream_receipts_paid
+#print axioms R13A.stream_digits_paid
 #print axioms R13A.stream_thirteen
 #print axioms R13A.not_stream_thirteen
 #print axioms R13A.stream_thirteen_digits
