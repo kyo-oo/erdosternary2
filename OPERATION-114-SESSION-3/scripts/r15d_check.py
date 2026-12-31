@@ -343,7 +343,7 @@ else:
         # the deepest pair of the list and the largest kill column
         best = max(((r, ka, kb) for r, (ka, kb) in zip(pairs_lean, kills_py) if r != 0), key=lambda t: min(t[1], t[2]))
         print(f"    level 13: {len(pairs_lean)} pairs; deepest pair r = {best[0]} with kill columns "
-              f"({best[1]}, {best[2]}); largest kill column {max(max(k) for k in kills_py)}", file=sys.stderr)
+              f"({best[1]}, {best[2]}); largest kill column {max(max(k) for r, k in zip(pairs_py, kills_py) if r != 0)}", file=sys.stderr)
 
 # ---------------------------------------------------------------- summary
 

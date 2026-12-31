@@ -178,23 +178,24 @@ theorem count_pairs_level (n : Nat) (hn : 1 ≤ n) :
   rw [← h]
   exact R5A.count_succ_survivors (n - 1)
 
-/-- THE CARRY AT THE NEW COLUMN.  For a class r of level n + 1 the carry of the multiplication by 4
+/-- THE CARRY AT THE NEW COLUMN.  For an exponent r whose power 4 ^ r is quiet in the columns 0..n
+(in particular for a class of level n + 1 or a lift of one) the carry of the multiplication by 4
 into column n + 1 is the digit of column n of 4 ^ r (R10A: the carry into column p + 1 is
 (carry into p + 4 · digit p) / 3, and the carry into column n is at most 1 on a quiet prefix). -/
-theorem carry_new_column (n r : Nat) (hr : r ∈ surv (n + 1)) :
+theorem carry_new_column (n r : Nat) (hr : quietN (n + 1) r) :
     R10A.carry4 (4 ^ r) (n + 1) = d n (4 ^ r) := by
-  have hq := (surv_mem n r).mp hr
   have hc : R10A.carry4 (4 ^ r) n ≤ 1 :=
-    R10A.carry4_of_quiet_prefix (4 ^ r) n (fun q hq' => hq.2 q (by omega))
-  have hne : d n (4 ^ r) ≠ 2 := hq.2 n (by omega)
+    R10A.carry4_of_quiet_prefix (4 ^ r) n (fun q hq' => hr q (by omega))
+  have hne : d n (4 ^ r) ≠ 2 := hr n (by omega)
   have hlt := digit_lt n (4 ^ r)
   rw [R10A.carry4_succ]
   omega
 
-/-- THE DIGIT OF THE SUCCESSOR AT THE NEW COLUMN.  For a class r of level n + 1 the digit of
-4 ^ (r + 1) = 4 · 4 ^ r in column n + 1 is the sum (modulo 3) of the digits of 4 ^ r in columns
-n + 1 and n: the law `R4B.digit_succ` one column above the level. -/
-theorem digit_succ_top (n r : Nat) (hr : r ∈ surv (n + 1)) :
+/-- THE DIGIT OF THE SUCCESSOR AT THE NEW COLUMN.  For an exponent r whose power 4 ^ r is quiet
+in the columns 0..n the digit of 4 ^ (r + 1) = 4 · 4 ^ r in column n + 1 is the sum (modulo 3) of
+the digits of 4 ^ r in columns n + 1 and n: the law `R4B.digit_succ` one column above the quiet
+prefix. -/
+theorem digit_succ_top (n r : Nat) (hr : quietN (n + 1) r) :
     d (n + 1) (4 ^ (r + 1)) = (d (n + 1) (4 ^ r) + d n (4 ^ r)) % 3 := by
   rw [← four_mul_pow r, R10A.digit_mul_four_carry, carry_new_column n r hr]
   omega
@@ -222,17 +223,15 @@ theorem pair_lift_iff (n r : Nat) (hr : r ∈ surv (n + 1)) (hr1 : r + 1 ∈ sur
     (lift n r t ∈ surv (n + 2) ∧ lift n r t + 1 ∈ surv (n + 2)) ↔
       (d (n + 1) (4 ^ r) + t) % 3 ≠ 2 ∧ (d (n + 1) (4 ^ r) + t + d n (4 ^ r)) % 3 ≠ 2 := by
   have hq := (surv_mem n r).mp hr
-  have hlt : lift n r t < 3 ^ n := R4B.lift_lt n r t hq.1 ht
-  have hmem : lift n r t ∈ surv (n + 1) :=
-    (surv_mem n (lift n r t)).mpr ⟨hlt, fun q hq' => by
-      rw [digits_lift n r t (show q ≤ n by omega)]
-      exact hq.2 q hq'⟩
+  have hquiet : quietN (n + 1) (lift n r t) := fun q hq' => by
+    rw [digits_lift n r t (show q ≤ n by omega)]
+    exact hq.2 q hq'
   have hl1 : lift n (r + 1) t = lift n r t + 1 := by
     unfold lift
     omega
   have hnew : d (n + 1) (4 ^ (lift n r t + 1)) = (d (n + 1) (4 ^ r) + t + d n (4 ^ r)) % 3 := by
     rw [← four_mul_pow (lift n r t), R10A.digit_mul_four_carry,
-      carry_new_column n (lift n r t) hmem, digits_lift n r t (show n ≤ n by omega), odometer n r t]
+      carry_new_column n (lift n r t) hquiet, digits_lift n r t (show n ≤ n by omega), odometer n r t]
     omega
   have h1 : lift n r t + 1 ∈ surv (n + 2) ↔ d (n + 1) (4 ^ (lift n r t + 1)) ≠ 2 := by
     have h := lift_mem_iff n (r + 1) t hr1 ht
@@ -603,12 +602,14 @@ theorem all_decide_imp {α : Type} (p : α → Prop) [DecidablePred p] : ∀ (l 
       rw [h1] at hcons
       simp at hcons
 
+/-- One member of the pair (r, r + 1) has its first digit 2 at a column at most 23. -/
+def pairDies (r : Nat) : Prop := killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23
+
 /-- KERNEL RECEIPT: one member of every pair of level 13 other than the paid pair has its first
 digit 2 at a column at most 23.  REFUTED FORM: both members at a column at most 23 is false
 (r = 161931: kill columns 31 and 18). -/
 theorem pairs_thirteen_die :
-    ((pairsThirteen.filter (fun r => decide (0 < r))).all
-      (fun r => decide (killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23))) = true := by
+    ((pairsThirteen.filter (fun r => decide (0 < r))).all (fun r => decide (pairDies r))) = true := by
   decide
 
 /-- RECEIPT: for every pair of level 13 other than the paid pair one of the two members has its
@@ -616,8 +617,7 @@ first digit 2 at a column at most 23. -/
 theorem pairs_thirteen_die' : ∀ r ∈ pairsThirteen, r ≠ 0 →
     killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23 := by
   intro r hr hr0
-  exact all_decide_imp (fun r => killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23)
-    (pairsThirteen.filter (fun r => decide (0 < r))) pairs_thirteen_die r
+  exact all_decide_imp pairDies (pairsThirteen.filter (fun r => decide (0 < r))) pairs_thirteen_die r
     (List.mem_filter.mpr ⟨hr, decide_eq_true_iff.mpr hr0⟩)
 
 /-- The kill columns of both members of every pair of level 13, in the order of the list; the cap
@@ -669,15 +669,15 @@ theorem mem_pairsThirteen_iff (r : Nat) (hr : r < 3 ^ 12) :
   rw [h1, R11B.mem_twelve, R4C2.quietMod_iff]
   have hm := surv_mem 12 (r + 1)
   constructor
-  · rintro ⟨⟨h2, h3⟩, h4⟩
+  · rintro ⟨h2, h4⟩
     have hq := (surv_mem 12 r).mp h2
-    refine ⟨⟨h2, h3⟩, ?_⟩
+    refine ⟨h2, ?_⟩
     refine hm.mpr ⟨?_, h4⟩
     have hr3 : r % 3 ≠ 2 := fun h => hq.2 1 (by decide) (rung_two r h)
     have hm3 : 3 ^ 12 % 3 = 0 := by decide
     omega
-  · rintro ⟨⟨h2, h3⟩, h4⟩
-    exact ⟨⟨h2, h3⟩, (hm.mp h4).2⟩
+  · rintro ⟨h2, h4⟩
+    exact ⟨h2, (hm.mp h4).2⟩
 
 /-- RECEIPT: no two consecutive quiet powers of 4 for 1 ≤ K < 3 ^ 12.  A pair of quiet powers
 below 3 ^ 12 would be a pair of classes of level 13, hence an entry of the received list, and
@@ -692,7 +692,8 @@ theorem no_adjacent_below_three_pow_twelve : ∀ K : Nat, 1 ≤ K → K < 3 ^ 12
   have hmem : K ∈ pairsThirteen :=
     (mem_pairsThirteen_iff K hKlt).mpr ⟨(surv_mem 12 K).mpr ⟨hKlt, fun q hq' => hq q⟩,
       (surv_mem 12 (K + 1)).mpr ⟨hlt1, fun q hq' => hq1 q⟩⟩
-  rcases pairs_thirteen_die' K hmem (by omega) with h | h
+  have hd : killFrom K 13 64 ≤ 23 ∨ killFrom (K + 1) 13 64 ≤ 23 := pairs_thirteen_die' K hmem (by omega)
+  rcases hd with h | h
   · exact hq (killFrom K 13 64) (killFrom_lt K 13 64 (by omega))
   · exact hq1 (killFrom (K + 1) 13 64) (killFrom_lt (K + 1) 13 64 (by omega))
 
