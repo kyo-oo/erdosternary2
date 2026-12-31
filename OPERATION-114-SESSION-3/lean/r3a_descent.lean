@@ -91,6 +91,9 @@ the states alt (4 ^ m) 0, ..., alt (4 ^ m) k are 0 or 1 and the next state is ne
 theorem least_descent_column (m : Nat) (hm : 6 ≤ m) (hq : R1A.quiet (4 ^ m))
     (hleast : ∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) :
     ∃ k, (∀ j ≤ k, R1B.alt (4 ^ m) j = 0 ∨ R1B.alt (4 ^ m) j = 1) ∧ d k (4 ^ (m - 1)) = 2 := by
+  -- The binder `hq` belongs to the statement (m is a least counterexample, hence quiet);
+  -- the argument itself needs only the loudness of the predecessor power.
+  have _hq : R1A.quiet (4 ^ m) := hq
   have hx : 4 ^ m = 4 * 4 ^ (m - 1) := pow4_pred m (by omega)
   have hloud : ¬ R1B.quiet (4 ^ (m - 1)) := least_predecessor_loud m hm hleast
   have hbad : ¬ ∀ k, R1B.alt (4 ^ m) k = 0 ∨ R1B.alt (4 ^ m) k = 1 := fun hall =>
@@ -100,7 +103,8 @@ theorem least_descent_column (m : Nat) (hm : 6 ≤ m) (hq : R1A.quiet (4 ^ m))
 
 /-- SELECTOR GATE (BRIDGE B).  If every least counterexample m ≥ 6 has all its alternating states
 inside {0, 1}, then no exponent K ≥ 5 is quiet.  Take the least quiet exponent m ≥ 5 (it is at
-least 6 by `R2B.least_six`); the selector makes 4 ^ m = 4 · 4 ^ (m - 1) a good-state number, so
+least 6 by `least_six` of r2b_least.lean, which defines its theorems at the root namespace);
+the selector makes 4 ^ m = 4 · 4 ^ (m - 1) a good-state number, so
 4 ^ (m - 1) is quiet by the division law (`R1B.div_four_iff`); but m - 1 is at least 5 and below m,
 contradicting the leastness of m.  The hypothesis is not proved here. -/
 theorem gate_of_state_selector
@@ -113,7 +117,7 @@ theorem gate_of_state_selector
   have hleast : ∀ k, 5 ≤ k → k < m → ¬ R1A.quiet (4 ^ k) := by
     intro k h5 hkm hqk
     exact absurd (hmin k ⟨h5, hqk⟩) (by omega)
-  have h6 : 6 ≤ m := R2B.least_six m hm5 hmq hleast
+  have h6 : 6 ≤ m := least_six m hm5 hmq hleast
   have hall := hsel m h6 hmq hleast
   have hx : 4 ^ m = 4 * 4 ^ (m - 1) := pow4_pred m (by omega)
   have hq' : R1A.quiet (4 ^ (m - 1)) := (R1B.div_four_iff (4 ^ m) (4 ^ (m - 1)) hx).mpr hall
