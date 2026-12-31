@@ -62,7 +62,9 @@ no B2/B3/B4 statements; those belong to `GSTTailFFourthDimension.lean` (ported b
 finite table of this module is the table of its receipts (Section 4): the level-7 cores of the six
 riders and the first digit 2 of their powers.
 
-Exact-arithmetic cross-check: `../scripts/r16a_check.py`.
+Exact-arithmetic cross-check: `../scripts/r16a_check.py` (all covered anchors c ∈ {0, 1, 4}, k ≤ 12,
+j < 3 ^ 6 with 3 ∤ j, all exponents m < 3 ^ 12 through their covered anchors, the rider cores at the
+scales σ ≤ 12, the truncated ghost rays u < 3 ^ 9): 1 154 071 matches, 0 mismatches.
 -/
 
 import spine
