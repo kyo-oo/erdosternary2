@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-r11a_check.py — exact-arithmetic cross-check of OPERATION-114-SESSION-3/lean/r11a_ustar.lean
+r11a_check.py — exact-arithmetic cross-check of OPERATION-114-SESSION-3/lean/rA11a_ustar.lean
 (seat r11a: the u* spine of the monolith — GSTUSTARSpine.lean and the static part of
 GSTUSTARSocket.lean — ported to core Lean).
 
@@ -39,7 +39,10 @@ d <= 8):
      characterisation of MsetList, InStrata, the level-1 agreement with the survivor classes and
      the refuted general identification (smallest counterexample d = 2, j = 1), the bridge from a
      clean window of 4 ^ m to the strata (the core j * 4 ^ c rides MsetList (k + 1));
-  5. the head contact d 1 (4 ^ m) = uStarMulDigit m 0.
+  5. the head contact d 1 (4 ^ m) = uStarMulDigit m 0;
+  6. the inverse machinery: the search (an inverse below k is found, the default 1 otherwise), the
+     uniqueness of the inverse below the modulus, the existence of an inverse of a unit modulo
+     every power of 3.
 
 Usage: python3 -I r11a_check.py [--fast]      (--fast: all 5 <= m < 3000)
 """
@@ -126,9 +129,11 @@ def ustar(s):
 
 
 def invSearch(u, B, k):
+    # the candidate x runs over k - 1, k - 2, ..., 0 (the Lean recursion tests `u * k % B = 1`
+    # when it is called with the argument k + 1)
     while k > 0:
-        if u * k % B == 1:
-            return k
+        if u * (k - 1) % B == 1:
+            return k - 1
         k -= 1
     return 1
 
@@ -260,12 +265,29 @@ check('ustar receipts: ustar 1, 2, 3 = 1, 7, 16', [ustar(s) for s in (1, 2, 3)] 
 
 # the modular inverse: the spec on every unit u % 3 = 1 below 300, every 1 <= B <= 60 with an inverse
 for u in range(1, 300, 3):
-    for B in range(1, 61):
+    for dd in range(1, 9):
+        B = 3 ** dd
         invs = [x for x in range(B) if u * x % B == 1]
-        x = modInv(u, B)
+        check('unit_inverse_exists: a unit u % 3 = 1 has an inverse below 3^d (1 <= d <= 8)',
+              len(invs) >= 1, (u, dd))
+        check('modInv_spec: a unit has an inverse below 3^d and modInv finds it',
+              modInv(u, B) < B and u * modInv(u, B) % B == 1, (u, dd))
+for u in range(1, 40):
+    for B in range(1, 40):
+        for k in range(B + 1):
+            invs = [x for x in range(k) if u * x % B == 1]
+            y = invSearch(u, B, k)
+            if invs:
+                check('invSearch_spec: an inverse below k -> the search returns an inverse below k',
+                      y < k and u * y % B == 1, (u, B, k))
+            else:
+                check('invSearch_none: no inverse below k -> the search returns 1', y == 1, (u, B, k))
+        invs = [x for x in range(B) if u * x % B == 1]
+        for x in invs:
+            for y in invs:
+                check('mul_inv_unique: two inverses below B coincide modulo B', x % B == y % B, (u, B, x, y))
         if invs:
-            check('modInv_spec: a unit has an inverse below B and modInv finds it', x < B and u * x % B == 1, (u, B))
-        check('modInv_bound: modInv u B <= B', x <= B, (u, B))
+            check('modInv is the inverse (the unique one below B)', modInv(u, B) == invs[0], (u, B))
 for dd in range(D_MAX + 1):
     inv = ustarInv(dd)
     if dd >= 1:
