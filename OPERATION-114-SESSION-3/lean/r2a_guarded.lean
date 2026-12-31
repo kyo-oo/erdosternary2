@@ -284,7 +284,7 @@ theorem guarded_no_cut (n L : Nat) : ¬ ProperCut (guarded n) L := by
           have h9 : (3 : Nat) ^ 2 = 9 := by decide
           rw [h9]
           have h : 858 = 3 + 9 * 95 := by omega
-          rw [h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by decide)]
+          rw [h, Nat.add_mul_mod_self_left]
         rw [h3] at hroof
         omega
       · -- 3 ≤ L ≤ 7: the residue is at least 21, and 4 ^ 7 = 16384 ≥ 3 ^ 8 = 6561
@@ -292,7 +292,7 @@ theorem guarded_no_cut (n L : Nat) : ¬ ProperCut (guarded n) L := by
           have h27 : (3 : Nat) ^ 3 = 27 := by decide
           have hlow : 858 % 27 = 21 := by
             have h : 858 = 21 + 27 * 31 := by omega
-            rw [h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by decide)]
+            rw [h, Nat.add_mul_mod_self_left]
           have hdvd : 3 ^ 3 ∣ 3 ^ L := Nat.pow_dvd_pow 3 (show 3 ≤ L by omega)
           have hmod : 858 % 3 ^ L % 3 ^ 3 = 858 % 3 ^ 3 := Nat.mod_mod_of_dvd _ hdvd
           rw [h27] at hmod
