@@ -29,7 +29,7 @@ Contents.
       `window_read`, `sheet_read`, `omega_trit_dichotomy` (the monolith's), `generationClean_iff`,
       `wssSurvivor_iff`, `allGenSurvivor_iff`, `doomed_lifts_die` (the monolith's).
   Part 3 — the two-class collapse: `digits_low_block`, `low_block_mod`, `residue_congr`,
-      `two_class_collapse` (the monolith's), `pins_survive_of_low_block`,
+      `two_class_collapse` (the monolith's), `add_cancel_mod`, `pins_survive_of_low_block`,
       `pins_survive_every_generation` (the monolith's).
   Part 4 — the Bézout pins and the rider cores: `pin_iff_core`, `pin_descend`, `pin_representative`,
       `two_mul_Lam_five`, `Lam_five`, `collapse_level5_slice` (the monolith's),
@@ -195,7 +195,8 @@ theorem lteCoeff_assembly (s : Nat) (hs : 1 ≤ s) :
     rw [e_succ]
     congr 1
     nring
-  have hC : (3 ^ (2 * s + 1) * (e s * e s * e s)) % 3 ^ (s + 2) = 0 := Nat.mod_eq_zero_of_dvd hpow
+  have hC : (3 ^ (2 * s + 1) * (e s * e s * e s)) % 3 ^ (s + 2) = 0 :=
+    Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_right_of_dvd hpow _)
   have hs2 : (e s * e s) % 3 = 1 := by
     rw [R14B.mul_congr_mod (e s) 1 (e s) 3 (e_mod_three s), Nat.one_mul, e_mod_three]
   have hB : (3 ^ (s + 1) * (e s * e s)) % 3 ^ (s + 2) = 3 ^ (s + 1) % 3 ^ (s + 2) := by
@@ -216,7 +217,7 @@ theorem lteCoeff_assembly (s : Nat) (hs : 1 ≤ s) :
       _ = (3 ^ (s + 1) + e s) % 3 ^ (s + 2) := R14B.add_congr_mod _ _ _ _ hB
       _ = (e s + 3 ^ (s + 1)) % 3 ^ (s + 2) :=
           congrArg (fun z => z % 3 ^ (s + 2)) (Nat.add_comm _ _)
-  exact (show Lam (s + 2) = e (s + 1) % 3 ^ (s + 2) from rfl).symm.trans (h1.trans (step1.trans step2))
+  exact (h1.trans (step1.trans step2)).trans (show e (s + 1) % 3 ^ (s + 2) = Lam (s + 2) from rfl)
 
 /-! ### Part 2 — the trit dichotomy -/
 
@@ -296,13 +297,18 @@ theorem generationClean_iff (g core : Nat) (hg : 1 ≤ g) (hc : core % 3 = 1) :
   constructor
   · intro hgc
     obtain ⟨hwin, hsheet⟩ := hgc
-    refine ⟨fun i hi => ?_, fun h0 => hsheet ((sheet_read g core hg hc).mpr h0)⟩
+    have hshe : R11A.uStarMulDigit core (g + 1) ≠ 0 := fun h0 =>
+      hsheet ((sheet_read g core hg hc).mpr
+        ((trit_ustar (g + 2) core (g + 1) (by omega) (by omega)).trans h0))
+    refine ⟨fun i _hi => ?_, hshe⟩
     have h := hwin (i + 1) (by omega) (by omega)
     rw [window_read' g core i (by omega)] at h
     exact h
   · intro hall
     obtain ⟨hwin, hsheet⟩ := hall
-    refine ⟨fun k hk1 hk2 => ?_, fun h2 => hsheet ((sheet_read g core hg hc).mp h2)⟩
+    have hshe : trit3 (Lam (g + 2) * core) (g + 1) ≠ 0 :=
+      fun h0 => hsheet ((trit_ustar (g + 2) core (g + 1) (by omega) (by omega)).symm.trans h0)
+    refine ⟨fun k hk1 hk2 => ?_, fun h2 => hshe ((sheet_read g core hg hc).mp h2)⟩
     rw [show g + k = g + ((k - 1) + 1) from by omega, window_read' g core (k - 1) (by omega)]
     exact hwin (k - 1) (by omega)
 
@@ -321,7 +327,7 @@ theorem wssSurvivor_iff (s c : Nat) (hs : 1 ≤ s) (hc : c % 3 = 1) :
       have hne : trit3 (Lam (s + 2) * c) (s + 1) ≠ 0 := bne_iff_ne.mp h2
       rw [trit_ustar (s + 2) c (s + 1) (by omega) (by omega)] at hne
       exact hne
-    refine (generationClean_iff s c hs hc).mpr ⟨fun i hi => ?_, htop⟩
+    refine (generationClean_iff s c hs hc).mpr ⟨fun i _hi => ?_, htop⟩
     have hne : trit3 (Lam (i + 1) * c) i ≠ 2 :=
       bne_iff_ne.mp (h1' i (List.mem_range.mpr (by omega)))
     rw [trit_ustar (i + 1) c i (by omega) (by omega)] at hne
@@ -352,7 +358,9 @@ theorem allGenSurvivor_iff (s c : Nat) (hc : c % 3 = 1) :
     have h' := (List.all_eq_true _ _).mp
       (show ((List.range s).all (fun g => wssSurvivor (g + 1) c)) = true from h)
     intro g hg1 hgs
-    exact (wssSurvivor_iff g c hg1 hc).mp (h' (g - 1) (List.mem_range.mpr (by omega)))
+    have hmem := h' (g - 1) (List.mem_range.mpr (by omega))
+    rw [show g - 1 + 1 = g from by omega] at hmem
+    exact (wssSurvivor_iff g c hg1 hc).mp hmem
   · intro h
     show ((List.range s).all (fun g => wssSurvivor (g + 1) c)) = true
     rw [List.all_eq_true]
@@ -371,7 +379,7 @@ theorem doomed_lifts_die (s core : Nat) (_hs : 1 ≤ s) (_hcore : core % 3 = 1)
     d (2*s+3) (4 ^ (3^(s+1) * core)) = 2 := by
   rw [show 2 * s + 3 = (s + 1) + (s + 1 + 1) from by omega,
     window_read' (s + 1) core (s + 1) (by omega)]
-  exact (trit_ustar (s + 2) core (s + 1) (by omega) (by omega)).trans hdoom
+  exact (trit_ustar (s + 2) core (s + 1) (by omega) (by omega)).symm.trans hdoom
 
 /-! ### Part 3 — the two-class collapse -/
 
@@ -400,7 +408,7 @@ theorem digits_low_block (n a : Nat) (ha : a % 3 = 1) (hlt : a < 7) :
       _ = a / 3 := by rw [R6C.digit_zero, Nat.mod_eq_of_lt (by omega)]
   · have h1 := R4B.digit_shift_down (a + 9 * R6C.rep (n - 2)) (i + 1)
     have h2 := R4B.digit_shift_down ((a + 9 * R6C.rep (n - 2)) / 3) i
-    rw [show 2 + i = i + 1 + 1 from by omega, h1, h2, hdiv2]
+    rw [show 2 + i = i + 1 + 1 from by omega, ← h1, ← h2, hdiv2]
 
 /-- THE LOW BLOCK CARRIES THE PIN CONGRUENCE: for `a ∈ {1, 4}` with `2 a + c = 9` (so `c = 7`
 resp. `c = 1`) and every `n ≥ 1`, `2 · (a + 9 · rep (n − 2)) + c` is 0 modulo `3 ^ n`. -/
@@ -455,7 +463,7 @@ theorem two_class_collapse (core : Nat) (hcore : core % 3 = 1)
     ((generationClean_iff j core hj hcore).mp (h j hj)).1 j (Nat.le_refl j)
   have hu0' : ∀ j : Nat, 2 ≤ j → R11A.uStarMulDigit core j ≠ 0 := by
     intro j hj
-    have hj1 := ((generationClean_iff (j - 1) core (by omega) hcore).mp (h (j - 1) (by omega))).2.1
+    have hj1 := ((generationClean_iff (j - 1) core (by omega) hcore).mp (h (j - 1) (by omega))).2
     rw [Nat.sub_add_cancel hj] at hj1
     exact hj1
   have hu1 : ∀ j : Nat, 2 ≤ j → R11A.uStarMulDigit core j = 1 := by
@@ -489,6 +497,20 @@ theorem two_class_collapse (core : Nat) (hcore : core % 3 = 1)
     exact key 4 1 (by decide) (by decide) (by decide)
       (fun _ => by rw [hd 1 (by omega), h1]; decide)
 
+/-- CANCELLING AN ADDEND MODULO `m`: if `A + c ≡ 0 [MOD m]` with `0 < c < m`, then
+`A ≡ m − c [MOD m]`. -/
+theorem add_cancel_mod (A c m : Nat) (hc1 : 1 ≤ c) (hlt : c < m) (h : (A + c) % m = 0) :
+    A % m = (m - c) % m := by
+  obtain ⟨q, hq⟩ := Nat.dvd_of_mod_eq_zero h
+  have hq0 : q ≠ 0 := by
+    intro h0
+    rw [h0, Nat.mul_zero] at hq
+    omega
+  obtain ⟨q', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hq0
+  rw [Nat.mul_add, Nat.mul_one] at hq
+  have hA : A = m * q' + (m - c) := by omega
+  rw [hA, Nat.add_mul_mod_self_left]
+
 /-- A CLASS WITH THE LOW-BLOCK DIGITS SURVIVES THE GENERATION: if the pin congruence with `c`
 holds at level `g + 2` for a low block `a` (`2 a + c = 9`, `a ∈ {1, 4}`), then generation `g`
 is clean. -/
@@ -496,28 +518,30 @@ theorem pins_survive_of_low_block (g core a c : Nat) (ha : a % 3 = 1) (hlt : a <
     (hac : 2 * a + c = 9) (h : (2 * Lam (g + 2) * core + c) % 3 ^ (g + 2) = 0) :
     GenerationClean g core := by
   have hn : 1 ≤ g + 2 := by omega
+  have hcpos : 1 ≤ c := by omega
   have hunit : (2 : Nat) % 3 ≠ 0 := by decide
-  have hrep := R6C.rep_lt (g + 2 - 2)
+  have h9 : 9 ≤ 3 ^ (g + 2) := Nat.pow_le_pow_right (by decide) (by omega)
+  have hclt : c < 3 ^ (g + 2) := by omega
   have hpow : 3 ^ (g + 2) = 9 * 3 ^ (g + 2 - 2) := by
     rw [show (9 : Nat) = 3 ^ 2 from rfl, ← Nat.pow_add]
     congr 1
     omega
+  have hrep := R6C.rep_lt (g + 2 - 2)
   have hYlt : a + 9 * R6C.rep (g + 2 - 2) < 3 ^ (g + 2) := by
     have hmul : 9 * R6C.rep (g + 2 - 2) < 9 * 3 ^ (g + 2 - 2) :=
       Nat.mul_lt_mul_of_pos_left hrep (by decide)
     omega
   have hmodY : (2 * (a + 9 * R6C.rep (g + 2 - 2)) + c) % 3 ^ (g + 2) = 0 := low_block_mod _ a c hn hac
-  have hcongr : (2 * ((Lam (g + 2) * core) % 3 ^ (g + 2)) + c) % 3 ^ (g + 2)
-      = (2 * (a + 9 * R6C.rep (g + 2 - 2)) + c) % 3 ^ (g + 2) := by
-    rw [← hmodY, Nat.zero_mod, ← R10B.mul_mod_right 2 (Lam (g + 2) * core) (g + 2),
-      show 2 * (Lam (g + 2) * core) = 2 * Lam (g + 2) * core from by nring]
-    exact h
-  have hXY : (Lam (g + 2) * core) % 3 ^ (g + 2) % 3 ^ (g + 2)
-      = (a + 9 * R6C.rep (g + 2 - 2)) % 3 ^ (g + 2) :=
-    R10B.unit_congr (g + 2) 2 ((Lam (g + 2) * core) % 3 ^ (g + 2)) (a + 9 * R6C.rep (g + 2 - 2))
-      hunit hcongr
+  have hXres : (2 * (Lam (g + 2) * core)) % 3 ^ (g + 2) = (3 ^ (g + 2) - c) % 3 ^ (g + 2) :=
+    add_cancel_mod (2 * (Lam (g + 2) * core)) c (3 ^ (g + 2)) hcpos hclt
+      (by rw [show 2 * (Lam (g + 2) * core) + c = 2 * Lam (g + 2) * core + c from by nring]; exact h)
+  have hYres : (2 * (a + 9 * R6C.rep (g + 2 - 2))) % 3 ^ (g + 2) = (3 ^ (g + 2) - c) % 3 ^ (g + 2) :=
+    add_cancel_mod (2 * (a + 9 * R6C.rep (g + 2 - 2))) c (3 ^ (g + 2)) hcpos hclt hmodY
+  have hXY : (Lam (g + 2) * core) % 3 ^ (g + 2) = (a + 9 * R6C.rep (g + 2 - 2)) % 3 ^ (g + 2) :=
+    R10B.unit_congr (g + 2) 2 (Lam (g + 2) * core) (a + 9 * R6C.rep (g + 2 - 2)) hunit
+      (hXres.trans hYres.symm)
   have hXY' : (Lam (g + 2) * core) % 3 ^ (g + 2) = a + 9 * R6C.rep (g + 2 - 2) :=
-    (Nat.mod_mod _ _).trans (hXY.trans (Nat.mod_eq_of_lt hYlt))
+    hXY.trans (Nat.mod_eq_of_lt hYlt)
   have hdig : ∀ j : Nat, j < g + 2 → R11A.uStarMulDigit core j = d j (a + 9 * R6C.rep (g + 2 - 2)) := by
     intro j hj
     rw [← trit_ustar (g + 2) core j hn hj, trit3_eq]
@@ -527,7 +551,7 @@ theorem pins_survive_of_low_block (g core a c : Nat) (ha : a % 3 = 1) (hlt : a <
   have hlb := digits_low_block (g + 2) a ha hlt
   have hc1 : core % 3 = 1 := by
     rw [← R11A.uStarMulDigit_head, hdig 0 (by omega), hlb.1]
-  refine (generationClean_iff g core (by omega) hc1).mpr ⟨fun i hi => ?_, ?_⟩
+  refine (generationClean_iff g core (by omega) hc1).mpr ⟨fun i _hi => ?_, ?_⟩
   · rw [hdig i (by omega)]
     rcases Nat.lt_or_ge i 2 with hi2 | hi2
     · have hi1 : i = 0 ∨ i = 1 := by omega
@@ -600,10 +624,12 @@ theorem collapse_level5_slice :
     (∀ core : Nat, (2 * Lam 5 * core + 1) % 243 = 0 → core % 243 = 43) := by
   refine ⟨two_mul_Lam_five, fun core h => ?_, fun core h => ?_⟩
   · apply R14B.pin_of_113
-    rw [← R14B.mul_congr_mod (2 * Lam 5) 113 core 243 two_mul_Lam_five]
+    rw [← R14B.add_congr_mod (2 * Lam 5 * core) (113 * core) 7 243
+      (R14B.mul_congr_mod (2 * Lam 5) 113 core 243 two_mul_Lam_five)]
     exact h
   · apply R14B.pin_of_113'
-    rw [← R14B.mul_congr_mod (2 * Lam 5) 113 core 243 two_mul_Lam_five]
+    rw [← R14B.add_congr_mod (2 * Lam 5 * core) (113 * core) 1 243
+      (R14B.mul_congr_mod (2 * Lam 5) 113 core 243 two_mul_Lam_five)]
     exact h
 
 /-- THE PINS' RIDER CORES AT LEVEL 5 (kernel-evaluated): `riderCore 1 7 5 = 58` and
@@ -665,12 +691,12 @@ theorem firstFire_of_digitMod (K p : Nat) (hlow : ∀ q, q < p → R7B.digitMod 
 /-- A FIRST-FIRE RECEIPT FOR A WHOLE CLASS: if the representative `r` carries the pin congruence
 with `m'` at level `L` (`L + s = p`) and its member `4 ^ (3 ^ s * r)` fires first at row `p`
 (modular digits), then every core with the same pin congruence has a member firing first at `p`. -/
-theorem fire_receipt (s L r m' p : Nat) (hps : s ≤ p) (hLp : L + s = p)
+theorem fire_receipt (s L r m' p : Nat) (hps : s ≤ p) (hL : 1 ≤ L) (hLp : L + s = p)
     (hr : (2 * Lam L * r + m') % 3 ^ L = 0)
     (hd : ∀ q, q < p → R7B.digitMod (3 ^ s * r) q ≠ 2) (hf : R7B.digitMod (3 ^ s * r) p = 2)
     {core : Nat} (h : (2 * Lam L * core + m') % 3 ^ L = 0) :
     FirstFireAt (4 ^ (3 ^ s * core)) p := by
-  have hclass : core % 3 ^ L = r % 3 ^ L := pin_representative L core r m' (by omega) h hr
+  have hclass : core % 3 ^ L = r % 3 ^ L := pin_representative L core r m' hL h hr
   obtain ⟨hlow, hhit⟩ := firstFire_of_digitMod (3 ^ s * r) p hd hf
   refine ⟨fun q hq => ?_, ?_⟩
   · rw [digits_class s L core r p hps hLp hclass q (by omega)]
@@ -751,31 +777,31 @@ theorem staircase_receipts (s core : Nat) (hs3 : 3 ≤ s) (hs6 : s ≤ 6)
   obtain ⟨r4, r5, r8, r6, r9a, r9b, r10a, r10b, r13a, r13b, r14a, r14b⟩ := pin_receipts
   rcases hs with rfl | rfl | rfl | rfl
   · rcases h with h | h
-    · exact fire_receipt 3 9 10021 7 12 (by decide) (by decide) r9a
+    · exact fire_receipt 3 9 10021 7 12 (by decide) (by decide) (by decide) r9a
         digit_receipt_3_10021.1 digit_receipt_3_10021.2
         (pin_descend 9 9 core 7 (by decide) (by decide) (by decide) h)
-    · exact fire_receipt 3 9 12679 1 12 (by decide) (by decide) r9b
+    · exact fire_receipt 3 9 12679 1 12 (by decide) (by decide) (by decide) r9b
         digit_receipt_3_12679.1 digit_receipt_3_12679.2
         (pin_descend 9 9 core 1 (by decide) (by decide) (by decide) h)
   · rcases h with h | h
-    · exact fire_receipt 4 10 10021 7 14 (by decide) (by decide) r10a
+    · exact fire_receipt 4 10 10021 7 14 (by decide) (by decide) (by decide) r10a
         digit_receipt_4_10021.1 digit_receipt_4_10021.2
         (pin_descend 11 10 core 7 (by decide) (by decide) (by decide) h)
-    · exact fire_receipt 4 10 52045 1 14 (by decide) (by decide) r10b
+    · exact fire_receipt 4 10 52045 1 14 (by decide) (by decide) (by decide) r10b
         digit_receipt_4_52045.1 digit_receipt_4_52045.2
         (pin_descend 11 10 core 1 (by decide) (by decide) (by decide) h)
   · rcases h with h | h
-    · exact fire_receipt 5 13 187168 7 18 (by decide) (by decide) r13a
+    · exact fire_receipt 5 13 187168 7 18 (by decide) (by decide) (by decide) r13a
         digit_receipt_5_187168.1 digit_receipt_5_187168.2
         (pin_descend 13 13 core 7 (by decide) (by decide) (by decide) h)
-    · exact fire_receipt 5 13 937780 1 18 (by decide) (by decide) r13b
+    · exact fire_receipt 5 13 937780 1 18 (by decide) (by decide) (by decide) r13b
         digit_receipt_5_937780.1 digit_receipt_5_937780.2
         (pin_descend 13 13 core 1 (by decide) (by decide) (by decide) h)
   · rcases h with h | h
-    · exact fire_receipt 6 14 187168 7 20 (by decide) (by decide) r14a
+    · exact fire_receipt 6 14 187168 7 20 (by decide) (by decide) (by decide) r14a
         digit_receipt_6_187168.1 digit_receipt_6_187168.2
         (pin_descend 15 14 core 7 (by decide) (by decide) (by decide) h)
-    · exact fire_receipt 6 14 4126426 1 20 (by decide) (by decide) r14b
+    · exact fire_receipt 6 14 4126426 1 20 (by decide) (by decide) (by decide) r14b
         digit_receipt_6_4126426.1 digit_receipt_6_4126426.2
         (pin_descend 15 14 core 1 (by decide) (by decide) (by decide) h)
 
@@ -789,7 +815,8 @@ theorem parity_staircase_death_row (H : StaircaseLaw) (s core : Nat) (hs : 3 ≤
 /-- From `s = 3` on, the c4-row is the staircase row. -/
 theorem c4Row_of_three (s : Nat) (hs : 3 ≤ s) : c4Row s = stairRow s := by
   unfold c4Row
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [if_neg (show s ≠ 0 from by omega), if_neg (show s ≠ 1 from by omega),
+    if_neg (show s ≠ 2 from by omega)]
 
 /-- **c7\* DIES AT `c7Row s`, EVERY GENERATION `s ≥ 1`** (the monolith's `pinned_classes_die'`),
 under the staircase law: rows 6 and 8 at `s = 1, 2` by kernel receipts, the staircase from
@@ -799,9 +826,9 @@ theorem pinned_classes_die' (H : StaircaseLaw) (s core : Nat) (hs : 1 ≤ s)
     FirstFireAt (4 ^ (3 ^ s * core)) (c7Row s) := by
   have hs' : s = 1 ∨ s = 2 ∨ 3 ≤ s := by omega
   rcases hs' with rfl | rfl | hs3
-  · exact fire_receipt 1 5 43 1 6 (by decide) (by decide) pin_receipts.2.1
+  · exact fire_receipt 1 5 43 1 6 (by decide) (by decide) (by decide) pin_receipts.2.1
       digit_receipt_1_43.1 digit_receipt_1_43.2 h
-  · exact fire_receipt 2 6 286 1 8 (by decide) (by decide) pin_receipts.2.2.2.1
+  · exact fire_receipt 2 6 286 1 8 (by decide) (by decide) (by decide) pin_receipts.2.2.2.1
       digit_receipt_2_286.1 digit_receipt_2_286.2
       (pin_descend 7 6 core 1 (by decide) (by decide) (by decide) h)
   · rw [show c7Row s = stairRow s from rfl]
@@ -815,10 +842,10 @@ theorem pinned_classes_die_level (H : StaircaseLaw) (s core : Nat) (hs : 1 ≤ s
     FirstFireAt (4 ^ (3 ^ s * core)) (c4Row s) := by
   have hs' : s = 1 ∨ s = 2 ∨ 3 ≤ s := by omega
   rcases hs' with rfl | rfl | hs3
-  · exact fire_receipt 1 4 58 7 5 (by decide) (by decide) pin_receipts.1
+  · exact fire_receipt 1 4 58 7 5 (by decide) (by decide) (by decide) pin_receipts.1
       digit_receipt_1_58.1 digit_receipt_1_58.2
       (pin_descend 6 4 core 7 (by decide) (by decide) (by decide) h)
-  · exact fire_receipt 2 8 3460 7 10 (by decide) (by decide) pin_receipts.2.2.2.1
+  · exact fire_receipt 2 8 3460 7 10 (by decide) (by decide) (by decide) pin_receipts.2.2.1
       digit_receipt_2_3460.1 digit_receipt_2_3460.2 h
   · rw [c4Row_of_three s hs3]
     exact H s core hs3 (Or.inl (pin_descend (2 * s + 4) (2 * s + 3) core 7 (by omega) (by omega)
@@ -830,7 +857,7 @@ theorem pinned_classes_die (H : StaircaseLaw) (s core : Nat) (hs : 1 ≤ s) (hs2
     (h : (2 * Lam (2*s+3) * core + 7) % 3^(2*s+3) = 0) :
     FirstFireAt (4 ^ (3 ^ s * core)) (c4Row s) := by
   rcases (show s = 1 ∨ 3 ≤ s by omega) with rfl | hs3
-  · exact fire_receipt 1 4 58 7 5 (by decide) (by decide) pin_receipts.1
+  · exact fire_receipt 1 4 58 7 5 (by decide) (by decide) (by decide) pin_receipts.1
       digit_receipt_1_58.1 digit_receipt_1_58.2
       (pin_descend 5 4 core 7 (by decide) (by decide) (by decide) h)
   · rw [c4Row_of_three s hs3]
@@ -840,7 +867,7 @@ theorem pinned_classes_die (H : StaircaseLaw) (s core : Nat) (hs : 1 ≤ s) (hs2
 the c4 class modulo 243 fires first at row 5 (`4 ^ 174 ≡ 496 [MOD 729]`, `174 = 3 · 58`). -/
 theorem pinned_die_row5 {core : Nat} (h : (2 * Lam 5 * core + 7) % 243 = 0) :
     FirstFireAt (4 ^ (3 * core)) 5 :=
-  fire_receipt 1 4 58 7 5 (by decide) (by decide) pin_receipts.1
+  fire_receipt 1 4 58 7 5 (by decide) (by decide) (by decide) pin_receipts.1
     digit_receipt_1_58.1 digit_receipt_1_58.2
     (pin_descend 5 4 core 7 (by decide) (by decide) (by decide) h)
 
@@ -848,7 +875,7 @@ theorem pinned_die_row5 {core : Nat} (h : (2 * Lam 5 * core + 7) % 243 = 0) :
 the c7 class modulo 243 fires first at row 6 (`4 ^ 129 ≡ 1495 [MOD 2187]`, `129 = 3 · 43`). -/
 theorem pinned_die_row6 {core : Nat} (h : (2 * Lam 5 * core + 1) % 243 = 0) :
     FirstFireAt (4 ^ (3 * core)) 6 :=
-  fire_receipt 1 5 43 1 6 (by decide) (by decide) pin_receipts.2.1
+  fire_receipt 1 5 43 1 6 (by decide) (by decide) (by decide) pin_receipts.2.1
     digit_receipt_1_43.1 digit_receipt_1_43.2 h
 
 /-- **THE PINS ARE THE THIN SOLUTIONS** (the monolith's `pin_thin_solution`, in the `Thin` form of
@@ -964,7 +991,7 @@ theorem dispatch_trichotomy (core : Nat) (hfree : ¬ 3 ∣ core) :
       intro q hq
       by_cases hqg : q ≤ g
       · by_cases hq0 : q = 0
-        · rw [hq0]; exact member_row_zero g core
+        · rw [hq0, member_row_zero g core]; decide
         · rw [show q = (q - 1) + 1 from by omega, member_row_succ g core (q - 1) (by omega)]
           decide
       · obtain ⟨k, hk⟩ : ∃ k, q = g + k := ⟨q - g, by omega⟩
@@ -986,7 +1013,7 @@ theorem dispatch_trichotomy (core : Nat) (hfree : ¬ 3 ∣ core) :
       · intro q hq
         by_cases hqg : q ≤ g
         · by_cases hq0 : q = 0
-          · rw [hq0]; exact member_row_zero g core
+          · rw [hq0, member_row_zero g core]; decide
           · rw [show q = (q - 1) + 1 from by omega, member_row_succ g core (q - 1) (by omega)]
             decide
         · obtain ⟨i, hi⟩ : ∃ i, q = g + 1 + i := ⟨q - g - 1, by omega⟩
@@ -1012,7 +1039,7 @@ theorem omega_lane_dispatch_exact (H : StaircaseLaw) (core : Nat) (hfree : ¬ 3 
   rcases dispatch_trichotomy core hfree with hband | h7 | h1
   · exact Or.inl hband
   · exact Or.inr (Or.inl ⟨h7, fun s hs => pinned_classes_die_level H s core hs (h7 (2 * s + 4) (by omega))⟩)
-  · exact Or.inr (Or.inr ⟨h1, fun s hs => pinned_classes_die' H s core hs (h1 (2 * s + 3) (by omega))⟩))
+  · exact Or.inr (Or.inr ⟨h1, fun s hs => pinned_classes_die' H s core hs (h1 (2 * s + 3) (by omega))⟩)
 
 /-! ### Part 7 — the 2-of-3 branching -/
 
@@ -1063,7 +1090,7 @@ theorem omega_survivor_two_children (L c : Nat) (_hc : c % 3 = 1)
       (R11A.uStarMulDigit c (L + 1) + t) % 3 != 2)) (nodup_filter _ _ List.nodup_range)
     (nodup_filter _ _ List.nodup_range) ?_) (filter_two_of_three _ hu)
   intro t
-  rw [List.mem_filter, List.mem_filter, List.mem_range, List.mem_range]
+  simp only [List.mem_filter, List.mem_range]
   constructor
   · rintro ⟨ht, hall⟩
     refine ⟨ht, ?_⟩
@@ -1115,8 +1142,9 @@ def NoNaturalPin : Prop := ¬ ∃ u m' : Nat, (m' = 7 ∨ m' = 1) ∧ R6A.Thin 1
 `R6A.ParityStaircaseLane` holds (its hypothesis is contradictory). -/
 theorem lane_of_no_natural_pin (H : NoNaturalPin) : R6A.ParityStaircaseLane := by
   intro m c k j hcov s m' hr hthin
-  obtain ⟨hs1, hm'⟩ := hr
-  exact absurd ⟨j * 4 ^ c, m', Or.inl hm', hs1 ▸ hthin⟩ H
+  rcases hr with ⟨hs1, hm'⟩ | ⟨hs1, hm'⟩
+  · exact absurd ⟨j * 4 ^ c, 7, Or.inl rfl, hs1 ▸ hthin⟩ H
+  · exact absurd ⟨j * 4 ^ c, 1, Or.inr rfl, hs1 ▸ hthin⟩ H
 
 /-- **THE MODULE'S FINAL STATEMENT.**  Under the staircase law: (1) every member of a pinned
 class at a generation `s ≥ 3` is loud, its first digit 2 at the staircase row; (2) every three-free
@@ -1139,7 +1167,8 @@ theorem final_statement (H : StaircaseLaw) :
     (∀ core : Nat, (2 * Lam 5 * core + 7) % 3 ^ 5 = 0 → core % 3 ^ 5 = R10B.riderCore 1 7 5) ∧
     (∀ core : Nat, (2 * Lam 5 * core + 1) % 3 ^ 5 = 0 → core % 3 ^ 5 = R10B.riderCore 1 1 5) ∧
     (NoNaturalPin → R6A.ParityStaircaseLane) := by
-  refine ⟨?_, ?_, pinned_class_iff, pinned_class_iff', lane_of_no_natural_pin⟩
+  refine ⟨?_, ?_, fun core h => (pin_iff_core 5 core 7 (by decide)).mp h,
+    fun core h => (pin_iff_core 5 core 1 (by decide)).mp h, lane_of_no_natural_pin⟩
   · intro s core hs3 h
     obtain ⟨-, hhit⟩ := parity_staircase_death_row H s core hs3 h
     intro hsh
@@ -1148,8 +1177,12 @@ theorem final_statement (H : StaircaseLaw) :
     rcases omega_lane_dispatch_exact H core hfree with ⟨s, p, hs1, hsp, hpb, hfire⟩ | ⟨h7, hdie⟩ | ⟨h1, hdie⟩
     · obtain ⟨-, hhit⟩ := hfire
       exact Or.inl ⟨s, p, hs1, hsp, hpb, fun hsh => hsh p hhit⟩
-    · exact Or.inr (Or.inl ⟨h7, fun s hs hsh => hsh _ ((hdie s hs).2)⟩)
-    · exact Or.inr (Or.inr ⟨h1, fun s hs hsh => hsh _ ((hdie s hs).2)⟩)
+    · refine Or.inr (Or.inl ⟨h7, fun s hs hsh => ?_⟩)
+      obtain ⟨-, hhit⟩ := hdie s hs
+      exact hsh _ hhit
+    · refine Or.inr (Or.inr ⟨h1, fun s hs hsh => ?_⟩)
+      obtain ⟨-, hhit⟩ := hdie s hs
+      exact hsh _ hhit
 
 end R16B
 
@@ -1177,6 +1210,7 @@ end R16B
 #print axioms R16B.low_block_mod
 #print axioms R16B.residue_congr
 #print axioms R16B.two_class_collapse
+#print axioms R16B.add_cancel_mod
 #print axioms R16B.pins_survive_of_low_block
 #print axioms R16B.pins_survive_every_generation
 #print axioms R16B.pin_iff_core
