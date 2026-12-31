@@ -524,7 +524,7 @@ def digitsFrom (x k : Nat) : Nat → List Nat
   | 0 => []
   | m + 1 => d k x :: digitsFrom x (k + 1) m
 
-/-- Admissibility of a maximal block of nonzero digits.  A block ends (at a digit 0 or at the end of
+/- Admissibility of a maximal block of nonzero digits.  A block ends (at a digit 0 or at the end of
 the list) only after an even number of digits 1, and every digit 2 of the block is preceded, inside
 the block, by an odd number of digits 1; `ones` is the number of digits 1 seen so far in the block. -/
 mutual
@@ -561,8 +561,7 @@ theorem good_succ (x k m : Nat) :
     · have h := hall (j + 1) (by omega)
       rw [show k + 1 + j = k + (j + 1) by omega]
       exact h
-    · have h : k + 1 + m = k + (m + 1) := by omega
-      rw [h]
+    · rw [show k + (m + 1) = k + 1 + m by omega]
       exact hfin
   · rintro ⟨hk, hall, hfin⟩
     refine ⟨fun j hj => ?_, ?_⟩
@@ -572,9 +571,18 @@ theorem good_succ (x k m : Nat) :
       · have h := hall (j - 1) (by omega)
         rw [show k + 1 + (j - 1) = k + j by omega] at h
         exact h
-    · have h : k + 1 + m = k + (m + 1) := by omega
-      rw [h]
+    · rw [show k + (m + 1) = k + 1 + m by omega]
       exact hfin
+
+/-- The parity of the number of digits 1 flips when one more digit 1 is counted. -/
+theorem cast_succ_mod_two (ones : Nat) :
+    (((ones + 1) % 2 : Nat) : Int) = 1 - ((ones % 2 : Nat) : Int) := by
+  have hp : ones % 2 = 0 ∨ ones % 2 = 1 := by omega
+  rcases hp with hp | hp
+  · have hq : (ones + 1) % 2 = 1 := by omega
+    simp [hp, hq]
+  · have hq : (ones + 1) % 2 = 0 := by omega
+    simp [hp, hq]
 
 /-- The block conditions are the state conditions: entering a block with state ones % 2, the block is
 admissible exactly when the states along the digits lie in {0, 1} and end at 0; the same holds at a
@@ -632,10 +640,12 @@ theorem runs_iff_aux : ∀ m,
         · rintro ⟨hk, hg⟩
           obtain ⟨hall1, hfin1⟩ := hg
           have hstep := hall1 0 (Nat.zero_le m)
+          rw [Nat.add_zero] at hstep
           have hpar : ones % 2 = 0 := by omega
           have h1 : alt x (k + 1) = 0 := by omega
           exact ⟨hpar, (hia x (k + 1) h1).mpr ⟨hall1, hfin1⟩⟩
       · rw [digitsFrom, hd, inBlock, good_succ]
+        have hpar := cast_succ_mod_two ones
         constructor
         · intro hrest
           have h1 : alt x (k + 1) = (((ones + 1) % 2 : Nat) : Int) := by omega
@@ -646,13 +656,16 @@ theorem runs_iff_aux : ∀ m,
       · rw [digitsFrom, hd, inBlock, good_succ]
         constructor
         · rintro ⟨hpar, hrest⟩
-          have h1 : alt x (k + 1) = ((ones % 2 : Nat) : Int) := by omega
+          rw [hpar] at h0
+          have h1 : alt x (k + 1) = ((ones % 2 : Nat) : Int) := by rw [hpar]; omega
           exact ⟨by omega, (hik x (k + 1) ones h1).mp hrest⟩
         · rintro ⟨hk, hg⟩
           obtain ⟨hall1, hfin1⟩ := hg
           have hstep := hall1 0 (Nat.zero_le m)
+          rw [Nat.add_zero] at hstep
           have hpar : ones % 2 = 1 := by omega
-          have h1 : alt x (k + 1) = ((ones % 2 : Nat) : Int) := by omega
+          rw [hpar] at h0
+          have h1 : alt x (k + 1) = ((ones % 2 : Nat) : Int) := by rw [hpar]; omega
           exact ⟨hpar, (hik x (k + 1) ones h1).mpr ⟨hall1, hfin1⟩⟩
     · intro x k h0
       have hrec := alt_rec x k
@@ -669,12 +682,11 @@ theorem runs_iff_aux : ∀ m,
           have h1 : alt x (k + 1) = 0 := by omega
           exact (hia x (k + 1) h1).mpr hg
       · rw [digitsFrom, hd, afterZero, good_succ]
+        have h1 : alt x (k + 1) = ((1 % 2 : Nat) : Int) := by omega
         constructor
         · intro hrest
-          have h1 : alt x (k + 1) = (((1 % 2 : Nat) : Int)) := by omega
           exact ⟨by omega, (hik x (k + 1) 1 h1).mp hrest⟩
         · rintro ⟨_, hg⟩
-          have h1 : alt x (k + 1) = (((1 % 2 : Nat) : Int)) := by omega
           exact (hik x (k + 1) 1 h1).mpr hg
       · rw [digitsFrom, hd, afterZero]
         constructor
@@ -716,9 +728,9 @@ theorem quiet_iff_runs (x y n : Nat) (hx : x = 4 * y) (hxn : x < 3 ^ n) :
       have hn1 := h (n + 1)
       have hdn : d n x = 0 := digit_zero_of_lt hxn (Nat.le_refl n)
       omega
-    exact (runs_iff_aux n).2.1 x 0 rfl |>.mpr ⟨fun j _ => h j, hfin⟩
+    exact (runs_iff_aux n).2 x 0 rfl |>.mpr ⟨fun j _ => h j, hfin⟩
   · intro h
-    obtain ⟨hall, hfin⟩ := (runs_iff_aux n).2.1 x 0 rfl |>.mp h
+    obtain ⟨hall, hfin⟩ := (runs_iff_aux n).2 x 0 rfl |>.mp h
     intro j
     by_cases hj : j ≤ n
     · have hj' := hall j hj
@@ -760,6 +772,7 @@ theorem quiet_iff_runs (x y n : Nat) (hx : x = 4 * y) (hxn : x < 3 ^ n) :
 #print axioms alt_bad_loud
 #print axioms div_four_iff
 #print axioms good_succ
+#print axioms cast_succ_mod_two
 #print axioms runs_iff_aux
 #print axioms digit_zero_of_lt
 #print axioms alt_stays_zero
