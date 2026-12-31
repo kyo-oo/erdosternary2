@@ -77,8 +77,8 @@ import rA11a_ustar
 import rA12b_audit
 import rA13a_stream
 
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 8192
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 65536
 
 namespace R16A
 
@@ -113,7 +113,14 @@ theorem head7Row_pos (σ : Nat) : 1 ≤ head7Row σ := by
   split <;> omega
 theorem head1Row_pos (σ : Nat) : 1 ≤ head1Row σ := by
   unfold head1Row
-  split <;> try split <;> try split <;> omega
+  by_cases h0 : σ = 0
+  · simp [h0]
+  · by_cases h1 : σ = 1
+    · simp [h1]
+    · by_cases h2 : σ = 2
+      · simp [h2]
+      · rw [if_neg h0, if_neg h1, if_neg h2]
+        omega
 
 /-- THE FIRST-ORDER WINDOW of the monolith: the rows from `σ + 1` of `4 ^ K`, after the cut
 `3 ^ (σ + 1)`. -/
@@ -151,10 +158,11 @@ def half (n : Nat) : Nat := (3 ^ n + 1) / 2
 /-- `2 · H n = 3 ^ n + 1`. -/
 theorem two_mul_half (n : Nat) : 2 * half n = 3 ^ n + 1 := by
   unfold half
+  have h := Nat.div_add_mod (3 ^ n + 1) 2
   have h2 : (3 ^ n + 1) % 2 = 0 := by
-    rw [Nat.add_mod, R6C.pow3_odd n]
-    decide
-  exact Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero h2)
+    have h := R6C.pow3_odd n
+    omega
+  omega
 
 /-- THE RESIDUE OF A THIN CORE AT LEVEL n: `u · e (n − 1) ≡ target · H (mod 3 ^ n)`. -/
 theorem thin_half_residue (s m' u n : Nat) (h : R10B.ThinLevel s m' n u) :
@@ -166,7 +174,7 @@ theorem thin_half_residue (s m' u n : Nat) (h : R10B.ThinLevel s m' n u) :
   have h2 : 2 * (R10B.target s m' n * half n) = R10B.target s m' n * (3 ^ n + 1) := by
     calc 2 * (R10B.target s m' n * half n) = R10B.target s m' n * (2 * half n) := by nring
       _ = R10B.target s m' n * (3 ^ n + 1) := by rw [hH]
-  rw [h1, h, h2, Nat.mul_add, Nat.mul_one, Nat.add_mul_mod_self_left,
+  rw [h1, h, h2, Nat.mul_add, Nat.mul_one, Nat.add_mul_mod_self_right,
     Nat.mod_eq_of_lt (R10B.target_lt s m' n)]
 
 /-- THE WINDOW DIGIT OF A THIN CORE.  If `u` solves the level-`(i + 1)` congruence of the rider
@@ -218,20 +226,18 @@ theorem window_digit_head_seven_zero (u : Nat) (h : R10B.ThinLevel 0 5 1 u) :
   show d 0 4 = 1
   exact (R6C.digit_zero 4).trans (by decide)
 
-/-- The target of the pinned rider `−a` at a level `n` with `a < 3 ^ n` is `3 ^ n − a`. -/
-theorem target_pin (a n : Nat) (h : a < 3 ^ n) : R10B.target 1 a n = 3 ^ n - a := by
+/-- The target of the pinned rider `−a` (a ≠ 0) at a level `n` with `a < 3 ^ n` is `3 ^ n − a`.
+(The rider `−0` has target 0 at every level, not `3 ^ n`.) -/
+theorem target_pin (a n : Nat) (ha : 0 < a) (h : a < 3 ^ n) : R10B.target 1 a n = 3 ^ n - a := by
   rw [R10B.target_one, Nat.mod_eq_of_lt h]
-  by_cases ha : a = 0
-  · subst ha
-    rw [Nat.sub_zero, Nat.mod_self]
-  · exact Nat.mod_eq_of_lt (Nat.sub_lt_self (Nat.le_of_lt h) (three_pow_pos n) (Nat.pos_of_ne_zero ha))
+  exact Nat.mod_eq_of_lt (Nat.sub_lt_self (Nat.le_of_lt h) (three_pow_pos n) ha)
 
 /-- THE PIN `−1`: `target · H = rep (2n)`, the repunit of length `2n` (n ≥ 1). -/
 theorem pin_one_product (n : Nat) (hn : 1 ≤ n) : R10B.target 1 1 n * half n = R6C.rep (2 * n) := by
   have h1n : 1 < 3 ^ n := by
     obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     exact R10B.one_lt_three_pow_succ n'
-  have hT : R10B.target 1 1 n = 3 ^ n - 1 := target_pin 1 n h1n
+  have hT : R10B.target 1 1 n = 3 ^ n - 1 := target_pin 1 n (by decide) h1n
   rw [hT]
   have hH := two_mul_half n
   have hpos : 1 ≤ 3 ^ n := three_pow_pos n
@@ -241,9 +247,10 @@ theorem pin_one_product (n : Nat) (hn : 1 ≤ n) : R10B.target 1 1 n * half n = 
   have key' : 3 ^ n * 3 ^ n - 1 = 2 * ((3 ^ n - 1) * half n) := by
     rw [Nat.mul_comm 2 ((3 ^ n - 1) * half n)]
     exact key.symm
-  have hdiv : (3 ^ n - 1) * half n = (3 ^ n * 3 ^ n - 1) / 2 := Nat.div_eq_of_eq_mul_right (by decide) key'
+  have hdiv : (3 ^ n * 3 ^ n - 1) / 2 = (3 ^ n - 1) * half n :=
+    Nat.div_eq_of_eq_mul_right (by decide) key'
   have hsq : 3 ^ n * 3 ^ n = 3 ^ (2 * n) := by rw [← Nat.pow_add]; congr 1; omega
-  rw [hdiv, hsq]
+  rw [← hdiv, hsq]
   unfold R6C.rep
 
 /-- Column `i < N` of the repunit of length N is 1. -/
@@ -256,24 +263,19 @@ theorem window_digit_pin_one (u i : Nat) (h : R10B.ThinLevel 1 1 (i + 1) u) :
   rw [thin_window_digit 1 1 u i h, pin_one_product (i + 1) (by omega)]
   exact digit_rep (2 * (i + 1)) i (by omega)
 
-/-- Pure algebra for the pin `−7`: `(A − 7)(A + 1) = A² − 6A − 7` for `7 ≤ A`. -/
-theorem pin_seven_algebra (A : Nat) (hA : 7 ≤ A) : (A - 7) * (A + 1) = A * A - 6 * A - 7 := by
-  rw [Nat.sub_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
-  omega
-
 /-- THE PIN `−7` AT LEVEL n ≥ 2: `target · H ≡ 1 + 9 · rep (n − 2) (mod 3 ^ n)`, the number with
 the digits `1, 0, 1, 1, …, 1` in the columns `0 .. n − 1`. -/
 theorem pin_seven_residue (n : Nat) (hn : 2 ≤ n) :
     (R10B.target 1 7 n * half n) % 3 ^ n = (1 + 3 ^ 2 * R6C.rep (n - 2)) % 3 ^ n := by
-  have hT : R10B.target 1 7 n = 3 ^ n - 7 := target_pin 7 n (by omega)
+  have h9 : 9 ≤ 3 ^ n := R1A.three_pow_le (show 2 ≤ n from hn)
+  have hT : R10B.target 1 7 n = 3 ^ n - 7 := target_pin 7 n (by decide) (by omega)
   have hH := two_mul_half n
   have hrep := R6C.two_mul_rep (n - 2)
   have hpow : 3 ^ n = 3 ^ 2 * 3 ^ (n - 2) := by rw [← Nat.pow_add]; congr 1; omega
   have h2 : 2 * (1 + 3 ^ 2 * R6C.rep (n - 2)) = 3 ^ n - 7 := by
     have e1 : 3 ^ 2 * (2 * R6C.rep (n - 2) + 1) = 2 * (1 + 3 ^ 2 * R6C.rep (n - 2)) + 7 := by nring
     have e2 : 3 ^ 2 * (2 * R6C.rep (n - 2) + 1) = 3 ^ 2 * 3 ^ (n - 2) := by rw [← hrep]
-    have e3 : 3 ^ 2 * 3 ^ (n - 2) = 3 ^ n := hpow
-    have h9 : 9 ≤ 3 ^ n := R1A.three_pow_le (show 2 ≤ n from hn)
+    have e3 : 3 ^ 2 * 3 ^ (n - 2) = 3 ^ n := hpow.symm
     omega
   have hkey : 2 * (R10B.target 1 7 n * half n) = 2 * (1 + 3 ^ 2 * R6C.rep (n - 2)) + 3 ^ n * (3 ^ n - 7) := by
     have k1 : 2 * (R10B.target 1 7 n * half n) = (3 ^ n - 7) * (2 * half n) := by rw [hT]; nring
@@ -281,12 +283,11 @@ theorem pin_seven_residue (n : Nat) (hn : 2 ≤ n) :
     have k2 : (3 ^ n - 7) * (3 ^ n + 1) = (3 ^ n - 7) + 3 ^ n * (3 ^ n - 7) := by nring
     rw [k2, h2]
   refine R10B.unit_congr n 2 (R10B.target 1 7 n * half n) (1 + 3 ^ 2 * R6C.rep (n - 2)) (by decide) ?_
-  rw [hkey, Nat.add_mul_mod_self_left]
+  rw [hkey, Nat.add_mod, Nat.mul_mod_left, Nat.zero_add, Nat.mod_mod]
 
 /-- Column 0 of `1 + 9 · rep m` is 1. -/
 theorem digit_pin_seven_zero (m : Nat) : d 0 (1 + 3 ^ 2 * R6C.rep m) = 1 := by
-  rw [R6C.digit_add_block_lt 1 (R6C.rep m) 2 0 (by decide), R6C.digit_zero]
-  decide
+  rw [R6C.digit_add_block_lt 1 (R6C.rep m) 2 0 (by decide), R6C.digit_zero] <;> decide
 
 /-- Column 1 of `1 + 9 · rep m` is 0. -/
 theorem digit_pin_seven_one (m : Nat) : d 1 (1 + 3 ^ 2 * R6C.rep m) = 0 := by
@@ -392,12 +393,13 @@ theorem first_two_mm5_head2 (u : Nat) (h : R6A.Thin 1 5 u) (σ : Nat) :
 
 /-! ### Section 4 — kernel receipts: rider cores at the levels of the receipts, rows of fixed powers -/
 
-/-- A LEVEL RECEIPT THROUGH MODULAR ARITHMETIC.  If the residue `v` of `e (n − 1)` modulo `3 ^ n`
-solves `2 · ρ · v ≡ target (mod 3 ^ n)`, then `ρ` solves the level-n congruence. -/
-theorem level_of_mod (s m' n ρ v : Nat) (hv : e (n - 1) % 3 ^ n = v)
+/-- A LEVEL RECEIPT THROUGH MODULAR ARITHMETIC.  If the residue `v` of `e n` modulo `3 ^ n` (n ≥ 1;
+`e n ≡ e (n − 1)` there by the tower stabilisation) solves `2 · ρ · v ≡ target (mod 3 ^ n)`, then
+`ρ` solves the level-n congruence. -/
+theorem level_of_mod (s m' n ρ v : Nat) (hn : 1 ≤ n) (hv : e n % 3 ^ n = v)
     (h : (2 * ρ % 3 ^ n * v) % 3 ^ n = R10B.target s m' n) : R10B.ThinLevel s m' n ρ := by
   unfold R10B.ThinLevel
-  rw [Nat.mul_mod, hv]
+  rw [Nat.mul_mod, ← R10B.e_stab n hn, hv]
   exact h
 
 /-- THE CORE IS THE UNIQUE SOLUTION OF ITS LEVEL.  A number below `3 ^ n` that solves the level-n
@@ -419,30 +421,33 @@ theorem e_six_mod_seven : e 6 % 3 ^ 7 = 664 := by
 theorem riderCore_seven_receipts :
     R10B.riderCore 0 1 7 = 443 ∧ R10B.riderCore 0 7 7 = 914 ∧ R10B.riderCore 1 5 7 = 2159 ∧
       R10B.riderCore 0 5 7 = 28 ∧ R10B.riderCore 1 7 7 = 1273 ∧ R10B.riderCore 1 1 7 = 1744 := by
-  refine ⟨core_of_level 0 1 7 443 (by decide) (level_of_mod 0 1 7 443 e_six_mod_seven (by decide)),
-    core_of_level 0 7 7 914 (by decide) (level_of_mod 0 7 7 914 e_six_mod_seven (by decide)),
-    core_of_level 1 5 7 2159 (by decide) (level_of_mod 1 5 7 2159 e_six_mod_seven (by decide)),
-    core_of_level 0 5 7 28 (by decide) (level_of_mod 0 5 7 28 e_six_mod_seven (by decide)),
-    core_of_level 1 7 7 1273 (by decide) (level_of_mod 1 7 7 1273 e_six_mod_seven (by decide)),
-    core_of_level 1 1 7 1744 (by decide) (level_of_mod 1 1 7 1744 e_six_mod_seven (by decide))⟩
+  refine ⟨core_of_level 0 1 7 443 (by decide) (level_of_mod 0 1 7 443 664 (by omega) e_six_mod_seven (by decide)),
+    core_of_level 0 7 7 914 (by decide) (level_of_mod 0 7 7 914 664 (by omega) e_six_mod_seven (by decide)),
+    core_of_level 1 5 7 2159 (by decide) (level_of_mod 1 5 7 2159 664 (by omega) e_six_mod_seven (by decide)),
+    core_of_level 0 5 7 28 (by decide) (level_of_mod 0 5 7 28 664 (by omega) e_six_mod_seven (by decide)),
+    core_of_level 1 7 7 1273 (by decide) (level_of_mod 1 7 7 1273 664 (by omega) e_six_mod_seven (by decide)),
+    core_of_level 1 1 7 1744 (by decide) (level_of_mod 1 1 7 1744 664 (by omega) e_six_mod_seven (by decide))⟩
 
 /-- The level-8 core of `+5` is 2215 (the receipt of the row `head7Row 0 = 7`), through
 `R8C.cutModB`: `e 7 ≡ 2851 [MOD 3 ^ 8]`. -/
 theorem riderCore_eight_receipt : R10B.riderCore 0 5 8 = 2215 :=
   core_of_level 0 5 8 2215 (by decide)
-    (level_of_mod 0 5 8 2215 (R8C.e_mod_modPow 7 8 (by omega)) (by decide))
+    (level_of_mod 0 5 8 2215 (R8C.cutModB (3 ^ 7) 7 8) (by omega) (R8C.e_mod_modPow 7 8 (by omega))
+      (by decide))
 
-/-- The level-3 core of `−1` is 16 (`e 2 ≡ 16 [MOD 27]`). -/
+/-- The level-3 core of `−1` is 16 (through `R8C.cutModB`: `e 3 ≡ 16 [MOD 27]`). -/
 theorem riderCore_three_receipt : R10B.riderCore 1 1 3 = 16 :=
   core_of_level 1 1 3 16 (by decide)
-    (level_of_mod 1 1 3 16 (show e 2 % 3 ^ 3 = 16 from by decide) (by decide))
+    (level_of_mod 1 1 3 16 (R8C.cutModB (3 ^ 3) 3 3) (by omega)
+      (show e 3 % 3 ^ 3 = R8C.cutModB (3 ^ 3) 3 3 from R8C.e_mod_modPow 3 3 (by omega)) (by decide))
 
 /-- The residue `e 8 ≡ 2851 [MOD 3 ^ 9]`, through `R8C.cutModB`. -/
 theorem e_eight_mod_nine : e 8 % 3 ^ 9 = R8C.cutModB (3 ^ 8) 8 9 := R8C.e_mod_modPow 8 9 (by omega)
 
 /-- The level-9 core of `−7` is 10021 (the receipt of the row `head1Row 2 = 10`). -/
 theorem riderCore_nine_receipt : R10B.riderCore 1 7 9 = 10021 :=
-  core_of_level 1 7 9 10021 (by decide) (level_of_mod 1 7 9 10021 e_eight_mod_nine (by decide))
+  core_of_level 1 7 9 10021 (by decide)
+    (level_of_mod 1 7 9 10021 (R8C.cutModB (3 ^ 8) 8 9) (by omega) e_eight_mod_nine (by decide))
 
 /-- A digit of a fixed power through the modular arithmetic of the lane. -/
 theorem digit_of_digitMod (K p : Nat) (h : R7B.digitMod K p = 2) : d p (4 ^ K) = 2 :=
@@ -718,13 +723,18 @@ nonnegative here). -/
 theorem rider_window_head4 (HW : RiderWindow) (u : Nat) (h : R6A.Thin 1 1 u) (σ : Nat) :
     ∃ t : Nat, 8 * windowSecond σ (3 ^ σ * u) + 3 = 3 ^ σ * t := by
   have hres := HW 1 (Or.inl rfl) u h σ
+  rw [Nat.one_mul] at hres
   have h : (8 * windowSecond σ (3 ^ σ * u) + 3 + 1) % 3 ^ σ = (0 + 1) % 3 ^ σ := by
     rw [Nat.zero_add]
+    have h4 : 8 * windowSecond σ (3 ^ σ * u) + 3 + 1 = 8 * windowSecond σ (3 ^ σ * u) + 4 := by
+      omega
+    rw [h4]
     exact hres
   have hz := R10B.add_cancel_mod (3 ^ σ) (8 * windowSecond σ (3 ^ σ * u) + 3) 0 1
     (three_pow_pos σ) h
   rw [Nat.zero_mod] at hz
-  exact Nat.dvd_of_mod_eq_zero hz
+  obtain ⟨t, ht⟩ := Nat.dvd_of_mod_eq_zero hz
+  exact ⟨t, ht⟩
 
 /-- `rider_window_head1` of the monolith (`−7`: the window is `45/8`): `8 · windowSecond` is
 45 modulo `3 ^ σ` (the residue form; the natural divisibility has no quotient at the small scales,
@@ -761,8 +771,9 @@ theorem first_two_mm1_head4 (H4 : Head4FirstTwo) (u : Nat) (h : R6A.Thin 1 1 u) 
 theorem fires_mm7_head1 (H7 : Head1Fire) (u : Nat) (h : R6A.Thin 1 7 u) (σ : Nat) :
     d (head1Row σ) (4 ^ (3 ^ σ * u)) = 2 := by
   by_cases hσ : 3 ≤ σ
-  · rw [head1Row_law σ hσ]
-    exact H7 u h σ hσ
+  · have hfire := H7 u h σ hσ
+    rw [head1Row_law σ hσ] at hfire
+    exact hfire
   · have hr := pin_seven_receipts u h
     rcases Nat.lt_or_ge σ 1 with h0 | h1
     · have hz : σ = 0 := by omega
@@ -793,28 +804,28 @@ theorem first_two_mm7_head1 (H7 : Head1FirstTwo) (u : Nat) (h : R6A.Thin 1 7 u) 
   · exact H7 u h σ hσ
   · have hr := pin_seven_receipts u h
     rcases Nat.lt_or_ge σ 1 with h0 | h1
-      · have hz : σ = 0 := by omega
-        subst hz
-        rw [head1Row_zero]
+    · have hz : σ = 0 := by omega
+      subst hz
+      rw [head1Row_zero]
+      intro p hp
+      have hr0 := hr.1 p (by omega)
+      rw [hr0]
+      exact rows_receipt_58 p hp
+    · rcases Nat.lt_or_ge σ 2 with h1' | h2
+      · have ho : σ = 1 := by omega
+        subst ho
+        rw [head1Row_one]
         intro p hp
-        have hr0 := hr.1 p (by omega)
-        rw [hr0]
-        exact rows_receipt_58 p hp
-      · rcases Nat.lt_or_ge σ 2 with h1' | h2
-        · have ho : σ = 1 := by omega
-          subst ho
-          rw [head1Row_one]
-          intro p hp
-          have hr1 := hr.2.1 p (by omega)
-          rw [hr1]
-          exact rows_receipt_174 p hp
-        · have hw : σ = 2 := by omega
-          subst hw
-          rw [head1Row_two]
-          intro p hp
-          have hr2 := hr.2.2 p (by omega)
-          rw [hr2]
-          exact rows_receipt_90189 p hp
+        have hr1 := hr.2.1 p (by omega)
+        rw [hr1]
+        exact rows_receipt_174 p hp
+      · have hw : σ = 2 := by omega
+        subst hw
+        rw [head1Row_two]
+        intro p hp
+        have hr2 := hr.2.2 p (by omega)
+        rw [hr2]
+        exact rows_receipt_90189 p hp
 
 /-- A thin core of the pin `−1` is never a shadow at the anchor 0 (under `Head4Fire`). -/
 theorem pin_one_dead_of_fire (H4 : Head4Fire) (u : Nat) (h : R6A.Thin 1 1 u) (σ : Nat) :
@@ -832,14 +843,15 @@ def dotSum (x : Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => dotSum x n + 3 ^ n * d n x
 
-/-- `x % 3 ^ n = Σ_{i < n} 3 ^ i · d i x`. -/
-theorem mod_eq_dotSum (x : Nat) : ∀ n : Nat, x % 3 ^ n = dotSum x n := by
+/-- `x % 3 ^ (n + 1) = Σ_{i ≤ n} 3 ^ i · d i x`. -/
+theorem mod_eq_dotSum (x : Nat) : ∀ n : Nat, x % 3 ^ (n + 1) = dotSum x (n + 1) := by
   intro n
   induction n with
-  | zero => simp [dotSum]
+  | zero => simp [dotSum, R6C.digit_zero]
   | succ n ih =>
-    rw [R1B.mod_split x n, ih]
-    show 3 ^ n * d n x + dotSum x n = dotSum x n + 3 ^ n * d n x
+    rw [R1B.mod_split x (n + 1), ih]
+    show 3 ^ (n + 1) * d (n + 1) x + dotSum x (n + 1) =
+      dotSum x (n + 1) + 3 ^ (n + 1) * d (n + 1) x
     exact Nat.add_comm _ _
 
 theorem dotSum_congr {x y : Nat} : ∀ n : Nat, (∀ i : Nat, i < n → d i x = d i y) → dotSum x n = dotSum y n := by
@@ -853,7 +865,10 @@ theorem dotSum_congr {x y : Nat} : ∀ n : Nat, (∀ i : Nat, i < n → d i x = 
 /-- Numbers with the same digits `0 .. n − 1` are congruent modulo `3 ^ n`. -/
 theorem mod_eq_of_digits {x y : Nat} (n : Nat) (h : ∀ i : Nat, i < n → d i x = d i y) :
     x % 3 ^ n = y % 3 ^ n := by
-  rw [mod_eq_dotSum x n, mod_eq_dotSum y n, dotSum_congr n h]
+  cases n with
+  | zero => simp
+  | succ n =>
+    rw [mod_eq_dotSum x n, mod_eq_dotSum y n, dotSum_congr (n + 1) (fun i hi => h i (by omega))]
 
 /-- THE GHOST RAY IS THE ALL-ONES TAIL.  `u` is a ghost ray exactly when every u*-multiple digit of
 `u` from column 2 on is 1. -/
@@ -866,10 +881,12 @@ theorem ghostRay_iff (u : Nat) : GhostRay u ↔ ∀ i : Nat, 2 ≤ i → R11A.uS
     have hlt : e i * u % 3 ^ i < 3 ^ i := Nat.mod_lt _ (three_pow_pos i)
     unfold R11A.uStarMulDigit
     rw [Nat.mul_comm u (e i)]
-    rcases R10B.mod_three_cases (d i (e i * u)) with e0 | e1 | e2
-    · rw [e0] at hs; omega
-    · exact e1
-    · rw [e2] at hs; omega
+    have hlt : d i (e i * u) < 3 := digit_lt i (e i * u)
+    rcases Nat.lt_or_ge (d i (e i * u)) 1 with e0 | e1
+    · rw [show d i (e i * u) = 0 by omega] at hs; omega
+    · rcases Nat.lt_or_ge (d i (e i * u)) 2 with e1' | e2
+      · exact show d i (e i * u) = 1 by omega
+      · rw [show d i (e i * u) = 2 by omega] at hs; omega
   · intro h k hk
     have h1 : d (k - 1) (e (k - 1) * u) = 1 := by
       unfold R11A.uStarMulDigit at h
@@ -919,16 +936,19 @@ theorem ghost_congr (u : Nat) (hd : ∀ i : Nat, 2 ≤ i → R11A.uStarMulDigit 
       rcases Nat.lt_or_ge i 2 with hlt | hge
       · have : i = 0 ∨ i = 1 := by omega
         rcases this with rfl | rfl
-        · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 0 (by decide)]
-          rw [R6C.digit_zero, Nat.add_mod, Nat.mul_mod, show (3 : Nat) % 3 = 0 from rfl,
-            Nat.zero_mul, Nat.zero_mod, Nat.add_zero, Nat.mod_mod, Nat.mod_eq_of_lt hD0lt]
-        · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 1 (by decide)]
+        · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 0 (by decide),
+            R6C.digit_zero, show R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1 =
+              R11A.uStarMulDigit u 0 + R11A.uStarMulDigit u 1 * 3 from by nring,
+            Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hD0lt]
+        · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 1 (by decide),
+            show R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1 =
+              R11A.uStarMulDigit u 0 + R11A.uStarMulDigit u 1 * 3 from by nring]
           unfold d
           rw [Nat.pow_one, Nat.add_mul_div_left (R11A.uStarMulDigit u 0) (R11A.uStarMulDigit u 1) (by decide),
             Nat.div_eq_of_lt hD0lt, Nat.zero_add, Nat.mod_eq_of_lt hD1lt]
       · rw [R6C.digit_add_block_ge (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 i (by omega) (by omega),
           R6C.rep_digit, if_pos (by omega)]
-        exact (hd i (by omega)).symm
+        exact hd i (by omega)
     have hXZ : (u * e (n' + 2 - 1)) % 3 ^ (n' + 2) =
         (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1 + 3 ^ 2 * R6C.rep n') % 3 ^ (n' + 2) :=
       mod_eq_of_digits _ hdigits
@@ -942,12 +962,9 @@ theorem ghost_congr (u : Nat) (hd : ∀ i : Nat, 2 ≤ i → R11A.uStarMulDigit 
         2 * (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) + 3 ^ (n' + 2) := by
       have e1 : 3 ^ 2 * (2 * R6C.rep n' + 1) = 2 * (3 ^ 2 * R6C.rep n') + 9 := by nring
       have e2 : 3 ^ 2 * (2 * R6C.rep n' + 1) = 3 ^ 2 * 3 ^ n' := by rw [← hrep]
-      have e4 : 3 ^ 2 * 3 ^ n' = 3 ^ (n' + 2) := hpow
+      have e4 : 3 ^ 2 * 3 ^ n' = 3 ^ (n' + 2) := hpow.symm
       omega
-    rw [hcongr, hZ,
-      show 2 * (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) + 3 ^ (n' + 2) =
-        2 * (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) + 1 * 3 ^ (n' + 2) from by nring,
-      Nat.add_mul_mod_self_left]
+    rw [hcongr, hZ, Nat.add_mod, Nat.mod_self, Nat.add_zero, Nat.mod_mod]
 
 /-- A core with the ghost congruence of value `c ≤ 9` is thin for the pin `−(9 − c)`. -/
 theorem thin_pin_of_congr (u c m' : Nat) (hcm : c + m' = 9)
@@ -988,19 +1005,20 @@ theorem ghost_lock_thin (u : Nat) (hray : GhostRay u) (hu : ¬ 3 ∣ u) :
     have := R11A.uStarMulDigit_lt u 1
     omega
   have hD0 : R11A.uStarMulDigit u 0 = u % 3 := R11A.uStarMulDigit_head u
+  -- the rider `(s, m')` and the disjunct it occupies in `SixRider ∨ PinnedRider`
   rcases hu3 with h1 | h2 <;> rcases hD1 with e0 | e1 | e2
-  · exact ⟨1, 7, Or.inr ⟨rfl, rfl⟩, thin_pin_of_congr u 2 7 (by decide) (fun i hi => by
-      rw [ghost_congr u hg i hi, hD0, h1, e0]; rfl)⟩
+  · exact ⟨1, 7, Or.inr (Or.inl ⟨rfl, rfl⟩), thin_pin_of_congr u 2 7 (by decide) (fun i hi => by
+      rw [ghost_congr u hg i hi, hD0, h1, e0])⟩
   · exact ⟨1, 1, Or.inr (Or.inr ⟨rfl, rfl⟩), thin_pin_of_congr u 8 1 (by decide) (fun i hi => by
-      rw [ghost_congr u hg i hi, hD0, h1, e1]; rfl)⟩
-  · exact ⟨0, 5, Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)), thin_six_of_congr u 14 5 (by decide) (fun i hi => by
-      rw [ghost_congr u hg i hi, hD0, h1, e2]; rfl)⟩
-  · exact ⟨1, 5, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)), thin_pin_of_congr u 4 5 (by decide) (fun i hi => by
-      rw [ghost_congr u hg i hi, hD0, h2, e0]; rfl)⟩
-  · exact ⟨0, 1, Or.inl ⟨rfl, rfl⟩, thin_six_of_congr u 10 1 (by decide) (fun i hi => by
-      rw [ghost_congr u hg i hi, hD0, h2, e1]; rfl)⟩
-  · exact ⟨0, 7, Or.inr (Or.inl ⟨rfl, rfl⟩), thin_six_of_congr u 16 7 (by decide) (fun i hi => by
-      rw [ghost_congr u hg i hi, hD0, h2, e2]; rfl)⟩
+      rw [ghost_congr u hg i hi, hD0, h1, e1])⟩
+  · exact ⟨0, 5, Or.inl (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))), thin_six_of_congr u 14 5 (by decide)
+      (fun i hi => by rw [ghost_congr u hg i hi, hD0, h1, e2])⟩
+  · exact ⟨1, 5, Or.inl (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))), thin_pin_of_congr u 4 5 (by decide)
+      (fun i hi => by rw [ghost_congr u hg i hi, hD0, h2, e0])⟩
+  · exact ⟨0, 1, Or.inl (Or.inl ⟨rfl, rfl⟩), thin_six_of_congr u 10 1 (by decide) (fun i hi => by
+      rw [ghost_congr u hg i hi, hD0, h2, e1])⟩
+  · exact ⟨0, 7, Or.inl (Or.inr (Or.inl ⟨rfl, rfl⟩)), thin_six_of_congr u 16 7 (by decide) (fun i hi => by
+      rw [ghost_congr u hg i hi, hD0, h2, e2])⟩
 
 /-- ASSEMBLY 1 (the monolith's `ghost_lock_thin_of_six_exclusions`): a ghost ray with a core not
 divisible by 3 owns a ternary digit 2 in `4 ^ (3 ^ σ · u)` at every scale σ, at a row `p ≥ 1` (the
