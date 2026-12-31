@@ -1,24 +1,90 @@
 -- Operation 114, seat QW3 (GST-only law builder: the exact creation criterion of Duality, and the coupling of
 -- the 2^j, 3^j, 6^j worlds).  Repository mathematics only: ErdosTernary2.lean (the monolith) and the root files
 -- it imports transitively — GSTCanonicalSevenAxisBridge (digit3, carry4), GSTU2DEventTransport (HappyCell),
--- GSTHandwrittenBigNThreeWorldFactors (the three worlds), GSTGraphV2SixAdicOntologicalGeometry and
--- GSTGraphV2SixAdicSynchronizedShadows (the synchronized shadows) — plus the kernel-checked modules
--- PFDivisionFCarryGeometryLaw (the unified cell equation, the quiet move table, the carry-three entry law) and
--- S2MirrorLaw (the raw event classifications).  Every theorem below is a composition of repository theorems
--- with Lean core arithmetic; ingredient line numbers are in operation-114/reports/QW3.md.
--- Tactics: exact, apply, refine, intro, rw, rcases, obtain, induction, decide on closed numerals, omega.
+-- GSTGraphV2SixAdicOntologicalGeometry and GSTGraphV2SixAdicSynchronizedShadows (the synchronized shadows) — plus
+-- the kernel-checked modules PFDivisionFCarryGeometryLaw (the unified cell equation, the quiet move table, the
+-- carry-three entry law) and S2MirrorLaw (the raw event classifications), and the four three-world definitions of
+-- the root file GSTHandwrittenBigNThreeWorldFactors (section 0: verbatim copies, same names).  Every theorem below
+-- is a composition of repository theorems with Lean core arithmetic; ingredient line numbers are in
+-- operation-114/reports/QW3.md.
+-- Tactics: exact, apply, refine, intro, rw, rcases, obtain, induction, decide on closed numerals, omega; simp only
+-- at the base case of the Finset.range induction (as the monolith does, ErdosTernary2.lean L11513).
 -- No sorry / admit / axiom / native_decide / set_option.
 -- The composition proofs were checked at 0 errors in core Lean 4.33.0-rc2 with the harness
--- operation-114/wave-16/QW3/QW3DualityCriterionLaw.harness.lean (verbatim definitions + the ingredient
--- statements as stand-ins); this file itself needs the repository's Mathlib build (CI lane).
+-- operation-114/wave-18/RQ/QW3/ (verbatim definitions + the ingredient statements as stand-ins); this file
+-- itself needs the repository's Mathlib build (CI lane).
 -- REPAIR (wave-18/RX): the three-world declarations live in the root module GSTHandwrittenBigNThreeWorldFactors,
--- which ErdosTernary2 does not import transitively (the lane reported them unknown); that module is imported here.
-import GSTHandwrittenBigNThreeWorldFactors
+-- which ErdosTernary2 does not import transitively (the lane reported them unknown); that module was imported here.
+-- REPAIR (wave-18/RQ): that root module does not build on the kernel lane (it imports
+-- GSTHandwrittenPrefixOneLivePackage), so the import is REMOVED and the file is self-contained: section 0 repeats the
+-- four three-world definitions of GSTHandwrittenBigNThreeWorldFactors.lean verbatim (L24, L27, L30, L112) under the same
+-- names and re-proves its three laws (L51, L57, L118) under the same names, from Lean core Nat lemmas and the repository's
+-- own Finset.range step.  No theorem statement of this file changed; nothing was deleted.
 import PFDivisionFCarryGeometryLaw
 import S2MirrorLaw
 
 open GSTCanonicalSevenAxisBridge (digit3 carry4)
 open GSTU2DEventTransport (HappyCell)
+
+/-! ## 0. The three worlds, self-contained (wave-18/RQ)
+
+The root module `GSTHandwrittenBigNThreeWorldFactors` is NOT imported (it does not build on the kernel lane).
+Its four definitions are repeated VERBATIM — same names, same bodies, source line numbers given — and its three
+laws are re-proved under the same names, from Lean core `Nat` lemmas and the repository's own `Finset.range` step
+(`Finset.sum_range_succ`, ErdosTernary2.lean L11516).  The statements of sections 3-4 below are therefore unchanged. -/
+
+/-- Binary-world exponential factor (GSTHandwrittenBigNThreeWorldFactors.lean L24, verbatim). -/
+def gstBinaryWorldFactorS (j : Nat) : Nat := 2^j
+
+/-- Ternary-world exponential factor (GSTHandwrittenBigNThreeWorldFactors.lean L27, verbatim). -/
+def gstTernaryWorldFactorS (j : Nat) : Nat := 3^j
+
+/-- Mixed six-state-world exponential factor (GSTHandwrittenBigNThreeWorldFactors.lean L30, verbatim). -/
+def gstMixedWorldFactorS (j : Nat) : Nat := 6^j
+
+/-- The mixed world is not an independent scale: at every natural depth it is exactly the product of the binary and
+ternary exponential factors (GSTHandwrittenBigNThreeWorldFactors.lean L51, statement verbatim).  Induction on `j`
+with `Nat.pow_succ`, `Nat.mul_comm`, `Nat.mul_assoc`. -/
+theorem gst_three_world_factor_rawS (j : Nat) :
+    6^j = 2^j * 3^j := by
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    rw [Nat.pow_succ, Nat.pow_succ, Nat.pow_succ, ih]
+    have h6 : (6 : Nat) = 2 * 3 := rfl
+    rw [h6, Nat.mul_assoc (2 ^ j) (3 ^ j) (2 * 3), ← Nat.mul_assoc (3 ^ j) 2 3,
+      Nat.mul_comm (3 ^ j) 2, Nat.mul_assoc 2 (3 ^ j) 3,
+      ← Nat.mul_assoc (2 ^ j) 2 (3 ^ j * 3)]
+#print axioms gst_three_world_factor_rawS
+
+/-- Named-factor form of the same exact three-world identity (L57, statement verbatim). -/
+theorem gst_three_world_mixed_factor_exactS (j : Nat) :
+    gstMixedWorldFactorS j =
+      gstBinaryWorldFactorS j * gstTernaryWorldFactorS j := by
+  unfold gstMixedWorldFactorS gstBinaryWorldFactorS gstTernaryWorldFactorS
+  exact gst_three_world_factor_rawS j
+#print axioms gst_three_world_mixed_factor_exactS
+
+/-- Literal joined prefix from the handwritten equation (L112, verbatim).  Every completed microscopic world before
+BIG-N contributes the aligned factor `2^j * 3^j`, weighted by the five-unit full SURVIVE mass. -/
+def gstHandwrittenThreeWorldJoinedPrefixS (K : Nat) : Nat :=
+  5 * Finset.sum (Finset.range K)
+    (fun j => gstBinaryWorldFactorS j * gstTernaryWorldFactorS j)
+
+/-- The three exponent worlds collapse exactly to the mixed six-world geometric prefix: `5 * Σ_{j<K} 6^j = 6^K - 1`
+(L118, statement verbatim).  Proof as in the repository: induction on `K` with the `Finset.range` step
+`Finset.sum_range_succ` (ErdosTernary2.lean L11516); `2^K * 3^K = 6^K` is the first law above. -/
+theorem gst_handwritten_three_world_joined_prefix_closedS (K : Nat) :
+    gstHandwrittenThreeWorldJoinedPrefixS K = 6^K - 1 := by
+  unfold gstHandwrittenThreeWorldJoinedPrefixS
+  unfold gstBinaryWorldFactorS gstTernaryWorldFactorS
+  induction K with
+  | zero => simp
+  | succ K ih =>
+      rw [Finset.sum_range_succ, Nat.mul_add, ih, ← gst_three_world_factor_rawS K, Nat.pow_succ]
+      have hp : 0 < 6^K := Nat.pow_pos (by decide)
+      omega
+#print axioms gst_handwritten_three_world_joined_prefix_closedS
 
 /-! ## 1. The cells of the ×4 chart through which a digit two appears
 
