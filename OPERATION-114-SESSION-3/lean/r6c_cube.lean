@@ -1180,8 +1180,6 @@ theorem lt_pow3 (y : Nat) : y < 3 ^ y := by
     have := three_pow_pos y
     omega
 
-/-- The carry law: column n of c * y ^ 3 is (c * col y n + k n) % 3 for every carry sequence k
-of scale c (k 0 = 0, k (n + 1) = (c * col y n + k n) / 3). -/
 /-- Every column of the cube at or beyond 3 y vanishes. -/
 theorem col_zero (y m : Nat) (hm : 3 * y ≤ m) : col y m = 0 := by
   have hy : y < 3 ^ y := lt_pow3 y
