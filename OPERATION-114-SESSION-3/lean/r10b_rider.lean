@@ -2,53 +2,52 @@
 r10b_rider.lean — SELECTOR ROUND r10b — THE 3-ADIC RIDER CORE OF THE THIN LOCK AS A LEAN OBJECT
 (Operation 114, session 3).
 
-Lean 4.33.0-rc2 core only (imports `r5b_order` and `r6a_selector`, both earlier lane modules;
-`r5b_order` brings `spine`, `quiet_tree`, `r1b_runs`).  No placeholders, no new axioms, no kernel-bypass
+Lean 4.33.0-rc2 core only.  This file imports `spine` alone: the lane builds its files in alphabetical
+order, and `r10b_rider.lean` sorts before every round file (`r10b` < `r1a`), so it can import neither
+`r6a_selector` nor `r5b_order`.  The bridge to R6A's thin lock and the two citation lanes are therefore in
+the companion file `r9z_r10b_rider_lanes.lean` (which sorts after `r9c_separation.lean`, imports this file
+and `r6a_selector`, and continues this namespace).  No placeholders, no new axioms, no kernel-bypass
 tactics, no `exponentiation.threshold` option (the default stays in force); the kernel evaluates closed
-constants only (the six level-1 cores).
+constants only (the level-1 and level-4 cores).
 
-THE OBJECT.  R6A's thin lock `R6A.Thin s m' u` says that for every level i ≥ 1
+THE OBJECT.  The thin lock of the monolith (R6A.Thin s m' u in r6a_selector.lean) says that for every
+level i ≥ 1
   s = 1 (the rider m' is added):      3 ^ i ∣ 2 * u * e (i - 1) + m', i.e. 2 * u * e (i - 1) ≡ -m' [MOD 3 ^ i],
   s = 0 (the rider m' is subtracted): 2 * u * e (i - 1) ≡ m' [MOD 3 ^ i]
-(the sign convention of the header of r6a_selector.lean; the riders are the four non-pinned ones
-`(s, m') ∈ {(0, 1), (0, 7), (1, 5), (0, 5)}` = {+1, +7, -5, +5} and the two pins `(1, 7), (1, 1)` =
-{-7, -1}).  Each level is a congruence on u modulo 3 ^ i.  Since e (i - 1) ≡ 1 (mod 3) (`e_mod_three`),
-the factor 2 * e (i - 1) is a unit modulo 3 ^ i, so the level has exactly one solution modulo 3 ^ i.
-The levels are nested because e (i) ≡ e (i - 1) (mod 3 ^ i) (`e_stab`, the tower stabilisation), so the
-solutions cohere and form one 3-adic integer, THE RIDER CORE `riderCore s m' : Nat → Nat` (level n: the
-residue modulo 3 ^ n).  It is defined by an explicit lift recursion (the lift digit is a closed formula,
-Section 2), not by choice.
+(the riders are the four non-pinned ones `(s, m') ∈ {(0, 1), (0, 7), (1, 5), (0, 5)}` = {+1, +7, -5, +5}
+and the two pins `(1, 7), (1, 1)` = {-7, -1}).  Each level is a congruence on u modulo 3 ^ i.  Since
+e (i - 1) ≡ 1 (mod 3) (`e_mod_three`), the factor 2 * e (i - 1) is a unit modulo 3 ^ i, so the level has
+exactly one solution modulo 3 ^ i.  The levels are nested because e (i) ≡ e (i - 1) (mod 3 ^ i) (`e_stab`,
+the tower stabilisation), so the solutions cohere and form one 3-adic integer, THE RIDER CORE
+`riderCore s m' : Nat → Nat` (level n: the residue modulo 3 ^ n).  It is defined by an explicit lift
+recursion (the lift digit is a closed formula, Section 2), not by choice.
 
 THE LEVEL CONGRUENCE (`ThinLevel s m' n u`):  2 * u * e (n - 1) % 3 ^ n = target s m' n, where the
-target residue `target s m' n` is (-m') % 3 ^ n for s = 1 and m' % 3 ^ n for s = 0.  Level n of R6A's
-`Thin` is exactly this congruence (`level_one_iff`, `level_zero_iff`), and for s ∈ {0, 1}
-  Thin s m' u  ↔  ∀ n, u % 3 ^ n = riderCore s m' n            (`thin_iff_all_levels`)
-with NO hypothesis on u: the right side says that the 3-adic core is the natural number u.
+target residue `target s m' n` is (-m') % 3 ^ n for s = 1 and m' % 3 ^ n for s = 0.  Level n of the thin
+lock is exactly this congruence (`level_one_iff`, `level_zero_iff`); the companion file proves that, for
+s ∈ {0, 1}, the thin lock holds for a natural u exactly when u is the rider core at every level.
 
-Contents.
+Contents of this file.
   Section 0 — the target residue and the level congruence: `target`, `ThinLevel`, `target_one`,
   `target_of_ne_one`, `target_lt`, `target_zero`, `thinLevel_zero`, `target_add`, `target_of_add`,
   `target_mod`, `level_one_iff`, `level_zero_iff`.
   Section 1 — arithmetic: `mod_three_cases`, `mod_three_ne_zero`, `mod_split` (a residue modulo
   3 ^ (n + 1) in terms of its two halves), `mul_mod_right`, `unit_dvd` and `unit_congr` (cancellation
-  of a factor not divisible by 3), `add_cancel_mod` (cancellation of a common summand), `e_stab` (the
-  tower stabilisation), `lt_three_pow`.
+  of a factor not divisible by 3), `add_cancel_mod` (cancellation of a common summand),
+  `one_lt_three_pow_succ`, `e_stab` (the tower stabilisation), `lt_three_pow`.
   Section 2 — the rider core: `riderCore`, `riderCore_succ`, `riderCore_zero`, `riderCore_lt`,
   `riderCore_coherent`, `lift_step`, `lift_digit`, `riderCore_spec`, `level_iff_core`,
   `thin_unique_mod`, `riderCore_mod`.
-  Section 3 — the thin lock is the rider core: `thin_iff_all_levels`, `thin_unique`.
-  Section 4 — the two citation lanes in terms of the rider cores: `sixRider_sign`,
-  `pinnedRider_sign`, `SixExclusionLane'`, `ParityStaircaseLane'`, `six_exclusion_lane_iff`,
-  `parity_staircase_lane_iff`.
-  Section 5 — receipts and structure: `riderCore_one`, `riderCore_mod_three`,
+  Section 3 — receipts and structure: `riderCore_one`, `riderCore_mod_three`,
   `riderCore_mod_three_receipts` (the six level-1 cores, kernel-evaluated), `target_mod_three`,
   `riderCore_unit`, `riderCore_zero_rider`, `target_add'`, `level_add`, `riderCore_add`,
-  `riderCore_smul`, `riderCore_neg`.
+  `riderCore_smul`, `riderCore_neg`, `congr_add`, `riderCore_mixed_left`, `riderCore_mixed_right`,
+  `riderCore_four_receipts` (the six level-4 cores, kernel-evaluated).
 
 Exact arithmetic (`../scripts/r10b_research.py`, `../scripts/r10b_check.py`).  On all u < 3 ^ 12 and all
-levels n ≤ 12 the level congruence is equivalent to R6A's level clause (4 782 960 instances), each level
-has exactly one solution, the cores cohere, and Thin (through level 12) holds exactly for
-u = riderCore s m' 12.  DEPTH RECEIPTS, the largest n such that some natural core j * 4 ^ c
+levels n ≤ 12 the level congruence is equivalent to the thin lock's level clause (4 782 960 instances),
+each level has exactly one solution, the cores cohere, and the thin lock (through level 12) holds exactly
+for u = riderCore s m' 12.  DEPTH RECEIPTS, the largest n such that some natural core j * 4 ^ c
 (j < 3 ^ 12, c ∈ {0, 1, 4}, 3 ∤ j) agrees with the rider core modulo 3 ^ n (exact, exhaustive over j):
     rider            c = 0   c = 1   c = 4
     +1  = (0, 1)       12      12      12
@@ -61,21 +60,19 @@ u = riderCore s m' 12.  DEPTH RECEIPTS, the largest n such that some natural cor
   core is constant on the levels 0..40.
 
 Refuted forms (exact arithmetic, smallest counterexamples):
-  * "`Thin s m' u ↔ ∀ n, u % 3 ^ n = riderCore s m' n` without `s = 0 ∨ s = 1`": at (s, m', u) = (2, 1, 2)
-    the right side holds (riderCore 2 1 n = riderCore 0 1 n, and 2 is its level-1 value) but `Thin 2 1 2`
-    is false (neither branch of the disjunction applies for s = 2).
   * "the rider core is a unit at every level": level 0 gives riderCore s m' 0 = 0; the law `riderCore_unit`
     needs `1 ≤ n`.
   * "`riderCore_unit` without `m' % 3 ≠ 0`": riderCore 0 3 1 = 0 (the rider 3 is 0 modulo 3).
+  * "additivity across the signs as a core of a natural rider": riderCore 0 1 n + riderCore 1 5 n is the
+    core of the integer rider -4, which is `riderCore 1 4 n`, not the core of a rider of the form
+    (0, m') or (1, 1 + 5) (`riderCore_mixed_left`, `riderCore_mixed_right` give the exact law).
 -/
 
-import r5b_order
-import r6a_selector
+import spine
 
 set_option maxHeartbeats 1000000
 
 namespace R10B
-
 /-! ### Section 0 — the target residue of a rider and the level congruence -/
 
 /-- THE TARGET RESIDUE.  `target s m' n` is the residue of the rider `m'` modulo 3 ^ n that the product
@@ -276,6 +273,12 @@ theorem add_cancel_mod (m a b r : Nat) (hm : 0 < m) (h : (a + r) % m = (b + r) %
   simp only [Nat.add_mod, hz, Nat.add_zero, Nat.mod_mod] at h2
   exact h2
 
+/-- For every m, 1 < 3 ^ (m + 1). -/
+theorem one_lt_three_pow_succ (m : Nat) : 1 < 3 ^ (m + 1) := by
+  have hpow : 3 ^ (m + 1) = 3 ^ m * 3 := Nat.pow_succ 3 m
+  have h1 : 1 ≤ 3 ^ m := three_pow_pos m
+  omega
+
 /-- THE TOWER STABILISATION.  For n ≥ 1 the cascade units e n and e (n - 1) are congruent modulo 3 ^ n:
 the levels of the thin lock are nested. -/
 theorem e_stab (n : Nat) (hn : 1 ≤ n) : e n % 3 ^ n = e (n - 1) % 3 ^ n := by
@@ -285,7 +288,7 @@ theorem e_stab (n : Nat) (hn : 1 ≤ n) : e n % 3 ^ n = e (n - 1) % 3 ^ n := by
   have h1 : 3 ^ (m + 1) % 3 ^ (m + 1) = 0 := Nat.mod_self _
   have h2 : 3 ^ (2 * m + 1) % 3 ^ (m + 1) = 0 :=
     Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow 3 (show m + 1 ≤ 2 * m + 1 by omega))
-  have h3 : 1 % 3 ^ (m + 1) = 1 := Nat.mod_eq_of_lt (R5B.three_pow_succ_gt_one m)
+  have h3 : 1 % 3 ^ (m + 1) = 1 := Nat.mod_eq_of_lt (one_lt_three_pow_succ m)
   simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod, h1, h2, h3, Nat.zero_mul, Nat.zero_mod,
     Nat.add_zero, Nat.mul_one]
 
@@ -436,108 +439,7 @@ theorem riderCore_mod (s m' m : Nat) : ∀ n, riderCore s m' (m + n) % 3 ^ m = r
         (Nat.pow_dvd_pow 3 (show m ≤ m + n by omega))
       omega
 
-/-! ### Section 3 — the thin lock is the rider core -/
-
-/-- THE THIN LOCK IS THE RIDER CORE.  For a sign s ∈ {0, 1}, R6A's thin lock holds for u exactly when u is
-congruent to the rider core at every level.  No hypothesis on u is needed: the right side says that the
-3-adic rider core is the natural number u. -/
-theorem thin_iff_all_levels (s m' u : Nat) (hs : s = 0 ∨ s = 1) :
-    R6A.Thin s m' u ↔ ∀ n, u % 3 ^ n = riderCore s m' n := by
-  constructor
-  · intro hthin n
-    by_cases hn : n = 0
-    · subst hn
-      rw [riderCore_zero, Nat.pow_zero, Nat.mod_one]
-    · have hlev : ThinLevel s m' n u := by
-        rcases hthin n (by omega) with ⟨h1, hdvd⟩ | ⟨h0, hcongr⟩
-        · rw [h1]; exact (level_one_iff m' n u).mpr (Nat.mod_eq_zero_of_dvd hdvd)
-        · rw [h0]; exact (level_zero_iff m' n u).mpr hcongr
-      exact (level_iff_core s m' n u).mp hlev
-  · intro h i hi
-    obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
-    have hlev : ThinLevel s m' (n + 1) u := (level_iff_core s m' (n + 1) u).mpr (h (n + 1))
-    rcases hs with h0 | h1
-    · refine Or.inr ⟨h0, ?_⟩
-      rw [h0] at hlev
-      exact (level_zero_iff m' (n + 1) u).mp hlev
-    · refine Or.inl ⟨h1, ?_⟩
-      rw [h1] at hlev
-      exact Nat.dvd_of_mod_eq_zero ((level_one_iff m' (n + 1) u).mp hlev)
-
-/-- THE THIN CORE IS UNIQUE.  Two natural numbers satisfying the thin lock for the same rider coincide. -/
-theorem thin_unique (s m' u v : Nat) (hu : R6A.Thin s m' u) (hv : R6A.Thin s m' v) : u = v := by
-  have hs : s = 0 ∨ s = 1 := by
-    rcases Nat.lt_or_ge s 2 with h | h
-    · omega
-    · rcases hu 1 (by omega) with ⟨h1, _⟩ | ⟨h0, _⟩ <;> omega
-  have h1 := (thin_iff_all_levels s m' u hs).mp hu (u + v)
-  have h2 := (thin_iff_all_levels s m' v hs).mp hv (u + v)
-  have hpu : u < 3 ^ (u + v) := by
-    have h := lt_three_pow u
-    have hle := Nat.pow_le_pow_left (show 1 ≤ 3 by decide) (show u ≤ u + v by omega)
-    omega
-  have hpv : v < 3 ^ (u + v) := by
-    have h := lt_three_pow v
-    have hle := Nat.pow_le_pow_left (show 1 ≤ 3 by decide) (show v ≤ u + v by omega)
-    omega
-  rw [Nat.mod_eq_of_lt hpu] at h1
-  rw [Nat.mod_eq_of_lt hpv] at h2
-  exact h1.trans h2.symm
-
-/-! ### Section 4 — the two citation lanes in terms of the rider cores -/
-
-/-- Every non-pinned rider has a sign in {0, 1}. -/
-theorem sixRider_sign (s m' : Nat) (h : R6A.SixRider s m') : s = 0 ∨ s = 1 := by
-  rcases h with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩
-  · exact Or.inl h
-  · exact Or.inl h
-  · exact Or.inr h
-  · exact Or.inl h
-
-/-- Every pinned rider has a sign in {0, 1}. -/
-theorem pinnedRider_sign (s m' : Nat) (h : R6A.PinnedRider s m') : s = 0 ∨ s = 1 := by
-  rcases h with ⟨h, _⟩ | ⟨h, _⟩
-  · exact Or.inr h
-  · exact Or.inr h
-
-/-- THE SIX-EXCLUSION LANE IN TERMS OF THE RIDER CORES.  If a covered representation `(c, k, j)` of `m`
-has a natural core `j * 4 ^ c` that agrees with the rider core of one of the four non-pinned riders at
-every level, then `m` is not a shadow.  Equivalent to `R6A.SixExclusionLane` (`six_exclusion_lane_iff`). -/
-def SixExclusionLane' : Prop :=
-  ∀ m c k j : Nat, R6A.CoveredAnchor m c k j → ∀ s m' : Nat, R6A.SixRider s m' →
-    (∀ n, (j * 4 ^ c) % 3 ^ n = riderCore s m' n) → ¬ R4D.Shadow m
-
-/-- THE PARITY-STAIRCASE LANE IN TERMS OF THE RIDER CORES.  If a covered representation `(c, k, j)` of `m`
-has a natural core `j * 4 ^ c` that agrees with the rider core of one of the two pinned riders at every
-level, then `m` is not a shadow.  Equivalent to `R6A.ParityStaircaseLane`
-(`parity_staircase_lane_iff`). -/
-def ParityStaircaseLane' : Prop :=
-  ∀ m c k j : Nat, R6A.CoveredAnchor m c k j → ∀ s m' : Nat, R6A.PinnedRider s m' →
-    (∀ n, (j * 4 ^ c) % 3 ^ n = riderCore s m' n) → ¬ R4D.Shadow m
-
-/-- THE RESTATEMENT IS FAITHFUL (six exclusion): the rider-core form of the lane is equivalent to the
-thin-lock form of r6a_selector.lean. -/
-theorem six_exclusion_lane_iff : SixExclusionLane' ↔ R6A.SixExclusionLane := by
-  constructor
-  · intro H m c k j hcov s m' hr hthin
-    exact H m c k j hcov s m' hr
-      ((thin_iff_all_levels s m' (j * 4 ^ c) (sixRider_sign s m' hr)).mp hthin)
-  · intro H m c k j hcov s m' hr hagrees
-    exact H m c k j hcov s m' hr
-      ((thin_iff_all_levels s m' (j * 4 ^ c) (sixRider_sign s m' hr)).mpr hagrees)
-
-/-- THE RESTATEMENT IS FAITHFUL (parity staircase): the rider-core form of the lane is equivalent to the
-thin-lock form of r6a_selector.lean. -/
-theorem parity_staircase_lane_iff : ParityStaircaseLane' ↔ R6A.ParityStaircaseLane := by
-  constructor
-  · intro H m c k j hcov s m' hr hthin
-    exact H m c k j hcov s m' hr
-      ((thin_iff_all_levels s m' (j * 4 ^ c) (pinnedRider_sign s m' hr)).mp hthin)
-  · intro H m c k j hcov s m' hr hagrees
-    exact H m c k j hcov s m' hr
-      ((thin_iff_all_levels s m' (j * 4 ^ c) (pinnedRider_sign s m' hr)).mpr hagrees)
-
-/-! ### Section 5 — receipts and the structure of the rider core -/
+/-! ### Section 3 — receipts and the structure of the rider core -/
 
 /-- The level-1 core is twice the level-1 target, modulo 3 (e 0 = 1). -/
 theorem riderCore_one (s m' : Nat) : riderCore s m' 1 = 2 * target s m' 1 % 3 := by
@@ -653,6 +555,65 @@ theorem riderCore_neg (m' n : Nat) : (riderCore 0 m' n + riderCore 1 m' n) % 3 ^
       (by rw [Nat.mul_mod, e_mod_three]; decide) hdvd
   exact Nat.mod_eq_zero_of_dvd hdvd'
 
+
+/-- Congruence helper: if x is congruent to x' and y to y' modulo m, then x + y is congruent to x' + y'. -/
+theorem congr_add {m x x' y y' : Nat} (hx : x % m = x' % m) (hy : y % m = y' % m) :
+    (x + y) % m = (x' + y') % m := by
+  simp only [Nat.add_mod, Nat.mod_mod]
+  rw [hx, hy]
+
+/-- THE MIXED SIGNS, FIRST FORM.  The core of the rider +a (s = 0) plus the core of the rider -b (s = 1)
+is the core of the rider +(a - b) modulo 3 ^ n, for b ≤ a. -/
+theorem riderCore_mixed_left (a b n : Nat) (h : b ≤ a) :
+    (riderCore 0 a n + riderCore 1 b n) % 3 ^ n = riderCore 0 (a - b) n := by
+  have hsub : a - b + b = a := Nat.sub_add_cancel h
+  have h1 : (riderCore 0 (a - b) n + riderCore 0 b n) % 3 ^ n = riderCore 0 a n % 3 ^ n := by
+    rw [riderCore_add, hsub]
+  have h2 : (riderCore 0 b n + riderCore 1 b n) % 3 ^ n = 0 % 3 ^ n := by
+    rw [riderCore_neg, Nat.zero_mod]
+  have e1 : (riderCore 0 a n + riderCore 1 b n) % 3 ^ n
+      = (riderCore 0 (a - b) n + riderCore 0 b n + riderCore 1 b n) % 3 ^ n :=
+    congr_add h1.symm (Nat.refl _)
+  have e2 : (riderCore 0 (a - b) n + riderCore 0 b n + riderCore 1 b n) % 3 ^ n
+      = (riderCore 0 (a - b) n + (riderCore 0 b n + riderCore 1 b n)) % 3 ^ n := by
+    rw [Nat.add_assoc]
+  have e3 : (riderCore 0 (a - b) n + (riderCore 0 b n + riderCore 1 b n)) % 3 ^ n
+      = (riderCore 0 (a - b) n + 0) % 3 ^ n :=
+    congr_add (Nat.refl _) h2
+  have e4 : (riderCore 0 (a - b) n + 0) % 3 ^ n = riderCore 0 (a - b) n := by
+    rw [Nat.add_zero, Nat.mod_eq_of_lt (riderCore_lt 0 (a - b) n)]
+  exact e1.trans (e2.trans (e3.trans e4))
+
+/-- THE MIXED SIGNS, SECOND FORM.  The core of the rider +a (s = 0) plus the core of the rider -b (s = 1)
+is the core of the rider -(b - a) modulo 3 ^ n, for a ≤ b. -/
+theorem riderCore_mixed_right (a b n : Nat) (h : a ≤ b) :
+    (riderCore 0 a n + riderCore 1 b n) % 3 ^ n = riderCore 1 (b - a) n := by
+  have hsub : b - a + a = b := Nat.sub_add_cancel h
+  have h1 : (riderCore 1 (b - a) n + riderCore 1 a n) % 3 ^ n = riderCore 1 b n % 3 ^ n := by
+    rw [riderCore_add, hsub]
+  have h2 : (riderCore 1 a n + riderCore 0 a n) % 3 ^ n = 0 % 3 ^ n := by
+    rw [Nat.add_comm, riderCore_neg, Nat.zero_mod]
+  have e1 : (riderCore 0 a n + riderCore 1 b n) % 3 ^ n
+      = (riderCore 1 b n + riderCore 0 a n) % 3 ^ n := by rw [Nat.add_comm]
+  have e2 : (riderCore 1 b n + riderCore 0 a n) % 3 ^ n
+      = (riderCore 1 (b - a) n + riderCore 1 a n + riderCore 0 a n) % 3 ^ n :=
+    congr_add h1.symm (Nat.refl _)
+  have e3 : (riderCore 1 (b - a) n + riderCore 1 a n + riderCore 0 a n) % 3 ^ n
+      = (riderCore 1 (b - a) n + (riderCore 1 a n + riderCore 0 a n)) % 3 ^ n := by
+    rw [Nat.add_assoc]
+  have e4 : (riderCore 1 (b - a) n + (riderCore 1 a n + riderCore 0 a n)) % 3 ^ n
+      = (riderCore 1 (b - a) n + 0) % 3 ^ n :=
+    congr_add (Nat.refl _) h2
+  have e5 : (riderCore 1 (b - a) n + 0) % 3 ^ n = riderCore 1 (b - a) n := by
+    rw [Nat.add_zero, Nat.mod_eq_of_lt (riderCore_lt 1 (b - a) n)]
+  exact e1.trans (e2.trans (e3.trans (e4.trans e5)))
+
+/-- THE SIX CORES AT LEVEL 4 (kernel-evaluated; level 4 reads e 3 = (4 ^ 27 - 1) / 81 = 222399981598543):
+the rider cores modulo 81 are 38, 23, 53, 28, 58, 43 for the riders +1, +7, -5, +5, -7, -1. -/
+theorem riderCore_four_receipts :
+    riderCore 0 1 4 = 38 ∧ riderCore 0 7 4 = 23 ∧ riderCore 1 5 4 = 53 ∧ riderCore 0 5 4 = 28 ∧
+    riderCore 1 7 4 = 58 ∧ riderCore 1 1 4 = 43 := by decide
+
 /-! ### Audit: axioms of the main theorems of this file -/
 
 #print axioms target_one
@@ -672,6 +633,7 @@ theorem riderCore_neg (m' n : Nat) : (riderCore 0 m' n + riderCore 1 m' n) % 3 ^
 #print axioms unit_dvd
 #print axioms unit_congr
 #print axioms add_cancel_mod
+#print axioms one_lt_three_pow_succ
 #print axioms e_stab
 #print axioms lt_three_pow
 #print axioms riderCore_succ
@@ -684,12 +646,6 @@ theorem riderCore_neg (m' n : Nat) : (riderCore 0 m' n + riderCore 1 m' n) % 3 ^
 #print axioms level_iff_core
 #print axioms thin_unique_mod
 #print axioms riderCore_mod
-#print axioms thin_iff_all_levels
-#print axioms thin_unique
-#print axioms sixRider_sign
-#print axioms pinnedRider_sign
-#print axioms six_exclusion_lane_iff
-#print axioms parity_staircase_lane_iff
 #print axioms riderCore_one
 #print axioms riderCore_mod_three
 #print axioms riderCore_mod_three_receipts
@@ -701,5 +657,9 @@ theorem riderCore_neg (m' n : Nat) : (riderCore 0 m' n + riderCore 1 m' n) % 3 ^
 #print axioms riderCore_add
 #print axioms riderCore_smul
 #print axioms riderCore_neg
+#print axioms congr_add
+#print axioms riderCore_mixed_left
+#print axioms riderCore_mixed_right
+#print axioms riderCore_four_receipts
 
 end R10B

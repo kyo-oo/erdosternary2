@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""r10b_research.py -- exact-arithmetic research for r10b_rider.lean (namespace R10B): the 3-adic
+"""r10b_research.py -- exact-arithmetic research for r10b_rider.lean and r9z_r10b_rider_lanes.lean (R10B): the 3-adic
 rider core of the monolith's thin lock, level by level, with exact Python integers.
 
 Vocabulary (r6a_selector.lean):

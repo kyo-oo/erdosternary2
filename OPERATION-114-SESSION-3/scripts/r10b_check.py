@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""r10b_check.py -- exact-arithmetic cross-check of r10b_rider.lean (namespace R10B).
+"""r10b_check.py -- exact-arithmetic cross-check of r10b_rider.lean and r9z_r10b_rider_lanes.lean (R10B).
 
 Every universal statement of the Lean file is re-implemented here with Python integers and tested on a
 large sample (the uniqueness, the coherence and the lane restatement on ALL u < 3 ^ 12).  The output is a
@@ -30,7 +30,8 @@ def e_mod(i):
     return ((x - 1) % m2) // 3 ** i
 
 
-EMOD = [None] + [e_mod(i) for i in range(1, LEVELS + 2)]
+# index i >= 1: e (i - 1) mod 3^i; index 0: the level-0 congruence uses e (0 - 1) = e 0 = 1 (mod 3^0 = 1)
+EMOD = [1] + [e_mod(i) for i in range(1, LEVELS + 2)]
 P3 = [3 ** n for n in range(LEVELS + 3)]
 
 
@@ -218,7 +219,7 @@ def main():
     c_lt = C("riderCore_lt: riderCore s m' n < 3^n")
     c_coh = C("riderCore_coherent: riderCore s m' (n + 1) % 3^n = riderCore s m' n")
     c_spec = C("riderCore_spec: riderCore s m' n solves level m for every m <= n")
-    c_lic = C("level_iff_core: ThinLevel s m' n u <-> u % 3^n = riderCore s m' n (all u < 3^12, n <= 12)")
+    c_lic = C("level_iff_core: ThinLevel s m' n u <-> u % 3^n = riderCore s m' n (every residue u < 3^n, n <= 12)")
     c_uniq = C("thin_unique_mod: exactly one u < 3^n solves level n (n = 0..12)")
     c_cmod = C("riderCore_mod: riderCore s m' (m + n) % 3^m = riderCore s m' m")
     c_lift = C("lift_step / lift_digit on the levels of the recursion")
