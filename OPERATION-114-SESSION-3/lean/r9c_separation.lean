@@ -419,7 +419,7 @@ theorem shadow_child_rows (L r t : Nat) (_ht : t < 3) (p : Nat) (hp : p ≤ L) :
 
 /-- **THE TOP-ROW LAW** (the monolith's `shadow_child_top`; the odometer law of quiet_tree.lean).  The
 child's row `L + 1` digit is the parent's row `L + 1` digit plus the lift `t`, modulo three. -/
-theorem shadow_child_top (L r t : Nat) (ht : t < 3) :
+theorem shadow_child_top (L r t : Nat) (_ht : t < 3) :
     d (L + 1) (4 ^ (r + t * 3 ^ L)) = (d (L + 1) (4 ^ r) + t) % 3 :=
   odometer L r t
 
@@ -440,7 +440,7 @@ theorem survivorClasses_complete (L r : Nat) (hr : r < 3 ^ L)
 
 /-- Membership in the survivor classes certifies the clean window (the monolith's
 `survivorClasses_clean`). -/
-theorem survivorClasses_clean (L r : Nat) (hr : r < 3 ^ L)
+theorem survivorClasses_clean (L r : Nat) (_hr : r < 3 ^ L)
     (hmem : r ∈ survivorClasses L) : ∀ p : Nat, p < L + 1 → d p (4 ^ r) ≠ 2 :=
   ((surv_mem L r).mp ((mem_survivorClasses_iff L r).mp hmem)).2
 
@@ -796,9 +796,10 @@ theorem survivor7_iff_level8 (r : Nat) (hr : r < 2187) : survivor7 r = true ↔ 
   constructor
   · intro hmem
     have hq : R4C2.quietMod 8 r = true := (quietMod8_iff_mem r hr).mpr hmem
-    exact (level8Up_iff_level8 r hr).mp ((R4C2.mem_level8Up_iff r hr).mp hq)
+    exact (level8Up_iff_level8 r hr).mp ((R4C2.mem_level8Up_iff r hr).mpr hq)
   · intro h
-    have hq : R4C2.quietMod 8 r = true := (R4C2.mem_level8Up_iff r hr).mpr ((level8Up_iff_level8 r hr).mpr h)
+    have hq : R4C2.quietMod 8 r = true :=
+      (R4C2.mem_level8Up_iff r hr).mp ((level8Up_iff_level8 r hr).mpr h)
     exact (quietMod8_iff_mem r hr).mp hq
 
 /-- The Bool table agrees with the survivor classes at level seven (the monolith's
