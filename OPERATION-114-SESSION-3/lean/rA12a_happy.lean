@@ -101,7 +101,10 @@ theorem carry4_of_quiet_prefix_digit (N p : Nat) (hp : 1 ≤ p) (h : ∀ q < p, 
   obtain ⟨p', rfl⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
   have hy : R1B.quiet (N % 3 ^ (p' + 1)) := quiet_mod_of_quiet_prefix N (p' + 1) h
   have hc := carry4_succ_of_quiet (N % 3 ^ (p' + 1)) hy p'
-  rw [carry4_mod, hc, R7A.digit_mod_window N (p' + 1) p' (by omega)]
+  have hw := R7A.digit_mod_window N (p' + 1) p' (by omega)
+  show carry4 N (p' + 1) = d p' N
+  rw [carry4_mod]
+  exact hc.trans hw
 
 /-! ### 1. Universal families of the climb -/
 
@@ -111,7 +114,7 @@ theorem happy_of_shared_two (K q : Nat) (h1 : d q (4 ^ K) = 2) (h2 : d q (4 ^ (K
     HappyCell (carry4 (4 ^ K) q) (d q (4 ^ K)) := by
   apply (happy_iff_shared_digit (4 ^ K) q).2
   refine ⟨h1, ?_⟩
-  have hp : 4 ^ (K + 1) = 4 * 4 ^ K := by rw [Nat.pow_succ]; nring
+  have hp : 4 * 4 ^ K = 4 ^ (K + 1) := by rw [Nat.pow_succ]; nring
   rw [hp]
   exact h2
 
@@ -275,18 +278,18 @@ theorem no_happy_window_iff (N s : Nat) : ∀ k : Nat,
       · intro _
         exact True.intro
       · intro _ p h1 h2
-        exact absurd ⟨h1, h2⟩ (by omega)
+        exact absurd (And.intro h1 h2) (by omega)
   | succ k ih =>
       rw [win_succ, Lang_cons, ← carry4_succ]
       constructor
       · intro h
         exact ⟨(not_happy_iff N s).1 (h s (Nat.le_refl s) (by omega)),
-          (ih (s + 1)).2 (fun p h1 h2 => h p (by omega) (by omega))⟩
+          (ih (s + 1)).1 (fun p h1 h2 => h p (by omega) (by omega))⟩
       · intro hcell p h1 h2
         by_cases hps : p = s
         · subst hps
           exact (not_happy_iff N p).2 hcell.1
-        · exact (ih (s + 1)).1 hcell.2 p (by omega) (by omega)
+        · exact (ih (s + 1)).2 hcell.2 p (by omega) (by omega)
 
 /-- THE OBSTRUCTION THEOREM.  N has no Happy cell in the columns s, s + 1, … exactly when every
 window of its digits from column s on lies in the obstruction language read from the carry into
@@ -295,9 +298,9 @@ theorem no_happy_iff (N s : Nat) :
     (∀ p, s ≤ p → ¬ HappyCell (carry4 N p) (d p N)) ↔ ∀ k, Lang (carry4 N s) (win N s k) := by
   constructor
   · intro h k
-    exact (no_happy_window_iff N s k).2 (fun p h1 _ => h p h1)
+    exact (no_happy_window_iff N s k).1 (fun p h1 _ => h p h1)
   · intro h p hp
-    exact ((no_happy_window_iff N s (p - s + 1)).1 (h (p - s + 1))) p hp (by omega)
+    exact ((no_happy_window_iff N s (p - s + 1)).2 (h (p - s + 1))) p hp (by omega)
 
 /-- THE OBSTRUCTION THEOREM, FINITE FORM.  If N < 3 ^ m, the digits of N vanish from column m on,
 and N has no Happy cell in the columns s, s + 1, … (s ≤ m) exactly when the window of its digits
@@ -336,7 +339,8 @@ theorem lang_prefix (l : List Nat) : ∀ (l' : List Nat) (c : Nat), Lang c (l ++
       exact True.intro
   | cons a l ih =>
       intro l' c h
-      rw [List.cons_append, Lang_cons] at h ⊢
+      rw [List.cons_append, Lang_cons] at h
+      rw [Lang_cons]
       exact ⟨h.1, ih l' _ h.2⟩
 
 /-- The string of `k` zeros. -/
@@ -363,36 +367,288 @@ theorem lang_append_zeros (l : List Nat) : ∀ (k : Nat) (c : Nat), Lang c l →
       exact lang_zeros k c
   | cons a l ih =>
       intro k c h
-      rw [List.cons_append, Lang_cons] at h ⊢
+      rw [Lang_cons] at h
+      rw [List.cons_append, Lang_cons]
       exact ⟨h.1, ih k _ h.2⟩
 
 /-- The membership test of the obstruction language. -/
 def langB : Nat → List Nat → Bool
   | _, [] => true
-  | c, a :: l => (a != 2 || c == 1 || c == 2) && langB ((c + 4 * a) / 3) l
+  | c, a :: l => decide (a ≠ 2 ∨ c = 1 ∨ c = 2) && langB ((c + 4 * a) / 3) l
 
 /-- The membership test decides the language. -/
 theorem langB_iff : ∀ (l : List Nat) (c : Nat), langB c l = true ↔ Lang c l
-  | [], _ => Iff.rfl
+  | [], _ =>
+      constructor
+      · intro _
+        exact True.intro
+      · intro _
+        rfl
   | a :: l, c => by
       rw [langB, Lang_cons]
-      simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, langB_iff l]
+      constructor
+      · intro h
+        have h1 := Bool.and_eq_true.1 h
+        exact ⟨decide_eq_true_iff.1 h1.1, (langB_iff l _).1 h1.2⟩
+      · intro h
+        exact Bool.and_eq_true.2 ⟨decide_eq_true_iff.2 h.1, (langB_iff l _).2 h.2⟩
 
 /-- KERNEL RECEIPT (the obstruction automaton).  For every 8 ≤ K < 200 the string of the 60
-digits of 4 ^ K in the columns 3..62 is rejected by the obstruction language read from the carry
-into column 3. -/
-theorem obstruction_rejects_60 : ∀ K : Nat, 8 ≤ K → K < 200 →
-    langB (carry4 (4 ^ K) 3) (win (4 ^ K) 3 60) = false := by
+digits of 4 ^ K in the columns 3..62 is rejected by the membership test of the obstruction
+language read from the carry into column 3. -/
+theorem obstruction_rejects_60 : ∀ K : Nat, K < 200 →
+    K < 8 ∨ (!langB (carry4 (4 ^ K) 3) (win (4 ^ K) 3 60)) = true := by
   decide
 
 /-- The receipt in language form. -/
-theorem obstruction_rejects_60' (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
+theorem obstruction_rejects (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
     ¬ Lang (carry4 (4 ^ K) 3) (win (4 ^ K) 3 60) := by
   intro h
-  have hb := (langB_iff (win (4 ^ K) 3 60) (carry4 (4 ^ K) 3)).2 h
-  have hf := obstruction_rejects_60 K hK h200
-  rw [hf] at hb
-  exact Bool.noConfusion hb
+  have hb : langB (carry4 (4 ^ K) 3) (win (4 ^ K) 3 60) = true :=
+    (langB_iff (win (4 ^ K) 3 60) (carry4 (4 ^ K) 3)).2 h
+  rcases obstruction_rejects_60 K h200 with h8 | h8
+  · exact absurd h8 (by omega)
+  · rw [hb] at h8
+    exact absurd h8 (by decide)
+
+/-- FAMILY 5 (EXPONENT RESIDUES 10 · 3 ^ j AND 13 · 3 ^ j).  For j ≥ 2 the exponents
+K = 3 ^ j · (10 + 27 w) and K = 3 ^ j · (13 + 27 w) are multiples of 3 ^ j, so 4 ^ K is
+1 modulo 3 ^ (j + 1): its digits in the columns 1..j are 0 and the carry into column j + 1 is 0.
+By the exact spine (`theorem_I'` of spine.lean) the digits in the columns j + 1, j + 2, j + 3 are
+the digits 0, 1, 2 of (10 + 27 w) · e j, resp. (13 + 27 w) · e j; as e j ≡ 16 (mod 27) these are
+the digits of 25 = 121₃, resp. of 19 = 201₃.  So the cells (j + 1, j + 2, j + 3) carry the digits
+(1, 2, 2), resp. (1, 0, 2), and the carry into column j + 3 is 3, resp. 0: the cell of column j + 3
+is Happy. -/
+
+/-- The digits in the columns 0..2 of `u * e j` for `u ≡ m (mod 27)` and `j ≥ 2`: they are those of
+`r`, where `r ≡ 16 m (mod 27)` (e j ≡ 16 modulo 27). -/
+theorem cong_mul_e (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr : m * 16 % 27 = r) :
+    ∀ i, i ≤ 2 → d i (u * e j) = d i r := by
+  intro i hi
+  have h3 : (3 : Nat) ^ 3 = 27 := by decide
+  apply digit_eq_of_mod (k := 3) (p := i) (by omega)
+  rw [h3, Nat.mul_mod, e_mod_27 j hj, hu, hr]
+
+/-- The digits of 4 ^ (3 ^ j · u) in the columns j + 1, j + 2, j + 3 for u ≡ m (mod 27), j ≥ 2:
+they are the digits 0, 1, 2 of r with r ≡ 16 m (mod 27). -/
+theorem digits_of_residue (j u m r : Nat) (hj : 2 ≤ j) (hu : u % 27 = m) (hr : m * 16 % 27 = r) :
+    d (j + 1) (4 ^ (3 ^ j * u)) = d 0 r ∧ d (j + 2) (4 ^ (3 ^ j * u)) = d 1 r ∧
+      d (j + 3) (4 ^ (3 ^ j * u)) = d 2 r := by
+  have hlt : 4 ^ 0 < 3 ^ (j + 1) := by
+    rw [Nat.pow_zero, Nat.pow_succ]
+    have hpos := three_pow_pos j
+    omega
+  have hI : ∀ i, i ≤ j → d (j + 1 + i) (4 ^ (3 ^ j * u)) = d i (u * e j) := by
+    intro i hi
+    have h := theorem_I' 0 u j i hlt hi
+    rw [Nat.zero_add, Nat.pow_zero, Nat.one_mul] at h
+    exact h
+  have hcong := cong_mul_e j u m r hj hu hr
+  refine ⟨?_, ?_, ?_⟩
+  · have h0 : d (j + 1 + 0) (4 ^ (3 ^ j * u)) = d 0 (u * e j) := hI 0 (by omega)
+    rw [hcong 0 (by omega)] at h0
+    exact h0
+  · have h1 : d (j + 1 + 1) (4 ^ (3 ^ j * u)) = d 1 (u * e j) := hI 1 (by omega)
+    rw [hcong 1 (by omega)] at h1
+    exact h1
+  · have h2 : d (j + 1 + 2) (4 ^ (3 ^ j * u)) = d 2 (u * e j) := hI 2 (by omega)
+    rw [hcong 2 (by omega)] at h2
+    exact h2
+
+/-- The carry into column j + 1 of 4 ^ (3 ^ j · u) is 0 (the power is 1 modulo 3 ^ (j + 1), so the
+fourfold prefix is 4, below 3 ^ (j + 1) for j ≥ 1). -/
+theorem carry4_residue_zero (j u : Nat) (hj : 1 ≤ j) : carry4 (4 ^ (3 ^ j * u)) (j + 1) = 0 := by
+  have h := roof_mod 0 u j
+  rw [Nat.zero_add] at h
+  have h1 : 1 < 3 ^ (j + 1) := by
+    rw [Nat.pow_succ]
+    have hpos := three_pow_pos j
+    omega
+  have hm : 4 ^ (3 ^ j * u) % 3 ^ (j + 1) = 1 := by
+    rw [h, Nat.pow_zero]
+    exact Nat.mod_eq_of_lt h1
+  have h27 : (3 : Nat) ^ 3 = 27 := by decide
+  have hle := R1A.three_pow_le (show 3 ≤ j + 1 by omega)
+  unfold carry4
+  rw [hm]
+  exact Nat.div_eq_of_lt (by omega)
+
+/-- The core of family 5: digits 1, a, 2 in the columns j + 1..j + 3 (a ∈ {0, 2}) and carry 0 into
+column j + 1 make the cell of column j + 3 Happy. -/
+theorem happy_of_residue_core (j u a : Nat) (hd1 : d (j + 1) (4 ^ (3 ^ j * u)) = 1)
+    (hd2 : d (j + 2) (4 ^ (3 ^ j * u)) = a) (hd3 : d (j + 3) (4 ^ (3 ^ j * u)) = 2)
+    (hc1 : carry4 (4 ^ (3 ^ j * u)) (j + 1) = 0) (ha : a = 0 ∨ a = 2) :
+    HappyCell (carry4 (4 ^ (3 ^ j * u)) (j + 3)) (d (j + 3) (4 ^ (3 ^ j * u))) := by
+  have h2 := carry4_succ (4 ^ (3 ^ j * u)) (j + 1)
+  rw [show j + 1 + 1 = j + 2 from by omega, hc1, hd1] at h2
+  have hc2 : carry4 (4 ^ (3 ^ j * u)) (j + 2) = 1 := by rw [h2]; decide
+  have h3 := carry4_succ (4 ^ (3 ^ j * u)) (j + 2)
+  rw [show j + 2 + 1 = j + 3 from by omega, hc2, hd2] at h3
+  show d (j + 3) (4 ^ (3 ^ j * u)) = 2 ∧
+    (carry4 (4 ^ (3 ^ j * u)) (j + 3) = 0 ∨ carry4 (4 ^ (3 ^ j * u)) (j + 3) = 3)
+  refine ⟨hd3, ?_⟩
+  rcases ha with rfl | rfl
+  · exact Or.inl (by rw [h3]; decide)
+  · exact Or.inr (by rw [h3]; decide)
+
+/-- FAMILY 5.  For j ≥ 2 the cell of column j + 3 of 4 ^ (3 ^ j · (b + 27 w)) is Happy when
+b = 10 or b = 13 (digits 1, 2, 2 with carry 3 into the column, resp. digits 1, 0, 2 with carry 0). -/
+theorem happy_of_residue (j w b : Nat) (hj : 2 ≤ j) (hb : b = 10 ∨ b = 13) :
+    HappyCell (carry4 (4 ^ (3 ^ j * (b + 27 * w))) (j + 3)) (d (j + 3) (4 ^ (3 ^ j * (b + 27 * w)))) := by
+  rcases hb with rfl | rfl
+  · have hu : (10 + 27 * w) % 27 = 10 := by rw [Nat.add_mul_mod_self_left]; decide
+    have hd := digits_of_residue j (10 + 27 * w) 10 25 hj hu (by decide)
+    have hd25 : d 0 25 = 1 ∧ d 1 25 = 2 ∧ d 2 25 = 2 := by decide
+    have hc := carry4_residue_zero j (10 + 27 * w) (by omega)
+    exact happy_of_residue_core j (10 + 27 * w) 2 (hd.1.trans hd25.1) (hd.2.1.trans hd25.2.1)
+      (hd.2.2.trans hd25.2.2) hc (Or.inr rfl)
+  · have hu : (13 + 27 * w) % 27 = 13 := by rw [Nat.add_mul_mod_self_left]; decide
+    have hd := digits_of_residue j (13 + 27 * w) 13 19 hj hu (by decide)
+    have hd19 : d 0 19 = 1 ∧ d 1 19 = 0 ∧ d 2 19 = 2 := by decide
+    have hc := carry4_residue_zero j (13 + 27 * w) (by omega)
+    exact happy_of_residue_core j (13 + 27 * w) 0 (hd.1.trans hd19.1) (hd.2.1.trans hd19.2.1)
+      (hd.2.2.trans hd19.2.2) hc (Or.inl rfl)
+
+/-- FAMILY 5 (CLIMB).  Every exponent K = 3 ^ j · (10 + 27 w) or K = 3 ^ j · (13 + 27 w) with j ≥ 2
+climbs, with the Happy cell of column j + 3 ≥ 5. -/
+theorem climb_of_residue (j w b : Nat) (hj : 2 ≤ j) (hb : b = 10 ∨ b = 13) : ∃ p : Nat, 3 ≤ p ∧
+    HappyCell (carry4 (4 ^ (3 ^ j * (b + 27 * w))) p) (d p (4 ^ (3 ^ j * (b + 27 * w)))) :=
+  ⟨j + 3, by omega, happy_of_residue j w b hj hb⟩
+
+/-- FAMILY 6 (THREE ADJACENT DIGITS 1).  If 4 ^ K has no digit 2 in the columns 0..i + 2 (i ≥ 2)
+and carries the digit 1 in the columns i, i + 1, i + 2, then by the lane's finite multiplication law
+(`R4B.digit_succ`) the power 4 ^ (K + 1) = 4 · 4 ^ K carries the digit 2 in the columns i + 1 and
+i + 2, and the exponent K + 1 climbs (family 2). -/
+theorem climb_of_three_ones (K i : Nat) (hi : 2 ≤ i) (hq : ∀ p, p < i + 3 → d p (4 ^ K) ≠ 2)
+    (h1 : d i (4 ^ K) = 1) (h2 : d (i + 1) (4 ^ K) = 1) (h3 : d (i + 2) (4 ^ K) = 1) :
+    ∃ p : Nat, 3 ≤ p ∧ HappyCell (carry4 (4 ^ (K + 1)) p) (d p (4 ^ (K + 1))) := by
+  have hq' : quietN (i + 2 + 1) K := by
+    intro p hp
+    exact hq p (by omega)
+  have e1 := R4B.digit_succ (i + 2) K hq' i (by omega)
+  have e2 := R4B.digit_succ (i + 2) K hq' (i + 1) (by omega)
+  rw [h1, h2] at e1
+  rw [show i + 1 + 1 = i + 2 from by omega, h2, h3] at e2
+  apply climb_of_adjacent_twos (K + 1) (i + 1) (by omega)
+  · rw [e1]
+    decide
+  · rw [show i + 1 + 1 = i + 2 from by omega, e2]
+    decide
+
+/-! ### 3. The linked-pair laws -/
+
+/-- THE FIRST DIGIT 2 OF 4 ^ K IS SHARED WITH 4 ^ (K + 1) EXACTLY WHEN THE DIGIT BELOW IT IS 0.  If
+the digits of 4 ^ K below column q (q ≥ 1) avoid the digit 2 and column q carries it, then column q
+of 4 ^ (K + 1) carries the digit 2 exactly when the digit of column q − 1 of 4 ^ K is 0 (which is
+also exactly when the cell of column q of 4 ^ K is Happy). -/
+theorem shared_first_two_iff (K q : Nat) (hq : 1 ≤ q) (h : ∀ r < q, d r (4 ^ K) ≠ 2)
+    (hd : d q (4 ^ K) = 2) : d q (4 ^ (K + 1)) = 2 ↔ d (q - 1) (4 ^ K) = 0 := by
+  have hp : 4 * (4 ^ K) = 4 ^ (K + 1) := by rw [Nat.pow_succ]; nring
+  have hh := happy_iff_shared_digit (4 ^ K) q
+  rw [hp, first_two_happy_iff_zero_below K q hq h hd] at hh
+  constructor
+  · intro h2
+    exact hh.2 ⟨hd, h2⟩
+  · intro h0
+    exact (hh.1 h0).2
+
+/-- A DIGIT 2 OF 4 ^ (K + 1) BELOW THE FIRST DIGIT 2 OF 4 ^ K IS NEVER HAPPY.  Let the first digit
+2 of 4 ^ K sit in column q (q ≥ 2) and let 4 ^ (K + 1) carry the digit 2 in column j + 1 < q with
+no digit 2 below.  By the finite multiplication law the digits of 4 ^ (K + 1) below column q are
+the sums of adjacent digits of 4 ^ K, so the digits of columns j and j + 1 of 4 ^ K are both 1 and
+the carry into column j + 1 of 4 ^ (K + 1) — the digit of column j of 4 ^ (K + 1) — is 1 or 2. -/
+theorem first_two_succ_not_happy (K q j : Nat) (hq : 2 ≤ q) (h : ∀ r < q, d r (4 ^ K) ≠ 2)
+    (hj : j + 1 < q) (hj1 : ∀ r < j + 1, d r (4 ^ (K + 1)) ≠ 2)
+    (hd1 : d (j + 1) (4 ^ (K + 1)) = 2) :
+    ¬ HappyCell (carry4 (4 ^ (K + 1)) (j + 1)) (d (j + 1) (4 ^ (K + 1))) := by
+  have hq' : quietN (q - 1 + 1) K := by
+    rw [show q - 1 + 1 = q from by omega]
+    exact h
+  have e1 := R4B.digit_succ (q - 1) K hq' j (by omega)
+  rw [hd1] at e1
+  have hl1 := R1B.digit_lt (j + 1) (4 ^ K)
+  have hl0 := R1B.digit_lt j (4 ^ K)
+  have hn1 : d (j + 1) (4 ^ K) ≠ 2 := h (j + 1) (by omega)
+  have hn0 : d j (4 ^ K) ≠ 2 := h j (by omega)
+  -- the digits of columns j and j + 1 of 4 ^ K are both 1
+  have hc := carry4_of_quiet_prefix_digit (4 ^ (K + 1)) (j + 1) (by omega) hj1
+  rw [show j + 1 - 1 = j from by omega] at hc
+  -- the digit of column j of 4 ^ (K + 1) is 1 or 2
+  have hval : d j (4 ^ (K + 1)) = 1 ∨ d j (4 ^ (K + 1)) = 2 := by
+    rcases Nat.eq_zero_or_pos j with hj0 | hj0
+    · rw [hj0, digit_zero_pow4]
+      exact Or.inl rfl
+    · obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+      have e0 := R4B.digit_succ (q - 1) K hq' j' (by omega)
+      have hl' := R1B.digit_lt j' (4 ^ K)
+      have hn' : d j' (4 ^ K) ≠ 2 := h j' (by omega)
+      omega
+  intro hcell
+  unfold HappyCell at hcell
+  obtain ⟨_, hc0 | hc3⟩ := hcell
+  · rw [hc] at hc0
+    omega
+  · rw [hc] at hc3
+    omega
+
+/-! ### 4. Receipts -/
+
+/-- The Happy columns of 4 ^ K for 8 ≤ K ≤ 60 (all columns; empty for other exponents). -/
+def happyTable : Nat → List Nat
+  | 8 => [4, 6, 7] | 9 => [7] | 10 => [10, 11] | 11 => [10] | 12 => [10] | 13 => [14] | 14 => [2, 3, 8, 9, 14, 17] | 15 => [2, 8, 15, 18] | 16 => [8, 11, 13, 18] | 17 => [11, 19] | 18 => [3, 19, 22] | 19 => [3, 5, 14, 22, 23] | 20 => [4, 5, 6, 9, 12, 22] | 21 => [5, 6, 22, 25] | 22 => [6, 11, 14, 25] | 23 => [2, 6, 12, 18, 25] | 24 => [2, 6, 18, 20, 25] | 25 => [3, 7, 19, 20, 25] | 26 => [12, 20, 23] | 27 => [11, 13, 16, 20, 23, 31] | 28 => [11, 20, 24, 28, 29, 32] | 29 => [10, 18, 24, 26, 28, 35] | 30 => [6, 13, 25, 26, 27, 28, 35] | 31 => [13, 20, 25, 27, 28, 31, 35] | 32 => [2, 16, 25, 28, 31, 34, 36] | 33 => [2, 7, 10, 16, 17, 41] | 34 => [8, 11, 16, 21, 27, 33, 41] | 35 => [11, 20, 22, 28, 34, 37] | 36 => [12, 15, 19] | 37 => [7, 12, 39, 46] | 38 => [5, 43, 47] | 39 => [20, 28, 29, 34, 35, 36, 37, 38, 42] | 40 => [10, 16, 20, 26, 29, 34, 36, 37, 38, 49] | 41 => [2, 3, 4, 19, 24, 26, 29, 34, 37, 38, 49, 51] | 42 => [2, 4, 19, 22, 25, 26, 27, 38, 43, 49, 50, 51, 52] | 43 => [19, 22, 26, 27, 41, 46, 47, 50, 51, 52] | 44 => [16, 17, 27, 41, 46, 50, 52] | 45 => [3, 5, 12, 16, 21, 27, 29, 33, 34, 35, 36, 37, 41, 46] | 46 => [3, 10, 15, 20, 22, 27, 29, 34, 35, 36, 37, 46, 48] | 47 => [15, 19, 27, 34, 36, 37, 47, 48] | 48 => [5, 7, 8, 9, 15, 18, 24, 27, 31, 37, 40, 48] | 49 => [8, 9, 18, 23, 27, 28, 40, 41, 48, 53] | 50 => [2, 9, 12, 18, 21, 23, 27, 41, 47, 49, 58, 60] | 51 => [2, 4, 6, 7, 12, 14, 18, 20, 22, 23, 39, 47] | 52 => [3, 4, 7, 13, 14, 18, 19, 20, 23, 39, 47, 52, 62, 64] | 53 => [4, 13, 19, 20, 32, 33, 40, 48, 53, 60] | 54 => [4, 9, 19, 25, 30, 33, 38] | 55 => [4, 6, 19, 30, 33, 35, 44, 67] | 56 => [4, 6, 30, 31, 34, 35, 44, 46, 67, 70] | 57 => [4, 30, 34, 44, 46, 51, 61, 62, 67, 71] | 58 => [4, 8, 10, 11, 12, 13, 27, 44, 51, 58, 59, 62, 67, 71] | 59 => [2, 7, 11, 12, 13, 19, 24, 27, 38, 44, 48, 51, 55, 58, 62, 72] | 60 => [2, 12, 13, 19, 27, 28, 38, 42, 44, 46, 51, 54, 58, 65, 72, 75]
+  | _ => []
+
+/-- KERNEL RECEIPT (53 exponents).  For 8 ≤ K ≤ 60 the columns below 80 carrying a Happy cell of
+4 ^ K are exactly the entries of the table `happyTable K`. -/
+theorem happy_columns_60 : ∀ K : Nat, K < 61 → K < 8 ∨ ∀ p : Nat, p < 80 →
+    (HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) ↔ p ∈ happyTable K) := by
+  decide
+
+/-- The receipt in usable form. -/
+theorem happy_columns (K : Nat) (hK : 8 ≤ K) (h61 : K ≤ 60) : ∀ p : Nat, p < 80 →
+    (HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) ↔ p ∈ happyTable K) := by
+  rcases happy_columns_60 K (by omega) with h | h
+  · exact absurd h (by omega)
+  · exact h
+
+/-- The first Happy column (at least 3) of 4 ^ K for 8 ≤ K < 200 (0 for other exponents). -/
+def firstHappy : Nat → Nat
+  | 8 => 4 | 9 => 7 | 10 => 10 | 11 => 10 | 12 => 10 | 13 => 14 | 14 => 3 | 15 => 8 | 16 => 8 | 17 => 11 | 18 => 3 | 19 => 3 | 20 => 4 | 21 => 5 | 22 => 6 | 23 => 6 | 24 => 6 | 25 => 3 | 26 => 12 | 27 => 11 | 28 => 11 | 29 => 10 | 30 => 6 | 31 => 13 | 32 => 16 | 33 => 7 | 34 => 8 | 35 => 11 | 36 => 12 | 37 => 7 | 38 => 5 | 39 => 20 | 40 => 10 | 41 => 3 | 42 => 4 | 43 => 19 | 44 => 16 | 45 => 3 | 46 => 3 | 47 => 15 | 48 => 5 | 49 => 8 | 50 => 9 | 51 => 4 | 52 => 3 | 53 => 4 | 54 => 4 | 55 => 4 | 56 => 4 | 57 => 4 | 58 => 4 | 59 => 7 | 60 => 12 | 61 => 5 | 62 => 13 | 63 => 10 | 64 => 16 | 65 => 16 | 66 => 4 | 67 => 9 | 68 => 3 | 69 => 9 | 70 => 5 | 71 => 5 | 72 => 3 | 73 => 3 | 74 => 6 | 75 => 11 | 76 => 4 | 77 => 5 | 78 => 5 | 79 => 3 | 80 => 6 | 81 => 9 | 82 => 9 | 83 => 9 | 84 => 7 | 85 => 5 | 86 => 5 | 87 => 5 | 88 => 9 | 89 => 4 | 90 => 5 | 91 => 5 | 92 => 14 | 93 => 13 | 94 => 10 | 95 => 3 | 96 => 9 | 97 => 12 | 98 => 12 | 99 => 3 | 100 => 3 | 101 => 4 | 102 => 20 | 103 => 27 | 104 => 9 | 105 => 9 | 106 => 3 | 107 => 7 | 108 => 11 | 109 => 12 | 110 => 6 | 111 => 6 | 112 => 6 | 113 => 6 | 114 => 5 | 115 => 5 | 116 => 5 | 117 => 5 | 118 => 6 | 119 => 10 | 120 => 10 | 121 => 20 | 122 => 3 | 123 => 4 | 124 => 5 | 125 => 11 | 126 => 3 | 127 => 3 | 128 => 6 | 129 => 6 | 130 => 6 | 131 => 6 | 132 => 4 | 133 => 3 | 134 => 4 | 135 => 4 | 136 => 4 | 137 => 4 | 138 => 4 | 139 => 4 | 140 => 18 | 141 => 8 | 142 => 6 | 143 => 6 | 144 => 9 | 145 => 5 | 146 => 5 | 147 => 4 | 148 => 7 | 149 => 3 | 150 => 6 | 151 => 6 | 152 => 7 | 153 => 3 | 154 => 3 | 155 => 10 | 156 => 10 | 157 => 4 | 158 => 13 | 159 => 13 | 160 => 3 | 161 => 12 | 162 => 5 | 163 => 5 | 164 => 5 | 165 => 28 | 166 => 16 | 167 => 17 | 168 => 17 | 169 => 6 | 170 => 4 | 171 => 10 | 172 => 6 | 173 => 6 | 174 => 5 | 175 => 5 | 176 => 3 | 177 => 7 | 178 => 6 | 179 => 5 | 180 => 3 | 181 => 3 | 182 => 4 | 183 => 29 | 184 => 8 | 185 => 5 | 186 => 8 | 187 => 3 | 188 => 8 | 189 => 13 | 190 => 10 | 191 => 8 | 192 => 9 | 193 => 10 | 194 => 10 | 195 => 6 | 196 => 7 | 197 => 7 | 198 => 7 | 199 => 7
+  | _ => 0
+
+/-- KERNEL RECEIPT (192 exponents).  For 8 ≤ K < 200 the column `firstHappy K` is at least 3, its
+cell is Happy, and no column between 3 and it carries a Happy cell. -/
+theorem first_happy_200 : ∀ K : Nat, K < 200 → K < 8 ∨
+    (3 ≤ firstHappy K ∧ HappyCell (carry4 (4 ^ K) (firstHappy K)) (d (firstHappy K) (4 ^ K)) ∧
+      ∀ p : Nat, p + 3 < firstHappy K → ¬ HappyCell (carry4 (4 ^ K) (p + 3)) (d (p + 3) (4 ^ K))) := by
+  decide
+
+/-- The receipt in usable form. -/
+theorem first_happy (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
+    3 ≤ firstHappy K ∧ HappyCell (carry4 (4 ^ K) (firstHappy K)) (d (firstHappy K) (4 ^ K)) ∧
+      ∀ p : Nat, 3 ≤ p → p < firstHappy K → ¬ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) := by
+  rcases first_happy_200 K h200 with h | h
+  · exact absurd h (by omega)
+  · obtain ⟨h1, h2, h3⟩ := h
+    refine ⟨h1, h2, fun p hp1 hp2 => ?_⟩
+    have e : p - 3 + 3 = p := by omega
+    have hn := h3 (p - 3) (by omega)
+    rw [e] at hn
+    exact hn
+
+#print axioms cong_mul_e
+#print axioms digits_of_residue
+#print axioms carry4_residue_zero
+#print axioms happy_of_residue_core
+#print axioms happy_of_residue
+#print axioms climb_of_residue
+#print axioms climb_of_three_ones
+#print axioms shared_first_two_iff
+#print axioms first_two_succ_not_happy
+#print axioms happy_columns_60
+#print axioms happy_columns
+#print axioms first_happy_200
+#print axioms first_happy
 
 #print axioms carry4_mod
 #print axioms carry4_of_quiet_prefix_digit
@@ -423,6 +679,6 @@ theorem obstruction_rejects_60' (K : Nat) (hK : 8 ≤ K) (h200 : K < 200) :
 #print axioms lang_append_zeros
 #print axioms langB_iff
 #print axioms obstruction_rejects_60
-#print axioms obstruction_rejects_60'
+#print axioms obstruction_rejects
 
 end R12A
