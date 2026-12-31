@@ -3,7 +3,9 @@ r6c_cube.lean — SELECTOR ROUND r6c — THE TWO CUBE FACES OF THE GATE: REPUNIT
 THE CARRY LAW, THE MOD-3 LAW AND THE LOW-DIGIT CONDITIONS (Operation 114, session 3).
 
 Lean 4.33.0-rc2 core only (imports `spine`).  No placeholders, no new axioms, no kernel-bypass
-tactics, no options.  Kernel evaluation (`decide`) only on closed numerals.
+tactics; the only option is `maxHeartbeats 1000000` (as in other lane modules), and
+`exponentiation.threshold` is left at its default.  Kernel evaluation (`decide`) only on closed
+numerals.
 
 Digit convention (as in spine.lean): `d p x = x / 3 ^ p % 3`, LSB-indexed ternary digit.
 `quiet x` : no column of x carries the digit 2 (the predicate of the gate).
@@ -50,6 +52,8 @@ Refuted forms (exact arithmetic; smallest counterexamples):
 import spine
 
 namespace R6C
+
+set_option maxHeartbeats 1000000
 
 /-! ### 0. Digit tools -/
 
@@ -175,7 +179,7 @@ theorem quiet_one : quiet 1 := by
     exact (by decide : (1 : Nat) ≠ 2)
   | succ p =>
     have h1 : (1 : Nat) < 3 ^ (p + 1) := by
-      have hp : 3 ^ (p + 1) = 3 * 3 ^ p := Nat.pow_succ 3 p
+      have hp : 3 ^ (p + 1) = 3 ^ p * 3 := Nat.pow_succ 3 p
       have hpos := three_pow_pos p
       omega
     rw [digit_small 1 (p + 1) h1]
@@ -418,8 +422,7 @@ theorem rep_odd_quiet (m : Nat) : quiet (rep (2 * m + 1) ^ 3) := by
       Nat.pow_le_pow_right (by decide) (by omega)
     omega
   rw [rep_odd_cube]
-  exact (quiet_add_block (geo (m + 1)) (geo m) (4 * m + 3) hlt).mpr
-    ⟨geo_quiet (m + 1), (quiet_mul_pow (4 * m + 3) (geo m)).mpr (geo_quiet m)⟩
+  exact (quiet_add_block (geo (m + 1)) (geo m) (4 * m + 3) hlt).mpr ⟨geo_quiet (m + 1), geo_quiet m⟩
 
 /-- The cube of an even-indexed repunit for m >= 1:
 r (2 m) ^ 3 = Q (m + 1) + 3 ^ (2 m + 1) * (2 Q m + 3 ^ (2 m + 1) * Q (m - 1)). -/
@@ -531,28 +534,37 @@ theorem sparse_nk_gaps (k : Nat) (hk : 3 ≤ k) :
 /-- The odd core family n k = 3 ^ (2 k - 1) + 3 ^ k + 1. -/
 def nk (k : Nat) : Nat := 3 ^ (2 * k - 1) + 3 ^ k + 1
 
+/-- The unit 3 ^ (k - 2) in which the nine powers of n k ^ 3 are measured (k >= 3). -/
+def q3 (k : Nat) : Nat := 3 ^ (k - 2)
+
 /-- The cube of n k (k >= 3) as the sparse number with the gaps above. -/
 theorem nk_cube_sparse (k : Nat) (hk : 3 ≤ k) :
     nk k ^ 3 = sparse [k + 1, k - 1, 1, k, k - 2, 1, k - 1, k - 2] := by
   have h3 : (3 : Nat) ^ 3 = 27 := by decide
   have h2 : (3 : Nat) ^ 2 = 9 := by decide
-  have e1 : 3 ^ (2 * k - 1) = 27 * 3 ^ (k - 2) * 3 ^ (k - 2) := by
+  have e1 : 3 ^ (2 * k - 1) = 27 * q3 k * q3 k := by
     have he : 2 * k - 1 = (k - 2) + (k - 2) + 3 := by omega
     rw [he, Nat.pow_add, Nat.pow_add, h3]
+    show 3 ^ (k - 2) * (3 ^ (k - 2) * 27) = 27 * q3 k * q3 k
+    unfold q3
     nring
-  have e2 : 3 ^ k = 9 * 3 ^ (k - 2) := by
+  have e2 : 3 ^ k = 9 * q3 k := by
     have h' : 3 ^ ((k - 2) + 2) = 9 * 3 ^ (k - 2) := by
       rw [Nat.pow_add, h2]
       nring
     rw [show (k - 2) + 2 = k by omega] at h'
     exact h'
-  have e3 : 3 ^ (k + 1) = 27 * 3 ^ (k - 2) := by
+  have e3 : 3 ^ (k + 1) = 27 * q3 k := by
     have he : k + 1 = (k - 2) + 3 := by omega
     rw [he, Nat.pow_add, h3]
+    show 3 ^ (k - 2) * 27 = 27 * q3 k
+    unfold q3
     nring
-  have e4 : 3 ^ (k - 1) = 3 * 3 ^ (k - 2) := by
+  have e4 : 3 ^ (k - 1) = 3 * q3 k := by
     have h' : 3 ^ ((k - 2) + 1) = 3 ^ (k - 2) * 3 := Nat.pow_succ 3 (k - 2)
     rw [show (k - 2) + 1 = k - 1 by omega] at h'
+    show 3 ^ (k - 2) * 3 = 3 * q3 k
+    unfold q3
     nring
   unfold nk
   show (3 ^ (2 * k - 1) + 3 ^ k + 1) ^ 3 =
@@ -564,29 +576,35 @@ theorem nk_cube_sparse (k : Nat) (hk : 3 ≤ k) :
               (1 + 3 ^ 1 *
                 (1 + 3 ^ (k - 1) *
                   (1 + 3 ^ (k - 2) * 1)))))))
-  rw [e1, e2, e3, e4, Nat.pow_one, pow_three]
-  obtain ⟨w, hw⟩ : ∃ w, 3 ^ (k - 2) = w := ⟨_, rfl⟩
-  rw [hw]
-  have sq : (27 * w * w + 9 * w + 1) * (27 * w * w + 9 * w + 1) =
-      729 * w * w * w * w + 486 * w * w * w + 135 * w * w + 18 * w + 1 := by nring
-  have lhs : (729 * w * w * w * w + 486 * w * w * w + 135 * w * w + 18 * w + 1) *
-      (27 * w * w + 9 * w + 1) =
-      19683 * w * w * w * w * w * w + 19683 * w * w * w * w * w + 8748 * w * w * w * w +
-        2187 * w * w * w + 324 * w * w + 27 * w + 1 := by nring
-  have r2 : 1 + 3 * w * (1 + w) = 1 + 3 * w + 3 * w * w := by nring
-  have r3 : 1 + 3 * (1 + 3 * w + 3 * w * w) = 4 + 9 * w + 9 * w * w := by nring
-  have r4 : 1 + w * (4 + 9 * w + 9 * w * w) = 1 + 4 * w + 9 * w * w + 9 * w * w * w := by nring
-  have r5 : 1 + 9 * w * (1 + 4 * w + 9 * w * w + 9 * w * w * w) =
-      1 + 9 * w + 36 * w * w + 81 * w * w * w + 81 * w * w * w * w := by nring
-  have r6 : 1 + 3 * (1 + 9 * w + 36 * w * w + 81 * w * w * w + 81 * w * w * w * w) =
-      4 + 27 * w + 108 * w * w + 243 * w * w * w + 243 * w * w * w * w := by nring
-  have r7 : 1 + 3 * w * (4 + 27 * w + 108 * w * w + 243 * w * w * w + 243 * w * w * w * w) =
-      1 + 12 * w + 81 * w * w + 324 * w * w * w + 729 * w * w * w * w + 729 * w * w * w * w * w := by
-    nring
-  have r8 : 1 + 27 * w * (1 + 12 * w + 81 * w * w + 324 * w * w * w + 729 * w * w * w * w +
-      729 * w * w * w * w * w) =
-      1 + 27 * w + 324 * w * w + 2187 * w * w * w + 8748 * w * w * w * w +
-        19683 * w * w * w * w * w + 19683 * w * w * w * w * w * w := by nring
+  rw [e1, e2, e3, e4, Nat.pow_one, pow_three, show 3 ^ (k - 2) = q3 k from rfl]
+  have sq : (27 * q3 k * q3 k + 9 * q3 k + 1) * (27 * q3 k * q3 k + 9 * q3 k + 1) =
+      729 * q3 k * q3 k * q3 k * q3 k + 486 * q3 k * q3 k * q3 k + 135 * q3 k * q3 k +
+        18 * q3 k + 1 := by nring
+  have lhs : (729 * q3 k * q3 k * q3 k * q3 k + 486 * q3 k * q3 k * q3 k + 135 * q3 k * q3 k +
+        18 * q3 k + 1) * (27 * q3 k * q3 k + 9 * q3 k + 1) =
+      19683 * q3 k * q3 k * q3 k * q3 k * q3 k * q3 k + 19683 * q3 k * q3 k * q3 k * q3 k * q3 k +
+        8748 * q3 k * q3 k * q3 k * q3 k + 2187 * q3 k * q3 k * q3 k + 324 * q3 k * q3 k +
+        27 * q3 k + 1 := by nring
+  have r2 : 1 + 3 * q3 k * (1 + q3 k) = 1 + 3 * q3 k + 3 * q3 k * q3 k := by nring
+  have r3 : 1 + 3 * (1 + 3 * q3 k + 3 * q3 k * q3 k) = 4 + 9 * q3 k + 9 * q3 k * q3 k := by nring
+  have r4 : 1 + q3 k * (4 + 9 * q3 k + 9 * q3 k * q3 k) =
+      1 + 4 * q3 k + 9 * q3 k * q3 k + 9 * q3 k * q3 k * q3 k := by nring
+  have r5 : 1 + 9 * q3 k * (1 + 4 * q3 k + 9 * q3 k * q3 k + 9 * q3 k * q3 k * q3 k) =
+      1 + 9 * q3 k + 36 * q3 k * q3 k + 81 * q3 k * q3 k * q3 k +
+        81 * q3 k * q3 k * q3 k * q3 k := by nring
+  have r6 : 1 + 3 * (1 + 9 * q3 k + 36 * q3 k * q3 k + 81 * q3 k * q3 k * q3 k +
+      81 * q3 k * q3 k * q3 k * q3 k) =
+      4 + 27 * q3 k + 108 * q3 k * q3 k + 243 * q3 k * q3 k * q3 k +
+        243 * q3 k * q3 k * q3 k * q3 k := by nring
+  have r7 : 1 + 3 * q3 k * (4 + 27 * q3 k + 108 * q3 k * q3 k + 243 * q3 k * q3 k * q3 k +
+      243 * q3 k * q3 k * q3 k * q3 k) =
+      1 + 12 * q3 k + 81 * q3 k * q3 k + 324 * q3 k * q3 k * q3 k + 729 * q3 k * q3 k * q3 k * q3 k +
+        729 * q3 k * q3 k * q3 k * q3 k * q3 k := by nring
+  have r8 : 1 + 27 * q3 k * (1 + 12 * q3 k + 81 * q3 k * q3 k + 324 * q3 k * q3 k * q3 k +
+      729 * q3 k * q3 k * q3 k * q3 k + 729 * q3 k * q3 k * q3 k * q3 k * q3 k) =
+      1 + 27 * q3 k + 324 * q3 k * q3 k + 2187 * q3 k * q3 k * q3 k + 8748 * q3 k * q3 k * q3 k * q3 k +
+        19683 * q3 k * q3 k * q3 k * q3 k * q3 k +
+        19683 * q3 k * q3 k * q3 k * q3 k * q3 k * q3 k := by nring
   rw [sq, lhs, r2, r3, r4, r5, r6, r7, r8]
 
 /-- The nine-power expansion of n k ^ 3 (k >= 3): nine distinct powers of 3, so n k ^ 3 is quiet. -/
@@ -634,33 +652,37 @@ theorem nk_four_digit (k : Nat) (hk : 3 ≤ k) : d (2 * k + 1) (4 * nk k ^ 3) = 
     nk_cube_sparse k hk
   have h3 : (3 : Nat) ^ 3 = 27 := by decide
   have h4 : (3 : Nat) ^ 4 = 81 := by decide
-  have e1 : 3 ^ (k + 1) = 27 * 3 ^ (k - 2) := by
+  have e1 : 3 ^ (k + 1) = 27 * q3 k := by
     have he : k + 1 = (k - 2) + 3 := by omega
     rw [he, Nat.pow_add, h3]
+    show 3 ^ (k - 2) * 27 = 27 * q3 k
+    unfold q3
     nring
-  have e2 : 3 ^ (k - 1) = 3 * 3 ^ (k - 2) := by
+  have e2 : 3 ^ (k - 1) = 3 * q3 k := by
     have h' : 3 ^ ((k - 2) + 1) = 3 ^ (k - 2) * 3 := Nat.pow_succ 3 (k - 2)
     rw [show (k - 2) + 1 = k - 1 by omega] at h'
+    show 3 ^ (k - 2) * 3 = 3 * q3 k
+    unfold q3
     nring
-  have e3 : 3 ^ (k + 2) = 81 * 3 ^ (k - 2) := by
+  have e3 : 3 ^ (k + 2) = 81 * q3 k := by
     have he : k + 2 = (k - 2) + 4 := by omega
     rw [he, Nat.pow_add, h4]
+    show 3 ^ (k - 2) * 81 = 81 * q3 k
+    unfold q3
     nring
-  have e4 : 3 ^ (2 * k) = 81 * 3 ^ (k - 2) * 3 ^ (k - 2) := by
+  have e4 : 3 ^ (2 * k) = 81 * q3 k * q3 k := by
     have he : 2 * k = (k - 2) + (k - 2) + 4 := by omega
     rw [he, Nat.pow_add, Nat.pow_add, h4]
+    show 3 ^ (k - 2) * (3 ^ (k - 2) * 81) = 81 * q3 k * q3 k
+    unfold q3
     nring
-  have e5 : 3 ^ (2 * k + 1) = 243 * 3 ^ (k - 2) * 3 ^ (k - 2) := by
+  have e5 : 3 ^ (2 * k + 1) = 243 * q3 k * q3 k := by
     rw [Nat.pow_succ, e4]
     nring
   have hfive : 4 * (1 + 3 ^ (k + 1) * (1 + 3 ^ (k - 1) * (1 + 3 * sparse [k, k - 2, 1, k - 1, k - 2]))) =
       (1 + 3 + 3 ^ (k + 1) + 3 ^ (k + 2) + 3 ^ (2 * k)) +
         3 ^ (2 * k + 1) * (1 + 4 * sparse [k, k - 2, 1, k - 1, k - 2]) := by
     rw [e1, e2, e3, e4, e5]
-    obtain ⟨w, hw⟩ : ∃ w, 3 ^ (k - 2) = w := ⟨_, rfl⟩
-    rw [hw]
-    obtain ⟨h, hh⟩ : ∃ h, sparse [k, k - 2, 1, k - 1, k - 2] = h := ⟨_, rfl⟩
-    rw [hh]
     nring
   have hu : 1 + 3 + 3 ^ (k + 1) + 3 ^ (k + 2) + 3 ^ (2 * k) < 3 ^ (2 * k + 1) := by
     have p1 : 3 ^ (k + 1) = 3 * 3 ^ k := by
@@ -778,11 +800,13 @@ theorem sumTo_shift (f : Nat → Nat) (N r : Nat) :
   induction r with
   | zero => simp [sumTo_zero]
   | succ r ih =>
-    have he : N + (r + 1) = (N + r) + 1 := by omega
-    conv => lhs => rw [he]
-    rw [sumTo_succ, ih, sumTo_succ]
-    show sumTo f N + sumTo (fun i => f (N + i)) r + f (N + r) =
-      sumTo f N + (sumTo (fun i => f (N + i)) r + f (N + r))
+    have e1 : sumTo f (N + (r + 1)) = sumTo f (N + r) + f (N + r) := by
+      have he : N + (r + 1) = (N + r) + 1 := by omega
+      rw [he, sumTo_succ]
+    have e2 : sumTo (fun i => f (N + i)) (r + 1) =
+        sumTo (fun i => f (N + i)) r + f (N + r) :=
+      sumTo_succ (fun i => f (N + i)) r
+    rw [e1, ih, e2]
     omega
 
 /-- The summand of the column coefficient n of the cube of the digit sequence a:
@@ -1136,7 +1160,7 @@ theorem digit_sumTo (z : Nat → Nat) (N : Nat) : (∀ m, m < N → z m < 3) →
         rw [Nat.pow_add, Nat.pow_succ]
         nring
       rw [hp, digit_add_shift, ih (fun m hm => hz m (by omega)) n hlt]
-      have hzn := hz n hlt
+      have hzn : z n < 3 := hz n (by omega)
       omega
     · have hne : n = N := by omega
       rw [hne]
@@ -1201,7 +1225,7 @@ theorem cube_digit_gen (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
       nring
     rw [e1, sumTo_mul_const (fun i => col y i * 3 ^ i) c (3 * y)]
   have hscale : c * y ^ 3 = sumTo (fun m => c * col y m * 3 ^ m) (3 * y) := by
-    rw [cube_columns y hy, ← h1]
+    rw [cube_columns y y hy, ← h1]
   have hz : ∀ m, 3 * y ≤ m → c * col y m * 3 ^ m = 0 := by
     intro m hm
     rw [col_zero y m hm, Nat.mul_zero, Nat.zero_mul]
@@ -1398,6 +1422,9 @@ theorem member_digit_zero_F1 (y : Nat) (h : F1 y) (h3 : ¬ 3 ∣ y) : d 0 y = 1 
   have := digit_lt 0 y
   omega
 
+/-- The number y without its last ternary digit (y / 3); used as the atom of the cube expansion. -/
+def m3 (y : Nat) : Nat := y / 3
+
 /-- The low part of the cube of a number with digit 1 in column 0, with m = y / 3:
 y ^ 3 = 1 + 9 d 1 y + 27 (d 2 y + m ^ 2 + m ^ 3) + 81 m' for some m' (namely m / 9). -/
 theorem cube_low (y : Nat) (h1 : d 0 y = 1) :
@@ -1423,16 +1450,20 @@ theorem cube_low (y : Nat) (h1 : d 0 y = 1) :
   have hd2 : d 2 y = (y / 9) % 3 := rfl
   have hsplit : y / 3 = d 1 y + 3 * d 2 y + 9 * (y / 27) := by
     omega
-  have hcube : (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) =
-      1 + 9 * (y / 3) + 27 * ((y / 3) * (y / 3) + (y / 3) * (y / 3) * (y / 3)) := by
+  have hcube : (1 + 3 * m3 y) * (1 + 3 * m3 y) * (1 + 3 * m3 y) =
+      1 + 9 * m3 y + 27 * (m3 y * m3 y + m3 y * m3 y * m3 y) := by
     nring
-  have hy3 : y ^ 3 = (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) := by
+  have hy3 : y ^ 3 = (1 + 3 * m3 y) * (1 + 3 * m3 y) * (1 + 3 * m3 y) := by
+    show y ^ 3 = (1 + 3 * (y / 3)) * (1 + 3 * (y / 3)) * (1 + 3 * (y / 3))
     rw [← hm]
     exact pow_three y
   have h9 : 9 * (y / 3) = 9 * d 1 y + 27 * d 2 y + 81 * (y / 27) := by
     omega
   refine ⟨y / 27, ?_⟩
-  rw [hy3, hcube, h9]
+  rw [hy3, hcube]
+  show 1 + 9 * m3 y + 27 * (m3 y * m3 y + m3 y * m3 y * m3 y) =
+    1 + 9 * d 1 y + 27 * (d 2 y + (y / 3) * (y / 3) + (y / 3) * (y / 3) * (y / 3)) + 81 * (y / 27)
+  rw [show m3 y = y / 3 from rfl, h9]
   nring
 
 /-- Column 2 of y ^ 3 for y with digit 1 in column 0: the digit d 1 y. -/
