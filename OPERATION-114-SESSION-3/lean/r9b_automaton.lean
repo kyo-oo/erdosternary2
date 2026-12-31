@@ -199,8 +199,11 @@ theorem emit_residue (q r b : Nat) (hr : r < 4) (hb : b < 3) (hqr : q % 4 = r) :
   have hlt : (3 * r + b) / 4 < 3 := by
     apply Nat.div_lt_of_lt_mul
     omega
-  rw [hsplit, Nat.add_mul_div_left _ _ (by decide : 0 < 4), Nat.add_mul_mod_self_left,
-    Nat.mod_eq_of_lt hlt]
+  calc (3 * r + b) / 4 = ((3 * r + b) / 4) % 3 := (Nat.mod_eq_of_lt hlt).symm
+    _ = ((3 * r + b) / 4 + 3 * (q / 4)) % 3 := (Nat.add_mul_mod_self_left ((3 * r + b) / 4) (q / 4) 3).symm
+    _ = ((3 * r + b) + 4 * (3 * (q / 4))) / 4 % 3 :=
+        congrArg (fun t : Nat => t % 3) (Nat.add_mul_div_left (3 * r + b) (3 * (q / 4)) (by decide : 0 < 4)).symm
+    _ = (3 * q + b) / 4 % 3 := by rw [hsplit]
 
 /-- S2 — THE RUN EMITS THE QUOTIENT WORD.  For X divisible by 4 (the hypothesis is not needed), the
 emission of the cell reading digit p from the state at column p + 1 is the digit p of X / 4. -/
@@ -374,11 +377,11 @@ theorem interface_identity (X p : Nat) : passState (4 * X) p = carry4 X p := by
       _ = 4 * (X % 3 ^ p) + 3 ^ p * (4 * (X / 3 ^ p)) := by nring
   have hdiv : (4 * X) / 3 ^ p = 4 * (X % 3 ^ p) / 3 ^ p + 4 * (X / 3 ^ p) := by
     rw [h4, Nat.add_mul_div_left _ _ (three_pow_pos p)]
-  have hmod : (4 * (X % 3 ^ p) / 3 ^ p + 4 * (X / 3 ^ p)) % 4 = (4 * (X % 3 ^ p) / 3 ^ p) % 4 :=
-    Nat.add_mul_mod_self_left _ _ _
-  show (4 * X / 3 ^ p) % 4 = (4 * (X % 3 ^ p) / 3 ^ p) % 4
-  rw [hdiv]
-  exact hmod
+  calc passState (4 * X) p = ((4 * X) / 3 ^ p) % 4 := rfl
+    _ = (4 * (X % 3 ^ p) / 3 ^ p + 4 * (X / 3 ^ p)) % 4 := congrArg (fun t : Nat => t % 4) hdiv
+    _ = (4 * (X % 3 ^ p) / 3 ^ p) % 4 := Nat.add_mul_mod_self_left _ _ _
+    _ = 4 * (X % 3 ^ p) / 3 ^ p := Nat.mod_eq_of_lt (carry4_lt X p)
+    _ = carry4 X p := rfl
 
 /-- Column 0 of 4 · X carries the digit of X (the lane's law). -/
 theorem tile_zero (X : Nat) : d 0 (4 * X) = d 0 X := R1B.digit_mul_four_zero X
@@ -1023,7 +1026,8 @@ theorem win_tiles01 (X : Nat) (hQ : Quiet X) : ∀ B : Nat, WinRuns B X → Tile
           intro j hj hdj hcond
           rcases hcond with hc | hc
           · exact h j (by omega) hdj (Or.inl hc)
-          · omega
+          · have hdj1 : d (j + 1) X = 0 := by rw [hc]; exact hd
+            exact h j (by omega) hdj (Or.inl (by omega))
         · have hd1 : d (p + 1) X = 1 := by
             have hle := hQ (p + 1)
             omega
