@@ -259,8 +259,11 @@ theorem op114_qw4_s1_offset_seed_k_ge_four (k : Nat) (hk : 4 ≤ k) :
     c 1 / 3^k = 0 ∧ (4 * (c 1 % 3^k)) / 3^k = 0 := by
   have h81 : (81 : Nat) ≤ 3^k := by
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
-    rw [Nat.pow_add, show (3^4 : Nat) = 81 from by decide]
-    exact (Nat.mul_one 81).symm.trans (Nat.mul_le_mul_left 81 (Nat.one_le_pow j 3 (by decide)))
+    have h : (81 : Nat) ≤ 81 * 3^j :=
+      Nat.le_trans (Nat.le_of_eq (Nat.mul_one 81).symm) (Nat.mul_le_mul_left 81 (Nat.one_le_pow j 3 (by decide)))
+    have hp : 3^(4 + j) = (81 : Nat) * 3^j := by rw [Nat.pow_add]; decide
+    rw [hp]
+    exact h
   have h7 : (7 : Nat) < 3^k := by omega
   have h28 : 4 * (7 : Nat) < 3^k := by omega
   rw [op114_qw4_c_one, Nat.mod_eq_of_lt h7]
@@ -270,39 +273,33 @@ theorem op114_qw4_s1_offset_seed_k_ge_four (k : Nat) (hk : 4 ≤ k) :
 theorem op114_qw4_s1_k_ge_four_orbit (k m : Nat) (hk : 4 ≤ k) :
     GSTOmegaInfiniteBadTrace 1 k m ↔ GSTSeededBadTraceS 0 (64 * gstNavigationConstant (1 + k) m) := by
   obtain ⟨h1, h2⟩ := op114_qw4_s1_offset_seed_k_ge_four k hk
-  have e : (0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant (1 + k) m =
-      64 * gstNavigationConstant (1 + k) m := by
-    rw [Nat.zero_add]
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 k m, h1, h2, e]
-  exact Iff.rfl
+  have e1 : GSTSeededBadTraceS 0 (c 1 / 3^k + (4 : Nat)^(3^1) * gstNavigationConstant (1 + k) m) ↔
+      GSTSeededBadTraceS 0 ((0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant (1 + k) m) := by rw [h1]
+  have e0 : GSTSeededBadTraceS ((4 * (c 1 % 3^k)) / 3^k)
+      (c 1 / 3^k + (4 : Nat)^(3^1) * gstNavigationConstant (1 + k) m) ↔
+      GSTSeededBadTraceS 0 (c 1 / 3^k + (4 : Nat)^(3^1) * gstNavigationConstant (1 + k) m) := by rw [h2]
+  have e2 : GSTSeededBadTraceS 0 ((0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant (1 + k) m) ↔
+      GSTSeededBadTraceS 0 (64 * gstNavigationConstant (1 + k) m) := by rw [Nat.zero_add]
+  exact ((gst_omega_infiniteBadTrace_iff_seededAffine 1 k m).trans Iff.rfl).trans (e0.trans (e1.trans e2))
 
-/-- `s = 1`, `k = 1` (both residues): seed one, offset two. -/
+/-- `s = 1`, `k = 1` (both residues): seed one, offset two (closed numerals: `c 1 = 7`). -/
 theorem op114_qw4_s1_k_one_orbit (m : Nat) :
-    GSTOmegaInfiniteBadTrace 1 1 m ↔ GSTSeededBadTraceS 1 (2 + 64 * gstNavigationConstant 2 m) := by
-  have eo : c 1 / 3^1 = 2 := by decide
-  have e : 2 + (4 : Nat)^(3^1) * gstNavigationConstant 2 m = 2 + 64 * gstNavigationConstant 2 m := by
-    rw [show (4 : Nat)^(3^1) = 64 from by decide]
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 1 m, op114_qw4_seed_k_one 1 (by omega), eo, e]
-  exact Iff.rfl
+    GSTOmegaInfiniteBadTrace 1 1 m ↔ GSTSeededBadTraceS 1 (2 + 64 * gstNavigationConstant 2 m) :=
+  (gst_omega_infiniteBadTrace_iff_seededAffine 1 1 m).trans Iff.rfl
 
 /-- `s = 1`, `k = 2` (residue one only in the world): seed three, offset zero. -/
 theorem op114_qw4_s1_k_two_orbit (m : Nat) :
     GSTOmegaInfiniteBadTrace 1 2 m ↔ GSTSeededBadTraceS 3 (64 * gstNavigationConstant 3 m) := by
-  have eo : c 1 / 3^2 = 0 := by decide
-  have e : (0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant 3 m = 64 * gstNavigationConstant 3 m := by
-    rw [Nat.zero_add]
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 2 m, op114_qw4_seed_k_two 1 (by omega), eo, e]
-  exact Iff.rfl
+  have e : GSTSeededAffineBadTrace 3 ((0 : Nat) + 64 * gstNavigationConstant 3 m) ↔
+      GSTSeededBadTraceS 3 (64 * gstNavigationConstant 3 m) := by rw [Nat.zero_add]; exact Iff.rfl
+  exact ((gst_omega_infiniteBadTrace_iff_seededAffine 1 2 m).trans Iff.rfl).trans e
 
 /-- `s = 1`, `k = 3` (both residues): seed one, offset zero. -/
 theorem op114_qw4_s1_k_three_orbit (m : Nat) :
     GSTOmegaInfiniteBadTrace 1 3 m ↔ GSTSeededBadTraceS 1 (64 * gstNavigationConstant 4 m) := by
-  have es : (4 * (c 1 % 3^3)) / 3^3 = 1 := by decide
-  have eo : c 1 / 3^3 = 0 := by decide
-  have e : (0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant 4 m = 64 * gstNavigationConstant 4 m := by
-    rw [Nat.zero_add]
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 3 m, es, eo, e]
-  exact Iff.rfl
+  have e : GSTSeededAffineBadTrace 1 ((0 : Nat) + 64 * gstNavigationConstant 4 m) ↔
+      GSTSeededBadTraceS 1 (64 * gstNavigationConstant 4 m) := by rw [Nat.zero_add]; exact Iff.rfl
+  exact ((gst_omega_infiniteBadTrace_iff_seededAffine 1 3 m).trans Iff.rfl).trans e
 
 /-! ## §4 The quarantined block L7347–L7459, step by step -/
 
@@ -338,7 +335,8 @@ origins of a world; nothing in the data is weaker than the world statement. -/
 theorem op114_qw4_world_s1_iff_block : op114_qw4_world_s1 ↔
     ∀ k m, 1 ≤ k → 1 ≤ m → m % 3 ≠ 0 → GSTResidualBoundary 1 k (m % 3) → op114_qw4_block_data 1 k m → False := by
   constructor
-  · intro hw k m hk hm hm3 hb ⟨j, hjbad, hjc, -, -, -, -, hseeded, -, -⟩
+  · intro hw k m hk hm hm3 hb hdata
+    obtain ⟨j, hjbad, hjc, -, -, -, hseeded, -, -⟩ := hdata
     exact hw k m hk hm hm3 hb (op114_qw4_witness_of_child_zero 1 k m j hjc)
       ((gst_omega_infiniteBadTrace_iff_seededAffine 1 k m).2 hseeded)
   · intro hb k m hk hm hm3 hb hw hbad
@@ -347,7 +345,8 @@ theorem op114_qw4_world_s1_iff_block : op114_qw4_world_s1 ↔
 theorem op114_qw4_world_s3_iff_block : op114_qw4_world_s3 ↔
     ∀ k m, 1 ≤ k → 1 ≤ m → m % 3 ≠ 0 → GSTResidualBoundary 3 k (m % 3) → op114_qw4_block_data 3 k m → False := by
   constructor
-  · intro hw k m hk hm hm3 hb ⟨j, hjbad, hjc, -, -, -, -, hseeded, -, -⟩
+  · intro hw k m hk hm hm3 hb hdata
+    obtain ⟨j, hjbad, hjc, -, -, -, hseeded, -, -⟩ := hdata
     exact hw k m hk hm hm3 hb (op114_qw4_witness_of_child_zero 3 k m j hjc)
       ((gst_omega_infiniteBadTrace_iff_seededAffine 3 k m).2 hseeded)
   · intro hb k m hk hm hm3 hb hw hbad
@@ -357,7 +356,8 @@ theorem op114_qw4_world_stable_iff_block : op114_qw4_world_stable ↔
     ∀ s k m, 2 ≤ s → s ≠ 3 → 1 ≤ k → 1 ≤ m → m % 3 ≠ 0 → GSTResidualBoundary s k (m % 3) →
       op114_qw4_block_data s k m → False := by
   constructor
-  · intro hw s k m hs2 hs3 hk hm hm3 hb ⟨j, hjbad, hjc, -, -, -, -, hseeded, -, -⟩
+  · intro hw s k m hs2 hs3 hk hm hm3 hb hdata
+    obtain ⟨j, hjbad, hjc, -, -, -, hseeded, -, -⟩ := hdata
     exact hw s k m hs2 hs3 hk hm hm3 hb (op114_qw4_witness_of_child_zero s k m j hjc)
       ((gst_omega_infiniteBadTrace_iff_seededAffine s k m).2 hseeded)
   · intro hb s k m hs2 hs3 hk hm hm3 hb hw hbad
