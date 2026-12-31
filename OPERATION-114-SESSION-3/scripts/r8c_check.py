@@ -171,11 +171,6 @@ print(f'   running totals: MATCH {match} MISMATCH {mismatch}')
 
 # ----------------------------------------------------------------------------------------------
 # the six clauses for a pair (s, core), read through the cut word
-def clauses_direct(s, core):
-    W = cut_word(s, core) if s <= 4 else None
-    return W
-
-
 def sheet_class(s, core):
     return core % 9 == 4 or (s == 0 and core % 9 == 1) or (1 <= s and core % 9 == 7)
 
@@ -200,7 +195,6 @@ def sheet_mod(s, core):
 def omega_tail(K, s, core, depth=None):
     """The six clauses of OmegaTail for K = 3 ^ s * core; clause 5 (s = 0) is read in every column
     j with 1 + j < depth when a depth is given (the window form), else in every column."""
-    W = cut_word(s, core) if s <= 3 else None
     ok = sheet_class(s, core)
     ok = ok and cut_mod(K, s, s + 2) < 2 * 3 ** (s + 1)
     x = sheet_mod(s, core)
