@@ -117,8 +117,8 @@ def EvenLoud : Prop := ∀ K : Nat, 8 ≤ K → ∃ p : Nat, d p (4 ^ K) = 2
 theorem carry4_lt_four (N p : Nat) : carry4 N p < 4 := by
   unfold carry4
   apply Nat.div_lt_of_lt_mul
-  rw [Nat.mul_comm (4 : Nat) (3 ^ p)]
-  exact Nat.mul_lt_mul_of_lt_of_le (Nat.mod_lt _ (three_pow_pos p)) (Nat.le_refl 4)
+  calc 4 * (N % 3 ^ p) < 4 * 3 ^ p := Nat.mul_lt_mul_left _ (Nat.mod_lt _ (three_pow_pos p))
+    _ = 3 ^ p * 4 := Nat.mul_comm _ _
 
 /-- THE CARRY BOUND: the carry of `4 * N` is at most three. -/
 theorem carry4_le (N p : Nat) : carry4 N p ≤ 3 := by
@@ -146,16 +146,27 @@ carry, modulo 3.  (`carry4 N p` is the carry INTO column `p`.) -/
 theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = (carry4 N p + d p N) % 3 := by
   have hp : 0 < 3 ^ p := three_pow_pos p
   have hdm : 3 ^ p * (N / 3 ^ p) + N % 3 ^ p = N := Nat.div_add_mod N (3 ^ p)
-  have h4 : 4 * N = 4 * (N % 3 ^ p) + 3 ^ p * (4 * (N / 3 ^ p)) := by
+  have hc : 3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p = 4 * (N % 3 ^ p) :=
+    Nat.div_add_mod _ _
+  have h4 : 4 * N = 3 ^ p * (4 * (N / 3 ^ p) + carry4 N p) + (4 * (N % 3 ^ p)) % 3 ^ p := by
     calc 4 * N = 4 * (3 ^ p * (N / 3 ^ p) + N % 3 ^ p) := by rw [hdm]
-      _ = 4 * (N % 3 ^ p) + 3 ^ p * (4 * (N / 3 ^ p)) := by nring
-  have hdiv : 4 * N / 3 ^ p = 4 * (N % 3 ^ p) / 3 ^ p + 4 * (N / 3 ^ p) := by
-    rw [h4, Nat.add_mul_div_left _ _ hp]
-  have hm : 4 * (N / 3 ^ p) % 3 = N / 3 ^ p % 3 := by
-    rw [Nat.mul_mod]
-    simp
-  unfold d carry4
-  rw [hdiv, Nat.add_mod_right, hm]
+      _ = 3 ^ p * (4 * (N / 3 ^ p)) + 4 * (N % 3 ^ p) := by nring
+      _ = 3 ^ p * (4 * (N / 3 ^ p)) + (3 ^ p * carry4 N p + (4 * (N % 3 ^ p)) % 3 ^ p) := by
+        rw [← hc]
+      _ = 3 ^ p * (4 * (N / 3 ^ p) + carry4 N p) + (4 * (N % 3 ^ p)) % 3 ^ p := by nring
+  have hrlt : (4 * (N % 3 ^ p)) % 3 ^ p < 3 ^ p := Nat.mod_lt _ hp
+  -- the quotient of 4 * N by 3 ^ p
+  generalize hB : 3 ^ p * (4 * (N / 3 ^ p) + carry4 N p) = B at h4
+  have hlo : (4 * (N / 3 ^ p) + carry4 N p) * 3 ^ p ≤ 4 * N := by
+    rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p) (3 ^ p), ← hB]; omega
+  have hhi : 4 * N < (4 * (N / 3 ^ p) + carry4 N p + 1) * 3 ^ p := by
+    have hcomm : (4 * (N / 3 ^ p) + carry4 N p + 1) * 3 ^ p = B + 3 ^ p := by
+      rw [Nat.mul_comm (4 * (N / 3 ^ p) + carry4 N p + 1) (3 ^ p), Nat.add_mul, ← hB]; nring
+    omega
+  have hdiv : 4 * N / 3 ^ p = 4 * (N / 3 ^ p) + carry4 N p := Nat.div_eq_of_lt_le hlo hhi
+  unfold d
+  rw [hdiv]
+  omega
 
 /-- The prefix of `N` below column `p` is a quiet number when the digits of `N` below `p`
 avoid the digit 2. -/
@@ -285,8 +296,9 @@ theorem happy_cell_two_iff (N i : Nat) (h : d (i + 2) N = 2) :
         (d (i + 1) N = 2 ∧ (d i N ≠ 0 ∨ carry4 N i = 3)) := by
   unfold HappyCell
   rw [h, eq_self_iff_true, true_and]
-  have h1 := carry4_succ N (i + 1)
-  have h2 := carry4_succ N i
+  have h1 : carry4 N (i + 2) = (carry4 N (i + 1) + 4 * d (i + 1) N) / 3 := by
+    rw [show i + 2 = i + 1 + 1 from rfl, carry4_succ]
+  have h2 : carry4 N (i + 1) = (carry4 N i + 4 * d i N) / 3 := carry4_succ N i
   have h3 := carry4_lt_four N i
   have h4 := R1B.digit_lt (i + 1) N
   have h5 := R1B.digit_lt i N
@@ -322,20 +334,23 @@ theorem carry_two_above_of_gap_law (N q : Nat) (hq : d q N = 2)
       intro p hp hlt hd
       have hlt1 := carry4_lt_four N (p - 1)
       rcases hgap p hp hd with h1 | ⟨h0, h2⟩
-      · have hs : carry4 N p = (carry4 N (p - 1) + 4 * 1) / 3 := by
-          rw [show p = p - 1 + 1 from by omega, carry4_succ, h1]
+      · have hs0 : carry4 N (p - 1 + 1) = (carry4 N (p - 1) + 4 * 1) / 3 := by
+          rw [carry4_succ, h1]
+        rw [show p - 1 + 1 = p from by omega] at hs0
         omega
       · rcases Nat.eq_or_lt_of_le (show q ≤ p - 1 from by omega) with hq' | hq'
         · rw [← hq'] at h0
           omega
         · have hc2 : carry4 N (p - 2) = 1 ∨ carry4 N (p - 2) = 2 := by
             rcases Nat.eq_or_lt_of_le (show q ≤ p - 2 from by omega) with hq2 | hq2
-            · rw [hq2]; exact hc
+            · rw [← hq2]; exact hc
             · exact ih (p - 2) hq2 (by omega) h2
-          have hs0 : carry4 N (p - 1) = (carry4 N (p - 2) + 4 * 2) / 3 := by
-            rw [show p - 1 = p - 2 + 1 from by omega, carry4_succ, h2]
-          have hs1 : carry4 N p = (carry4 N (p - 1) + 4 * 0) / 3 := by
-            rw [show p = p - 1 + 1 from by omega, carry4_succ, h0]
+          have hs0 : carry4 N (p - 2 + 1) = (carry4 N (p - 2) + 4 * 2) / 3 := by
+            rw [carry4_succ, h2]
+          rw [show p - 2 + 1 = p - 1 from by omega] at hs0
+          have hs1 : carry4 N (p - 1 + 1) = (carry4 N (p - 1) + 4 * 0) / 3 := by
+            rw [carry4_succ, h0]
+          rw [show p - 1 + 1 = p from by omega] at hs1
           omega
 
 /-- THE GAP LAW ABOVE A NON-HAPPY DIGIT 2 (the obstruction language).  Let column q carry
@@ -347,8 +362,11 @@ theorem no_happy_above_iff_gap_law (N q : Nat) (hq : d q N = 2)
     (∀ p, q < p → ¬ HappyCell (carry4 N p) (d p N)) ↔
       ∀ p, q < p → d p N = 2 → d (p - 1) N = 1 ∨ (d (p - 1) N = 0 ∧ d (p - 2) N = 2) := by
   have hq1 : 1 ≤ q := by
-    have h0 := carry4_zero N
-    omega
+    rcases Nat.eq_or_lt_of_le (Nat.zero_le q) with hq0 | hq1
+    · rw [hq0] at hc
+      have h0 := carry4_zero N
+      omega
+    · exact hq1
   constructor
   · intro hno p hp hd
     have hnh := hno p hp
@@ -356,13 +374,14 @@ theorem no_happy_above_iff_gap_law (N q : Nat) (hq : d q N = 2)
     have hne3 : carry4 N p ≠ 3 := fun h3 => hnh ⟨hd, Or.inr h3⟩
     have hp2 : p - 2 + 2 = p := by omega
     have hcell := happy_cell_two_iff N (p - 2) (by rw [hp2]; exact hd)
-    rw [hp2] at hcell
+    rw [hp2, show p - 2 + 1 = p - 1 from by omega] at hcell
     have hneg : ¬ ((d (p - 1) N = 0 ∧ (d (p - 2) N ≠ 2 ∨ carry4 N (p - 2) = 0)) ∨
         (d (p - 1) N = 2 ∧ (d (p - 2) N ≠ 0 ∨ carry4 N (p - 2) = 3))) := fun hh => hnh (hcell.2 hh)
     have hd1 := R1B.digit_lt (p - 1) N
     have hlt0 := carry4_lt_four N (p - 2)
-    have hs : carry4 N (p - 1) = (carry4 N (p - 2) + 4 * d (p - 2) N) / 3 := by
-      rw [show p - 1 = p - 2 + 1 from by omega, carry4_succ]
+    have hs : carry4 N (p - 2 + 1) = (carry4 N (p - 2) + 4 * d (p - 2) N) / 3 :=
+      carry4_succ N (p - 2)
+    rw [show p - 2 + 1 = p - 1 from by omega] at hs
     rcases Nat.eq_or_lt_of_le (show q ≤ p - 1 from by omega) with hq' | hq'
     · have hdq : d (p - 1) N = 2 := by rw [← hq']; exact hq
       have hcq : carry4 N (p - 1) = 1 ∨ carry4 N (p - 1) = 2 := by rw [← hq']; exact hc
@@ -370,9 +389,9 @@ theorem no_happy_above_iff_gap_law (N q : Nat) (hq : d q N = 2)
     · have hnh1 := hno (p - 1) hq'
       unfold HappyCell at hnh1
       omega
-  · intro hgap p hp hd hcell
+  · intro hgap p hp hcell
+    obtain ⟨hd, h0 | h3⟩ := hcell
     have hkey := carry_two_above_of_gap_law N q hq hc hgap (p - q + 1) p hp (by omega) hd
-    obtain ⟨_, h0 | h3⟩ := hcell
     · omega
     · omega
 
@@ -574,9 +593,9 @@ theorem happyUp_isSome (K s c : Nat) (h : (happyUp K s c).isSome = true) :
   | none => rw [hf] at h; simp at h
   | some p => exact ⟨p, rfl⟩
 
-/-- KERNEL RECEIPT (192 exponents): for every 8 ≤ K < 200 the search for a Happy cell of
-`4 ^ K` in the columns 3..40 finds one. -/
-theorem happy_kernel_200 : ∀ K, 8 ≤ K → K < 200 → (happyUp K 3 38).isSome = true := by
+/-- KERNEL RECEIPT (200 exponents): for every K < 200 either K < 8 or the search for a
+Happy cell of `4 ^ K` in the columns 3..40 finds one. -/
+theorem happy_kernel_200 : ∀ K, K < 200 → K < 8 ∨ (happyUp K 3 38).isSome = true := by
   decide
 
 /-- KERNEL RECEIPT: for every 8 ≤ K < 200 the power `4 ^ K` owns a Happy cell in a column
@@ -584,9 +603,11 @@ between 3 and 40. -/
 theorem happy_first_two : ∀ K, 8 ≤ K → K < 200 →
     ∃ p, 3 ≤ p ∧ p ≤ 40 ∧ HappyCell (carry4 (4 ^ K) p) (d p (4 ^ K)) := by
   intro K hK h200
-  obtain ⟨p, hp⟩ := happyUp_isSome K 3 38 (happy_kernel_200 K hK h200)
-  obtain ⟨h1, h2, h3⟩ := happyUp_some K 38 3 p hp
-  exact ⟨p, h1, by omega, h3⟩
+  rcases happy_kernel_200 K h200 with h | h
+  · omega
+  · obtain ⟨p, hp⟩ := happyUp_isSome K 3 38 h
+    obtain ⟨h1, h2, h3⟩ := happyUp_some K 38 3 p hp
+    exact ⟨p, h1, by omega, h3⟩
 
 /-- KERNEL RECEIPT: `4 ^ 5` and `4 ^ 6` own their only Happy cell in column 2 and `4 ^ 7`
 owns none in its ten columns; so the climb cannot start below 8 (the digit 2 of column 2
