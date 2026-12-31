@@ -33,7 +33,10 @@ jobs:
           echo "=== spine.lean"
           if timeout 900 lean -o spine.olean spine.lean > spine.lean.log 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
           grep -E 'error|warning' spine.lean.log || true
-          for f in $(ls *.lean | grep -v '^spine.lean$' | sort); do
+          echo "=== quiet_tree.lean (olean)"
+          if timeout 900 env LEAN_PATH=. lean -o quiet_tree.olean quiet_tree.lean > quiet_tree.build.log 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
+          grep -E 'error|warning' quiet_tree.build.log | head -40 || true
+          for f in $(ls *.lean | grep -v -E '^(spine|quiet_tree)\.lean$' | sort); do
             echo "=== $f"
             if timeout 900 env LEAN_PATH=. lean "$f" > "$f.log" 2>&1; then echo "exit 0"; else echo "COMPILE FAILED"; rc=1; fi
             grep -E 'error|warning' "$f.log" | head -80 || true
