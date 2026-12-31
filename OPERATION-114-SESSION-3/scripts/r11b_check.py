@@ -35,7 +35,7 @@ Checks (each line prints MATCH/MISMATCH counts):
   5. `killed_classes_<level>` and the two numbers: the classes outside the tables number
      3 ^ L - 2 ^ L, and with the tables they are all the 3 ^ L classes (527345 + 4096 = 531441 at
      level 12);
-  6. the refuted form: the survivor tree of level 12 in tree order (`R11B.treeO 12`, which is the
+  6. the refuted form: the survivor tree of level 12 in tree order (R8C.level13, which is the
      lane's `R8C.level13`) is not the ascending table of level 12 (second entries 177147 and 1)
      while it has the same members.
 
@@ -261,8 +261,8 @@ def main():
         c.check(l13 != tables[12] and sorted(l13) == tables[12] and l13[1] == 177147 and tables[12][1] == 1,
                 "R8C.level13 against levelUp 12")
         c.check(tree_odometer_order(12) == l13 and tree_odometer_order(12)[:2] == [0, 177147]
-                and tables[12][:2] == [0, 1], "treeO 12 (tree order) against levelUp 12")
-    bad += c.report("6. refuted form: the tree order of level 12 (treeO 12 = R8C.level13) is not levelUp 12 but has the same members")
+                and tables[12][:2] == [0, 1], "the tree order of level 12 against levelUp 12")
+    bad += c.report("6. refuted form: the tree order of level 12 (R8C.level13) is not levelUp 12 but has the same members")
 
     print("TOTAL MISMATCH:", bad)
     sys.exit(1 if bad else 0)

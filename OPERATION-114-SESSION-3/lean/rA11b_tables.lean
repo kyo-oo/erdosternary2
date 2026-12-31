@@ -100,13 +100,13 @@ theorem mem_mergeF (x : Nat) : ∀ (f : Nat) (l₁ l₂ : List Nat), x ∈ merge
                 · intro hx
                   rcases hx with hx | hx
                   · rcases List.mem_cons.mp hx with hxe | hx
-                    · rw [hxe]
+                    · rw [← hxe]
                       exact List.mem_cons.mpr (Or.inl rfl)
                     · exact List.mem_cons.mpr (Or.inr ((ih l₁ (b :: l₂)).mpr (Or.inl hx)))
                   · rcases List.mem_cons.mp hx with hxe | hx
-                    · rw [hxe]
+                    · rw [← hxe]
                       exact List.mem_cons.mpr
-                          (Or.inr ((ih l₁ (b :: l₂)).mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))))
+                          (Or.inr ((ih l₁ (x :: l₂)).mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))))
                     · exact List.mem_cons.mpr
                         (Or.inr ((ih l₁ (b :: l₂)).mpr (Or.inr (List.mem_cons.mpr (Or.inr hx)))))
               · rw [if_neg h]
@@ -115,21 +115,14 @@ theorem mem_mergeF (x : Nat) : ∀ (f : Nat) (l₁ l₂ : List Nat), x ∈ merge
                   rcases List.mem_cons.mp hx with hxe | hx
                   · rw [hxe]
                     exact Or.inr (List.mem_cons.mpr (Or.inl rfl))
-                  · rcases List.mem_cons.mp hx with hxe | hx
-                    · rw [hxe]
-                      exact Or.inl (List.mem_cons.mpr (Or.inl rfl))
-                    · rcases (ih (a :: l₁) l₂).mp hx with hx' | hx'
-                      · exact Or.inl hx'
-                      · exact Or.inr (List.mem_cons.mpr (Or.inr hx'))
+                  · rcases (ih (a :: l₁) l₂).mp hx with hx' | hx'
+                    · exact Or.inl hx'
+                    · exact Or.inr (List.mem_cons.mpr (Or.inr hx'))
                 · intro hx
                   rcases hx with hx | hx
+                  · exact List.mem_cons.mpr (Or.inr ((ih (a :: l₁) l₂).mpr (Or.inl hx)))
                   · rcases List.mem_cons.mp hx with hxe | hx
-                    · rw [hxe]
-                      exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))
-                    · exact List.mem_cons.mpr
-                        (Or.inr ((ih (a :: l₁) l₂).mpr (Or.inl (List.mem_cons.mpr (Or.inr hx)))))
-                  · rcases List.mem_cons.mp hx with hxe | hx
-                    · rw [hxe]
+                    · rw [← hxe]
                       exact List.mem_cons.mpr (Or.inl rfl)
                     · exact List.mem_cons.mpr (Or.inr ((ih (a :: l₁) l₂).mpr (Or.inr hx)))
 
@@ -158,7 +151,7 @@ theorem mem_pairRuns (x : Nat) : ∀ (n : Nat) (rs : List (List Nat)), rs.length
       | nil => exact Iff.rfl
       | cons r₁ rs => exact absurd hl (by simp)
   | succ n ih =>
-      intro rs _
+      intro rs hl
       cases rs with
       | nil => exact Iff.rfl
       | cons r₁ rs =>
@@ -170,15 +163,19 @@ theorem mem_pairRuns (x : Nat) : ∀ (n : Nat) (rs : List (List Nat)), rs.length
               · rintro ⟨s, hs, hxs⟩
                 exact ⟨s, hs, hxs⟩
           | cons r₂ rs =>
+              have hln : rs.length ≤ n := by
+                simp only [List.length_cons] at hl
+                omega
               show (∃ r, r ∈ merge r₁ r₂ :: pairRuns rs ∧ x ∈ r) ↔
                 (∃ r, r ∈ r₁ :: r₂ :: rs ∧ x ∈ r)
               constructor
               · rintro ⟨s, hs, hxs⟩
                 rcases List.mem_cons.mp hs with hs | hs
-                · rcases (mem_merge x r₁ r₂).mp hxs with h | h
+                · rw [hs] at hxs
+                  rcases (mem_merge x r₁ r₂).mp hxs with h | h
                   · exact ⟨r₁, List.mem_cons.mpr (Or.inl rfl), h⟩
                   · exact ⟨r₂, List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl))), h⟩
-                · obtain ⟨s', hs', hxs'⟩ := (ih rs (by simp)).mp ⟨s, hs, hxs⟩
+                · obtain ⟨s', hs', hxs'⟩ := (ih rs hln).mp ⟨s, hs, hxs⟩
                   exact ⟨s', List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inr hs'))), hxs'⟩
               · rintro ⟨s, hs, hxs⟩
                 rcases List.mem_cons.mp hs with hse | hs
@@ -187,7 +184,7 @@ theorem mem_pairRuns (x : Nat) : ∀ (n : Nat) (rs : List (List Nat)), rs.length
                 · rcases List.mem_cons.mp hs with hse | hs
                   · exact ⟨merge r₁ r₂, List.mem_cons.mpr (Or.inl rfl),
                       (mem_merge x r₁ r₂).mpr (Or.inr (hse ▸ hxs))⟩
-                  · obtain ⟨s', hs', hxs'⟩ := (ih rs (by simp)).mpr ⟨s, hs, hxs⟩
+                  · obtain ⟨s', hs', hxs'⟩ := (ih rs hln).mpr ⟨s, hs, hxs⟩
                     exact ⟨s', List.mem_cons.mpr (Or.inr hs'), hxs'⟩
 
 /-- All the rounds (a structural recursion on a fuel that covers the number of rounds; when the fuel
@@ -338,7 +335,7 @@ theorem asc_append_singleton (a : Nat) : ∀ l : List Nat, Asc l → (∀ x, x �
       intro h hlt
       change (∀ x, x ∈ l → b < x) ∧ Asc l at h
       obtain ⟨hbt, hp⟩ := h
-      show (∀ x, x ∈ b :: (l ++ [a]) → b < x) ∧ Asc (l ++ [a])
+      show (∀ x, x ∈ (l ++ [a]) → b < x) ∧ Asc (l ++ [a])
       refine ⟨fun x hx => ?_, ih hp (fun x hx => hlt x (List.mem_cons_of_mem b hx))⟩
       rcases List.mem_append.mp hx with hx | hx
       · exact hbt x hx
@@ -393,7 +390,7 @@ theorem eq_of_asc_of_mem : ∀ (l₁ l₂ : List Nat), Asc l₁ → Asc l₂ →
                 omega
               · exact hx'
             · intro hx
-              rcases List.mem_cons.mp ((h x).mpr hx) with hxe | hx'
+              rcases List.mem_cons.mp ((h x).mpr (List.mem_cons_of_mem a hx)) with hxe | hx'
               · have h1 := hbt x hx
                 omega
               · exact hx'
@@ -816,7 +813,7 @@ theorem exists_digit_two {n r : Nat} (h : ¬ quietN n r) : ∃ p, p < n ∧ d p 
   intro hno
   apply h
   intro q hq
-  exact Classical.byContradiction (fun hq2 => hno ⟨q, hq, hq2⟩)
+  exact fun hq2 => hno ⟨q, hq, hq2⟩
 
 /-- A SHADOW LIES IN A SURVIVING CLASS. For a level whose table has the members of `surv (L + 1)`,
 the residue of a shadow modulo 3 ^ L is in the table. -/
@@ -920,7 +917,8 @@ theorem counts_of_table (L : Nat) (h : ∀ x, x ∈ levelUp L ↔ x ∈ surv (L 
     rw [keep_filter_of_table L h hkeep, hlen]
   have h2 := length_filter_compl (fun r => decide (r ∈ levelUp L)) (fun r => decide (r ∉ levelUp L))
     (⟨fun x hx hxx => of_decide_eq_true hxx (of_decide_eq_true hx),
-      fun x hx => decide_eq_true (Classical.byContradiction (fun hn => hx (decide_eq_true hn)))⟩)
+      fun x hx => decide_eq_true (Classical.byContradiction
+        (fun h => hx ((mem_not_mem_compl (levelUp L) x).mpr h)))⟩)
     (List.range (3 ^ L))
   rw [h1, length_range] at h2
   exact ⟨by omega, by omega⟩
