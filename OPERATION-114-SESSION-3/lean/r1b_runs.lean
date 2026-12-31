@@ -43,7 +43,7 @@ theorem mod_split (x i : Nat) : x % 3 ^ (i + 1) = 3 ^ i * d i x + x % 3 ^ i := b
   have hdm2 : 3 * (x / 3 ^ i / 3) + x / 3 ^ i % 3 = x / 3 ^ i := Nat.div_add_mod _ 3
   rw [Nat.div_div_eq_div_mul, ← hp] at hdm2
   have hdm : 3 ^ i * (x / 3 ^ i) + x % 3 ^ i = x := Nat.div_add_mod x (3 ^ i)
-  rw [hdm2] at hdm
+  rw [← hdm2] at hdm
   have hd : x / 3 ^ i % 3 = d i x := rfl
   rw [hd] at hdm
   have hsplit : x = 3 ^ (i + 1) * (x / 3 ^ (i + 1)) + (3 ^ i * d i x + x % 3 ^ i) :=
@@ -132,17 +132,17 @@ theorem digit_mul_four (y : Nat) (hy : quiet y) (i : Nat) :
   have h2 : (4 * y % 3 ^ (i + 2)) / 3 ^ (i + 1) = 4 * (y % 3 ^ (i + 1)) / 3 ^ (i + 1) + d (i + 1) y := by
     rw [h1, Nat.add_mul_div_left _ _ (three_pow_pos (i + 1))]
   -- (4) the low block: 4 * (y % 3 ^ (i + 1)) / 3 ^ (i + 1) = d i y
-  have h3 : 4 * (y % 3 ^ (i + 1)) / 3 ^ (i + 1) = d i y := by
-    have hs : y % 3 ^ (i + 1) = 3 ^ i * d i y + y % 3 ^ i := mod_split y i
-    have halg : 4 * (y % 3 ^ (i + 1)) = 4 * (y % 3 ^ i) + 3 ^ i * (4 * d i y) := by
-      rw [hs]; nring
-    have hlt : 4 * (y % 3 ^ i) < 2 * 3 ^ i := by omega
-    have hc : 4 * (y % 3 ^ i) / 3 ^ i ≤ 1 := by
-      have h := Nat.div_lt_of_lt_mul (m := 4 * (y % 3 ^ i)) (n := 3 ^ i) (k := 2)
-        (by rw [Nat.mul_comm (3 ^ i) 2]; exact hlt)
-      omega
-    rw [halg, hp1, ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left _ _ (three_pow_pos i)]
-    omega
+  have hs : y % 3 ^ (i + 1) = 3 ^ i * d i y + y % 3 ^ i := mod_split y i
+  have hd01 : d i y = 0 ∨ d i y = 1 := by omega
+  have hlo : d i y * 3 ^ (i + 1) ≤ 4 * (y % 3 ^ (i + 1)) := by
+    rcases hd01 with hd0' | hd0'
+    · rw [hs, hd0', hp1]; omega
+    · rw [hs, hd0', hp1]; omega
+  have hhi : 4 * (y % 3 ^ (i + 1)) < (d i y + 1) * 3 ^ (i + 1) := by
+    rcases hd01 with hd0' | hd0'
+    · rw [hs, hd0', hp1]; omega
+    · rw [hs, hd0', hp1]; omega
+  have h3 : 4 * (y % 3 ^ (i + 1)) / 3 ^ (i + 1) = d i y := Nat.div_eq_of_lt_le hlo hhi
   -- (5) read the digit
   have h4 : d (i + 1) (4 * y) = (4 * y % 3 ^ (i + 2)) / 3 ^ (i + 1) := by
     unfold d
@@ -212,18 +212,99 @@ multiplication law gives d 1 (4 * 4 ^ 4) = d 1 (4 ^ 4) + d 0 (4 ^ 4) = 1 + 1 = 2
 theorem loud_five : ¬ quiet (4 ^ 5) := by
   intro h
   have hq : quiet (4 ^ 4) := quiet_four_four
-  have hp : 4 ^ 5 = 4 * 4 ^ 4 := by
-    show 4 ^ (4 + 1) = 4 * 4 ^ 4
-    rw [Nat.pow_succ]
-    nring
+  have hp : 4 ^ 5 = 4 * 4 ^ 4 := (Nat.pow_succ 4 4).trans (Nat.mul_comm (4 ^ 4) 4)
   have h1 : d 1 (4 ^ 5) = d 1 (4 ^ 4) + d 0 (4 ^ 4) := by
     rw [hp]
     exact digit_mul_four (4 ^ 4) hq 0
   have hd0 : d 0 (4 ^ 4) = 1 := by
     rw [digit_zero, pow4_mod_three]
   have hd1 : d 1 (4 ^ 4) = 1 := by decide
-  rw [h1, hd1, hd0] at h
+  have h2 := h 1
+  rw [h1, hd1, hd0] at h2
   omega
+
+/-! ### 2. The alternating states -/
+
+/-- The alternating state of the digits of x: alt x 0 = 0 and alt x (k + 1) = d k x - alt x k. -/
+def alt (x : Nat) : Nat → Int
+  | 0 => 0
+  | k + 1 => (d k x : Int) - alt x k
+
+/-- The number whose digits in columns 0..n-1 are the states alt x 1, ..., alt x n:
+B x n = Σ_{k < n} alt x (k + 1) · 3 ^ k. -/
+def B (x : Nat) : Nat → Int
+  | 0 => 0
+  | n + 1 => B x n + alt x (n + 1) * (3 ^ n : Int)
+
+theorem B_succ (x n : Nat) : B x (n + 1) = B x n + alt x (n + 1) * (3 ^ n : Int) := rfl
+
+/-- The states satisfy the alternating recurrence alt x (k + 1) + alt x k = d k x. -/
+theorem alt_rec (x k : Nat) : alt x (k + 1) + alt x k = (d k x : Int) := by
+  simp only [alt]
+  omega
+
+/-! ### Casting helpers -/
+
+theorem three_pow_cast (n : Nat) : ((3 ^ (n + 1) : Nat) : Int) = (3 ^ n : Int) * 3 := by
+  simp only [Nat.pow_succ, Int.natCast_mul, Int.natCast_ofNat]
+
+theorem three_pow_pos_int (n : Nat) : 0 < (3 ^ n : Int) := Int.ofNat_lt.mpr (three_pow_pos n)
+
+/-- The residue decomposition in ℤ. -/
+theorem mod_split_int (x n : Nat) :
+    (x % 3 ^ (n + 1) : Int) = (3 ^ n : Int) * (d n x : Int) + (x % 3 ^ n : Int) := by
+  simp only [mod_split, Int.natCast_add, Int.natCast_mul]
+
+theorem mul_pow_succ (n : Nat) (z : Int) :
+    z * ((3 ^ (n + 1) : Nat) : Int) = 3 * (z * (3 ^ n : Int)) := by
+  rw [three_pow_cast n, Int.mul_comm (3 ^ n : Int) 3, Int.mul_left_comm z 3 (3 ^ n : Int)]
+
+theorem pow_succ_mul (n : Nat) (z : Int) :
+    ((3 ^ (n + 1) : Nat) : Int) * z = 3 * ((3 ^ n : Int) * z) := by
+  rw [three_pow_cast n, Int.mul_assoc, Int.mul_left_comm ((3 ^ n : Int)) 3 z]
+
+/-- Division after division: if 4 · u = 3 ^ n · v in ℤ, then u = 3 ^ n · w with 4 · w = v. -/
+theorem int_cancel_four : ∀ (n : Nat) (u v : Int), 4 * u = (3 ^ n : Int) * v →
+    ∃ w, u = (3 ^ n : Int) * w ∧ 4 * w = v := by
+  intro n
+  induction n with
+  | zero =>
+    intro u v h
+    refine ⟨u, ?_, ?_⟩
+    · simp
+    · simp at h
+      exact h
+  | succ n ih =>
+    intro u v h
+    have hp : ((3 ^ (n + 1) : Nat) : Int) = (3 ^ n : Int) * 3 := three_pow_cast n
+    rw [hp] at h
+    obtain ⟨w, hw1, hw2⟩ := ih u (3 * v) (by rw [← Int.mul_assoc]; exact h)
+    obtain ⟨w', hw'⟩ : ∃ w', 3 * w' = w := ⟨w / 3, by omega⟩
+    refine ⟨w', ?_, ?_⟩
+    · rw [hw1, ← hw', hp, Int.mul_assoc]
+    · rw [← hw'] at hw2
+      omega
+
+/-- KEY CONGRUENCE. 4 · B x n = (x % 3 ^ n) + alt x n · 3 ^ n in ℤ. -/
+theorem four_B (x : Nat) : ∀ n, 4 * B x n = (x % 3 ^ n : Int) + alt x n * (3 ^ n : Int) := by
+  intro n
+  induction n with
+  | zero => simp [B, alt, Nat.mod_one]
+  | succ n ih =>
+    have hrec := alt_rec x n
+    have hsplit := mod_split_int x n
+    have hsplit' : (x % 3 ^ (n + 1) : Int) = (d n x : Int) * (3 ^ n : Int) + (x % 3 ^ n : Int) := by
+      rw [hsplit, Int.mul_comm (3 ^ n : Int) (d n x : Int)]
+    have hrec' : alt x (n + 1) * (3 ^ n : Int) + alt x n * (3 ^ n : Int)
+        = (d n x : Int) * (3 ^ n : Int) := by
+      rw [← Int.add_mul, hrec]
+    have h2 := mul_pow_succ n (alt x (n + 1))
+    rw [B_succ x n]
+    have h1 : 4 * (B x n + alt x (n + 1) * (3 ^ n : Int))
+        = 4 * B x n + 4 * (alt x (n + 1) * (3 ^ n : Int)) := by
+      rw [Int.mul_add]
+    rw [hsplit', h2, h1, ih]
+    omega
 
 /-! ### Audit: axioms of every theorem in this file -/
 #print axioms digit_lt
@@ -236,3 +317,11 @@ theorem loud_five : ¬ quiet (4 ^ 5) := by
 #print axioms quiet_mul_four_iff
 #print axioms quiet_four_four
 #print axioms loud_five
+#print axioms alt_rec
+#print axioms three_pow_cast
+#print axioms three_pow_pos_int
+#print axioms mod_split_int
+#print axioms mul_pow_succ
+#print axioms pow_succ_mul
+#print axioms int_cancel_four
+#print axioms four_B
