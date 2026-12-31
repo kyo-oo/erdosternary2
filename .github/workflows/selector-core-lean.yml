@@ -47,7 +47,7 @@ jobs:
             grep -c 'depends on axioms' "$f.log" | sed 's/^/axiom-audited declarations: /' || true
           done
           echo "=== non-standard axiom lines (must be 0):"
-          BAD=$(cat *.log | grep 'depends on axioms' | grep -v -E '\[(propext(, Classical\.choice)?(, Quot\.sound)?|propext, Quot\.sound)?\]$' | tee /dev/stderr | wc -l)
+          BAD=$( (cat *.log | grep 'depends on axioms' | grep -v -E '\[(propext(, Classical\.choice)?(, Quot\.sound)?|propext, Quot\.sound)?\]$' | tee /dev/stderr | wc -l) || true)
           echo "non-standard axiom lines: $BAD"
           if [ "$BAD" != "0" ]; then rc=1; fi
           echo "=== lane result: $rc"
