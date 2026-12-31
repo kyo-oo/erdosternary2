@@ -65,7 +65,6 @@ theorem four_pow_3q_mod9 (q : Nat) : 4 ^ (3 * q) % 9 = 1 := by
         _ = 4 ^ (3 * q) * 4 ^ 3 := Nat.pow_add 4 (3 * q) 3
         _ = 4 ^ (3 * q) * 64 := rfl
     rw [h2, Nat.mul_mod, ih]
-    rfl
 
 /-- Every exponent ≡ 2 (mod 3): 4 ^ (3 * q + 2) ≡ 7 (mod 9). -/
 theorem four_pow_3q2 (q : Nat) : 4 ^ (3 * q + 2) % 9 = 7 := by
@@ -73,7 +72,6 @@ theorem four_pow_3q2 (q : Nat) : 4 ^ (3 * q + 2) % 9 = 7 := by
     calc 4 ^ (3 * q + 2) = 4 ^ (3 * q) * 4 ^ 2 := Nat.pow_add 4 (3 * q) 2
       _ = 4 ^ (3 * q) * 16 := rfl
   rw [h1, Nat.mul_mod, four_pow_3q_mod9]
-  rfl
 
 /-- Column 1 of a number ≡ 7 (mod 9) is 2 (7 = 21₃). -/
 theorem d1_of_mod9 {x : Nat} (h : x % 9 = 7) : d 1 x = 2 :=
@@ -153,7 +151,7 @@ theorem erdos_ternary_2_iff_tree_gate : R1D.ErdosTernary2 ↔ TreeGate := by
   · intro h hex
     obtain ⟨K, hK5, hmem⟩ := hex
     have h1K : 1 ≤ K := by omega
-    have hq : R1A.quiet (4 ^ K) := (R1C.quiet_iff_surv K h1K).mp hmem
+    have hq : R1A.quiet (4 ^ K) := (R1C.quiet_iff_surv K h1K).mpr hmem
     have h9 : 9 ≤ 2 * K := by omega
     have hf := h (2 * K) h9
     obtain ⟨p, hp⟩ := (R1D.noTernaryTwo_false_iff (2 ^ (2 * K))).mp hf
