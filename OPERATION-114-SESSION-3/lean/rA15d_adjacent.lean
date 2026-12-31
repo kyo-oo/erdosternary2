@@ -590,7 +590,7 @@ theorem all_decide_imp {α : Type} (p : α → Prop) [DecidablePred p] : ∀ (l 
   | nil => intro _ x hx; cases hx
   | cons a l ih =>
     intro h x hx
-    have hcons : decide (p a) && l.all (fun x => decide (p x)) = true := h
+    have hcons : (decide (p a) && l.all (fun x => decide (p x))) = true := h
     cases h1 : decide (p a) with
     | true =>
       rw [h1] at hcons
@@ -664,7 +664,7 @@ theorem pairs_thirteen_kill_table :
 theorem mem_pairsThirteen_iff (r : Nat) (hr : r < 3 ^ 12) :
     r ∈ pairsThirteen ↔ (r ∈ surv 13 ∧ r + 1 ∈ surv 13) := by
   have h1 : r ∈ pairsThirteen ↔ (r ∈ R11B.levelUp 12 ∧ R4C2.quietMod 13 (r + 1) = true) := by
-    rw [pairs_thirteen]
+    rw [← pairs_thirteen]
     exact List.mem_filter
   rw [h1, R11B.mem_twelve, R4C2.quietMod_iff]
   have hm := surv_mem 12 (r + 1)
