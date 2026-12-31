@@ -1043,7 +1043,7 @@ theorem carry_identity (c y : Nat) (k : Nat → Nat) (hk0 : k 0 = 0)
   | zero => rw [sumTo_zero, sumTo_zero, hk0]; omega
   | succ N ih =>
     have hdm := Nat.div_add_mod (c * col y N + k N) 3
-    rw [hks] at hdm
+    rw [← hks] at hdm
     obtain ⟨Z, hZ⟩ : ∃ Z, (c * col y N + k N) % 3 = Z := ⟨_, rfl⟩
     rw [hZ] at hdm
     have hD : k N * 3 ^ N + c * col y N * 3 ^ N = Z * 3 ^ N + 3 * (k (N + 1) * 3 ^ N) := by
