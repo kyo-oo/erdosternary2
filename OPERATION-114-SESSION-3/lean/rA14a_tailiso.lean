@@ -110,7 +110,7 @@ theorem happy_eq (C d : Nat) : HappyCell C d ↔ R10A.HappyCell C d := Iff.rfl
 
 /-- The residue of `P + M * tail` modulo `M * k` for a prefix `P < M`: the prefix plus `M` times the
 residue of the tail (ℕ, exact; the monolith's `Nat.mod_mul` step). -/
-theorem mod_prefix_mul (M k P tail : Nat) (hM : 0 < M) (hk : 0 < k) (hP : P < M) :
+theorem mod_prefix_mul (M k P tail : Nat) (_hM : 0 < M) (hk : 0 < k) (hP : P < M) :
     (P + M * tail) % (M * k) = P + M * (tail % k) := by
   have hdiv := Nat.div_add_mod tail k
   have hlt : tail % k < k := Nat.mod_lt tail hk
@@ -155,7 +155,7 @@ theorem prefix_deep_mod_exact
   mod_prefix_mul (3^b) (3^q) P tail (three_pow_pos b) (three_pow_pos q) hP
 
 /-- Exact carry projection.  If the fourfold low prefix remains below the cut,
-its carry seed is zero and the tail carry is exposed literally. -/
+its carry seed is zero and the tail carry is exposed unchanged. -/
 theorem prefix_slice_carry_seed_zero
     (b P tail q : Nat)
     (hP : P < 3^b)
@@ -299,7 +299,6 @@ theorem pow4_exponent_lift_one_digit
   unfold digit3
   rw [hpow, hdiv, Nat.add_mod (4 ^ m / 3 ^ (p + 1)) (4 ^ m * c) 3, Nat.mul_mod (4 ^ m) c 3,
     pow4_mod3_one m, hc]
-  omega
 
 /-- Adding exponent trit two shifts row `p+1` by two modulo 3. -/
 theorem pow4_exponent_lift_two_digit
@@ -349,7 +348,8 @@ theorem pow4_trit_lift_zero (p a : Nat) (ha : a < 3) : digit3 (4 ^ (a * 3 ^ p)) 
   have h0 : digit3 (4 ^ 0) (p + 1) = 0 := by
     have h1 : 1 / 3 ^ (p + 1) = 0 := Nat.div_eq_of_lt (one_lt_three_pow_succ p)
     show (1 / 3 ^ (p + 1)) % 3 = 0
-    omega
+    calc (1 / 3 ^ (p + 1)) % 3 = (0 : Nat) % 3 := congrArg (fun t => t % 3) h1
+      _ = 0 := Nat.zero_mod 3
   rw [h0] at h
   simp only [Nat.zero_add] at h
   rw [h]
@@ -452,9 +452,12 @@ theorem digit_below_one_prefix (b Q p : Nat) (hp : p < b) : digit3 (1 + 3 ^ b * 
 
 /-- The digits of `1` are below two. -/
 theorem digit3_one_le_one (p : Nat) : digit3 1 p ≤ 1 := by
-  unfold digit3
   have hle : 1 / 3 ^ p ≤ 1 := Nat.div_le_self 1 (3 ^ p)
-  omega
+  have hlt : 1 / 3 ^ p < 3 :=
+    Nat.lt_succ_of_le (Nat.le_trans hle (by decide : (1 : Nat) ≤ 2))
+  unfold digit3
+  rw [Nat.mod_eq_of_lt hlt]
+  exact hle
 
 /-- NAVIGATION OF A CANONICAL NUMBER IS NAVIGATION OF ITS TAIL: for `b ≥ 2`, `1 + 3 ^ b * Q` owns a
 Happy cell exactly when `Q` does (the columns below `b` carry the digits of `1`, the columns from
@@ -492,7 +495,7 @@ theorem carry4_succ (N p : Nat) : carry4 N (p + 1) = R9B.mirrorStep (carry4 N p)
 /-- THE EXACT DIGIT LAW in this vocabulary: the digit `p` of `4 * N` is the mirror emission of the
 carry and the digit of `N` (R10A `digit_mul_four_carry`). -/
 theorem digit_mul_four_carry (N p : Nat) : d p (4 * N) = R9B.mirrorEmit (carry4 N p) (d p N) :=
-  R10A.digit_mul_four_carry N p
+  R9B.digit_mul_four_carry N p
 
 /-- NAVIGATION IS A SHARED DIGIT: `N` navigates exactly when `N` and `4 * N` share a digit 2 in
 some column (R10A `happy_iff_shared_digit`). -/

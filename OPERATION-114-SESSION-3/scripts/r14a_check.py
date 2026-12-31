@@ -110,7 +110,7 @@ def navigation(N):
 
 
 def lte_coeff(r):
-    """The monolith's recursion, literally."""
+    """The monolith's recursion, step by step."""
     c = 1
     for i in range(r):
         c = c + 3 ** (i + 1) * c ** 2 + 3 ** (2 * i + 1) * c ** 3
