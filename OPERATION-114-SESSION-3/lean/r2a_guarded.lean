@@ -2,6 +2,8 @@ import r1a_roof
 
 open R1A
 
+namespace R2A
+
 /-
 r2a_guarded.lean — SELECTOR ROUND r2a — PAID BLOCKS AND THE GUARDED FAMILY
 
@@ -356,3 +358,5 @@ theorem guarded_seven : guarded 7 = 7174218 := rfl
 #print axioms guarded_zero
 #print axioms guarded_one
 #print axioms guarded_seven
+
+end R2A

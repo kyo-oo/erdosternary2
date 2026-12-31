@@ -2,6 +2,8 @@ import r1a_roof
 import r1c_tree_gate
 import r1d_statement
 
+namespace R2B
+
 /-
 r2b_least.lean — SELECTOR ROUND r2b — THE PORTRAIT OF A LEAST COUNTEREXAMPLE, THE MONOLITH'S
 CONJECTURE FROM THE SINGLE TREE PROPOSITION, AND THE SPARSITY OF THE QUIET EXPONENTS
@@ -193,3 +195,5 @@ theorem quiet_below_three_pow (n : Nat) (l : List Nat) (hl : l.Nodup)
 #print axioms erdos_ternary_2_of_tree_gate
 #print axioms erdos_ternary_2_iff_tree_gate
 #print axioms quiet_below_three_pow
+
+end R2B
