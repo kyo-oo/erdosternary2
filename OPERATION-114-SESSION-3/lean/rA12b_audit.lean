@@ -124,7 +124,7 @@ exponent m ≥ 5 is quiet, so the hypothesis has no instance. -/
 theorem cut_selector_iff_gate :
     (∀ m, 5 ≤ m → R1A.quiet (4 ^ m) → (∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) →
         ∃ L, R1A.ProperCut m L) ↔ R1D.Gate :=
-  ⟨R1A.gate_of_cut_selector, fun hG m hm hq _ => hG m hm hq⟩
+  ⟨R1A.gate_of_cut_selector, fun hG m hm hq _ => absurd hq (hG m hm)⟩
 
 /-- AT EVERY INSTANCE THE CUT SELECTOR IS REFUTED.  A least counterexample m has no proper cut at any
 depth (`R1A.least_counterexample_no_cut`): the hypothesis of the cut selector, at its only possible
@@ -140,6 +140,9 @@ of the state selector is refuted at every least counterexample m ≥ 6. -/
 theorem least_not_all_good (m : Nat) (hm : 6 ≤ m) (hq : R1A.quiet (4 ^ m))
     (hleast : ∀ K, 5 ≤ K → K < m → ¬ R1A.quiet (4 ^ K)) :
     ¬ ∀ k, R1B.alt (4 ^ m) k = 0 ∨ R1B.alt (4 ^ m) k = 1 := by
+  -- The binder `hq` belongs to the statement (m is a least counterexample, hence quiet);
+  -- the argument itself needs only the loudness of the predecessor power.
+  have _hq : R1A.quiet (4 ^ m) := hq
   intro hall
   have hx : 4 ^ m = 4 * 4 ^ (m - 1) := pow4_pred m (by omega)
   have hq' : R1A.quiet (4 ^ (m - 1)) := (R1B.div_four_iff (4 ^ m) (4 ^ (m - 1)) hx).mpr hall
@@ -255,8 +258,8 @@ theorem cases_of_no_thin_core (hnt : NoThinCore) (m : Nat) :
 /-- UNDER `NoThinCore` THE TWO CITATION LANES ARE VACUOUS: every instance carries a thin core. -/
 theorem lanes_of_no_thin_core (hnt : NoThinCore) :
     R6A.SixExclusionLane ∧ R6A.ParityStaircaseLane :=
-  ⟨fun _ c _ j _ s m' hr hthin => hnt s m' (j * 4 ^ c) (Or.inl hr) hthin,
-   fun _ c _ j _ s m' hr hthin => hnt s m' (j * 4 ^ c) (Or.inr hr) hthin⟩
+  ⟨fun _ c _ j _ s m' hr hthin _ => hnt s m' (j * 4 ^ c) (Or.inl hr) hthin,
+   fun _ c _ j _ s m' hr hthin _ => hnt s m' (j * 4 ^ c) (Or.inr hr) hthin⟩
 
 /-- UNDER `NoThinCore` THE STRATUM LANE ALONE IS THE GATE: the two citation cases are empty, so the
 dispatch needs the kernel case (dead, `R6A.kernel_case_dead`) and the stratum lane only. -/
@@ -284,7 +287,7 @@ theorem bound_le_three_pow (n : Nat) (hn : 3 ≤ n) : 3 * n + 6 ≤ 3 ^ n := by
   | zero => decide
   | succ k ih =>
       have hpow : 3 ^ (k + 1 + 3) = 3 * 3 ^ (k + 3) := by
-        rw [show k + 1 + 3 = (k + 3) + 1 from by omega, Nat.pow_succ]
+        rw [show k + 1 + 3 = (k + 3) + 1 from by omega, Nat.pow_succ, Nat.mul_comm]
       have h : 9 ≤ 2 * 3 ^ (k + 3) := by
         have hle := R1C.three_pow_le_of_le (show 2 ≤ k + 3 from by omega)
         rw [show (3 : Nat) ^ 2 = 9 from by decide] at hle
@@ -434,22 +437,73 @@ theorem climb_consistent : ∀ K, 8 ≤ K → K < 200 →
     ∃ p, 3 ≤ p ∧ p ≤ 40 ∧ R10A.HappyCell (R10A.carry4 (4 ^ K) p) (d p (4 ^ K)) :=
   R10A.happy_first_two
 
-/-- KERNEL RECEIPT (501 cases): the ratio law holds on the quiet numbers below 501.  A number below
-501 < 3 ^ 6 has the digit 0 in every column from 6 on, so the columns 0 .. 5 decide its quietness. -/
-theorem twoadic_ratio_consistent : ∀ x, x < 501 → (∀ q, q < 6 → d q x ≠ 2) → 1 ≤ x →
-    3 * R8A.v2 x ≤ 4 * R4A.D x := by
+/-- THE 2-ADIC VALUATION ON FUEL: a structural recursion (on the fuel) that computes the lane's
+valuation `R8A.v2` (defined by well-founded recursion) for every n < 2 ^ f. -/
+def v2f : Nat → Nat → Nat
+  | 0, _ => 0
+  | _ + 1, 0 => 0
+  | f + 1, n + 1 => if (n + 1) % 2 = 0 then v2f f ((n + 1) / 2) + 1 else 0
+
+/-- THE VALUATION ON FUEL IS THE LANE'S VALUATION.  For n < 2 ^ f the structural recursion computes
+`R8A.v2 n` (the recursion steps `R8A.v2_of_dvd` and `R8A.v2_of_not_dvd` are the two branches). -/
+theorem v2f_eq : ∀ (f n : Nat), n < 2 ^ f → v2f f n = R8A.v2 n := by
+  intro f
+  induction f with
+  | zero =>
+      intro n hn
+      rw [Nat.pow_zero] at hn
+      obtain rfl : n = 0 := by omega
+      simp only [v2f, R8A.v2]
+  | succ f ih =>
+      intro n hn
+      rw [Nat.pow_succ] at hn
+      cases n with
+      | zero => simp only [v2f, R8A.v2]
+      | succ m =>
+          have hlt : (m + 1) / 2 < 2 ^ f := by
+            have h1 : 1 ≤ m + 1 := Nat.succ_pos m
+            omega
+          simp only [v2f]
+          by_cases hd : (m + 1) % 2 = 0
+          · rw [if_pos hd, ih _ hlt, R8A.v2_of_dvd hd]
+          · rw [if_neg hd, R8A.v2_of_not_dvd hd]
+
+/-- KERNEL RECEIPT (501 cases): the ratio law holds on the quiet numbers below 501, with the
+valuation on fuel 9 (every x < 501 is below 2 ^ 9).  A number below 501 < 3 ^ 6 has the digit 0 in
+every column from 6 on, so the columns 0 .. 5 decide its quietness. -/
+theorem twoadic_ratio_consistent_fuel : ∀ x, x < 501 → (∀ q, q < 6 → d q x ≠ 2) → 1 ≤ x →
+    3 * v2f 9 x ≤ 4 * R4A.D x := by
   decide
 
-/-- KERNEL RECEIPT (501 cases): the linear law holds on the quiet numbers below 501 — the kernel range
-does not reach its counterexample `twoadic_counterexample`, which has 32 ternary digits. -/
+/-- KERNEL RECEIPT (501 cases): the linear law holds on the quiet numbers below 501, with the
+valuation on fuel 9.  The kernel range does not reach the counterexample `twoadic_counterexample`,
+which has 32 ternary digits. -/
+theorem twoadic_law_consistent_fuel : ∀ x, x < 501 → (∀ q, q < 6 → d q x ≠ 2) → 1 ≤ x →
+    v2f 9 x ≤ R4A.D x + 2 := by
+  decide
+
+/-- KERNEL RECEIPT (501 cases): the ratio law on the quiet numbers below 501, in the lane's
+valuation. -/
+theorem twoadic_ratio_consistent : ∀ x, x < 501 → (∀ q, q < 6 → d q x ≠ 2) → 1 ≤ x →
+    3 * R8A.v2 x ≤ 4 * R4A.D x := by
+  intro x hx hq6 h1
+  have hf : x < 2 ^ 9 := by omega
+  rw [← v2f_eq 9 x hf]
+  exact twoadic_ratio_consistent_fuel x hx hq6 h1
+
+/-- KERNEL RECEIPT (501 cases): the linear law on the quiet numbers below 501, in the lane's
+valuation. -/
 theorem twoadic_law_consistent : ∀ x, x < 501 → (∀ q, q < 6 → d q x ≠ 2) → 1 ≤ x →
     R8A.v2 x ≤ R4A.D x + 2 := by
-  decide
+  intro x hx hq6 h1
+  have hf : x < 2 ^ 9 := by omega
+  rw [← v2f_eq 9 x hf]
+  exact twoadic_law_consistent_fuel x hx hq6 h1
 
 /-- The two 2-adic receipts for a quiet number below 501. -/
 theorem twoadic_laws_of_quiet_below_501 (x : Nat) (hx : x < 501) (hq : R8A.quiet x) (h1 : 1 ≤ x) :
     3 * R8A.v2 x ≤ 4 * R4A.D x ∧ R8A.v2 x ≤ R4A.D x + 2 :=
-  ⟨twoadic_ratio_consistent x hx (fun q hq6 => hq q) h1, twoadic_law_consistent x hx (fun q hq6 => hq q) h1⟩
+  ⟨twoadic_ratio_consistent x hx (fun q _ => hq q) h1, twoadic_law_consistent x hx (fun q _ => hq q) h1⟩
 
 /-- THE KILL BOUND ON THE LOUD NEIGHBOURS OF THE PAID SHADOWS: the form of the bound on the whole
 kernel range 0 ≤ K < 501, with the three paid exponents 0, 1, 4 excluded (`R4A.kill_bound_501`).  The
@@ -538,6 +592,9 @@ allows), so the receipt is the exact-arithmetic one of `../scripts/r12b_audit.py
 #print axioms twoadic_law_of_ratio
 #print axioms kill_bound5_consistent
 #print axioms climb_consistent
+#print axioms v2f_eq
+#print axioms twoadic_ratio_consistent_fuel
+#print axioms twoadic_law_consistent_fuel
 #print axioms twoadic_ratio_consistent
 #print axioms twoadic_law_consistent
 #print axioms twoadic_laws_of_quiet_below_501

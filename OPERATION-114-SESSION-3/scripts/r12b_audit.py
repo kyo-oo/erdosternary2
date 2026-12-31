@@ -219,6 +219,8 @@ def section_a():
             check('A4 sub-linear window f = id: c (K) <= K for 5 <= K',
                   first2 is not None and first2 <= K, (K, first2))
             check('A7 kill_bound_arith: 3 D K + 3 < 2 K for 5 <= K', bound < 2 * K, (K, bound))
+            check('A7 window_id_of_kill_bound5: 3 D K + 3 > K implies K < 12 (5 <= K)', bound <= K or K < 12,
+                  (K, bound))
         if K >= 1 and not (first2 is not None and first2 <= bound):
             refuted_from_one.append(K)
         if 5 <= K < 8:
@@ -242,6 +244,8 @@ def section_a():
             check('A8 Climb receipt: 8 <= K < 200, Happy column <= 40', hp is not None and hp <= 40, (K, hp))
         if first2 is not None and 5 <= K and first2 - K >= best_id5[0]:
             best_id5 = (first2 - K, K)
+    for n in range(3, 61):
+        check('A7 bound_le_three_pow: 3 n + 6 <= 3 ^ n for 3 <= n <= 60', 3 * n + 6 <= 3 ** n, n)
     check(f'A1 the quiet exponents below 3 ^ {NEXP} are exactly 0, 1, 4', quiet_set == [0, 1, 4], quiet_set)
     check('A3 KillBound from K = 1 fails exactly at K = 1 and 4', refuted_from_one == [1, 4], refuted_from_one)
     check('A6 the climb from K = 5 fails exactly at K = 5, 6, 7', refuted_climb5 == [5, 6, 7], refuted_climb5)
