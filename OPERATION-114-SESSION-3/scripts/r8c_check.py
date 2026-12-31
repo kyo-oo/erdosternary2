@@ -3,7 +3,7 @@
 r8c_check.py — exact-arithmetic cross-check of OPERATION-114-SESSION-3/lean/r8c_omegatail.lean (seat r8c).
 
 Everything here is plain Python integer arithmetic (run with `python3 -I`). The Lean definitions are
-mirrored literally:
+mirrored one by one:
 
   d p x                 = x / 3 ^ p % 3                                   (spine.lean)
   e s                   = (4 ^ (3 ^ s) - 1) / 3 ^ (s + 1)                  (spine.lean)
