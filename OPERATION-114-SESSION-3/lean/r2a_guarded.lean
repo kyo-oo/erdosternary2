@@ -64,6 +64,58 @@ theorem block_digits (r t L i : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 �
     d (L + 1 + i) (4 ^ (r + 3 ^ L * t)) = d i ((4 ^ r * t * e L) % 3 ^ (L + 1)) :=
   theorem_I r t L i (paid_lt r L hr hL) hi
 
+/-! ### 3. Block descent -/
+
+/-- BLOCK DESCENT.  For a paid roof r ∈ {0, 1, 4} and a depth L ≥ 5: if the power
+4 ^ (r + 3 ^ L * t) is quiet, then the block (4 ^ r * t * e L) % 3 ^ (L + 1) is quiet.
+The block is below 3 ^ (L + 1), so its columns above L vanish, and its columns 0 .. L are
+the columns L + 1 .. 2 L + 1 of the power (`block_digits`). -/
+theorem block_quiet (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L)
+    (hq : quiet (4 ^ (r + 3 ^ L * t))) : quiet ((4 ^ r * t * e L) % 3 ^ (L + 1)) := by
+  intro p hp
+  by_cases hple : p ≤ L
+  · rw [← block_digits r t L p hr hL hple] at hp
+    exact hq (L + 1 + p) hp
+  · have hlt : (4 ^ r * t * e L) % 3 ^ (L + 1) < 3 ^ (L + 1) := Nat.mod_lt _ (three_pow_pos _)
+    have hvan : d p ((4 ^ r * t * e L) % 3 ^ (L + 1)) = 0 := digits_above_of_lt hlt (by omega)
+    rw [hvan] at hp
+    omega
+
+/-- BLOCK LOUDNESS.  For a paid roof r ∈ {0, 1, 4} and a depth L ≥ 5: if the block
+(4 ^ r * t * e L) % 3 ^ (L + 1) is loud, so is the power 4 ^ (r + 3 ^ L * t)
+(the contrapositive of `block_quiet`). -/
+theorem block_loud (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L)
+    (hb : ¬ quiet ((4 ^ r * t * e L) % 3 ^ (L + 1))) : ¬ quiet (4 ^ (r + 3 ^ L * t)) :=
+  fun hq => hb (block_quiet r t L hr hL hq)
+
+/-! ### 4. The first block digit -/
+
+/-- The column-0 digit of a number is its residue modulo 3. -/
+theorem digit_zero (x : Nat) : d 0 x = x % 3 := by
+  unfold d
+  rw [Nat.pow_zero, Nat.div_one]
+
+/-- FIRST BLOCK DIGIT.  For a paid roof r ∈ {0, 1, 4} and a depth L ≥ 5 the digit of
+4 ^ (r + 3 ^ L * t) in column L + 1 (the first column above the roof) is t % 3:
+the column-0 digit of the block is (4 ^ r * t * e L) % 3 = (1 * t * 1) % 3. -/
+theorem block_first (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L) :
+    d (L + 1) (4 ^ (r + 3 ^ L * t)) = t % 3 := by
+  have h := block_digits r t L 0 hr hL (Nat.zero_le L)
+  rw [Nat.add_zero] at h
+  rw [h, digit_zero]
+  have hdvd : 3 ^ 1 ∣ 3 ^ (L + 1) := Nat.pow_dvd_pow 3 (show 1 ≤ L + 1 by omega)
+  have hmod : (4 ^ r * t * e L) % 3 ^ (L + 1) % 3 = (4 ^ r * t * e L) % 3 :=
+    (Nat.mod_mod_of_dvd _ hdvd).symm
+  rw [hmod]
+  simp only [Nat.mul_mod, Nat.mod_mod, pow4_mod_three, e_mod_three]
+  omega
+
+/-- FAMILY KILL.  For a paid roof r ∈ {0, 1, 4}, a depth L ≥ 5 and a t ≡ 2 (mod 3) the power
+4 ^ (r + 3 ^ L * t) carries the digit 2 in column L + 1. -/
+theorem copied_roof_two (r t L : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 ≤ L) (ht : t % 3 = 2) :
+    d (L + 1) (4 ^ (r + 3 ^ L * t)) = 2 := by
+  rw [block_first r t L hr hL, ht]
+
 /-! ### Audit: axioms of every theorem in this file -/
 
 #print axioms paid_lt_zero
@@ -71,3 +123,8 @@ theorem block_digits (r t L i : Nat) (hr : r = 0 ∨ r = 1 ∨ r = 4) (hL : 5 �
 #print axioms paid_lt_four
 #print axioms paid_lt
 #print axioms block_digits
+#print axioms block_quiet
+#print axioms block_loud
+#print axioms digit_zero
+#print axioms block_first
+#print axioms copied_roof_two
