@@ -530,8 +530,8 @@ the block, by an odd number of digits 1; `ones` is the number of digits 1 seen s
 mutual
   /-- `inBlock L ones`: the block continues with the digits L. -/
   def inBlock : List Nat → Nat → Prop
-    | [], _ => True
-    | 0 :: _, ones => ones % 2 = 0
+    | [], ones => ones % 2 = 0
+    | 0 :: t, ones => ones % 2 = 0 ∧ afterZero t
     | 1 :: t, ones => inBlock t (ones + 1)
     | 2 :: t, ones => ones % 2 = 1 ∧ inBlock t ones
     | _ :: _, _ => False
