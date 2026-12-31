@@ -251,6 +251,89 @@ theorem guarded_mod_high : ∀ (n k : Nat), 7 ≤ k → k ≤ 7 + n → 3 ^ k �
       rw [Nat.mod_eq_of_lt hlt]
       omega
 
+/-- NO CUT.  No guarded number has a proper cut at any depth L.
+For L ≤ 7 the residue is 858 % 3 ^ L: 0 for L ≤ 1 (a paid roof), 3 for L = 2 (4 ^ 3 = 64 ≥ 27),
+and at least 21 for 3 ≤ L ≤ 7 (4 ^ 21 ≥ 4 ^ 7 = 16384 ≥ 3 ^ 8 = 6561), so the roof 3 ^ (L + 1)
+never covers 4 ^ (guarded n % 3 ^ L).  For 8 ≤ L ≤ 7 + n the residue is at least 3 ^ (L - 1), so
+4 ^ (guarded n % 3 ^ L) ≥ 4 ^ (3 ^ (L - 1)) ≥ 4 ^ (L + 1) ≥ 3 ^ (L + 1).  For L > 7 + n the
+roof covers guarded n itself, and the cut does not change the exponent. -/
+theorem guarded_no_cut (n L : Nat) : ¬ ProperCut (guarded n) L := by
+  intro hcut
+  obtain ⟨hroof, hne, hnot⟩ := hcut
+  rcases Nat.lt_or_ge L 8 with hL8 | h8L
+  · -- shallow depths: the residue is 858 % 3 ^ L
+    have hr : guarded n % 3 ^ L = 858 % 3 ^ L := guarded_mod_low n L (by omega)
+    rw [hr] at hroof hnot
+    rcases Nat.lt_or_ge L 2 with hL2 | h2L
+    · -- L ≤ 1: the residue is 0, a paid roof
+      have hz : 858 % 3 ^ L = 0 := by
+        cases L with
+        | zero => rw [Nat.pow_zero, Nat.mod_one]
+        | succ L =>
+          have hL0 : L = 0 := by omega
+          subst hL0
+          show 858 % 3 ^ 1 = 0
+          rw [Nat.pow_one]
+          exact Nat.mod_eq_zero_of_dvd ⟨286, by omega⟩
+      exact hnot (Or.inl hz)
+    · rcases Nat.lt_or_ge L 3 with hL3 | h3L
+      · -- L = 2: the residue is 3, and 4 ^ 3 = 64 ≥ 27 = 3 ^ 3
+        have hke : L = 2 := by omega
+        subst hke
+        have h3 : 858 % 3 ^ 2 = 3 := by
+          have h9 : (3 : Nat) ^ 2 = 9 := by decide
+          rw [h9]
+          have h : 858 = 3 + 9 * 95 := by omega
+          rw [h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by decide)]
+        rw [h3] at hroof
+        omega
+      · -- 3 ≤ L ≤ 7: the residue is at least 21, and 4 ^ 7 = 16384 ≥ 3 ^ 8 = 6561
+        have h21 : (21 : Nat) ≤ 858 % 3 ^ L := by
+          have h27 : (3 : Nat) ^ 3 = 27 := by decide
+          have hlow : 858 % 27 = 21 := by
+            have h : 858 = 21 + 27 * 31 := by omega
+            rw [h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by decide)]
+          have hdvd : 3 ^ 3 ∣ 3 ^ L := Nat.pow_dvd_pow 3 (show 3 ≤ L by omega)
+          have hmod : 858 % 3 ^ L % 3 ^ 3 = 858 % 3 ^ 3 := Nat.mod_mod_of_dvd _ hdvd
+          rw [h27] at hmod
+          omega
+        have hpow : (3 : Nat) ^ 8 ≤ 4 ^ 7 := by decide
+        have hle : 3 ^ (L + 1) ≤ 3 ^ 8 := three_pow_le (show L + 1 ≤ 8 by omega)
+        have hmono : 4 ^ 7 ≤ 4 ^ (858 % 3 ^ L) :=
+          Nat.pow_le_pow_right (by decide) (show 7 ≤ 858 % 3 ^ L by omega)
+        omega
+  · -- deep cuts
+    rcases Nat.lt_or_ge L (7 + n + 1) with hLn | hnL
+    · -- 8 ≤ L ≤ 7 + n: writing L = k + 1, the residue is at least 3 ^ k ≥ k + 2 = L + 1
+      obtain ⟨k, rfl⟩ : ∃ k, L = k + 1 := ⟨L - 1, by omega⟩
+      have hk1 : 7 ≤ k := by omega
+      have hk2 : k ≤ 7 + n := by omega
+      have hlow : 3 ^ k ≤ guarded n % 3 ^ (k + 1) := guarded_mod_high n k hk1 hk2
+      have hge : k + 2 ≤ 3 ^ k := three_pow_ge k (by omega)
+      have h1 : 4 ^ (k + 1 + 1) ≤ 4 ^ (3 ^ k) :=
+        Nat.pow_le_pow_right (by decide) (show k + 1 + 1 ≤ 3 ^ k by omega)
+      have h2 : 3 ^ (k + 1 + 1) ≤ 4 ^ (k + 1 + 1) := Nat.pow_le_pow_left (by decide) (k + 1 + 1)
+      have h3 : 4 ^ (3 ^ k) ≤ 4 ^ (guarded n % 3 ^ (k + 1)) :=
+        Nat.pow_le_pow_right (by decide) hlow
+      omega
+    · -- L > 7 + n: the roof covers guarded n itself, so the cut keeps the exponent
+      have hlt : guarded n < 3 ^ L :=
+        Nat.lt_of_lt_of_le (guarded_lt n) (three_pow_le (show 8 + n ≤ L by omega))
+      have hm : guarded n % 3 ^ L = guarded n := Nat.mod_eq_of_lt hlt
+      rw [hm] at hne
+      exact hne rfl
+
+/-! ### 6. Receipts -/
+
+/-- guarded 0 = 858 + 3 ^ 7 = 3045. -/
+theorem guarded_zero : guarded 0 = 3045 := rfl
+
+/-- guarded 1 = 3045 + 3 ^ 8 = 9606. -/
+theorem guarded_one : guarded 1 = 9606 := rfl
+
+/-- guarded 7 = 858 + 3 ^ 7 + 3 ^ 8 + ... + 3 ^ 14 = 7174218. -/
+theorem guarded_seven : guarded 7 = 7174218 := rfl
+
 /-! ### Audit: axioms of every theorem in this file -/
 
 #print axioms paid_lt_zero
@@ -271,3 +354,7 @@ theorem guarded_mod_high : ∀ (n k : Nat), 7 ≤ k → k ≤ 7 + n → 3 ^ k �
 #print axioms three_pow_ge_succ
 #print axioms three_pow_ge
 #print axioms guarded_mod_high
+#print axioms guarded_no_cut
+#print axioms guarded_zero
+#print axioms guarded_one
+#print axioms guarded_seven
