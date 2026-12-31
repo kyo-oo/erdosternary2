@@ -280,8 +280,9 @@ theorem op114_my10_quiet_world_law (R K : Nat) : ∀ P : Nat, (∀ q, q ≤ P �
   induction P with
   | zero =>
       intro _
+      -- REPAIR (lane run 52950571319): under Mathlib the simp list leaves `0 * 3 ^ 0 = 0`; close it explicitly.
       simp only [op114_my10_wsum_succ, op114_my10_wsum_zero, Nat.mul_zero, Nat.zero_add, op114_pf_carry4_zero,
-        Nat.mul_zero]
+        Nat.mul_zero] <;> decide
   | succ P ih =>
       intro hQ
       have hP := ih (fun q hq => hQ q (by omega))
