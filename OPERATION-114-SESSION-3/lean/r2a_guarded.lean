@@ -272,19 +272,17 @@ theorem guarded_no_cut (n L : Nat) : ¬ ProperCut (guarded n) L := by
         | succ L =>
           have hL0 : L = 0 := by omega
           subst hL0
+          -- 858 % 3 = 0 (858 = 3 * 286)
           show 858 % 3 ^ 1 = 0
           rw [Nat.pow_one]
-          exact Nat.mod_eq_zero_of_dvd ⟨286, by omega⟩
       exact hnot (Or.inl hz)
     · rcases Nat.lt_or_ge L 3 with hL3 | h3L
-      · -- L = 2: the residue is 3, and 4 ^ 3 = 64 ≥ 27 = 3 ^ 3
+      · -- L = 2: the residue is 3 (858 = 3 + 9 * 95), and 4 ^ 3 = 64 ≥ 27 = 3 ^ 3
         have hke : L = 2 := by omega
         subst hke
         have h3 : 858 % 3 ^ 2 = 3 := by
           have h9 : (3 : Nat) ^ 2 = 9 := by decide
           rw [h9]
-          have h : 858 = 3 + 9 * 95 := by omega
-          rw [h, Nat.add_mul_mod_self_left]
         rw [h3] at hroof
         omega
       · -- 3 ≤ L ≤ 7: the residue is at least 21, and 4 ^ 7 = 16384 ≥ 3 ^ 8 = 6561
