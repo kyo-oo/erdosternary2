@@ -7,8 +7,8 @@ Lean 4.33.0-rc2 core only (imports `spine`, `r1b_runs`, `r5b_order`, `r7b_modpow
 digit and `rA15a_tower.lean` sorts after `rA14c_crown2.lean`).  No placeholders, no new axioms, no
 kernel-bypass tactics, no `exponentiation.threshold` option.  Kernel evaluation (`decide`) only on
 closed constants whose powers have exponents below the default threshold (the largest is
-`4 ^ 918`); the digits of the larger fixed powers are read through the modular arithmetic of the
-lane (`R7B.digitMod`, `digit_of_modPow`).
+`4 ^ 225`); the digits of the larger fixed powers are read through the modular arithmetic of the
+lane (`R7B.digitMod`; `digit_of_modPow` turns a modular digit into the digit of the power).
 
 This file ports the unconditional content of `GSTTailFFourthDimension.lean` (§1 the extended
 observation law, §2 the descent blade, §3 and §3b the diagonal ignition and the tower kills, §4 the
@@ -120,7 +120,7 @@ theorem four_pow_202_mod729 : 4 ^ 202 % 729 = 607 := by decide
 /-- A kernel receipt for a digit of a fixed power through the modular arithmetic of the lane: the
 kernel never forms `4 ^ K`. -/
 theorem digit_of_modPow (K p : Nat) (h : R7B.digitMod K p = 2) : d p (4 ^ K) = 2 :=
-  (R7B.digitMod_eq K p).trans h
+  (R7B.digitMod_eq K p).symm.trans h
 
 /-! ### Part 2 — the window lemma, the observer law, the observation laws -/
 
@@ -184,7 +184,7 @@ theorem omega_cut_word_cube_lift_exact (s core : Nat) :
   have hpow : 4 ^ (3 ^ (s + 1) * core) = (4 ^ (3 ^ s * core)) ^ 3 := by
     rw [show 3 ^ (s + 1) * core = 3 ^ s * core * 3 by rw [Nat.pow_succ 3 s]; nring, Nat.pow_mul]
   have hp2 : 3 ^ (s + 1 + 1) = 3 ^ s * 3 * 3 := by
-    rw [Nat.pow_succ 3 (s + 1), Nat.pow_succ 3 s]; nring
+    rw [Nat.pow_succ 3 (s + 1), Nat.pow_succ 3 s]
   have hcube : (1 + 3 ^ (s + 1) * omegaCutWord s core) ^ 3 =
       1 + 3 ^ (s + 1 + 1) * (omegaCutWord s core +
         3 ^ (s + 1) * (omegaCutWord s core * omegaCutWord s core +
@@ -250,7 +250,7 @@ theorem omega_tower_kill_of_diagonal_two (core k S : Nat)
   have hobs := omega_observed_digit (k - 1) core k hk1 (by omega)
   rw [show k - 1 + k = 2 * k - 1 from by omega] at hobs
   rw [omega_observed_digit S core k hk1 hkS, omega_tower_word_mod_chain core k S (by omega)]
-  exact hobs.trans hTwo.symm
+  exact hobs.symm.trans hTwo
 
 /-! ### Part 4 — the diagonal ignition -/
 
@@ -523,7 +523,7 @@ theorem tailF_of_row_and_tower
     (hTower : tailF_tower_primitive) :
     R8C.TailF := by
   intro K hK hshadow
-  obtain ⟨s, core, hKsc, hfree, hres, hA, hB1, hB2, hC, hD⟩ := hshadow
+  obtain ⟨s, core, hKsc, hfree, hres, _hA, _hB1, _hB2, _hC, hD⟩ := hshadow
   rcases Nat.eq_zero_or_pos s with rfl | hs1
   · have hc14 : core % 9 = 1 ∨ core % 9 = 4 := by
       rcases hres with h4 | ⟨_, h1⟩ | ⟨h1s, h7⟩
@@ -729,7 +729,8 @@ theorem tailF_row_survivor_of_hard_nonfire (core : Nat)
       core % 81 ≠ 64 ∧ core % 81 ≠ 67 ∧ core % 243 ≠ 85 ∧ core % 243 ≠ 91 ∧
       core % 243 ≠ 112 ∧ core % 243 ≠ 163 ∧ core % 243 ≠ 175 ∧ core % 243 ≠ 190 ∧
       core % 243 ≠ 202 :=
-    ⟨fun hc => hf (Or.inl hc), fun hc => hf (Or.inr (Or.inl hc)),
+    ⟨fun hc => hf (Or.inl hc),
+      fun hc => hf (Or.inr (Or.inl hc)),
       fun hc => hf (Or.inr (Or.inr (Or.inl hc))),
       fun hc => hf (Or.inr (Or.inr (Or.inr (Or.inl hc)))),
       fun hc => hf (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hc))))),
@@ -740,7 +741,7 @@ theorem tailF_row_survivor_of_hard_nonfire (core : Nat)
       fun hc => hf (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hc)))))))))),
       fun hc => hf (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hc))))))))))),
       fun hc => hf (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hc)))))))))))),
-      fun hc => hf (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hc))))))))))))))⟩
+      fun hc => hf (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hc)))))))))))))⟩
   obtain ⟨n19, n22, n55, n58, n64, n67, n85, n91, n112, n163, n175, n190, n202⟩ := hf'
   -- the three levels of the case tree, as arithmetic disjunctions
   rcases hc14 with h1 | h4
@@ -827,7 +828,7 @@ theorem tailF_of_tower_and_row_mod243
     (hRowMod : tailF_row_primitive_mod243) :
     R8C.TailF := by
   intro K hK hshadow
-  obtain ⟨s, core, hKsc, hfree, hres, hA, hB1, hB2, hC, hD⟩ := hshadow
+  obtain ⟨s, core, hKsc, hfree, hres, _hA, _hB1, _hB2, _hC, hD⟩ := hshadow
   rcases Nat.eq_zero_or_pos s with rfl | hs1
   · have hc14 : core % 9 = 1 ∨ core % 9 = 4 := by
       rcases hres with h4 | ⟨_, h1⟩ | ⟨h1s, h7⟩
@@ -1038,73 +1039,65 @@ theorem omega_diagonal_two_of_mod27_thirteen_receipt : d (2 * 3 - 1) (4 ^ (3 ^ (
 theorem omega_diagonal_two_of_mod27_twentyfive_receipt : d (2 * 3 - 1) (4 ^ (3 ^ (3 - 1) * 25)) = 2 := by
   decide
 
-/-- Instance `core = 13`, `S = 3` of the mod-27 band tower kill: digit 6 of `4 ^ 351` is 2. -/
-theorem omega_tower_digit_two_of_mod27_band_receipt : d (3 + 3) (4 ^ (3 ^ 3 * 13)) = 2 := by
-  decide
+/-- Instance `core = 13`, `S = 3` of the mod-27 band tower kill, read through the modular
+arithmetic of the lane: digit 6 of `4 ^ (27 * 13)` is 2 (`digit_of_modPow (27 * 13) 6 this`). -/
+theorem omega_tower_digit_two_of_mod27_band_receipt : R7B.digitMod (27 * 13) 6 = 2 := by decide
 
 /-- Instance `core = 4` of the mod-81 four ignition: digit 7 of `4 ^ 108` is 2. -/
 theorem omega_diagonal_two_of_mod81_four_receipt : d (2 * 4 - 1) (4 ^ (3 ^ (4 - 1) * 4)) = 2 := by
   decide
 
-/-- Instance `core = 34` of the mod-81 thirty-four ignition: digit 7 of `4 ^ 918` is 2. -/
-theorem omega_diagonal_two_of_mod81_thirtyfour_receipt :
-    d (2 * 4 - 1) (4 ^ (3 ^ (4 - 1) * 34)) = 2 := by decide
+/-- Instance `core = 34` of the mod-81 thirty-four ignition, read through the modular arithmetic of
+the lane: digit 7 of `4 ^ (27 * 34)` is 2 (`digit_of_modPow (27 * 34) 7 this`). -/
+theorem omega_diagonal_two_of_mod81_thirtyfour_receipt : R7B.digitMod (27 * 34) 7 = 2 := by decide
 
-/-- Instance `core = 49` of the mod-81 forty-nine ignition: digit 7 of `4 ^ (27 * 49)` is 2, read
-through the modular arithmetic of the lane. -/
-theorem omega_diagonal_two_of_mod81_fortynine_receipt : d 7 (4 ^ (27 * 49)) = 2 :=
-  digit_of_modPow (27 * 49) 7 (by decide)
+/-- Instance `core = 49` of the mod-81 forty-nine ignition, read through the modular arithmetic of
+the lane: digit 7 of `4 ^ (27 * 49)` is 2 (`digit_of_modPow (27 * 49) 7 this`). -/
+theorem omega_diagonal_two_of_mod81_fortynine_receipt : R7B.digitMod (27 * 49) 7 = 2 := by decide
 
-/-- Instance `core = 70` of the mod-81 seventy ignition: digit 7 of `4 ^ (27 * 70)` is 2, read
-through the modular arithmetic of the lane. -/
-theorem omega_diagonal_two_of_mod81_seventy_receipt : d 7 (4 ^ (27 * 70)) = 2 :=
-  digit_of_modPow (27 * 70) 7 (by decide)
+/-- Instance `core = 70` of the mod-81 seventy ignition, read through the modular arithmetic of the
+lane: digit 7 of `4 ^ (27 * 70)` is 2 (`digit_of_modPow (27 * 70) 7 this`). -/
+theorem omega_diagonal_two_of_mod81_seventy_receipt : R7B.digitMod (27 * 70) 7 = 2 := by decide
 
-/-- Instance `core = 4`, `S = 4` of the mod-81 band tower kill: digit 8 of `4 ^ 324` is 2. -/
-theorem omega_tower_digit_two_of_mod81_band_receipt : d (4 + 4) (4 ^ (3 ^ 4 * 4)) = 2 := by
-  decide
+/-- Instance `core = 4`, `S = 4` of the mod-81 band tower kill, read through the modular arithmetic
+of the lane: digit 8 of `4 ^ (81 * 4)` is 2 (`digit_of_modPow (81 * 4) 8 this`). -/
+theorem omega_tower_digit_two_of_mod81_band_receipt : R7B.digitMod (81 * 4) 8 = 2 := by decide
 
-/-- Instance `core = 16` of the mod-243 sixteen ignition: digit 9 of `4 ^ (81 * 16)` is 2, read
-through the modular arithmetic of the lane. -/
-theorem omega_diagonal_two_of_mod243_sixteen_receipt : d 9 (4 ^ (81 * 16)) = 2 :=
-  digit_of_modPow (81 * 16) 9 (by decide)
+/-- Instance `core = 16` of the mod-243 sixteen ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 16)` is 2 (`digit_of_modPow (81 * 16) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_sixteen_receipt : R7B.digitMod (81 * 16) 9 = 2 := by decide
 
-/-- Instance `core = 31` of the mod-243 thirty-one ignition: digit 9 of `4 ^ (81 * 31)` is 2. -/
-theorem omega_diagonal_two_of_mod243_thirtyone_receipt : d 9 (4 ^ (81 * 31)) = 2 :=
-  digit_of_modPow (81 * 31) 9 (by decide)
+/-- Instance `core = 31` of the mod-243 thirty-one ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 31)` is 2 (`digit_of_modPow (81 * 31) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_thirtyone_receipt : R7B.digitMod (81 * 31) 9 = 2 := by decide
 
-/-- Instance `core = 61` of the mod-243 sixty-one ignition: digit 9 of `4 ^ (81 * 61)` is 2. -/
-theorem omega_diagonal_two_of_mod243_sixtyone_receipt : d 9 (4 ^ (81 * 61)) = 2 :=
-  digit_of_modPow (81 * 61) 9 (by decide)
+/-- Instance `core = 61` of the mod-243 sixty-one ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 61)` is 2 (`digit_of_modPow (81 * 61) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_sixtyone_receipt : R7B.digitMod (81 * 61) 9 = 2 := by decide
 
-/-- Instance `core = 76` of the mod-243 seventy-six ignition: digit 9 of `4 ^ (81 * 76)` is 2. -/
-theorem omega_diagonal_two_of_mod243_seventysix_receipt : d 9 (4 ^ (81 * 76)) = 2 :=
-  digit_of_modPow (81 * 76) 9 (by decide)
+/-- Instance `core = 76` of the mod-243 seventy-six ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 76)` is 2 (`digit_of_modPow (81 * 76) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_seventysix_receipt : R7B.digitMod (81 * 76) 9 = 2 := by decide
 
-/-- Instance `core = 124` of the mod-243 one hundred twenty-four ignition: digit 9 of
-`4 ^ (81 * 124)` is 2. -/
-theorem omega_diagonal_two_of_mod243_onehundredtwentyfour_receipt : d 9 (4 ^ (81 * 124)) = 2 :=
-  digit_of_modPow (81 * 124) 9 (by decide)
+/-- Instance `core = 124` of the mod-243 one hundred twenty-four ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 124)` is 2 (`digit_of_modPow (81 * 124) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_onehundredtwentyfour_receipt : R7B.digitMod (81 * 124) 9 = 2 := by decide
 
-/-- Instance `core = 139` of the mod-243 one hundred thirty-nine ignition: digit 9 of
-`4 ^ (81 * 139)` is 2. -/
-theorem omega_diagonal_two_of_mod243_onehundredthirtynine_receipt : d 9 (4 ^ (81 * 139)) = 2 :=
-  digit_of_modPow (81 * 139) 9 (by decide)
+/-- Instance `core = 139` of the mod-243 one hundred thirty-nine ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 139)` is 2 (`digit_of_modPow (81 * 139) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_onehundredthirtynine_receipt : R7B.digitMod (81 * 139) 9 = 2 := by decide
 
-/-- Instance `core = 169` of the mod-243 one hundred sixty-nine ignition: digit 9 of
-`4 ^ (81 * 169)` is 2. -/
-theorem omega_diagonal_two_of_mod243_onehundredsixtynine_receipt : d 9 (4 ^ (81 * 169)) = 2 :=
-  digit_of_modPow (81 * 169) 9 (by decide)
+/-- Instance `core = 169` of the mod-243 one hundred sixty-nine ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 169)` is 2 (`digit_of_modPow (81 * 169) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_onehundredsixtynine_receipt : R7B.digitMod (81 * 169) 9 = 2 := by decide
 
-/-- Instance `core = 184` of the mod-243 one hundred eighty-four ignition: digit 9 of
-`4 ^ (81 * 184)` is 2. -/
-theorem omega_diagonal_two_of_mod243_onehundredeightyfour_receipt : d 9 (4 ^ (81 * 184)) = 2 :=
-  digit_of_modPow (81 * 184) 9 (by decide)
+/-- Instance `core = 184` of the mod-243 one hundred eighty-four ignition, read through the modular
+arithmetic of the lane: digit 9 of `4 ^ (81 * 184)` is 2 (`digit_of_modPow (81 * 184) 9 this`). -/
+theorem omega_diagonal_two_of_mod243_onehundredeightyfour_receipt : R7B.digitMod (81 * 184) 9 = 2 := by decide
 
-/-- Instance `core = 16`, `S = 5` of the mod-243 band tower kill: digit 10 of `4 ^ (243 * 16)` is 2,
-read through the modular arithmetic of the lane. -/
-theorem omega_tower_digit_two_of_mod243_band_receipt : d (5 + 5) (4 ^ (3 ^ 5 * 16)) = 2 :=
-  digit_of_modPow (243 * 16) 10 (by decide)
+/-- Instance `core = 16`, `S = 5` of the mod-243 band tower kill, read through the modular
+arithmetic of the lane: digit 10 of `4 ^ (243 * 16)` is 2 (`digit_of_modPow (243 * 16) 10 this`). -/
+theorem omega_tower_digit_two_of_mod243_band_receipt : R7B.digitMod (243 * 16) 10 = 2 := by decide
 
 /-- The lattice fire at one core of each of the thirteen fired classes: digit 3 of `4 ^ 19`, `4 ^ 22`
 (and their lifts `46`, `49`), digit 4 of `4 ^ 55`, `4 ^ 58`, `4 ^ 64`, `4 ^ 67`, and digit 5 of
