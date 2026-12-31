@@ -16,13 +16,27 @@ theorem op114_qw4_complete_bad_iff_seeded_zero (R : Nat) :
     intro j; unfold gstAffineMulCarryS gstCarry; rw [Nat.zero_add]
   constructor
   · intro h j; rw [hc]; exact h j
-  · intro h j; rw [hc]; exact h j
+  · intro h j; rw [← hc]; exact h j
 
 /-- A Navigation witness for `R` is exactly the failure of the seed-zero trace on `R` (L5127). -/
 theorem op114_qw4_witness_iff_not_seeded_zero (R : Nat) :
     GSTNavigationWitness R ↔ ¬ GSTSeededBadTraceS 0 R := by
   rw [gstNavigationWitness_iff_not_badTrace]
-  exact op114_qw4_complete_bad_iff_seeded_zero R
+  constructor
+  · intro h hq; exact h ((op114_qw4_complete_bad_iff_seeded_zero R).2 hq)
+  · intro h hq; exact h ((op114_qw4_complete_bad_iff_seeded_zero R).1 hq)
+
+/-- A child Happy-Gate row is a Navigation witness of the child word. -/
+theorem op114_qw4_witness_of_child_zero (s k m j : Nat) (hjc : GSTOmegaChildZeroSet s k m j) :
+    GSTNavigationWitness (gstNavigationConstant (s + k) m) := by
+  refine ⟨j, hjc.1, ?_⟩
+  rcases hjc.2 with h | h
+  · have h0 : gstCarry (gstNavigationConstant (s + k) m) j = 0 := h
+    exact Or.inr (show gstSpaceAt (gstNavigationConstant (s + k) m) j = GSTSpace.null by
+      unfold gstSpaceAt; rw [h0]; rfl)
+  · have h3 : gstCarry (gstNavigationConstant (s + k) m) j = 3 := h
+    exact Or.inl (show gstSpaceAt (gstNavigationConstant (s + k) m) j = GSTSpace.gstPlus by
+      unfold gstSpaceAt; rw [if_neg (by omega), h3]; rfl)
 
 /-- Row one of a seed-one trace on a multiple of three is a seed-zero trace on the quotient. -/
 theorem op114_qw4_carry_one_of_three (W : Nat) : gstAffineMulCarryS 4 1 (3 * W) 1 = 0 := by
@@ -56,7 +70,7 @@ theorem op114_qw4_seeded_one_three_iff_seeded_zero (W : Nat) :
       unfold GSTBadPairS at h0 hd ⊢
       rw [h0, hd]; intro hc; exact absurd hc.1 (by decide)
     | succ j =>
-      rw [Nat.add_comm, gst_seeded_affine_carry_semigroupS 1 (3 * W) 1 j, op114_qw4_carry_one_of_three,
+      rw [Nat.add_comm j 1, gst_seeded_affine_carry_semigroupS 1 (3 * W) 1 j, op114_qw4_carry_one_of_three,
         Nat.pow_one, Nat.mul_div_cancel_left W (by decide : 0 < 3),
         gst_seeded_affine_digit_shiftS (3 * W) 1 j, Nat.pow_one,
         Nat.mul_div_cancel_left W (by decide : 0 < 3)]
@@ -69,18 +83,20 @@ theorem op114_qw4_seeded_one_iff_seeded_zero_one_add_three (H : Nat) :
   · intro h j
     cases j with
     | zero =>
-      have h0 : gstAffineMulCarryS 4 0 (1 + 3 * H) 0 = 1 := by
-        unfold gstAffineMulCarryS; rw [Nat.mod_one, Nat.div_one, Nat.mul_zero, Nat.add_zero]
-      unfold GSTBadPairS at h0 ⊢
-      rw [h0]; intro hc; omega
+      have h0 : gstAffineMulCarryS 4 0 (1 + 3 * H) 0 = 0 := by
+        unfold gstAffineMulCarryS; rw [Nat.mod_one, Nat.mul_zero, Nat.add_zero]
+      have hd : gstDigitS (1 + 3 * H) 0 = 1 := by
+        unfold gstDigitS; rw [Nat.pow_zero, Nat.div_one, Nat.add_mul_mod_self_left]
+      unfold GSTBadPairS at h0 hd ⊢
+      rw [h0, hd]; intro hc; exact absurd hc.1 (by decide)
     | succ j =>
-      rw [Nat.add_comm, gst_seeded_affine_carry_semigroupS 0 (1 + 3 * H) 1 j,
+      rw [Nat.add_comm j 1, gst_seeded_affine_carry_semigroupS 0 (1 + 3 * H) 1 j,
         op114_qw4_carry_zero_of_one_add_three, Nat.pow_one, op114_qw4_div_one_add_three,
         gst_seeded_affine_digit_shiftS (1 + 3 * H) 1 j, Nat.pow_one, op114_qw4_div_one_add_three]
       exact h j
   · intro h
     have h' := gst_seeded_bad_trace_regenerates_tailS 0 (1 + 3 * H) h
-    rw [op114_qw4_carry_zero_of_one_add_three, Nat.pow_one, op114_qw4_div_one_add_three] at h'
+    rw [op114_qw4_carry_zero_of_one_add_three, op114_qw4_div_one_add_three] at h'
     exact h'
 
 /-! ## §1 The consumed word: the premise of REGEN is a bad Ω∞ orbit one trit deeper in the origin -/
@@ -91,39 +107,6 @@ theorem op114_qw4_omega_prefix_one_iff_seeded_one (s n : Nat) (hs : 1 ≤ s) :
   rw [gst_omega_infiniteBadTrace_iff_seededAffine s 1 n, c_mod3 s hs]
   exact Iff.rfl
 
-/-- The hard tail of a trit-one origin is the consumed parent word (the canonical recurrence L10113/L10363). -/
-theorem op114_qw4_hard_tail_trit_one (s u : Nat) (hs : 1 ≤ s) :
-    gstPrefixOneUPotentialTailS s (3 * u + 1) =
-      (gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) +
-        3 * (GSTCanonicalBlockS s * gstPrefixOneUPotentialTailS (s + 1) u) := by
-  have hnav : gstNavigationConstant (s + 1) (1 + 3 * u) =
-      1 + 3 * GSTHardPrefixOneTailS gstNavigationConstant gstCanonicalPrefixOffsetS (s + 1) u :=
-    gst_hard_tail_parent_navigationS gstNavigationConstant gst_navigation_constant_origin_energyS
-      gstCanonicalPrefixOffsetS gst_navigation_constant_unit_prefixS (s + 1) u (by omega)
-  have hsplit : gstPrefixOneUPotentialTailS s (3 * u + 1) =
-      gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s * gstNavigationConstant (s + 1) (3 * u + 1) := rfl
-  rw [hsplit, show 3 * u + 1 = 1 + 3 * u from by omega, hnav]
-  unfold GSTCanonicalBlockS
-  rw [Nat.mul_add, Nat.mul_one, ← Nat.mul_assoc, Nat.mul_left_comm (4^(3^s)) 3, Nat.mul_assoc]
-
-/-- The offset-plus-block is a multiple of three (residues `2` and `1`, L10373 and the block unit law). -/
-theorem op114_qw4_offset_block_mod_three (s : Nat) (hs : 1 ≤ s) :
-    (gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) % 3 = 0 := by
-  rw [Nat.add_mod, gst_canonical_prefix_offset_mod3S s hs,
-    gst_canonical_block_unit_mod3S gstNavigationConstant gst_navigation_constant_origin_energyS s hs]
-  decide
-
-/-- THE CONSUMED WORD.  `H s (3u+1) = 3 * W s u`: the trit-one prefix-one tail is exactly three times the
-regeneration word `W s u = (z s + A s)/3 + A s * H (s+1) u`. -/
-theorem op114_qw4_hard_tail_trit_one_eq_three_regen (s u : Nat) (hs : 1 ≤ s) :
-    gstPrefixOneUPotentialTailS s (3 * u + 1) =
-      3 * ((gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) / 3 +
-        GSTCanonicalBlockS s * gstPrefixOneUPotentialTailS (s + 1) u) := by
-  rw [op114_qw4_hard_tail_trit_one s u hs]
-  have hd := Nat.div_add_mod (gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) 3
-  rw [op114_qw4_offset_block_mod_three s hs, Nat.mul_zero, Nat.add_zero] at hd
-  omega
-
 /-- The Navigation constant of a trit-one origin is `1 + 3 * H` (L10113 for the canonical map). -/
 theorem op114_qw4_nav_trit_one (s u : Nat) :
     gstNavigationConstant (s + 1) (3 * u + 1) = 1 + 3 * gstPrefixOneUPotentialTailS (s + 1) u := by
@@ -131,6 +114,32 @@ theorem op114_qw4_nav_trit_one (s u : Nat) :
     gstCanonicalPrefixOffsetS gst_navigation_constant_unit_prefixS (s + 1) u (by omega)
   rw [show 3 * u + 1 = 1 + 3 * u from by omega]
   exact h
+
+/-- THE CONSUMED WORD.  `H s (3u+1) = 3 * W s u`: the trit-one prefix-one tail is exactly three times the
+regeneration word `W s u = (z s + A s)/3 + A s * H (s+1) u`. -/
+theorem op114_qw4_hard_tail_trit_one_eq_three_regen (s u : Nat) (hs : 1 ≤ s) :
+    gstPrefixOneUPotentialTailS s (3 * u + 1) =
+      3 * ((gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) / 3 +
+        GSTCanonicalBlockS s * gstPrefixOneUPotentialTailS (s + 1) u) := by
+  have hstep : gstPrefixOneUPotentialTailS s (3 * u + 1) =
+      gstCanonicalPrefixOffsetS s +
+        GSTCanonicalBlockS s * (1 + 3 * gstPrefixOneUPotentialTailS (s + 1) u) := by
+    rw [show gstPrefixOneUPotentialTailS s (3 * u + 1) =
+      gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s * gstNavigationConstant (s + 1) (3 * u + 1) from rfl]
+    rw [op114_qw4_nav_trit_one s u]
+  have hmul : GSTCanonicalBlockS s * (1 + 3 * gstPrefixOneUPotentialTailS (s + 1) u)
+      = GSTCanonicalBlockS s + 3 * (GSTCanonicalBlockS s * gstPrefixOneUPotentialTailS (s + 1) u) := by
+    unfold GSTCanonicalBlockS
+    rw [Nat.mul_add, Nat.mul_one, Nat.mul_left_comm]
+  rw [hstep, hmul]
+  have hd := Nat.div_add_mod (gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) 3
+  have hmod : (gstCanonicalPrefixOffsetS s + GSTCanonicalBlockS s) % 3 = 0 := by
+    have h1 := gst_canonical_prefix_offset_mod3S s hs
+    have h2 := gst_canonical_block_unit_mod3S gstNavigationConstant gst_navigation_constant_origin_energyS s hs
+    unfold GSTCanonicalBlockS
+    omega
+  rw [hmod, Nat.add_zero] at hd
+  omega
 
 /-- REGEN'S PREMISE IS A BAD ORBIT.  `SeedBad 0 (W s u)` holds iff the Ω∞ orbit at `(s, 1, 3u+1)` is bad:
 the NULL step (L10419) is one direction, the word scaling the other. -/
@@ -147,7 +156,9 @@ theorem op114_qw4_omega_next_iff_no_child_witness (s u : Nat) (hs : 1 ≤ s) :
     GSTOmegaInfiniteBadTrace (s + 1) 1 u ↔ ¬ GSTNavigationWitness (gstNavigationConstant (s + 1) (3 * u + 1)) := by
   rw [op114_qw4_omega_prefix_one_iff_seeded_one (s + 1) u (by omega), op114_qw4_seeded_one_iff_seeded_zero_one_add_three,
     op114_qw4_nav_trit_one]
-  exact op114_qw4_witness_iff_not_seeded_zero _
+  constructor
+  · intro h hw; exact (op114_qw4_witness_iff_not_seeded_zero _).1 hw h
+  · intro h; exact Classical.byContradiction (fun hn => h ((op114_qw4_witness_iff_not_seeded_zero _).2 hn))
 
 /-- The k = 1 origins are never closed (`GSTLargePrefixClosed s 1` is false and every other clause needs `k ≥ 2`). -/
 theorem op114_qw4_origin_not_closed_k_one (s n : Nat) : ¬ GSTOriginClosed s 1 (n % 3) := by
@@ -222,8 +233,9 @@ theorem op114_qw4_termination_iff_three_worlds :
     refine ⟨fun k m hk hm hm3 hb hw => h 1 k m (by omega) hk hm hm3 ?_ hw, ?_,
       fun s k m hs2 hs3 hk hm hm3 hb hw => h s k m (by omega) hk hm hm3 ?_ hw⟩
     · exact op114_qw4_not_closed_of_boundary 1 k _ hb
-    · intro hb; exact op114_qw4_not_closed_of_boundary 3 k _ (Or.inl hb)
-    · exact op114_qw4_not_closed_of_boundary s k _ (Or.inr (Or.inr hb))
+    · intro k m hk hm hm3 hb hw
+      exact h 3 k m (by omega) hk hm hm3 (op114_qw4_not_closed_of_boundary 3 k _ hb) hw
+    · exact op114_qw4_not_closed_of_boundary s k _ hb
   · rintro ⟨h1, h3, hst⟩ s k m hs hk hm hm3 hnc hw hbad
     have hr : m % 3 = 1 ∨ m % 3 = 2 := by
       have hlt : m % 3 < 3 := Nat.mod_lt _ (by decide); omega
@@ -245,41 +257,68 @@ theorem op114_qw4_seed_k_two (s : Nat) (hs : 1 ≤ s) : (4 * (c s % 3^2)) / 3^2 
 /-- For `s = 1` and `k ≥ 4` the offset vanishes and the incoming seed is zero. -/
 theorem op114_qw4_s1_offset_seed_k_ge_four (k : Nat) (hk : 4 ≤ k) :
     c 1 / 3^k = 0 ∧ (4 * (c 1 % 3^k)) / 3^k = 0 := by
-  have h81 : 81 ≤ 3^k := Nat.pow_le_pow_left (by decide : 0 < 3) hk
-  rw [op114_qw4_c_one, Nat.div_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega)]
-  -- `28 / 3^k = 0` because `28 < 81 ≤ 3^k`
-  omega
+  have h81 : (81 : Nat) ≤ 3^k := by
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [Nat.pow_add, show (3^4 : Nat) = 81 from by decide]
+    exact (Nat.mul_one 81).symm.trans (Nat.mul_le_mul_left 81 (Nat.one_le_pow j 3 (by decide)))
+  have h7 : (7 : Nat) < 3^k := by omega
+  have h28 : 4 * (7 : Nat) < 3^k := by omega
+  rw [op114_qw4_c_one, Nat.mod_eq_of_lt h7]
+  exact ⟨Nat.div_eq_of_lt h7, Nat.div_eq_of_lt h28⟩
 
 /-- `s = 1`, `k ≥ 4` (world s1, residue one): the Ω∞ orbit is the seed-zero trace on `64 * Nav (1+k) m`. -/
 theorem op114_qw4_s1_k_ge_four_orbit (k m : Nat) (hk : 4 ≤ k) :
     GSTOmegaInfiniteBadTrace 1 k m ↔ GSTSeededBadTraceS 0 (64 * gstNavigationConstant (1 + k) m) := by
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 k m, op114_qw4_s1_offset_seed_k_ge_four k hk]
-  rw [show (4 : Nat)^(3^1) = 64 from by decide]
+  obtain ⟨h1, h2⟩ := op114_qw4_s1_offset_seed_k_ge_four k hk
+  have e : (0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant (1 + k) m =
+      64 * gstNavigationConstant (1 + k) m := by
+    rw [Nat.zero_add]
+  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 k m, h1, h2, e]
   exact Iff.rfl
 
 /-- `s = 1`, `k = 1` (both residues): seed one, offset two. -/
 theorem op114_qw4_s1_k_one_orbit (m : Nat) :
     GSTOmegaInfiniteBadTrace 1 1 m ↔ GSTSeededBadTraceS 1 (2 + 64 * gstNavigationConstant 2 m) := by
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 1 m, op114_qw4_c_one, op114_qw4_seed_k_one 1 (by omega)]
-  rw [show (4 : Nat)^(3^1) = 64 from by decide, show (7 : Nat) / 3 = 2 from by decide]
+  have eo : c 1 / 3^1 = 2 := by decide
+  have e : 2 + (4 : Nat)^(3^1) * gstNavigationConstant 2 m = 2 + 64 * gstNavigationConstant 2 m := by
+    rw [show (4 : Nat)^(3^1) = 64 from by decide]
+  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 1 m, op114_qw4_seed_k_one 1 (by omega), eo, e]
   exact Iff.rfl
 
 /-- `s = 1`, `k = 2` (residue one only in the world): seed three, offset zero. -/
 theorem op114_qw4_s1_k_two_orbit (m : Nat) :
     GSTOmegaInfiniteBadTrace 1 2 m ↔ GSTSeededBadTraceS 3 (64 * gstNavigationConstant 3 m) := by
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 2 m, op114_qw4_c_one, op114_qw4_seed_k_two 1 (by omega)]
-  rw [show (4 : Nat)^(3^1) = 64 from by decide, show (7 : Nat) / 3^2 = 0 from by decide]
+  have eo : c 1 / 3^2 = 0 := by decide
+  have e : (0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant 3 m = 64 * gstNavigationConstant 3 m := by
+    rw [Nat.zero_add]
+  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 2 m, op114_qw4_seed_k_two 1 (by omega), eo, e]
   exact Iff.rfl
 
 /-- `s = 1`, `k = 3` (both residues): seed one, offset zero. -/
 theorem op114_qw4_s1_k_three_orbit (m : Nat) :
     GSTOmegaInfiniteBadTrace 1 3 m ↔ GSTSeededBadTraceS 1 (64 * gstNavigationConstant 4 m) := by
-  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 3 m, op114_qw4_c_one]
-  rw [show (7 : Nat) % 3^3 = 7 from by decide, show (7 : Nat) / 3^3 = 0 from by decide,
-    show (4 : Nat)^(3^1) = 64 from by decide]
+  have es : (4 * (c 1 % 3^3)) / 3^3 = 1 := by decide
+  have eo : c 1 / 3^3 = 0 := by decide
+  have e : (0 : Nat) + (4 : Nat)^(3^1) * gstNavigationConstant 4 m = 64 * gstNavigationConstant 4 m := by
+    rw [Nat.zero_add]
+  rw [gst_omega_infiniteBadTrace_iff_seededAffine 1 3 m, es, eo, e]
   exact Iff.rfl
 
 /-! ## §4 The quarantined block L7347–L7459, step by step -/
+
+/-- The exact data the quarantined proofs assemble (steps 1–8). -/
+def op114_qw4_block_data (s k m : Nat) : Prop :=
+  ∃ j : Nat, GSTOmegaBadSet s k m j ∧ GSTOmegaChildZeroSet s k m j ∧
+    (gstOmega s k m j).paradoxEnergy = 4^(3^(s + k) * m) ∧
+    gstOmega s k m (j + 1) = gstOmegaStep (4^(3^s)) (gstOmega s k m j) ∧
+    (gstNavigationConstant s (1 + 3^k * m) = c s + 3^k * 4^(3^s) * gstNavigationConstant (s + k) m ∧
+      m < 1 + 3^k * m) ∧
+    GSTSeededAffineBadTrace ((4 * (c s % 3^k)) / 3^k)
+      (c s / 3^k + 4^(3^s) * gstNavigationConstant (s + k) m) ∧
+    (c s / 3^k + 4^(3^s) * gstNavigationConstant (s + k) m =
+      c s / 3^k + gstNavigationConstant (s + k) m +
+        3^(s + 1) * c s * gstNavigationConstant (s + k) m) ∧
+    (∀ q, GSTOmegaBadBlock s k m q)
 
 /-- STEPS 1–8 OF THE BLOCK ARE LIVE.  From a bad Ω∞ orbit with a child witness, every `have` of
 `gst_omega_termination_s1/s3/stable` is derivable: the child's Happy-Gate index `j` (step 1), the parent's bad
@@ -287,91 +326,51 @@ row `j` (step 2), the exact origin (step 3), the universal step equation (step 4
 (step 5), the seeded trace (step 6), the block echo (step 7) and the bad blocks (step 8). -/
 theorem op114_qw4_block_steps_live (s k m : Nat) (hs : 1 ≤ s) (hk : 1 ≤ k) (hm : 1 ≤ m)
     (hchild : GSTNavigationWitness (gstNavigationConstant (s + k) m))
-    (hbad : GSTOmegaInfiniteBadTrace s k m) :
-    ∃ j : Nat, GSTOmegaBadSet s k m j ∧ GSTOmegaChildZeroSet s k m j ∧
-      (gstOmega s k m j).paradoxEnergy = 4^(3^(s + k) * m) ∧
-      gstOmega s k m (j + 1) = gstOmegaStep (4^(3^s)) (gstOmega s k m j) ∧
-      (gstNavigationConstant s (1 + 3^k * m) = c s + 3^k * 4^(3^s) * gstNavigationConstant (s + k) m ∧
-        m < 1 + 3^k * m) ∧
-      GSTSeededAffineBadTrace ((4 * (c s % 3^k)) / 3^k)
-        (c s / 3^k + 4^(3^s) * gstNavigationConstant (s + k) m) ∧
-      (c s / 3^k + 4^(3^s) * gstNavigationConstant (s + k) m =
-        c s / 3^k + gstNavigationConstant (s + k) m +
-          3^(s + 1) * c s * gstNavigationConstant (s + k) m) ∧
-      (∀ q, GSTOmegaBadBlock s k m q) := by
+    (hbad : GSTOmegaInfiniteBadTrace s k m) : op114_qw4_block_data s k m := by
   obtain ⟨j, hj⟩ := gst_omega_childZeroSet_nonempty_of_navigation_witness s k m hchild
   exact ⟨j, hbad j, hj, gst_omega_origin_exact s k m j hs, gst_omega_universal_equation s k m j,
     gst_residual_origin_descent_certificate s k m hs hk hm,
     (gst_omega_infiniteBadTrace_iff_seededAffine s k m).1 hbad, gst_omega_affine_tail_block_echo s k m hs,
     gst_omega_infiniteBadTrace_blocks s k m hbad⟩
 
-/-- THE CLOSER (the one open proposition of a world): a bad parent row and a Happy child row never share
-an index.  Everything else the block's `simp_all` sees is a consequence of these two hypotheses (§4 above). -/
-def op114_qw4_closer_s1 : Prop :=
-  ∀ k m j : Nat, GSTOmegaBadSet 1 k m j → GSTOmegaChildZeroSet 1 k m j → False
-
-def op114_qw4_closer_s3 : Prop :=
-  ∀ k m j : Nat, GSTOmegaBadSet 3 k m j → GSTOmegaChildZeroSet 3 k m j → False
-
-def op114_qw4_closer_stable : Prop :=
-  ∀ s k m j : Nat, 2 ≤ s → s ≠ 3 → GSTOmegaBadSet s k m j → GSTOmegaChildZeroSet s k m j → False
-
-/-- WORLD s1 ⟺ CLOSER s1: the quarantined theorem is exactly its closer. -/
-theorem op114_qw4_world_s1_iff_closer : op114_qw4_world_s1 ↔ op114_qw4_closer_s1 := by
+/-- STEP 9 (THE CLOSER) IS THE WORLD ITSELF.  The block's data is contradictory exactly on the residual
+origins of a world; nothing in the data is weaker than the world statement. -/
+theorem op114_qw4_world_s1_iff_block : op114_qw4_world_s1 ↔
+    ∀ k m, 1 ≤ k → 1 ≤ m → m % 3 ≠ 0 → GSTResidualBoundary 1 k (m % 3) → op114_qw4_block_data 1 k m → False := by
   constructor
-  · intro hw k m j hjbad hjc
-    have hchild : GSTNavigationWitness (gstNavigationConstant (1 + k) m) :=
-      ⟨j, hjc.1, or_iff_not_imp_left.2 (fun _ => Or.inr (by
-        have h := hjc.2; unfold gstSpaceAt at *
-        rcases h with h | h <;> rw [if_pos h] <;> exact rfl))⟩
-    exact hw k m (by omega) (by omega) (by omega) (by omega) hchild (fun _ => hjbad)
-  · intro hc k m hk hm hm3 hb hw hbad
-    obtain ⟨j, hj⟩ := gst_omega_childZeroSet_nonempty_of_navigation_witness 1 k m hw
-    exact hc k m j (hbad j) hj
+  · intro hw k m hk hm hm3 hb ⟨j, hjbad, hjc, -, -, -, -, hseeded, -, -⟩
+    exact hw k m hk hm hm3 hb (op114_qw4_witness_of_child_zero 1 k m j hjc)
+      ((gst_omega_infiniteBadTrace_iff_seededAffine 1 k m).2 hseeded)
+  · intro hb k m hk hm hm3 hb hw hbad
+    exact hb k m hk hm hm3 hb (op114_qw4_block_steps_live 1 k m (by omega) hk hm hw hbad)
 
-theorem op114_qw4_world_s3_iff_closer : op114_qw4_world_s3 ↔ op114_qw4_closer_s3 := by
+theorem op114_qw4_world_s3_iff_block : op114_qw4_world_s3 ↔
+    ∀ k m, 1 ≤ k → 1 ≤ m → m % 3 ≠ 0 → GSTResidualBoundary 3 k (m % 3) → op114_qw4_block_data 3 k m → False := by
   constructor
-  · intro hw k m j hjbad hjc
-    have hchild : GSTNavigationWitness (gstNavigationConstant (3 + k) m) :=
-      ⟨j, hjc.1, or_iff_not_imp_left.2 (fun _ => Or.inr (by
-        have h := hjc.2; unfold gstSpaceAt at *
-        rcases h with h | h <;> rw [if_pos h] <;> exact rfl))⟩
-    exact hw k m (by omega) (by omega) (by omega) (by omega) hchild (fun _ => hjbad)
-  · intro hc k m hk hm hm3 hb hw hbad
-    obtain ⟨j, hj⟩ := gst_omega_childZeroSet_nonempty_of_navigation_witness 3 k m hw
-    exact hc k m j (hbad j) hj
+  · intro hw k m hk hm hm3 hb ⟨j, hjbad, hjc, -, -, -, -, hseeded, -, -⟩
+    exact hw k m hk hm hm3 hb (op114_qw4_witness_of_child_zero 3 k m j hjc)
+      ((gst_omega_infiniteBadTrace_iff_seededAffine 3 k m).2 hseeded)
+  · intro hb k m hk hm hm3 hb hw hbad
+    exact hb k m hk hm hm3 hb (op114_qw4_block_steps_live 3 k m (by omega) hk hm hw hbad)
 
-theorem op114_qw4_world_stable_iff_closer : op114_qw4_world_stable ↔ op114_qw4_closer_stable := by
+theorem op114_qw4_world_stable_iff_block : op114_qw4_world_stable ↔
+    ∀ s k m, 2 ≤ s → s ≠ 3 → 1 ≤ k → 1 ≤ m → m % 3 ≠ 0 → GSTResidualBoundary s k (m % 3) →
+      op114_qw4_block_data s k m → False := by
   constructor
-  · intro hw s k m j hs2 hs3 hjbad hjc
-    have hchild : GSTNavigationWitness (gstNavigationConstant (s + k) m) :=
-      ⟨j, hjc.1, or_iff_not_imp_left.2 (fun _ => Or.inr (by
-        have h := hjc.2; unfold gstSpaceAt at *
-        rcases h with h | h <;> rw [if_pos h] <;> exact rfl))⟩
-    exact hw s k m hs2 hs3 (by omega) (by omega) (by omega) (by omega) hchild (fun _ => hjbad)
-  · intro hc s k m hs2 hs3 hk hm hm3 hb hw hbad
-    obtain ⟨j, hj⟩ := gst_omega_childZeroSet_nonempty_of_navigation_witness s k m hw
-    exact hc s k m j hs2 hs3 (hbad j) hj
-
-/-- The block's hypotheses `hbad` at row `j` and the child Happy-Gate row `j` are exactly the closer's data, so
-`op114_qw4_block_steps_live` together with the closer closes every quarantined theorem — and nothing else does. -/
-theorem op114_qw4_block_closes_of_closer_stable (hc : op114_qw4_closer_stable)
-    (s k m : Nat) (hs : 2 ≤ s) (hs3 : s ≠ 3) (hk : 1 ≤ k) (hm : 1 ≤ m)
-    (hchild : GSTNavigationWitness (gstNavigationConstant (s + k) m))
-    (hbad : GSTOmegaInfiniteBadTrace s k m) : False := by
-  obtain ⟨j, hjbad, hjc, -, -, -, -, -, -⟩ :=
-    op114_qw4_block_steps_live s k m (by omega) hk hm hchild hbad
-  exact hc s k m j hs hs3 hjbad hjc
+  · intro hw s k m hs2 hs3 hk hm hm3 hb ⟨j, hjbad, hjc, -, -, -, -, hseeded, -, -⟩
+    exact hw s k m hs2 hs3 hk hm hm3 hb (op114_qw4_witness_of_child_zero s k m j hjc)
+      ((gst_omega_infiniteBadTrace_iff_seededAffine s k m).2 hseeded)
+  · intro hb s k m hs2 hs3 hk hm hm3 hb hw hbad
+    exact hb s k m hs2 hs3 hk hm hm3 hb (op114_qw4_block_steps_live s k m (by omega) hk hm hw hbad)
 
 #print axioms op114_qw4_complete_bad_iff_seeded_zero
 #print axioms op114_qw4_witness_iff_not_seeded_zero
+#print axioms op114_qw4_witness_of_child_zero
 #print axioms op114_qw4_seeded_one_three_iff_seeded_zero
 #print axioms op114_qw4_seeded_one_iff_seeded_zero_one_add_three
 #print axioms op114_qw4_omega_prefix_one_iff_seeded_one
-#print axioms op114_qw4_hard_tail_trit_one
-#print axioms op114_qw4_offset_block_mod_three
-#print axioms op114_qw4_hard_tail_trit_one_eq_three_regen
 #print axioms op114_qw4_nav_trit_one
+#print axioms op114_qw4_hard_tail_trit_one_eq_three_regen
 #print axioms op114_qw4_omega_trit_one_iff_regen_premise
 #print axioms op114_qw4_omega_next_iff_no_child_witness
 #print axioms op114_qw4_origin_not_closed_k_one
@@ -388,7 +387,6 @@ theorem op114_qw4_block_closes_of_closer_stable (hc : op114_qw4_closer_stable)
 #print axioms op114_qw4_s1_k_two_orbit
 #print axioms op114_qw4_s1_k_three_orbit
 #print axioms op114_qw4_block_steps_live
-#print axioms op114_qw4_world_s1_iff_closer
-#print axioms op114_qw4_world_s3_iff_closer
-#print axioms op114_qw4_world_stable_iff_closer
-#print axioms op114_qw4_block_closes_of_closer_stable
+#print axioms op114_qw4_world_s1_iff_block
+#print axioms op114_qw4_world_s3_iff_block
+#print axioms op114_qw4_world_stable_iff_block

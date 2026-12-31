@@ -72,8 +72,11 @@ theorem op114_qw3_row_criterion (R p : Nat) :
     · intro h
       exact Or.inl ⟨hd, h⟩
     · intro h
-      rcases h with ⟨hd2, hc⟩
-      exact hc
+      rcases h with hs | hc
+      · exact hs.2
+      · rcases hc with h | h
+        · exact absurd h.2 (by omega)
+        · exact absurd h.2 (by omega)
   · rw [op114_pf_quiet_create_iff R p hd]
     constructor
     · intro h
@@ -81,25 +84,19 @@ theorem op114_qw3_row_criterion (R p : Nat) :
       · exact Or.inr (Or.inl ⟨h2, h0⟩)
       · exact Or.inr (Or.inr ⟨h1, h1d⟩)
     · intro h
-      rcases h with (⟨hd2, hc⟩ | hcell)
-      · exact absurd hd2 hd
-      · rcases hcell with ⟨h2, h0⟩ | ⟨h1, h1d⟩
-        · exact Or.inl ⟨h2, h0⟩
-        · exact Or.inr ⟨h1, h1d⟩
+      rcases h with hsurv | hcrea
+      · exact absurd hsurv.1 hd
+      · rcases hcrea with h | h
+        · exact Or.inl ⟨h.1, h.2⟩
+        · exact Or.inr ⟨h.1, h.2⟩
 #print axioms op114_qw3_row_criterion
 
 /-- The repository's event classification: the two-cells are exactly the SURVIVE and CREATE cells of the Ω
 event lattice (`gstOmegaEventOfState`, L8033), read through the raw classifications L8044 and S2. -/
-theorem op114_qw3_two_cell_iff_event (C d : Nat) (hC : C < 4) (hd : d < 3) :
+theorem op114_qw3_two_cell_iff_event (C d : Nat) (hC : C < 4) (hd : d < 3) (w : GSTOmegaState)
+    (hwC : w.parentCarry = C) (hwD : w.parentDigit = d) :
     op114_qw3_twoCell C d ↔
-      (gstOmegaEventOfState ⟨paradoxEnergy := 0, descent := 0, childCarry := 0, childDigit := 0,
-          affineCarry := 0, parentCarry := C, parentDigit := d, bridgeResidue := 0, cascadeDepth := 0⟩ =
-          GSTOmegaEvent.survive ∨
-       gstOmegaEventOfState ⟨paradoxEnergy := 0, descent := 0, childCarry := 0, childDigit := 0,
-          affineCarry := 0, parentCarry := C, parentDigit := d, bridgeResidue := 0, cascadeDepth := 0⟩ =
-          GSTOmegaEvent.create) := by
-  obtain ⟨w, hwC, hwD⟩ : ∃ w : GSTOmegaState, w.parentCarry = C ∧ w.parentDigit = d :=
-    ⟨GSTOmegaState.mk 0 0 0 0 0 C d 0 0, rfl, rfl⟩
+      (gstOmegaEventOfState w = GSTOmegaEvent.survive ∨ gstOmegaEventOfState w = GSTOmegaEvent.create) := by
   have hout : gstOmegaParentOutputDigit w = gstCellOutputV2S C d := by
     rw [gst_omega_parent_output_digit_eq_cell_outputV2S w, hwC, hwD]
   have hsurv := gst_omega_event_survive_iff_raw w
@@ -107,14 +104,14 @@ theorem op114_qw3_two_cell_iff_event (C d : Nat) (hC : C < 4) (hd : d < 3) :
   rw [hwD, hout] at hsurv hcrea
   constructor
   · intro h
-    have ho := (op114_qw3_cell_criterion C d hC hd).1 h
+    have ho := (op114_qw3_cell_criterion C d hC hd).2 h
     by_cases hd2 : d = 2
     · exact Or.inl (hsurv.2 ⟨hd2, ho⟩)
     · exact Or.inr (hcrea.2 ⟨hd2, ho⟩)
   · intro h
     rcases h with h | h
-    · exact (op114_qw3_cell_criterion C d hC hd).2 (hsurv.1 h).2
-    · exact (op114_qw3_cell_criterion C d hC hd).2 (hcrea.1 h).2
+    · exact (op114_qw3_cell_criterion C d hC hd).1 (hsurv.1 h).2
+    · exact (op114_qw3_cell_criterion C d hC hd).1 (hcrea.1 h).2
 #print axioms op114_qw3_two_cell_iff_event
 
 /-! ## 2. Duality: the monolith's creation hypothesis is exactly the survival half -/
@@ -140,7 +137,7 @@ theorem op114_qw3_h_creation_iff_survival_row (R : Nat) :
   · rintro ⟨p, hp1, hd2, (h0 | ⟨h1, hnext⟩)⟩
     · have h0' : carry4 R p % 3 = 0 := h0
       have hc := op114_pf_carry4_lt_four R p
-      exact ⟨p, hp1, hd2, ⟨hd2, by omega⟩⟩
+      exact ⟨p, hp1, hd2, by omega⟩
     · have h1' : carry4 R p % 3 = 1 := h1
       have hc := op114_pf_carry4_lt_four R p
       have hd2' : digit3 R p = 2 := hd2
@@ -253,3 +250,151 @@ theorem op114_qw3_instance_k9 :
     ⟨by decide, Or.inr (by decide)⟩, by decide, by decide, Or.inr ⟨by decide, by decide⟩, by decide,
     Or.inr ⟨by decide, by decide⟩, by decide, Or.inr ⟨by decide, by decide⟩, by decide, by decide, by decide⟩
 #print axioms op114_qw3_instance_k9
+
+/-! ## 3. Coupling of the 2^j, 3^j, 6^j worlds (G02 T1-T5 with the repository's names) -/
+
+/-- `digit3` (SevenAxisBridge L22) and the monolith's `gstDigit` (L4769) are the same function. -/
+theorem op114_qw3_digit3_eq_gstDigit (R p : Nat) : digit3 R p = gstDigit R p := rfl
+#print axioms op114_qw3_digit3_eq_gstDigit
+
+/-- T4: a power of four is a power of two; below saturation `N ≤ 2K` its cardinal residue carries no information. -/
+theorem op114_qw3_four_pow_eq_two_pow (K : Nat) : 4 ^ K = 2 ^ (2 * K) := by
+  rw [Nat.pow_mul]
+#print axioms op114_qw3_four_pow_eq_two_pow
+
+theorem op114_qw3_four_pow_dyadic (K N : Nat) (hN : N ≤ 2 * K) : 4 ^ K % 2 ^ N = 0 := by
+  rw [op114_qw3_four_pow_eq_two_pow]
+  exact Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow (2 : Nat) hN)
+#print axioms op114_qw3_four_pow_dyadic
+
+/-- T5 (a): the mixed world is the ternary world with `j` zeros appended (repository L57, L51). -/
+theorem op114_qw3_mixed_world_eq (j : Nat) :
+    gstMixedWorldFactorS j = gstBinaryWorldFactorS j * gstTernaryWorldFactorS j :=
+  gst_three_world_mixed_factor_exactS j
+#print axioms op114_qw3_mixed_world_eq
+
+theorem op114_qw3_mul_mod_mul_right (a b n : Nat) (ha : 0 < a) (hn : 0 < n) :
+    (a * b) % (a * n) = a * (b % n) := by
+  have h := Nat.div_add_mod b n
+  have h2 : a * b = a * (n * (b / n) + b % n) := congrArg (fun x => a * x) h.symm
+  rw [Nat.mul_add, ← Nat.mul_assoc] at h2
+  rw [h2, Nat.add_comm, Nat.add_mul_mod_self_left,
+    Nat.mod_eq_of_lt (Nat.mul_lt_mul_of_pos_left (Nat.mod_lt b hn) ha)]
+#print axioms op114_qw3_mul_mod_mul_right
+
+/-- T5 (b): for `2K ≥ j` the 6^j-world residue of `4^K` is the 3^j-world residue of `4^K / 2^j`, with `j` zeros
+appended — the mixed world carries exactly the information of the ternary world. -/
+theorem op114_qw3_six_world_residue (K j : Nat) (hj : j ≤ 2 * K) :
+    4 ^ K % 6 ^ j = gstBinaryWorldFactorS j * ((4 ^ K / gstBinaryWorldFactorS j) % gstTernaryWorldFactorS j) := by
+  have h2 : (0 : Nat) < 2 ^ j := Nat.pow_pos (by decide)
+  have h3 : (0 : Nat) < 3 ^ j := Nat.pow_pos (by decide)
+  have hdvd : 2 ^ j ∣ 4 ^ K := by
+    rw [op114_qw3_four_pow_eq_two_pow]; exact Nat.pow_dvd_pow (2 : Nat) hj
+  have hq : 4 ^ K = 2 ^ j * (4 ^ K / 2 ^ j) := (Nat.mul_div_cancel' hdvd).symm
+  have hq' : 4 ^ K % (2 ^ j * 3 ^ j) = 2 ^ j * (4 ^ K / 2 ^ j) % (2 ^ j * 3 ^ j) := by rw [← hq]
+  unfold gstBinaryWorldFactorS gstTernaryWorldFactorS
+  rw [gst_three_world_factor_rawS j, hq', op114_qw3_mul_mod_mul_right _ _ _ h2 h3]
+#print axioms op114_qw3_six_world_residue
+
+/-- T5 (c): the triadic shadow of a mixed-world residue is the ternary residue itself. -/
+theorem op114_qw3_six_residue_triadic (X j : Nat) : X % 6 ^ j % 3 ^ j = X % 3 ^ j :=
+  Nat.mod_mod_of_dvd X ⟨2 ^ j, by rw [gst_three_world_factor_rawS j, Nat.mul_comm]⟩
+#print axioms op114_qw3_six_residue_triadic
+
+/-- Geometric series (repository L118, `5 * sum_{j<K} 6^j = 6^K - 1`) in step form. -/
+theorem op114_qw3_geometric_step (K : Nat) :
+    gstHandwrittenThreeWorldJoinedPrefixS (K + 1) = 6 * gstHandwrittenThreeWorldJoinedPrefixS K + 5 := by
+  have h0 : (0 : Nat) < 6 ^ K := Nat.pow_pos (by decide)
+  have h1 : 6 ^ (K + 1) = 6 ^ K * 6 := Nat.pow_succ 6 K
+  rw [gst_handwritten_three_world_joined_prefix_closedS (K + 1), gst_handwritten_three_world_joined_prefix_closedS K, h1]
+  omega
+#print axioms op114_qw3_geometric_step
+
+/-- T2: the cardinal identity as stated in the repository (`d_identity`, L967), solved for `3^(2^j)`. -/
+theorem op114_qw3_cardinal_identity (j : Nat) (hj : 1 ≤ j) : 3 ^ (2 ^ j) = 1 + 2 ^ (j + 2) * d j := by
+  have h := d_identity j hj
+  have hpos := three_pow_2j_pos j
+  obtain ⟨P, hP⟩ : ∃ P, 2 ^ (j + 2) * d j = P := ⟨_, rfl⟩
+  rw [hP] at h
+  omega
+#print axioms op114_qw3_cardinal_identity
+
+/-- T3: the reciprocal encoding `3^(s+1) * Q_s(j) + 1 = 2^M`, `M = 2 * 3^s * j`, for the repository's
+`gstNavigationConstant` (L5102) through its decomposition law (L5220). -/
+theorem op114_qw3_reciprocal_encoding (s j : Nat) (hs : 1 ≤ s) :
+    3 ^ (s + 1) * gstNavigationConstant s j + 1 = 2 ^ (2 * (3 ^ s * j)) := by
+  have h := gst_navigation_decomposition s j hs
+  rw [op114_qw3_four_pow_eq_two_pow] at h
+  rw [h]
+  exact Nat.add_comm (3 ^ (s + 1) * gstNavigationConstant s j) 1
+#print axioms op114_qw3_reciprocal_encoding
+
+/-- T1 in the repository's vocabulary: six-adic resolution IS simultaneous dyadic and triadic resolution
+(GSTGraphV2SixAdicSynchronizedShadows.lean L44). -/
+theorem op114_qw3_synchronized_shadows (k : Nat) (x y : Int) :
+    GSTGraphV2SixAdicOntologicalGeometry.SixAdicIsoAt k x y ↔
+      (GSTGraphV2SixAdicOntologicalGeometry.DyadicShadowAt k x y ∧
+        GSTGraphV2SixAdicOntologicalGeometry.TriadicShadowAt k x y) :=
+  GSTGraphV2SixAdicSynchronizedShadows.six_iso_iff_synchronized_shadows
+#print axioms op114_qw3_synchronized_shadows
+
+/-! ## 4. Composition: the creation criterion transported along the 6^j world -/
+
+/-- The repository's prefix-digit law (`gst_affine_prefix_digit`, L5420) in cell vocabulary: the digits of `X`
+below row `k` are those of `X mod 3^k`. -/
+theorem op114_qw3_digit_of_residue (X k p : Nat) (hp : p < k) : digit3 (X % 3 ^ k) p = digit3 X p := by
+  have h := gst_affine_prefix_digit (X % 3 ^ k) 1 (X / 3 ^ k) k p hp
+  have hX : X % 3 ^ k + 3 ^ k * 1 * (X / 3 ^ k) = X := by
+    rw [Nat.mul_one]; exact Nat.mod_add_div X (3 ^ k)
+  rw [hX] at h
+  exact h.symm
+#print axioms op114_qw3_digit_of_residue
+
+theorem op114_qw3_carry_of_residue (X k p : Nat) (hp : p ≤ k) : carry4 (X % 3 ^ k) p = carry4 X p := by
+  have hd : 3 ^ p ∣ 3 ^ k := Nat.pow_dvd_pow (3 : Nat) hp
+  show (4 * (X % 3 ^ k % 3 ^ p)) / 3 ^ p = (4 * (X % 3 ^ p)) / 3 ^ p
+  rw [Nat.mod_mod_of_dvd X hd]
+#print axioms op114_qw3_carry_of_residue
+
+/-- **THE CRITERION IN THE 6^j WORLD.**  At every row `p < j` both sides of the row criterion are read from the
+6^j-world residues `R mod 6^j` and `4 * R mod 6^j` alone. -/
+theorem op114_qw3_criterion_in_six_world (R j p : Nat) (hp : p < j) :
+    digit3 (4 * R % 6 ^ j) p = 2 ↔
+      op114_qw3_twoCell (carry4 (R % 6 ^ j) p) (digit3 (R % 6 ^ j) p) := by
+  have e1 : digit3 (4 * R % 6 ^ j) p = digit3 (4 * R) p := by
+    have h1 := op114_qw3_digit_of_residue (4 * R % 6 ^ j) j p hp
+    have h2 := op114_qw3_six_residue_triadic (4 * R) j
+    have h3 := op114_qw3_digit_of_residue (4 * R) j p hp
+    rw [h2] at h1
+    rw [← h1, h3]
+  have e2 : digit3 (R % 6 ^ j) p = digit3 R p := by
+    have h1 := op114_qw3_digit_of_residue (R % 6 ^ j) j p hp
+    have h2 := op114_qw3_six_residue_triadic R j
+    have h3 := op114_qw3_digit_of_residue R j p hp
+    rw [h2] at h1
+    rw [← h1, h3]
+  have e3 : carry4 (R % 6 ^ j) p = carry4 R p := by
+    have h := op114_qw3_carry_of_residue (R % 6 ^ j) j p (by omega)
+    rw [op114_qw3_six_residue_triadic R j] at h
+    have h' := op114_qw3_carry_of_residue R j p (by omega)
+    rw [← h, h']
+  rw [e1, e2, e3, op114_qw3_row_criterion R p]
+#print axioms op114_qw3_criterion_in_six_world
+
+/-- Power form: the twos of `4^(K+1)` below row `j` are decided by the 6^j-world residues of `4^K`. -/
+theorem op114_qw3_criterion_in_six_world_power (K j p : Nat) (hp : p < j) :
+    digit3 (4 ^ (K + 1) % 6 ^ j) p = 2 ↔
+      op114_qw3_twoCell (carry4 (4 ^ K % 6 ^ j) p) (digit3 (4 ^ K % 6 ^ j) p) := by
+  have h4 : 4 ^ (K + 1) = 4 * 4 ^ K := by rw [Nat.pow_succ 4 K]; exact Nat.mul_comm (4 ^ K) 4
+  rw [h4]
+  exact op114_qw3_criterion_in_six_world (4 ^ K) j p hp
+#print axioms op114_qw3_criterion_in_six_world_power
+
+/-- The same, with the residue written as the 3^j world with `j` zeros appended (T5 (b)). -/
+theorem op114_qw3_criterion_via_ternary_residue (K j p : Nat) (hj : j ≤ 2 * K) (hp : p < j) :
+    digit3 (4 ^ (K + 1) % 6 ^ j) p = 2 ↔
+      op114_qw3_twoCell
+        (carry4 (gstBinaryWorldFactorS j * ((4 ^ K / gstBinaryWorldFactorS j) % gstTernaryWorldFactorS j)) p)
+        (digit3 (gstBinaryWorldFactorS j * ((4 ^ K / gstBinaryWorldFactorS j) % gstTernaryWorldFactorS j)) p) := by
+  rw [op114_qw3_criterion_in_six_world_power K j p hp, op114_qw3_six_world_residue K j hj]
+#print axioms op114_qw3_criterion_via_ternary_residue
