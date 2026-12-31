@@ -563,7 +563,7 @@ theorem good_succ (x k m : Nat) :
     · have h := hall (j + 1) (by omega)
       rw [show k + 1 + j = k + (j + 1) by omega]
       exact h
-    · rw [show k + (m + 1) = k + 1 + m by omega]
+    · rw [show k + 1 + m = k + (m + 1) by omega]
       exact hfin
   · rintro ⟨hk, hall, hfin⟩
     refine ⟨fun j hj => ?_, ?_⟩
@@ -725,14 +725,18 @@ theorem quiet_iff_runs (x y n : Nat) (hx : x = 4 * y) (hxn : x < 3 ^ n) :
   constructor
   · intro h
     have hfin : alt x (0 + n) = 0 := by
+      rw [Nat.zero_add]
       have hrec := alt_rec x n
       have hn := h n
       have hn1 := h (n + 1)
       have hdn : d n x = 0 := digit_zero_of_lt hxn (Nat.le_refl n)
       omega
-    exact (runs_iff_aux n).2 x 0 rfl |>.mpr ⟨fun j _ => h j, hfin⟩
+    have hgood : Good x 0 n := ⟨fun j _ => h j, hfin⟩
+    exact (runs_iff_aux n).2 x 0 rfl |>.mpr hgood
   · intro h
-    obtain ⟨hall, hfin⟩ := (runs_iff_aux n).2 x 0 rfl |>.mp h
+    have hgood : Good x 0 n := (runs_iff_aux n).2 x 0 rfl |>.mp h
+    obtain ⟨hall, hfin⟩ := hgood
+    rw [Nat.zero_add] at hfin
     intro j
     by_cases hj : j ≤ n
     · have hj' := hall j hj
