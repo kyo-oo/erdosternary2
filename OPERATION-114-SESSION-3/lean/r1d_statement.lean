@@ -181,12 +181,15 @@ theorem two_pow_odd_mod_six (n : Nat) (hn : n % 2 = 1) :
   have hkey := two_pow_six_mul_add (n / 6) (n % 6)
   rw [← hsplit] at hkey
   rcases hres with h | h | h
-  · rw [h] at hkey
+  · -- n % 6 = 1: 2 ^ 1 = 2
+    rw [h] at hkey
     exact Or.inl hkey
-  · rw [h] at hkey
-    exact Or.inr (Or.inl hkey)
-  · rw [h] at hkey
+  · -- n % 6 = 3: 2 ^ 3 = 8
+    rw [h] at hkey
     exact Or.inr (Or.inr hkey)
+  · -- n % 6 = 5: 2 ^ 5 = 32 ≡ 5 (mod 9)
+    rw [h] at hkey
+    exact Or.inr (Or.inl hkey)
 
 /-- Numbers that agree modulo 9 have the same column 0. -/
 theorem digit_zero_of_mod9 {x r : Nat} (h : x % 9 = r % 9) : d 0 x = d 0 r :=
@@ -324,13 +327,13 @@ theorem erdos_ternary_2_of_faces
 /-- A number below 3^k is quiet as soon as its columns 0..k-1 avoid the digit 2. -/
 theorem quiet_of_lt (x : Nat) (k : Nat) (hx : x < 3 ^ k) (h : ∀ p, p < k → d p x ≠ 2) :
     quiet x := by
-  intro p _
+  intro p
   by_cases hlt : p < k
   · exact h p hlt
   · have hdvd : 3 ^ k ∣ 3 ^ p := Nat.pow_dvd_pow 3 (by omega : k ≤ p)
     have hxp : x < 3 ^ p := by
       calc x < 3 ^ k := hx
-        _ ≤ 3 ^ p := Nat.le_of_dvd (three_pow_pos k) hdvd
+        _ ≤ 3 ^ p := Nat.le_of_dvd (three_pow_pos p) hdvd
     have hd : d p x = 0 := by
       unfold d
       rw [Nat.div_eq_of_lt hxp, Nat.zero_mod] <;> rfl
