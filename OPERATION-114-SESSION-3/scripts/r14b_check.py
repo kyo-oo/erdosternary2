@@ -263,6 +263,266 @@ report('pow_ge_self (k <= 5000) and wave3_deep_unbounded (N <= 60)', 5001 - mt +
        mt + (0 if ok else 61))
 
 # ----------------------------------------------------------------------------------------------
+# Part 3 — the prefaced read
+# ----------------------------------------------------------------------------------------------
+mt = 0
+cnt = 0
+for v in range(0, 6):
+    rs = list(range(3 ** v)) if 3 ** v <= 40 else [0, 1, 2, 3, 3 ** v // 4, 3 ** v // 3,
+                                                      3 ** v // 2, 3 ** v - 2, 3 ** v - 1]
+    for u in range(0, 25):
+        for r in rs:
+            X = 4 ** (3 ** v * u + r)
+            Y = 4 ** r + 3 ** (v + 1) * (4 ** r * e(v) * u)
+            Z = 4 ** r // 3 ** (v + 1) + 4 ** r * e(v) * u
+            for j in range(0, v + 1):
+                cnt += 1
+                lhs = d(X, v + 1 + j)
+                if lhs != d(Y, v + 1 + j):
+                    mt += 1
+                if lhs != d(Z, j):
+                    mt += 1
+                if 4 ** r < 3 ** (v + 1) and lhs != d(4 ** r * e(v) * u, j):
+                    mt += 1
+report('prefaced_window_law, prefaced_window_full, prefaced_window_sliced (v <= 5, u < 25, all or '
+       'nine remainders r < 3 ^ v, all j <= v; exact integers)', cnt - mt, mt)
+
+# every_row_is_read: all K < 3 ^ 8 with p <= 12 (exact), all K < 3 ^ 12 with p <= 6 (modular)
+mt = 0
+cnt = 0
+for K in range(3 ** 8):
+    for p in range(1, 13):
+        cnt += 1
+        lhs = d(4 ** K, p)
+        r = K % 3 ** (p - 1)
+        rhs = d(4 ** r + 3 ** p * (4 ** r * e(p - 1) * (K // 3 ** (p - 1))), p)
+        if lhs != rhs:
+            mt += 1
+for K in range(N):
+    for p in range(1, 7):
+        cnt += 1
+        dg = digits_mod(K, p + 1)
+        r = K % 3 ** (p - 1)
+        # d p of 4 ^ r + 3 ^ p * (4 ^ r * e (p - 1) * q): the second term is 0 below column p and
+        # (4 ^ r * e (p - 1) * q) mod 3 in column p
+        rhs = ((pow(4, r, 3 ** (p + 1)) + 3 ** p * ((pow(4, r, 3) * (e(p - 1) % 3) * (K // 3 ** (p - 1))) % 3))
+               // 3 ** p) % 3
+        if dg[p] != rhs:
+            mt += 1
+report('every_row_is_read (all K < 3 ^ 8 with p <= 12 exact; all K < 3 ^ 12 with p <= 6)', cnt - mt, mt)
+
+# ----------------------------------------------------------------------------------------------
+# Part 4 — the cascade
+# ----------------------------------------------------------------------------------------------
+mt = 0
+cnt = 0
+for A in range(1, N, 9 * 37):
+    if A % 9 != 1:
+        continue
+    for u in range(0, 40):
+        cnt += 1
+        if d(A * u, 1) != u // 3 % 3:
+            mt += 1
+    for q in range(0, 2000, 9):
+        cnt += 1
+        if d(q + A * u, 1) != u // 3 % 3:
+            mt += 1
+report('digit3_one_of_mod9, digit3_one_of_preface (A = 1 mod 9 below 3 ^ 12 in steps of 333, '
+       'u < 40, q = 0 mod 9 below 2000)', cnt - mt, mt)
+
+mt = 0
+cnt = 0
+for w in range(N // 3):
+    cnt += 4
+    dg = digits_mod(3 * w + 1, 5)
+    if dg[2] != w % 3:
+        mt += 1
+    if dg[3] != w // 3 % 3:
+        mt += 1
+    if digits_mod(9 * w + 1, 5)[4] != w // 3 % 3:
+        mt += 1
+    if digits_mod(9 * w + 4, 5)[4] != w // 3 % 3:
+        mt += 1
+report('dust_row_two, dust_row_three, dust_row_four_one, dust_row_four_four (all w < 3 ^ 12 / 3)',
+       cnt - mt, mt)
+
+mt = 0
+cnt = 0
+cls2 = 0
+cls3 = 0
+cls4 = 0
+for K in range(N):
+    if K % 9 == 7:
+        cls2 += 1
+        cnt += 1
+        if lowdg[K][2] != 2:
+            mt += 1
+    if K % 27 in (19, 22, 25):
+        cls3 += 1
+        cnt += 1
+        if lowdg[K][3] != 2:
+            mt += 1
+    if K % 81 in (55, 58, 64, 67, 73, 76):
+        cls4 += 1
+        cnt += 1
+        if lowdg[K][4] != 2:
+            mt += 1
+report('dust_fire_row_two (%d classes members), dust_fire_row_three (%d), dust_fire_row_four (%d): '
+       'digit 2 at rows 2, 3, 4 for all K < 3 ^ 12 in the ten classes' % (cls2, cls3, cls4),
+       cnt - mt, mt)
+
+# ----------------------------------------------------------------------------------------------
+# Part 6 — the never-firing tower
+# ----------------------------------------------------------------------------------------------
+mt = 0
+cnt = 0
+for X in list(range(0, 500)) + [4 ** k for k in range(1, 9)] + [3 ** k + 7 for k in range(1, 9)]:
+    for p in range(0, 12):
+        cnt += 1
+        if d(X, p) != X % 3 ** (p + 1) // 3 ** p:
+            mt += 1
+        if X % 3 ** (p + 1) // 3 ** p % 3 != d(X, p):
+            mt += 1
+        if X % 3 ** (p + 1) != X % 3 ** p + 3 ** p * d(X, p):
+            mt += 1
+        if 2 * 3 ** p <= X % 3 ** (p + 1) and d(X, p) != 2:
+            mt += 1
+        if 3 ** p <= X % 3 ** (p + 1) < 2 * 3 ** p and d(X, p) != 1:
+            mt += 1
+        if not ((X + 3 ** (p + 1) * 7) % 3 ** (p + 1) == X % 3 ** (p + 1) and
+                (X * 5) % 3 ** (p + 1) == ((X % 3 ** (p + 1)) * 5) % 3 ** (p + 1)):
+            mt += 1
+report('digit3_eq_mod_slice, mod_slice_up, digit3_of_top_third, digit3_of_mid_range, '
+       'add_congr_mod, mul_congr_mod (sample)', cnt - mt, mt)
+
+
+mt = 0
+cnt = 0
+Wcache = {}
+for s in range(0, 5):
+    for core in range(1, 120):
+        if core % 3 == 0:
+            continue
+        W = e(s) * sum(4 ** (3 ** s * k) for k in range(core))   # exact cut word (small sizes)
+        Wcache[(s, core)] = W
+        cnt += 1
+        if W % 3 != core % 3:
+            mt += 1
+        if s >= 1:
+            Wn = e(s + 1) * sum(4 ** (3 ** (s + 1) * k) for k in range(core))
+            Wcache[(s + 1, core)] = Wn
+            cnt += 1
+            if Wn != W + 3 ** (s + 1) * (W * W + 3 ** s * (W * W * W)):
+                mt += 1
+            cnt += 1
+            if Wn % 3 ** (s + 2) != (W + 3 ** (s + 1)) % 3 ** (s + 2):
+                mt += 1
+report('omega_cut_word_mod3, omega_cut_word_cube_lift_exact, omega_cut_word_lift_one '
+       '(sheet levels s <= 4, three-free cores < 120; exact integers)', cnt - mt, mt)
+
+# NeverFiringTower: for every three-free core < 3 ^ 12 a sheet S <= 4 fires within row 16
+mt = 0
+cnt = 0
+fires = {}
+for core in range(1, N):
+    if core % 3 == 0:
+        continue
+    cnt += 1
+    found = None
+    for S in range(0, 5):
+        dg = digits_mod(3 ** S * core, 18)
+        for p in range(0, 17 - S):
+            if dg[S + 1 + p] == 2:
+                found = (S, S + 1 + p)
+                break
+        if found:
+            break
+    if found is None:
+        mt += 1
+    else:
+        fires[found] = fires.get(found, 0) + 1
+report('tower_dust_empty: every three-free core < 3 ^ 12 has a sheet S <= 4 that fires (a digit 2 at '
+       'row S + 1 + p <= 16 of 4 ^ (3 ^ S * core)); hence NeverFiringTower has no instance below '
+       '3 ^ 12 and the theorems with that hypothesis are UNTESTED on real instances', cnt - mt, mt,
+       'firing sheets (S, row): %s' % sorted(fires.items())[:6])
+
+# the unconditional sub-statements of the four kills: the sheet 4 ^ (3 * core) fires at the stated row
+mt = 0
+cnt = 0
+for core in range(1, N):
+    if core % 3 == 2:
+        cnt += 1
+        if digits_mod(3 * core, 3)[2] != 2:
+            mt += 1
+    if core % 9 == 1:
+        cnt += 1
+        if digits_mod(3 * core, 4)[3] != 2:
+            mt += 1
+    if core % 243 == 58:
+        cnt += 1
+        if digits_mod(3 * core, 6)[5] != 2:
+            mt += 1
+    if core % 243 == 43:
+        cnt += 1
+        if digits_mod(3 * core, 7)[6] != 2:
+            mt += 1
+report('never_firing_fire_front (core = 2 mod 3: row 2), never_firing_fire_frozen (core = 1 mod 9: '
+       'row 3), the deep cuts (core = 58 resp. 43 mod 243: rows 5 resp. 6) — the conclusions on the '
+       'sheet 4 ^ (3 * core), all cores < 3 ^ 12', cnt - mt, mt)
+
+# the level-five pin on the instances of the antecedent its proof uses (d j (e j * core) = 1, j = 2,3,4)
+mt = 0
+cnt = 0
+for core in range(1, N):
+    if core % 3 == 0:
+        continue
+    if d(e(2) * core, 2) == 1 and d(e(3) * core, 3) == 1 and d(e(4) * core, 4) == 1:
+        cnt += 1
+        if (2 * e(4) * core + 9) % 243 != 2 * (core % 3) + 6 * d(7 * core, 1):
+            mt += 1
+report('never_firing_level5_pin on the cores < 3 ^ 12 whose diagonal is all ones at the levels '
+       '2, 3, 4 (the antecedent the proof uses); NeverFiringTower itself has no instance', cnt - mt, mt)
+
+# the unconditional identities of the pin's proof, on all three-free cores < 3 ^ 12 (sampled)
+mt = 0
+cnt = 0
+for core in range(1, N, 97):
+    if core % 3 == 0:
+        continue
+    cnt += 1
+    X = e(4) * core
+    if X % 243 != core % 3 + 3 * d(7 * core, 1) + 9 * d(X, 2) + 27 * d(X, 3) + 81 * d(X, 4):
+        mt += 1
+    if (2 * X + 9) % 243 != (2 * (X % 243) + 9) % 243:
+        mt += 1
+report('the slice identity and the doubling identity of the level-five pin (three-free cores < 3 ^ 12 '
+       'in steps of 97)', cnt - mt, mt)
+
+# ----------------------------------------------------------------------------------------------
+# Part 7 — the pins and the stabilisation
+# ----------------------------------------------------------------------------------------------
+mt = 0
+cnt = 0
+for core in range(N):
+    cnt += 2
+    if (113 * core + 7) % 243 == 0 and core % 243 != 58:
+        mt += 1
+    if (113 * core + 1) % 243 == 0 and core % 243 != 43:
+        mt += 1
+report('pin_of_113, pin_of_113\' (all cores < 3 ^ 12)', cnt - mt, mt)
+
+mt = 0
+cnt = 0
+for v in range(0, 7):
+    for w in range(v, 8):
+        cnt += 1
+        if e(w) % 3 ** (v + 1) != e(v) % 3 ** (v + 1):
+            mt += 1
+ok = (e(1) == 7 and e(4) % 243 == 178 and pow(4, 174, 729) == 496 and pow(4, 129, 2187) == 1495)
+report('e_stable (v <= w <= 7), lteCoeff_one, lteCoeff_four_mod, four_pow_174_mod, four_pow_129_mod',
+       cnt - mt + (1 if ok else 0), mt + (0 if ok else 1))
+
+# ----------------------------------------------------------------------------------------------
 # summary
 # ----------------------------------------------------------------------------------------------
 tm = 0
