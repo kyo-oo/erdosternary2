@@ -76,7 +76,7 @@ def passEmit (a b : Nat) : Nat := (3 * a + b) / 4
 def passAccepted (X : Nat) : Prop := ∀ p : Nat, passState X p ≤ 1
 
 /-- No adjacent ternary ones. -/
-def NoAdjOnes (X : Nat) : Prop := ∀ p : Nat, ¬ (d p X = 1 ∧ d p (p + 1) X = 1)
+def NoAdjOnes (X : Nat) : Prop := ∀ p : Nat, ¬ (d p X = 1 ∧ d (p + 1) X = 1)
 
 /-- Length of the run of ones ending at position j (counting down). -/
 def onesRunDown (X : Nat) : Nat → Nat
@@ -84,7 +84,7 @@ def onesRunDown (X : Nat) : Nat → Nat
   | j + 1 => if d (j + 1) X = 1 then onesRunDown X j + 1 else 0
 
 /-- Even 1-runs: every maximal run of ternary ones has even length. -/
-def EvenRuns (X : Nat) : Prop := ∀ j : Nat, d j X = 1 ∧ d j (j + 1) X ≠ 1 → 2 ∣ onesRunDown X j
+def EvenRuns (X : Nat) : Prop := ∀ j : Nat, d j X = 1 ∧ d (j + 1) X ≠ 1 → 2 ∣ onesRunDown X j
 
 /-- Roof-down {0, 11} tiling of the top B digit positions: each tile is 0 (one position) or 11 (two
 positions, read roof-down). -/
@@ -191,9 +191,9 @@ theorem pass_state_step (X p : Nat) :
 /-- S2 — THE RUN EMITS THE QUOTIENT WORD.  For X divisible by 4 (the hypothesis is not needed), the
 emission of the cell reading digit p from the state at column p + 1 is the digit p of X / 4. -/
 theorem pass_emit_quotient (X p : Nat) (_h4 : X % 4 = 0) :
-    passEmit (passState X (p + 1)) (d p X) = d (X / 4) p := by
+    passEmit (passState X (p + 1)) (d p X) = d p (X / 4) := by
   have hl : passEmit (passState X (p + 1)) (d p X) = (3 * ((X / 3 ^ (p + 1)) % 4) + d p X) / 4 := rfl
-  have hr : d (X / 4) p = (X / 4) / 3 ^ p % 3 := rfl
+  have hr : d p (X / 4) = (X / 4) / 3 ^ p % 3 := rfl
   have hdiv : (X / 4) / 3 ^ p = (X / 3 ^ p) / 4 := by
     rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, Nat.mul_comm 4 (3 ^ p)]
   rw [hl, hr, hdiv, div_pow_succ]
@@ -214,10 +214,10 @@ theorem division_death_cell :
 theorem pass_alt_step (X p : Nat) (s u : Int)
     (h : ((X / 3 ^ p : Nat) : Int) = s + R1B.alt X p + 4 * u) :
     ∃ u' : Int, ((X / 3 ^ (p + 1) : Nat) : Int) = -s + R1B.alt X (p + 1) + 4 * u' := by
+  have hA0 : ((X / 3 ^ p : Nat) : Int) = ((3 * (X / 3 ^ (p + 1)) + d p X : Nat) : Int) := by
+    rw [← div_pow_succ X p]
   have hA : ((X / 3 ^ p : Nat) : Int) = 3 * ((X / 3 ^ (p + 1) : Nat) : Int) + (d p X : Int) := by
-    have hc : congrArg (fun z : Nat => (z : Int)) (div_pow_succ X p) =
-        ((3 * (X / 3 ^ (p + 1)) + d p X : Nat) : Int) := rfl
-    rw [← hc]
+    rw [hA0]
     simp only [Int.natCast_add, Int.natCast_mul, Int.cast_ofNat_Int]
   have hrec : R1B.alt X (p + 1) + R1B.alt X p = (d p X : Int) := R1B.alt_rec X p
   refine ⟨((X / 3 ^ (p + 1) : Nat) : Int) - u, ?_⟩
@@ -258,8 +258,8 @@ theorem passState_alt (X p : Nat) (h4 : X % 4 = 0) :
     have := Nat.mod_add_div X 4
     omega
   have hXi : (X : Int) = 4 * ((X / 4 : Nat) : Int) := by
-    have hc : congrArg (fun z : Nat => (z : Int)) hX = ((4 * (X / 4) : Nat) : Int) := rfl
-    rw [← hc]
+    have hc : (X : Int) = ((4 * (X / 4) : Nat) : Int) := by rw [← hX]
+    rw [hc]
     simp only [Int.natCast_mul, Int.cast_ofNat_Int]
   have hdm : 2 * (p / 2) + p % 2 = p := Nat.div_add_mod p 2
   by_cases hp : p % 2 = 0
@@ -330,14 +330,16 @@ theorem carry4_succ (X p : Nat) : carry4 X (p + 1) = mirrorStep (carry4 X p) (d 
   have hp : 3 ^ (p + 1) = 3 ^ p * 3 := Nat.pow_succ 3 p
   unfold carry4 mirrorStep
   rw [hs, hp]
-  have hshape : 4 * (3 ^ p * d p X + X % 3 ^ p) = 4 * (X % 3 ^ p) + 4 * d p X * 3 ^ p := by nring
+  have hshape : 4 * (3 ^ p * d p X + X % 3 ^ p) = 4 * (X % 3 ^ p) + 3 ^ p * (4 * d p X) := by nring
   rw [hshape, ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left _ _ (three_pow_pos p)]
 
 /-- The mirror emission: the digit p of 4 · X is (carry p + 4 · digit p) mod 3. -/
-theorem digit_mul_four_carry (X p : Nat) : d (4 * X) p = mirrorEmit (carry4 X p) (d p X) := by
+theorem digit_mul_four_carry (X p : Nat) : d p (4 * X) = mirrorEmit (carry4 X p) (d p X) := by
   have hdm : 3 ^ p * (X / 3 ^ p) + X % 3 ^ p = X := Nat.div_add_mod X (3 ^ p)
-  have h4 : 4 * X = 4 * (X % 3 ^ p) + 4 * (X / 3 ^ p) * 3 ^ p := by rw [← hdm]; nring
-  have hd : d (4 * X) p = (4 * X) / 3 ^ p % 3 := rfl
+  have h4 : 4 * X = 4 * (X % 3 ^ p) + 3 ^ p * (4 * (X / 3 ^ p)) := by
+    calc 4 * X = 4 * (3 ^ p * (X / 3 ^ p) + X % 3 ^ p) := by rw [hdm]
+      _ = 4 * (X % 3 ^ p) + 3 ^ p * (4 * (X / 3 ^ p)) := by nring
+  have hd : d p (4 * X) = (4 * X) / 3 ^ p % 3 := rfl
   have he : mirrorEmit (carry4 X p) (d p X) = (4 * (X % 3 ^ p) / 3 ^ p + 4 * (X / 3 ^ p % 3)) % 3 := rfl
   rw [hd, he, h4, Nat.add_mul_div_left _ _ (three_pow_pos p)]
   omega
@@ -345,7 +347,7 @@ theorem digit_mul_four_carry (X p : Nat) : d (4 * X) p = mirrorEmit (carry4 X p)
 /-- THE MIRROR CELL LAWS: the mirror automaton computes the digits of 4 · X from the digits of X and the
 carry states alone. -/
 theorem mirror_cell (X p : Nat) :
-    d (4 * X) p = mirrorEmit (mirrorState X p) (d p X) ∧
+    d p (4 * X) = mirrorEmit (mirrorState X p) (d p X) ∧
       mirrorState X (p + 1) = mirrorStep (mirrorState X p) (d p X) :=
   ⟨digit_mul_four_carry X p, carry4_succ X p⟩
 
@@ -353,13 +355,14 @@ theorem mirror_cell (X p : Nat) :
 ⌊4X / 3 ^ p⌋ = 4 · ⌊X / 3 ^ p⌋ + carry, so the two residues modulo 4 coincide. -/
 theorem interface_identity (X p : Nat) : passState (4 * X) p = carry4 X p := by
   have hdm : 3 ^ p * (X / 3 ^ p) + X % 3 ^ p = X := Nat.div_add_mod X (3 ^ p)
-  have h4 : 4 * X = 4 * (X % 3 ^ p) + 4 * (X / 3 ^ p) * 3 ^ p := by rw [← hdm]; nring
+  have h4 : 4 * X = 4 * (X % 3 ^ p) + 3 ^ p * (4 * (X / 3 ^ p)) := by
+    calc 4 * X = 4 * (3 ^ p * (X / 3 ^ p) + X % 3 ^ p) := by rw [hdm]
+      _ = 4 * (X % 3 ^ p) + 3 ^ p * (4 * (X / 3 ^ p)) := by nring
   have hdiv : (4 * X) / 3 ^ p = 4 * (X / 3 ^ p) + 4 * (X % 3 ^ p) / 3 ^ p := by
     rw [h4, Nat.add_mul_div_left _ _ (three_pow_pos p)]
-  have hc : 4 * (X % 3 ^ p) / 3 ^ p < 4 := carry4_lt X p
   unfold passState carry4
-  rw [hdiv]
-  omega
+  rw [hdiv, Nat.add_comm]
+  exact Nat.add_mul_mod_self_left _ _ _
 
 /-- Column 0 of 4 · X carries the digit of X (the lane's law). -/
 theorem tile_zero (X : Nat) : d 0 (4 * X) = d 0 X := R1B.digit_mul_four_zero X
@@ -367,17 +370,23 @@ theorem tile_zero (X : Nat) : d 0 (4 * X) = d 0 X := R1B.digit_mul_four_zero X
 /-- The tile map at column p + 1: the digit of 4 · X is the sum of the digits p + 1 and p of X (the lane's
 multiplication law, for quiet X). -/
 theorem tile_succ (X : Nat) (hQ : Quiet X) (p : Nat) : d (p + 1) (4 * X) = d (p + 1) X + d p X :=
-  R1B.digit_mul_four X ((quiet_iff_Quiet X).mp hQ) p
+  R1B.digit_mul_four X ((quiet_iff_Quiet X).mpr hQ) p
 
 /-- THE TILE MAP (W1').  On a quiet word the mirror writes each digit of 4 · X as the digit of X in the
 same column plus the digit one column below (0 below column 0). -/
 theorem mirror_tile_map (X : Nat) (hQ : Quiet X) (p : Nat) :
-    d (4 * X) p = d p X + (if p = 0 then 0 else d (p - 1) X) := by
+    d p (4 * X) = d p X + (if p = 0 then 0 else d (p - 1) X) := by
   cases p with
   | zero =>
-    rw [tile_zero, if_pos rfl, Nat.add_zero]
+    rw [tile_zero]
+    split
+    · rw [Nat.add_zero]
+    · omega
   | succ p =>
-    rw [tile_succ X hQ p, if_neg (show ¬ (p + 1 = 0) by omega), Nat.add_sub_cancel]
+    rw [tile_succ X hQ p]
+    split
+    · omega
+    · rw [Nat.add_sub_cancel]
 
 /-- S7 — THE MIRROR'S QUIET-ACCEPTANCE IS THE NO-ADJACENT-1s LANGUAGE.  On quiet input, 4 · X is quiet
 exactly when X has no two adjacent digits 1. -/
@@ -507,7 +516,7 @@ theorem dihedral_monoid_eight :
     · intro h
       have h0 := congrFun h 0
       unfold deltaMap at h0
-      simp only [Nat.zero_mod, Nat.sub_zero, Nat.zero_add] at h0
+      simp only [Nat.zero_mod, Nat.sub_zero] at h0
       omega
     · intro h
       apply funext
@@ -553,10 +562,11 @@ theorem pass_state_reversible (w : List Nat) :
 /-! ### 5. The accepting language {0, 11}* -/
 
 /-- The defining equations of `Tiles01` as equivalences. -/
-theorem tiles01_zero (X : Nat) : Tiles01 X 0 ↔ True := iff_of rfl
-theorem tiles01_one (X : Nat) : Tiles01 X 1 ↔ d 0 X = 0 := iff_of rfl
+theorem tiles01_zero (X : Nat) : Tiles01 X 0 ↔ True := ⟨fun _ => trivial, fun _ => trivial⟩
+theorem tiles01_one (X : Nat) : Tiles01 X 1 ↔ d 0 X = 0 := ⟨fun h => h, fun h => h⟩
 theorem tiles01_succ_two (X p : Nat) : Tiles01 X (p + 1 + 1) ↔
-    (d (p + 1) X = 0 ∧ Tiles01 X (p + 1)) ∨ (d (p + 1) X = 1 ∧ d p X = 1 ∧ Tiles01 X p) := iff_of rfl
+    (d (p + 1) X = 0 ∧ Tiles01 X (p + 1)) ∨ (d (p + 1) X = 1 ∧ d p X = 1 ∧ Tiles01 X p) :=
+  ⟨fun h => h, fun h => h⟩
 
 /-- Padding: a window of length k + 1 whose top digit is 0 tiles exactly when the window of length k tiles. -/
 theorem tiles01_pad (X k : Nat) (h : d k X = 0) : Tiles01 X (k + 1) ↔ Tiles01 X k := by
@@ -627,7 +637,7 @@ theorem tiles01_mod_four_aux (X : Nat) : ∀ p : Nat,
     constructor
     · intro _
       refine ⟨0, ?_⟩
-      simp
+      rw [Nat.pow_zero, Nat.mod_one]
     · intro h
       refine ⟨0, ?_⟩
       have h0 : d 0 X = 0 := h
@@ -645,13 +655,13 @@ theorem tiles01_mod_four_aux (X : Nat) : ∀ p : Nat,
         have hs : X % 3 ^ (p + 1 + 1) = 3 ^ (p + 1) * d (p + 1) X + X % 3 ^ (p + 1) :=
           R1B.mod_split X (p + 1)
         rw [hd, Nat.mul_zero, Nat.zero_add] at hs
-        exact hs.symm.trans ht
+        exact hs.trans ht
       · obtain ⟨t, ht⟩ := ih.1 hT
         refine ⟨3 ^ p + t, ?_⟩
         have hs1 : X % 3 ^ (p + 1) = 3 ^ p * d p X + X % 3 ^ p := R1B.mod_split X p
         have hs2 : X % 3 ^ (p + 1 + 1) = 3 ^ (p + 1) * d (p + 1) X + X % 3 ^ (p + 1) :=
           R1B.mod_split X (p + 1)
-        have hp : 3 ^ (p + 1) = 3 * 3 ^ p := Nat.pow_succ' 3 p
+        have hp : 3 ^ (p + 1) = 3 * 3 ^ p := by rw [Nat.pow_succ, Nat.mul_comm]
         rw [hd1, Nat.mul_one, hs1, hd0, Nat.mul_one, ht, hp] at hs2
         omega
 
@@ -682,17 +692,17 @@ theorem tiling_snoc_false : ∀ w : List Bool, R5A.Tiling (w ++ [false]) ↔ R5A
       | nil =>
         constructor
         · intro h
-          exact R5A.tiling_true_false [] h
+          exact absurd h (R5A.tiling_true_false [])
         · intro h
-          exact R5A.tiling_singleton_true_not h
+          exact absurd h R5A.tiling_singleton_true_not
       | cons b' w'' =>
         cases b' with
         | false =>
           constructor
           · intro h
-            exact R5A.tiling_true_false (w'' ++ [false]) h
+            exact absurd h (R5A.tiling_true_false (w'' ++ [false]))
           · intro h
-            exact R5A.tiling_true_false w'' h
+            exact absurd h (R5A.tiling_true_false w'')
         | true =>
           have hl : (true :: true :: w'').length = w''.length + 2 := rfl
           rw [List.cons_append, List.cons_append, R5A.tiling_true_true_iff, R5A.tiling_true_true_iff]
@@ -715,17 +725,17 @@ theorem tiling_snoc_true_true : ∀ w : List Bool, R5A.Tiling (w ++ [true, true]
       | nil =>
         constructor
         · intro h
-          exact R5A.tiling_singleton_true_not ((R5A.tiling_true_true_iff [true]).mp h)
+          exact absurd ((R5A.tiling_true_true_iff [true]).mp h) R5A.tiling_singleton_true_not
         · intro h
-          exact R5A.tiling_singleton_true_not h
+          exact absurd h R5A.tiling_singleton_true_not
       | cons b' w'' =>
         cases b' with
         | false =>
           constructor
           · intro h
-            exact R5A.tiling_true_false (w'' ++ [true, true]) h
+            exact absurd h (R5A.tiling_true_false (w'' ++ [true, true]))
           · intro h
-            exact R5A.tiling_true_false w'' h
+            exact absurd h (R5A.tiling_true_false w'')
         | true =>
           have hl : (true :: true :: w'').length = w''.length + 2 := rfl
           rw [List.cons_append, List.cons_append, R5A.tiling_true_true_iff, R5A.tiling_true_true_iff]
@@ -781,7 +791,7 @@ theorem tiles01_iff_tiling_aux (X : Nat) (hQ : Quiet X) : ∀ p : Nat,
           have h' : d 0 X = 0 := (tiles01_one X).mp h
           omega
         · intro h
-          exact R5A.tiling_singleton_true_not h
+          exact absurd h R5A.tiling_singleton_true_not
       · have h0 : d 0 X = 0 := by
           have hle := hQ 0
           omega
@@ -816,7 +826,7 @@ theorem tiles01_iff_tiling_aux (X : Nat) (hQ : Quiet X) : ∀ p : Nat,
       · rw [h1, e1, tiling_snoc_true_true, ← ih.1]
         constructor
         · intro h
-          rcases h with ⟨hd, _⟩ | ⟨_, _, _, h'⟩
+          rcases h with ⟨hd, _⟩ | ⟨_, _, h'⟩
           · omega
           · exact h'
         · intro h
@@ -852,7 +862,7 @@ theorem tiled01_iff_tiling (X : Nat) (hQ : Quiet X) :
 /-- For quiet X divisible by 4, the word of X tiles by 0 and 11 exactly when the quotient X / 4 is quiet
 (the lane's division law in tiling form, `R5A.div_four_tiling_iff`). -/
 theorem tiled01_quiet_quotient (X : Nat) (hQ : Quiet X) (h4 : X % 4 = 0) : Tiled01 X ↔ Quiet (X / 4) := by
-  have hqx : R1B.quiet X := (quiet_iff_Quiet X).mp hQ
+  have hqx : R1B.quiet X := (quiet_iff_Quiet X).mpr hQ
   have hx : X = 4 * (X / 4) := by omega
   constructor
   · rintro ⟨B, hB, hT⟩
@@ -870,7 +880,7 @@ theorem tiled01_quiet_quotient (X : Nat) (hQ : Quiet X) (h4 : X % 4 = 0) : Tiled
 digit word of X tiles by 0 and 11. -/
 theorem quiet_pass_language_div4 (X : Nat) (hQ : Quiet X) (h4 : X % 4 = 0) :
     passAccepted X ↔ Tiled01 X :=
-  (pass_accept_iff_quiet_quotient X hQ h4).trans (tiled01_quiet_quotient X hQ h4)
+  (pass_accept_iff_quiet_quotient X hQ h4).trans (tiled01_quiet_quotient X hQ h4).symm
 
 /-- THE IDENTIFICATION OF THE TWO FORMALISATIONS OF THE DIVISION LAW (digit-list form).  For quiet x the
 Boolean digit string of x of length k (the lane's `R4B.bits`, least significant first) is a concatenation
@@ -886,7 +896,7 @@ the digit string of x of length k tiles) reads: y is quiet iff the window of len
 roof-down by 0 and 11. -/
 theorem div_four_tiling_identification (x y k : Nat) (hq : R1B.quiet x) (hx : x = 4 * y)
     (hk : x < 3 ^ k) : R1B.quiet y ↔ Tiles01 x k :=
-  (R5A.div_four_tiling_iff x y k hq hx hk).trans (tiling_iff x ((quiet_iff_Quiet x).mpr hq) k)
+  (R5A.div_four_tiling_iff x y k hq hx hk).trans (tiling_iff x ((quiet_iff_Quiet x).mp hq) k)
 
 /-! Even runs -/
 
@@ -942,7 +952,10 @@ theorem tiles01_win (X : Nat) : ∀ B : Nat, Tiles01 X B → WinRuns B X := by
           by_cases hjp : j = p + 1
           · subst hjp
             omega
-          · exact ih (p + 1) (by omega) hT j (by omega) hdj (by omega)
+          · refine ih (p + 1) (by omega) hT j (by omega) hdj ?_
+            rcases hcond with hc | hc
+            · exact Or.inl hc
+            · exact absurd (show j = p + 1 by omega) hjp
         · intro j hj hdj hcond
           by_cases hjp : j = p + 1
           · subst hjp
@@ -959,7 +972,15 @@ theorem tiles01_win (X : Nat) : ∀ B : Nat, Tiles01 X B → WinRuns B X := by
                 omega
               · have e0 : onesRunDown X q = 0 := onesRunDown_zero X q hdq
                 omega
-          · exact ih p (by omega) hT j (by omega) hdj (by omega)
+          · by_cases hjp2 : j = p
+            · subst hjp2
+              rcases hcond with hc | hc
+              · omega
+              · omega
+            · refine ih p (by omega) hT j (by omega) hdj ?_
+              rcases hcond with hc | hc
+              · exact Or.inl hc
+              · exact absurd (show j = p + 1 by omega) hjp
 
 /-- Conversely the window condition forces the tiling of the window (on a quiet word: a digit other than
 1 is 0). -/
@@ -982,22 +1003,27 @@ theorem win_tiles01 (X : Nat) (hQ : Quiet X) : ∀ B : Nat, WinRuns B X → Tile
       | succ p =>
         intro h
         by_cases hd : d (p + 1) X = 0
-        · exact Or.inl ⟨hd, ih (p + 1) (by omega) (fun j hj hdj hcond => h j (by omega) hdj (by omega))⟩
+        · refine Or.inl ⟨hd, ih (p + 1) (by omega) ?_⟩
+          intro j hj hdj hcond
+          rcases hcond with hc | hc
+          · exact h j (by omega) hdj (Or.inl hc)
+          · rw [hc]
+            exact h j (by omega) hdj (Or.inl (by omega))
         · have hd1 : d (p + 1) X = 1 := by
             have hle := hQ (p + 1)
             omega
           have heven := h (p + 1) (by omega) hd1 (Or.inr rfl)
           have e1 : onesRunDown X (p + 1) = onesRunDown X p + 1 := onesRunDown_succ X p hd1
-          have hdp : d p X = 1 := by
-            by_contra hdp0
-            have e0 : onesRunDown X p = 0 := onesRunDown_zero X p hdp0
-            omega
-          refine Or.inr ⟨hd1, hdp, ih p (by omega) ?_⟩
-          intro j hj hdj hcond
-          rcases hcond with hc | hc
-          · exact h j (by omega) hdj (Or.inl hc)
-          · subst hc
-            have e2 : onesRunDown X (j + 1) = onesRunDown X j + 1 := onesRunDown_succ X j hdp
+          by_cases hdp : d p X = 1
+          · refine Or.inr ⟨hd1, hdp, ih p (by omega) ?_⟩
+            intro j hj hdj hcond
+            rcases hcond with hc | hc
+            · exact h j (by omega) hdj (Or.inl hc)
+            · have hdj1 : d (j + 1) X = 1 := by rw [hc]; exact hdp
+              have e2 : onesRunDown X (j + 1) = onesRunDown X j + 1 := onesRunDown_succ X j hdj1
+              rw [hc] at e2
+              omega
+          · have e0 : onesRunDown X p = 0 := onesRunDown_zero X p hdp
             omega
 
 /-- EVEN 1-RUNS ↔ THE {0, 11} TILING.  For a quiet word, every maximal run of ones has even length
@@ -1137,8 +1163,8 @@ theorem mod_eq_zero_iff_digits (X : Nat) : ∀ B : Nat, X % 3 ^ B = 0 ↔ ∀ j,
     constructor
     · intro _ j hj; omega
     · intro _
-      simp
-  | succ B =>
+      rw [Nat.pow_zero, Nat.mod_one]
+  | succ B ih =>
     constructor
     · intro h j hj
       have hs : X % 3 ^ (B + 1) = 3 ^ B * d B X + X % 3 ^ B := R1B.mod_split X B
@@ -1147,12 +1173,14 @@ theorem mod_eq_zero_iff_digits (X : Nat) : ∀ B : Nat, X % 3 ^ B = 0 ↔ ∀ j,
       have hz : 3 ^ B = 0 ∨ d B X = 0 := Nat.mul_eq_zero.mp (show 3 ^ B * d B X = 0 by omega)
       by_cases hjB : j = B
       · subst hjB
-        omega
+        rcases hz with hz | hz
+        · omega
+        · exact hz
       · exact (ih.mp (by omega)) j (by omega)
     · intro h
       have hs : X % 3 ^ (B + 1) = 3 ^ B * d B X + X % 3 ^ B := R1B.mod_split X B
-      rw [h B (by omega), Nat.mul_zero, Nat.zero_add]
-      exact (ih.mpr fun j hj => h j (by omega))
+      rw [h B (by omega), Nat.mul_zero, Nat.zero_add] at hs
+      exact hs.trans (ih.mpr fun j hj => h j (by omega))
 
 /-- W6 — {0, 11}* ∩ no-11 = {0}*.  A quiet word divisible by 4 that is accepted by the pass and has no
 adjacent ones is zero.  Each hypothesis is necessary (witnesses X = 1 without h4, X = 16 without the
@@ -1169,7 +1197,7 @@ loud (the lane's `R4C.no_gap_two_powers`). -/
 theorem no_three_consecutive_quiet (m : Nat) (h0 : Quiet (4 ^ m)) (_h1 : Quiet (4 ^ (m + 1))) :
     ¬ Quiet (4 ^ (m + 2)) := by
   intro h2
-  exact R4C.no_gap_two_powers m ⟨(quiet_iff_Quiet _).mp h0, (quiet_iff_Quiet _).mp h2⟩
+  exact R4C.no_gap_two_powers m ⟨(quiet_iff_Quiet _).mpr h0, (quiet_iff_Quiet _).mpr h2⟩
 
 /-- THE PASS ON THE POWERS OF 4.  For m ≥ 1 with 4 ^ m quiet, the pass accepts 4 ^ m exactly when
 4 ^ (m − 1) is quiet (S5 on the power: 4 ^ m / 4 = 4 ^ (m − 1)). -/
@@ -1211,27 +1239,26 @@ monolith is equivalent to it and is not proved. -/
 theorem quiet_pass_no_eventually_zero_cycle
     (hpair : ∀ K : Nat, 1 ≤ K → ¬ (Quiet (4 ^ K) ∧ Quiet (4 ^ (K + 1)))) :
     ∀ m : Nat, 2 ≤ m → Quiet (4 ^ m) → ¬ passAccepted (4 ^ m) :=
-  (cycle_rejection_iff_no_adjacent_pair).mp hpair
+  (cycle_rejection_iff_no_adjacent_pair).mpr hpair
 
 /-! ### 7. The density law, the strip period and the bottom-third squeeze -/
 
 /-- S10a — THE DENSITY LAW.  A base-4 word of N digits all at most 1 is at most (4 ^ N − 1) / 3. -/
-theorem quiet_carry_word_density (W N : Nat) (hW : W < 4 ^ N)
-    (h : ∀ j : Nat, j < N → (W / 4 ^ j) % 4 ≤ 1) :
-    3 * W ≤ 4 ^ N - 1 := by
-  revert hW h
+theorem quiet_carry_word_density_aux (N : Nat) : ∀ W : Nat, W < 4 ^ N →
+    (∀ j : Nat, j < N → (W / 4 ^ j) % 4 ≤ 1) → 3 * W ≤ 4 ^ N - 1 := by
   induction N with
   | zero =>
-    intro hW _
+    intro W hW _
     rw [Nat.pow_zero] at hW ⊢
     omega
   | succ N ih =>
-    intro hW h
+    intro W hW h
     have hp : 4 ^ (N + 1) = 4 ^ N * 4 := Nat.pow_succ 4 N
     rw [hp] at hW ⊢
     have h0 : W % 4 ≤ 1 := by
       have h0' := h 0 (by omega)
-      simpa using h0'
+      rw [Nat.pow_zero, Nat.div_one] at h0'
+      exact h0'
     have hW' : W / 4 < 4 ^ N := by omega
     have h' : ∀ j : Nat, j < N → ((W / 4) / 4 ^ j) % 4 ≤ 1 := by
       intro j hj
@@ -1240,10 +1267,16 @@ theorem quiet_carry_word_density (W N : Nat) (hW : W < 4 ^ N)
         rw [Nat.pow_succ, Nat.mul_comm (4 ^ j) 4, ← Nat.div_div_eq_div_mul]
       rw [heq] at hj1
       exact hj1
-    have ih' := ih hW' h'
+    have ih' := ih (W / 4) hW' h'
     have hdm : 4 * (W / 4) + W % 4 = W := Nat.div_add_mod W 4
     have hpos : 0 < 4 ^ N := Nat.pow_pos (by decide)
     omega
+
+/-- S10a — THE DENSITY LAW.  A base-4 word of N digits all at most 1 is at most (4 ^ N − 1) / 3. -/
+theorem quiet_carry_word_density (W N : Nat) (hW : W < 4 ^ N)
+    (h : ∀ j : Nat, j < N → (W / 4 ^ j) % 4 ≤ 1) :
+    3 * W ≤ 4 ^ N - 1 :=
+  quiet_carry_word_density_aux N W hW h
 
 /-- The strip carries are below 4. -/
 theorem stripCarry_lt_four (r M j : Nat) (hM : 0 < M) : stripCarry r M j < 4 := by
@@ -1262,7 +1295,7 @@ theorem stripQuotient_succ (r M j : Nat) (hM : 0 < M) :
   have hnumPow : 4 ^ (j + 1) * r = 4 * (4 ^ j * r) := by rw [Nat.pow_succ]; nring
   calc (4 ^ (j + 1) * r) / M = (4 * (4 ^ j * r)) / M := by rw [hnumPow]
     _ = (4 * (M * ((4 ^ j * r) / M) + (4 ^ j * r) % M)) / M := by rw [← hsplit]
-    _ = (4 * ((4 ^ j * r) % M) + 4 * ((4 ^ j * r) / M) * M) / M := by nring
+    _ = (4 * ((4 ^ j * r) % M) + M * (4 * ((4 ^ j * r) / M))) / M := by nring
     _ = (4 * ((4 ^ j * r) % M)) / M + 4 * ((4 ^ j * r) / M) := Nat.add_mul_div_left _ _ hM
     _ = 4 * ((4 ^ j * r) / M) + (4 * ((4 ^ j * r) % M)) / M := by nring
 
@@ -1284,7 +1317,7 @@ theorem strip_period (r p : Nat) (hp : 1 ≤ p) (hrlt : r < 3 ^ p) :
     rw [hp1] at h
     exact h
   unfold stripQuotient
-  have hsplit : 4 ^ (3 ^ (p - 1)) * r = r + e (p - 1) * r * 3 ^ p := by rw [hlt]; nring
+  have hsplit : 4 ^ (3 ^ (p - 1)) * r = r + 3 ^ p * (e (p - 1) * r) := by rw [hlt]; nring
   rw [hsplit, Nat.add_mul_div_left _ _ hM, Nat.div_eq_of_lt hrlt, Nat.zero_add]
   exact Nat.mul_comm _ _
 
@@ -1311,7 +1344,9 @@ residue modulo 4 of ⌊X · 4 ^ n / M⌋ is that of ⌊4 ^ n · (X mod M) / M⌋
 theorem mul_pow_div_mod (X n M : Nat) (hM : 0 < M) (hn : 1 ≤ n) :
     (X * 4 ^ n / M) % 4 = (4 ^ n * (X % M) / M) % 4 := by
   have hdm : M * (X / M) + X % M = X := Nat.div_add_mod X M
-  have hX : X * 4 ^ n = 4 ^ n * (X % M) + X / M * 4 ^ n * M := by rw [← hdm]; nring
+  have hX : X * 4 ^ n = 4 ^ n * (X % M) + M * (X / M * 4 ^ n) := by
+    calc X * 4 ^ n = (M * (X / M) + X % M) * 4 ^ n := by rw [hdm]
+      _ = 4 ^ n * (X % M) + M * (X / M * 4 ^ n) := by nring
   rw [hX, Nat.add_mul_div_left _ _ hM]
   have hn' : n = (n - 1) + 1 := by omega
   have hq : X / M * 4 ^ n % 4 = 0 := by
@@ -1328,9 +1363,9 @@ theorem quiet_tower_bottom_third (m p : Nat) (hp : 1 ≤ p)
   have hM : 0 < 3 ^ p := three_pow_pos p
   have hp1 : p - 1 + 1 = p := by omega
   have hM3 : 3 ^ p = 3 * 3 ^ (p - 1) := by
-    have h := Nat.pow_succ' 3 (p - 1)
+    have h : 3 ^ (p - 1 + 1) = 3 ^ (p - 1) * 3 := Nat.pow_succ 3 (p - 1)
     rw [hp1] at h
-    exact h
+    rw [h, Nat.mul_comm]
   have hrM : 4 ^ m % 3 ^ p < 3 ^ p := Nat.mod_lt _ hM
   -- (1) the pass states of the cycle are the strip carries
   have hstate : ∀ j : Nat, passState (4 ^ (m + 1 + j)) p = stripCarry (4 ^ m % 3 ^ p) (3 ^ p) j := by
@@ -1369,7 +1404,6 @@ theorem quiet_tower_bottom_third (m p : Nat) (hp : 1 ≤ p)
         rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul]
       rw [heq, ih n (by omega), hn1, hSdiv]
       congr 1
-      omega
   have hdig : ∀ i : Nat, i < 3 ^ (p - 1) →
       (stripQuotient (4 ^ m % 3 ^ p) (3 ^ p) (3 ^ (p - 1)) / 4 ^ i) % 4 ≤ 1 := by
     intro i hi
@@ -1402,14 +1436,15 @@ theorem quiet_tower_bottom_third (m p : Nat) (hp : 1 ≤ p)
       rw [hf] at h4T
       omega
     · exact h1
-  rw [strip_period (4 ^ m % 3 ^ p) p hp hrM, hE] at hden
+  rw [strip_period p (4 ^ m % 3 ^ p) hp hrM, hE] at hden
   -- (5) cancel the positive unit
-  by_contra hcon
-  have hrlt : 3 ^ (p - 1) < 4 ^ m % 3 ^ p := by omega
-  have h1 : (3 ^ (p - 1) + 1) * e (p - 1) ≤ 4 ^ m % 3 ^ p * e (p - 1) :=
-    Nat.mul_le_mul_right _ (by omega)
-  have h2 : (3 ^ (p - 1) + 1) * e (p - 1) = 3 ^ (p - 1) * e (p - 1) + e (p - 1) := by nring
-  omega
+  rcases Nat.lt_or_ge (3 ^ (p - 1)) (4 ^ m % 3 ^ p) with hrlt | hle
+  · exfalso
+    have h1 : (3 ^ (p - 1) + 1) * e (p - 1) ≤ 4 ^ m % 3 ^ p * e (p - 1) :=
+      Nat.mul_le_mul_right _ (by omega)
+    have h2 : (3 ^ (p - 1) + 1) * e (p - 1) = 3 ^ (p - 1) * e (p - 1) + e (p - 1) := by nring
+    omega
+  · exact hle
 
 /-! ### Audit: axioms of the main theorems -/
 
