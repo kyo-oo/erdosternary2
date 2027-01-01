@@ -125,18 +125,24 @@ theorem int_cast_pow (b n : Nat) : ((b ^ n : Nat) : Int) = (b : Int) ^ n := by
       rw [Nat.pow_succ, Int.natCast_mul, ih, Int.pow_succ] <;>
         simp only [Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
 
+/-- The cast of a power of 3, in numeral form: `(3 : Int) ^ n` is the cast of `3 ^ n`. -/
+theorem int_cast_pow_three (n : Nat) : (3 : Int) ^ n = ((3 ^ n : Nat) : Int) := by
+  have h3 : ((3 : Nat) : Int) = (3 : Int) := by decide
+  have h := (int_cast_pow 3 n).symm
+  rw [h3] at h
+  exact h
+
 /-- A positive natural, cast to the integers and multiplied by a positive integer, stays positive. -/
 theorem int_cast_mul_pos {An : Nat} (hAn : 0 < An) {z : Int} (hz : 0 < z) :
     0 < ((An : Nat) : Int) * z := by
-  obtain ⟨w, hw0, hwz⟩ : ∃ w : Nat, 0 < w ∧ (w : Int) = z :=
-    ⟨Int.toNat z, ?_, Int.toNat_of_nonneg (by omega)⟩
-  · rw [← hwz, ← Int.natCast_mul]
-    exact Int.ofNat_lt.mpr (Nat.mul_pos hAn hw0)
-  · intro h0
-    have h1 := Int.toNat_of_nonneg (by omega : 0 ≤ z)
+  obtain ⟨w, hw0, hwz⟩ : ∃ w : Nat, 0 < w ∧ (w : Int) = z := by
+    refine ⟨Int.toNat z, ?_, Int.toNat_of_nonneg (by omega)⟩
+    intro h0
+    have h1 : ((Int.toNat z : Nat) : Int) = z := Int.toNat_of_nonneg (by omega)
     rw [h0] at h1
-    have hz0 : z = 0 := by rw [← h1]; rfl
     omega
+  rw [← hwz, ← Int.natCast_mul]
+  exact Int.ofNat_lt.mpr (Nat.mul_pos hAn hw0)
 
 /-- Cancellation of a positive natural cast in the integers. -/
 theorem int_cast_mul_cancel {An : Nat} (hAn : 0 < An) {x y : Int}
@@ -165,7 +171,7 @@ theorem nat_cast_mul_eq {An Zn : Nat} (hAn : 0 < An) {m : Int}
     (h : (Zn : Int) = ((An : Nat) : Int) * m) : ∃ q : Nat, m = (q : Int) ∧ Zn = An * q := by
   by_cases hm : 0 ≤ m
   · have hm' : ((Int.toNat m : Nat) : Int) = m := Int.toNat_of_nonneg hm
-    refine ⟨Int.toNat m, hm', ?_⟩
+    refine ⟨Int.toNat m, hm'.symm, ?_⟩
     apply Int.ofNat_inj.mp
     calc (Zn : Int) = ((An : Nat) : Int) * m := h
       _ = ((An : Nat) : Int) * ((Int.toNat m : Nat) : Int) := by rw [hm']
@@ -178,24 +184,38 @@ theorem nat_cast_mul_eq {An Zn : Nat} (hAn : 0 < An) {m : Int}
     have hle : 0 ≤ (Zn : Int) := Int.natCast_nonneg Zn
     omega
 
+/-- The two ring rearrangements of the tower lock, as explicit rewrites: `2 U (Q E) = Q (2 (E U))`
+and `(2 a − 9) Q = Q (2 a) − Q 9`. -/
+theorem int_lock_rearrange (Q U E a : Int) : 2 * U * (Q * E) = Q * (2 * (E * U)) := by
+  calc 2 * U * (Q * E) = 2 * U * Q * E := by rw [Int.mul_assoc (2 * U) Q E]
+    _ = Q * (2 * U) * E := by rw [Int.mul_comm (2 * U) Q]
+    _ = Q * (2 * U * E) := by rw [Int.mul_assoc Q (2 * U) E]
+    _ = Q * (2 * (U * E)) := by rw [Int.mul_assoc 2 U E]
+    _ = Q * (2 * (E * U)) := by rw [Int.mul_comm U E]
+
+theorem int_lock_rearrange_sub (Q a : Int) : (2 * a - 9) * Q = Q * (2 * a) - Q * 9 := by
+  rw [Int.sub_mul, Int.mul_comm (2 * a) Q, Int.mul_comm 9 Q]
+
 /-- The algebra of the tower lock, forward: from `2 E U + 9 = 2 a + Q M` follows
 `2 U (Q E) − (2 a − 9) Q = Q Q M` over the integers. -/
 theorem int_lock_algebra (Q U E a M : Int) (h : 2 * (E * U) + 9 = 2 * a + Q * M) :
     2 * U * (Q * E) - (2 * a - 9) * Q = Q * Q * M := by
-  have h' : Q * (2 * (E * U) + 9) = Q * (2 * a + Q * M) := by rw [h]
-  simp only [Int.mul_add, Int.add_mul, Int.sub_mul, Int.mul_assoc, Int.mul_comm,
-    Int.mul_left_comm] at h'
-  simp only [Int.mul_add, Int.add_mul, Int.sub_mul, Int.mul_assoc, Int.mul_comm,
-    Int.mul_left_comm]
+  have h' : Q * (2 * (E * U)) + Q * 9 = Q * (2 * a) + Q * (Q * M) := by
+    have h0 : Q * (2 * (E * U) + 9) = Q * (2 * a + Q * M) := by rw [h]
+    rw [Int.mul_add Q (2 * (E * U)) 9, Int.mul_add Q (2 * a) (Q * M)] at h0
+    exact h0
+  rw [int_lock_rearrange Q U E a, int_lock_rearrange_sub Q a, Int.mul_assoc Q Q M]
   omega
 
 /-- The algebra of the tower lock, backward: the lock with a natural difference `Z` forces
 `Q · Z = Q · (Q · M)`. -/
 theorem int_lock_cancel (Q U E a M Z : Int) (h : 2 * (E * U) + 9 = 2 * a + Z)
     (hlock : 2 * U * (Q * E) - (2 * a - 9) * Q = Q * Q * M) : Q * Z = Q * (Q * M) := by
-  have h' : Q * (2 * (E * U) + 9) = Q * (2 * a + Z) := by rw [h]
-  simp only [Int.mul_add, Int.add_mul, Int.sub_mul, Int.mul_assoc, Int.mul_comm,
-    Int.mul_left_comm] at h' hlock
+  have h' : Q * (2 * (E * U)) + Q * 9 = Q * (2 * a) + Q * Z := by
+    have h0 : Q * (2 * (E * U) + 9) = Q * (2 * a + Z) := by rw [h]
+    rw [Int.mul_add Q (2 * (E * U)) 9, Int.mul_add Q (2 * a) Z] at h0
+    exact h0
+  rw [int_lock_rearrange Q U E a, int_lock_rearrange_sub Q a, Int.mul_assoc Q Q M] at hlock
   omega
 
 /-- Digit `j` of a number whose window of `j + 1` columns has residue `c` with `c / 3 ^ j = 2`. -/
@@ -214,11 +234,11 @@ theorem mod_add_nine (X k : Nat) (hk : 9 < 3 ^ k) :
   have h9 : (9 : Nat) % 3 ^ k = 9 := Nat.mod_eq_of_lt hk
   have h2 : (2 : Nat) % 3 ^ k = 2 := Nat.mod_eq_of_lt (by omega)
   have hA : (2 * X) % 3 ^ k = (2 * (X % 3 ^ k)) % 3 ^ k := by
-    rw [Nat.mul_mod, h2]
+    rw [Nat.mul_mod 2 X (3 ^ k), h2]
   calc (2 * X + 9) % 3 ^ k = ((2 * X) % 3 ^ k + 9 % 3 ^ k) % 3 ^ k := Nat.add_mod _ _ _
     _ = (2 * (X % 3 ^ k) % 3 ^ k + 9 % 3 ^ k) % 3 ^ k := by rw [hA]
     _ = (2 * (X % 3 ^ k) % 3 ^ k + 9) % 3 ^ k := by rw [h9]
-    _ = (2 * (X % 3 ^ k) + 9) % 3 ^ k := (Nat.add_mod (2 * (X % 3 ^ k)) 9 (3 ^ k)).symm
+    _ = (2 * (X % 3 ^ k) + 9) % 3 ^ k := Nat.mod_add_mod (2 * (X % 3 ^ k)) (3 ^ k) 9
 
 /-- The digit of a window lying in the exact middle third is 1. -/
 theorem digit_one_of_middle (x n : Nat) (hlo : 3 ^ n ≤ x % 3 ^ (n + 1))
@@ -270,7 +290,7 @@ theorem ghost_linear_congr (u : Nat) (hg : R16A.GhostRay u) (n : Nat) (hn : 1 �
 `(2 · ((e (k − 1) · u) % 3 ^ k) + 9) % 3 ^ k = 2 · a`. -/
 theorem ghost_window_congr (u : Nat) (hg : R16A.GhostRay u) (k : Nat) (hk : 3 ≤ k) :
     (2 * ((e (k - 1) * u) % 3 ^ k) + 9) % 3 ^ k = 2 * ((e 1 * u) % 9) := by
-  rw [← Nat.mod_eq_of_lt (two_head_lt hk), mod_add_nine _ k (pow9_lt hk)]
+  rw [← Nat.mod_eq_of_lt (two_head_lt hk), ← mod_add_nine (e (k - 1) * u) k (pow9_lt hk)]
   exact ghost_linear_congr u hg k (by omega)
 
 /-- THE SHAPE FROM THE CONGRUENCE: if `a < 9`, `3 ≤ k` and the doubled residue of `X` modulo
@@ -297,7 +317,7 @@ theorem shape_of_congr (X a k : Nat) (hk : 3 ≤ k) (ha : a < 9)
     omega
   have ht1 : t = 1 := by omega
   rw [ht1, Nat.mul_one] at ht
-  exact ht
+  omega
 
 /-- THE MIDDLE THIRD FROM THE CONGRUENCE: if `a < 9`, `3 ≤ k` and the doubled residue of `X`
 modulo `3 ^ k` is `2 a`, then the residue of `X` lies in the exact middle third of its window. -/
@@ -357,18 +377,19 @@ theorem ghost_tower_lock (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ 
         - (2 * (((e 1 * u) % 9 : Nat) : Int) - 9) * (3 : Int) ^ (s + 1))
       = (3 : Int) ^ (2 * s + 2) * m := by
   obtain ⟨m₀, hm₀⟩ := ghost_congruence u hg (s + 1) (by omega)
+  rw [show s + 1 - 1 = s from by omega] at hm₀
   have hP : (4 : Int) ^ (3 ^ s) = 1 + ((3 ^ (s + 1) : Nat) : Int) * ((e s : Nat) : Int) := by
     calc (4 : Int) ^ (3 ^ s) = ((4 ^ (3 ^ s) : Nat) : Int) := (int_cast_pow 4 (3 ^ s)).symm
       _ = ((1 + 3 ^ (s + 1) * e s : Nat) : Int) := by rw [pow4_3s_eq s]
       _ = 1 + ((3 ^ (s + 1) : Nat) : Int) * ((e s : Nat) : Int) := by
           simp only [Int.natCast_add, Int.natCast_mul, Int.cast_ofNat_Int]
   have hP' : (4 : Int) ^ (3 ^ s) - 1 = ((3 ^ (s + 1) : Nat) : Int) * ((e s : Nat) : Int) := by omega
-  have hQ : (3 : Int) ^ (s + 1) = ((3 ^ (s + 1) : Nat) : Int) := (int_cast_pow 3 (s + 1)).symm
+  have hQ : (3 : Int) ^ (s + 1) = ((3 ^ (s + 1) : Nat) : Int) := int_cast_pow_three (s + 1)
   have hRN : 3 ^ (2 * s + 2) = 3 ^ (s + 1) * 3 ^ (s + 1) := by
     rw [show 2 * s + 2 = (s + 1) + (s + 1) from by omega, Nat.pow_add]
   have hR : (3 : Int) ^ (2 * s + 2) =
       ((3 ^ (s + 1) : Nat) : Int) * ((3 ^ (s + 1) : Nat) : Int) := by
-    rw [← int_cast_pow 3 (2 * s + 2), hRN, Int.natCast_mul]
+    rw [int_cast_pow_three (2 * s + 2), hRN, Int.natCast_mul]
   have hcast : ((2 * (e s * u) + 9 : Nat) : Int) =
       ((2 * ((e 1 * u) % 9) + 3 ^ (s + 1) * m₀ : Nat) : Int) := by rw [hm₀]
   simp only [Int.natCast_add, Int.natCast_mul, Int.cast_ofNat_Int] at hcast
@@ -384,20 +405,25 @@ theorem ghost_witness (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ s) 
       = (3 : Int) ^ (2 * s + 2) * m := by
   obtain ⟨m, hm⟩ := ghost_tower_lock u hg s hs
   refine ⟨m, ?_⟩
-  -- `(6 a − 27) · 3 ^ s = (2 a − 9) · 3 ^ (s + 1)` over the integers
-  have hps : (3 : Int) ^ (s + 1) = ((3 ^ s : Nat) : Int) * ((3 : Nat) : Int) := by
-    rw [← int_cast_pow 3 (s + 1), Nat.pow_succ, Int.natCast_mul]
-  have hcast : (3 : Int) ^ s = ((3 ^ s : Nat) : Int) := (int_cast_pow 3 s).symm
-  have h6 : (6 : Int) = (2 : Int) * (3 : Int) := by decide
-  have h27 : (27 : Int) = (9 : Int) * (3 : Int) := by decide
+  -- `(6 a − 27) · P = (2 a − 9) · (P · 3)` over the integers
+  have hps : (3 : Int) ^ (s + 1) = ((3 ^ s : Nat) : Int) * (3 : Int) := by
+    rw [int_cast_pow_three (s + 1), Nat.pow_succ, Int.natCast_mul,
+      show ((3 : Nat) : Int) = (3 : Int) from by decide]
+  have hcast : (3 : Int) ^ s = ((3 ^ s : Nat) : Int) := int_cast_pow_three s
+  obtain ⟨a, ha⟩ : ∃ a : Int, a = ((e 1 * u) % 9 : Nat) : Int := ⟨_, rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : Int, P = ((3 ^ s : Nat) : Int) := ⟨_, rfl⟩
+  have hring : (6 * a - 27) * P = (2 * a - 9) * (P * (3 : Int)) := by
+    rw [Int.sub_mul (6 * a) 27 P, Int.sub_mul (2 * a) 9 (P * (3 : Int)),
+      Int.mul_comm P (3 : Int), ← Int.mul_assoc (2 * a) 3 P, ← Int.mul_assoc 2 a 3,
+      Int.mul_comm a 3, Int.mul_assoc 2 3 a, ← Int.mul_assoc 9 3 P,
+      show (2 : Int) * 3 = 6 from by decide, show (9 : Int) * 3 = 27 from by decide]
   have hWL : (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
-      - (6 * (((e 1 * u) % 9 : Nat) : Int) - 27) * (3 : Int) ^ s)
+      - (6 * (((e 1 * u) % 9 : Nat) : Int) - 27) * ((3 ^ s : Nat) : Int))
       = 2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
-        - (2 * (((e 1 * u) % 9 : Nat) : Int) - 9) * (3 : Int) ^ (s + 1) := by
-    rw [hps, hcast, h6, h27]
-    simp only [Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
-    omega
-  rw [hWL]
+        - (2 * (((e 1 * u) % 9 : Nat) : Int) - 9) * (((3 ^ s : Nat) : Int) * (3 : Int)) := by
+    rw [← ha, ← hP, hring]
+  rw [hcast, hWL]
+  rw [hps] at hm
   exact hm
 
 /-- THE WITNESS CONVERGENCE (the monolith's `ghost_convergence`).  For every precision `k` there is
@@ -413,8 +439,8 @@ theorem ghost_convergence (u : Nat) (hg : R16A.GhostRay u) : ∀ k : Nat, ∃ S 
     (congrArg (fun t : Nat => 3 ^ t) (show 2 * s + 2 = k + (2 * s + 2 - k) by omega)).trans
       (Nat.pow_add 3 k (2 * s + 2 - k))
   have hpow : (3 : Int) ^ (2 * s + 2) = (3 : Int) ^ k * (3 : Int) ^ (2 * s + 2 - k) := by
-    rw [← int_cast_pow 3 (2 * s + 2), hN, Int.natCast_mul, int_cast_pow 3 k,
-      int_cast_pow 3 (2 * s + 2 - k)]
+    rw [int_cast_pow_three (2 * s + 2), hN, Int.natCast_mul, int_cast_pow_three k,
+      int_cast_pow_three (2 * s + 2 - k)]
   refine ⟨(3 : Int) ^ (2 * s + 2 - k) * m, ?_⟩
   rw [hm, hpow, Int.mul_assoc]
 
@@ -462,7 +488,7 @@ theorem add_mod_of_dvd (a b m : Nat) (hdvd : m ∣ b) : (a + b) % m = a % m := b
 /-- Digit division below a modulus factor (the monolith's `div_pow_add`). -/
 theorem div_pow_add (q r p : Nat) : (3 ^ p * 3 * q + r) / 3 ^ p = 3 * q + r / 3 ^ p := by
   have hp : 0 < 3 ^ p := three_pow_pos p
-  rw [show 3 ^ p * 3 * q + r = r + 3 * q * 3 ^ p from by nring, Nat.add_mul_div_left _ _ hp]
+  rw [show 3 ^ p * 3 * q + r = r + 3 ^ p * (3 * q) from by nring, Nat.add_mul_div_left _ _ hp]
   omega
 
 /-- Digits are stable under congruence (the monolith's `digit3_mod_congr`): numbers that agree
@@ -572,12 +598,13 @@ theorem window_fire_level3 (v : Nat) (hv : 3 ≤ v) (u : Nat)
       (u * e v) % 3 ^ (3 + 1) = 55 ∨ (u * e v) % 3 ^ (3 + 1) = 67 := by
     rcases hu with h4 | h34 | h49 | h70
     · exact Or.inl (Or.inl (Or.inl ((mul_mod_class u v (3 + 1) 4 16 h4 (lteCoeff_mod81 v hv)).trans
-        (by decide))))
+        (show (4 * 16) % 3 ^ (3 + 1) = 64 from by decide))))
     · exact Or.inl (Or.inl (Or.inr ((mul_mod_class u v (3 + 1) 34 16 h34 (lteCoeff_mod81 v hv)).trans
-        (by decide))))
+        (show (34 * 16) % 3 ^ (3 + 1) = 58 from by decide))))
     · exact Or.inl (Or.inr ((mul_mod_class u v (3 + 1) 49 16 h49 (lteCoeff_mod81 v hv)).trans
-        (by decide))))
-    · exact Or.inr ((mul_mod_class u v (3 + 1) 70 16 h70 (lteCoeff_mod81 v hv)).trans (by decide))
+        (show (49 * 16) % 3 ^ (3 + 1) = 55 from by decide))))
+    · exact Or.inr ((mul_mod_class u v (3 + 1) 70 16 h70 (lteCoeff_mod81 v hv)).trans
+        (show (70 * 16) % 3 ^ (3 + 1) = 67 from by decide))
   have hd : d 3 (u * e v) = 2 := by
     rcases hprod with h | h | h | h
     · exact digit_of_window 3 (u * e v) 64 h (by decide)
@@ -712,9 +739,9 @@ theorem ghost_iff_congr (u : Nat) :
       omega
     have hQ : (3 : Int) ^ (n - 1 + 1) = ((3 ^ n : Nat) : Int) := by
       rw [Nat.sub_add_cancel (by omega : 1 ≤ n)]
-      exact (int_cast_pow 3 n).symm
+      exact int_cast_pow_three n
     have hR : (3 : Int) ^ (2 * (n - 1) + 2) = ((3 ^ n : Nat) : Int) * ((3 ^ n : Nat) : Int) := by
-      rw [← int_cast_pow 3 (2 * (n - 1) + 2), show 2 * (n - 1) + 2 = n + n from by omega,
+      rw [int_cast_pow_three (2 * (n - 1) + 2), show 2 * (n - 1) + 2 = n + n from by omega,
         Nat.pow_add, Int.natCast_mul]
     rw [hP', hQ, hR] at hm
     -- the natural difference of the two sides of the linear congruence
@@ -1330,7 +1357,7 @@ theorem dust_child_position (m c : Nat) :
   · intro j
     rw [dust_child_residue, hr]
     have hsplit : r + j * 3 ^ m = (r / 3 ^ m + j) * 3 ^ m + r % 3 ^ m := by
-      rw [Nat.mul_add, Nat.mul_comm (r / 3 ^ m) (3 ^ m)]
+      rw [Nat.add_mul, Nat.mul_comm (r / 3 ^ m) (3 ^ m)]
       omega
     rw [hsplit]
     have hdm2 := Nat.div_add_mod (r / 3 ^ m + j) 3
