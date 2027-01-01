@@ -164,10 +164,10 @@ theorem ledger_equivalent_3 :
     ((∀ K : Nat, 8 ≤ K → R1D.noTernaryTwo (4 ^ K) = false) ↔ R1D.Gate) ∧
     ((¬ ∃ K : Nat, 5 ≤ K ∧ R17D.DustCertificate K) ↔ R1D.Gate) ∧
     ((R17B.RowExact 5 ∧ R19B.TowerHalf) ↔ R1D.Gate) ∧
-    ((∀ c, 5 ≤ c → R17B.hard c → ∃ p, d p (4 ^ c) = 2) ∧
-      (∀ u, 1 ≤ u → ∃ p, d p (4 ^ (3 * u)) = 2)) ↔ R1D.Gate ∧
-    ((∀ c, 5 ≤ c → R17B.hard c → ∃ p, d p (4 ^ c) = 2) ∧
-      (∀ u, 2 ≤ u → ∃ p, d p (4 ^ (3 * u)) = 2)) ↔ R1D.Gate ∧
+    (((∀ c, 5 ≤ c → R17B.hard c → ∃ p, d p (4 ^ c) = 2) ∧
+      (∀ u, 1 ≤ u → ∃ p, d p (4 ^ (3 * u)) = 2)) ↔ R1D.Gate) ∧
+    (((∀ c, 5 ≤ c → R17B.hard c → ∃ p, d p (4 ^ c) = 2) ∧
+      (∀ u, 2 ≤ u → ∃ p, d p (4 ^ (3 * u)) = 2)) ↔ R1D.Gate) ∧
     ((∀ n : Nat, 9 ≤ n → ¬ R19A.quiet (2 ^ n)) ↔ R1D.Gate) ∧
     ((∀ m, R4D.Shadow m ↔ m = 0 ∨ m = 1 ∨ m = 4) ↔ R1D.Gate) ∧
     ((∀ m : Nat, R14B.CantorianPower m ↔ m = 0 ∨ m = 1 ∨ m = 4) ↔ R1D.Gate) ∧
@@ -180,7 +180,7 @@ theorem ledger_equivalent_3 :
     R12B.faces_iff_gate, R12B.faces_full_iff_gate, R12B.lanes_iff_gate,
     R16A.gate_iff_stair_ustar.symm, R10A.even_iff_gate, R9A.remaining_content_iff_gate,
     R17D.floor_identity.symm, R17D.gate_of_one_lane.symm, R19B.gate_iff_row_and_tower_half.symm,
-    R20B.gate_two_families, R20B.gate_two_families_two, gate_iff_no_quiet_two_pow.symm,
+    R20B.gate_two_families.symm, R20B.gate_two_families_two.symm, gate_iff_no_quiet_two_pow.symm,
     R9A.gate_iff_shadow_set.symm, gate_iff_cantorian_set.symm, R9A.gate_iff_no_shadow.symm,
     R17D.gate_iff_exists_digit.symm, mahler_crown_iff_gate⟩
 
@@ -275,9 +275,8 @@ theorem refuted_dust_quiet_sheet :
   intro h
   have hd : R17D.DustAt (1 + 1) 7 :=
     R17D.dust_at_mono (1 + 1) 14 7 (by decide) R19B.refuted_dust_gives_quiet_sheet.1
-  have hfire := h 1 7 (by decide) (by decide) (Or.inr R19B.refuted_dust_gives_quiet_sheet.2.1) hd 4
-    R19B.refuted_dust_gives_quiet_sheet.2.2.1
-  exact hfire R19B.refuted_dust_gives_quiet_sheet.2.2.1
+  exact absurd R19B.refuted_dust_gives_quiet_sheet.2.2.1
+    (h 1 7 (by decide) (by decide) (Or.inr R19B.refuted_dust_gives_quiet_sheet.2.1) hd 4)
 
 /-- REFUTED: "the family dust is empty below 3 ^ 9".  FALSE at the levels 12 (the core 7, in the
 dust through level 14) and 3 (the core 4) (`R19B.refuted_no_dust_twelve`,
@@ -296,7 +295,7 @@ survives level 3 and column 3 of `4 ^ 3` is the digit 2 (`R20B.refuted_scaled_le
 theorem refuted_scaled_level_form : ¬ (∀ n u : Nat, quietN n u → quietN (n + 1) (3 * u)) := by
   intro h
   have h5 : quietN (4 + 1) (3 * 1) := h 4 1 R20B.refuted_scaled_level.1
-  exact R20B.refuted_scaled_level.2 (h5 3 (by decide))
+  exact absurd R20B.refuted_scaled_level.2 (h5 3 (by decide))
 
 /-- REFUTED TOWER IDENTIFICATION.  "For u ≡ 1 (mod 3), `3 * u` survives level n exactly when u is a
 tower survivor at level n − 1" beyond the window n ≤ 3: FALSE at (n, u) = (4, 7) — `TowerSurv 3 7`
@@ -307,7 +306,7 @@ theorem refuted_tower_sheet_one_form :
   intro h
   have h4 : R17D.TowerSurv (4 - 1) 7 ↔ quietN (4 + 1) (3 * 7) := h 4 7 (by decide)
   rw [show (4 - 1 : Nat) = 3 from by decide] at h4
-  exact R20B.refuted_tower_sheet_one.2 ((h4.mp R20B.refuted_tower_sheet_one.1) 4 (by decide))
+  exact absurd R20B.refuted_tower_sheet_one.2 ((h4.mp R20B.refuted_tower_sheet_one.1) 4 (by decide))
 
 /-- REFUTED: the one-lane dichotomy without the positivity hypothesis — FALSE at K = 0
 (`R17D.refuted_one_lane_zero`). -/
@@ -323,7 +322,7 @@ theorem refuted_certificate_imp_dust_form :
         (∀ i : Nat, R8C.omegaCutWord s core % 3 ^ (i + 1) < 2 * 3 ^ i) →
         R15A.omega_diagonal_survivor_dust core) := by
   intro h
-  obtain ⟨⟨s, core, hK, hfree, -, hnever⟩, -, -⟩ :=
+  obtain ⟨⟨s, core, hK, hfree, -, hnever⟩, -⟩ :=
     (R17D.dust_certificate_iff 4).mp R17D.refuted_certificate_imp_dust.1
   have hs : s = 0 := by
     apply Classical.byContradiction
@@ -416,7 +415,7 @@ theorem refuted_two_pairs_digit_form :
   have h1 : R19A.quiet 31 := (R19A.quiet_iff_r1d _).mpr (R1D.quiet_of_lt 31 4 (by decide) (by decide))
   have h2 : R19A.quiet 37 := (R19A.quiet_iff_r1d _).mpr (R1D.quiet_of_lt 37 4 (by decide) (by decide))
   have hd := h 31 37 h1 h2 3 (by rw [R19A.refuted_two_pairs_digit.1]; decide)
-  exact absurd hd (fun he => absurd (he.trans R19A.refuted_two_pairs_digit.2.1) (by decide))
+  exact absurd hd (fun he => absurd (he.symm.trans R19A.refuted_two_pairs_digit.2.1) (by decide))
 
 /-- REFUTED: `quiet (2 * x) ↔ x = 0` without the hypothesis `quiet x` — FALSE at x = 2
 (`R19A.refuted_two_mul_without_quiet`). -/
@@ -441,7 +440,7 @@ theorem refuted_add_form :
 /-- REFUTED: `quiet (4 ^ K) → ¬ quiet (2 ^ K)` without the alternative `K = 0` — FALSE at K = 0
 (`R19A.refuted_square_root_without_zero`). -/
 theorem refuted_square_root_form : ¬ (∀ K : Nat, R19A.quiet (4 ^ K) → ¬ R19A.quiet (2 ^ K)) :=
-  fun h => R19A.refuted_square_root_without_zero.2 (h 0 R19A.refuted_square_root_without_zero.1)
+  fun h => h 0 R19A.refuted_square_root_without_zero.1 R19A.refuted_square_root_without_zero.2
 
 /-- THE LEDGER OF THE REFUTED STATEMENTS, ROUND 20.  Every statement refuted by the lane with the
 theorem that refutes it; in order:
@@ -642,16 +641,10 @@ theorem shadow_succ_iff_no_adjacent_ones (m : Nat) (h : R4D.Shadow m) :
     rw [← R15D.four_mul_pow m]
     exact hq
 
-/-- A SHADOW IS HARD OR A MULTIPLE OF 3 (`R20B.survivor_split` at a level above the shadow). -/
-theorem shadow_hard_or_three (m : Nat) (h : R4D.Shadow m) : R17B.hard m ∨ 3 ∣ m := by
-  have hlt : m < 3 ^ (m + 1) := by
-    have h1 : 3 ^ (m + 1) = 3 * 3 ^ m := by rw [Nat.pow_succ]
-    have h2 := R18C.three_pow_gt_self m
-    omega
-  have hq : quietN (m + 1 + 1) m := fun q _ => h q
-  rcases (R20B.survivor_split (m + 1) (by omega) m hlt).mp hq with ⟨hh, -⟩ | ⟨hd, -⟩
-  · exact Or.inl hh
-  · exact Or.inr hd
+/-- A SHADOW IS HARD OR A MULTIPLE OF 3 (`R20B.hard_or_three_of_digits`: the digits 1 and 2 of
+`4 ^ m` are not 2 for a shadow). -/
+theorem shadow_hard_or_three (m : Nat) (h : R4D.Shadow m) : R17B.hard m ∨ 3 ∣ m :=
+  R20B.hard_or_three_of_digits m (h 1) (h 2)
 
 /-- THE PORTRAIT OF A SHADOW, ROUND 20.  If m ≥ 5 is a shadow, then:
   * every condition of the full portrait of round 14 (`R14C.shadow_portrait_full`: the bounds 6,
@@ -731,25 +724,42 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
             ∃ c : Nat, R4A.killColumn (m % 3 ^ D) = some c ∧ c ≤ c') ∧
       2187 ≤ m) := by
   have hlev : ∀ L, m % 3 ^ L ∈ surv (L + 1) := (R4D.shadow_iff_levels m).mp h
-  refine ⟨R14C.shadow_portrait_full m hm h,
-    ⟨shadow_hard_or_three m h, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
-  · intro n hn hhard
-    exact shadow_mem_rowSurv n m hn h hhard
-  · intro hdvd
+  have c2 : ∀ n : Nat, 5 ≤ n → R17B.hard m → m % 3 ^ n ∈ R17B.rowSurv n :=
+    fun n hn hhard => shadow_mem_rowSurv n m hn h hhard
+  have c3 : 3 ∣ m → ∃ u : Nat, m = 3 * u ∧ ∀ i : Nat, d i (R8C.omegaCutWord 1 u) ≠ 2 := by
+    intro hdvd
     obtain ⟨u, rfl⟩ : ∃ u, m = 3 * u := ⟨m / 3, by omega⟩
     exact ⟨u, rfl, sheet_one_of_shadow u h⟩
-  · exact (R17D.dust_certificate_iff m).mpr ⟨by omega, h⟩
-  · exact shadow_succ_iff_no_adjacent_ones m h
-  · intro h1
-    exact R15D.pair_portrait m (by omega) h h1
-  · exact (R19A.quiet_square_root m h).resolve_left (fun h0 => absurd h0 (by omega))
-  · exact (R18C.every_exponent_fires m (by omega)).resolve_left (fun hex => match hex with
-      | ⟨p, hp⟩ => h p hp)
-  · exact (R17A.lane_gates_antisymmetric m (by omega) (fun p _ => h p)).1
-  · exact R17A.shadow_not_negShadowed m (by omega) h
-  · intro D E hDE
-    exact R15B.kill_descendants D E hDE (m % 3 ^ D) (hlev D)
-  · exact R9A.shadow_ge_2187 m hm h
+  have c5 : R4D.Shadow (m + 1) →
+      m % 3 = 0 ∧
+      d 1 (4 ^ m) = 0 ∧
+      (∀ p, ¬ (d p (4 ^ m) = 1 ∧ d (p + 1) (4 ^ m) = 1)) ∧
+      (∀ p, d (p + 1) (4 ^ (m + 1)) = d (p + 1) (4 ^ m) + d p (4 ^ m)) ∧
+      ((∀ n, m % 3 ^ n ∈ surv (n + 1)) ∧ (∀ n, 1 ≤ n → m % 3 ^ n + 1 ∈ surv (n + 1))) ∧
+      ¬ R1D.quiet (4 ^ (m - 1)) ∧ ¬ R1D.quiet (4 ^ (m + 2)) ∧ ¬ R1D.quiet (4 ^ (m + 3)) ∧
+      (∀ dd, dd = 6 ∨ dd = 10 ∨ dd = 13 ∨ dd = 17 ∨ dd = 21 →
+        ¬ R1D.quiet (4 ^ (m + dd)) ∧ ¬ R1D.quiet (4 ^ (m + 1 + dd))) ∧
+      (m % 9 ≠ 5 ∧ m % 9 ≠ 6 ∧ m % 9 ≠ 7) ∧ (m % 9 = 0 ∨ m % 9 = 3) ∧
+      R9B.Tiled01 (4 ^ (m + 1)) ∧
+      (∀ p, ¬ R10A.HappyCell (R10A.carry4 (4 ^ m) p) (d p (4 ^ m))) ∧
+      (∀ p, ¬ (d p (4 ^ m) = 2 ∧ d p (4 ^ (m + 1)) = 2)) :=
+    fun h1 => R15D.pair_portrait m (by omega) h h1
+  have c7 : ¬ R19A.quiet (2 ^ m) :=
+    (R19A.quiet_square_root m h).resolve_left (fun h0 => absurd h0 (by omega))
+  have c8 : R18C.WindowCleanDust m :=
+    (R18C.every_exponent_fires m (by omega)).resolve_left (fun hex => h hex.1 hex.2)
+  have hanti := R17A.lane_gates_antisymmetric m (by omega) (fun p _ => h p)
+  have c9 : ∃ a t : Nat, m = 3 ^ a * t ∧ t % 3 = 1 := hanti.1 (fun p _ => h p)
+  have c10 : ¬ R17A.NegShadowed m := R17A.shadow_not_negShadowed m (by omega) h
+  have c11 : ∀ D E : Nat, D ≤ E →
+      ∃ r' : Nat, r' ∈ surv (E + 1) ∧ r' % 3 ^ D = m % 3 ^ D ∧
+        ∀ c' : Nat, R4A.killColumn r' = some c' →
+          ∃ c : Nat, R4A.killColumn (m % 3 ^ D) = some c ∧ c ≤ c' :=
+    fun D E hDE => R15B.kill_descendants D E hDE (m % 3 ^ D) (hlev D)
+  have c12 : 2187 ≤ m := R9A.shadow_ge_2187 m hm h
+  exact ⟨R14C.shadow_portrait_full m hm h,
+    ⟨shadow_hard_or_three m h, c2, c3, (R17D.dust_certificate_iff m).mpr ⟨by omega, h⟩,
+      shadow_succ_iff_no_adjacent_ones m h, c5, c7, c8, c9, c10, c11, c12⟩⟩
 
 /-! ### Part 6 — the remaining proposition -/
 
