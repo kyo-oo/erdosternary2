@@ -223,7 +223,7 @@ theorem negExp_mirror_succ (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
   symm
   apply negExp_unique
   · have h : 2 * 3 ^ L + m + (3 ^ L - m) = 3 * 3 ^ L := by omega
-    rw [h, ← Nat.pow_succ, Nat.mod_self]
+    rw [h, Nat.mul_comm, ← Nat.pow_succ, Nat.mod_self]
   · rw [Nat.pow_succ]
     omega
 
@@ -253,13 +253,13 @@ theorem negExp_mirror_two (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
 every `m` and `p` (the exponent `negExp m p + m` is a multiple of `3 ^ p`, and `4 ^ (3 ^ p * k) ≡ 1`
 modulo `3 ^ (p + 1)`). -/
 theorem negExp_inverse_receipt' (m p : Nat) : (4 ^ negExp m p * 4 ^ m) % 3 ^ (p + 1) = 1 := by
-  have h0 : negExp m p + m = 3 ^ p * ((negExp m p + m) / 3 ^ p) := by
+  obtain ⟨k, hk⟩ : ∃ k, negExp m p + m = 3 ^ p * k := by
     have hd := Nat.div_add_mod (negExp m p + m) (3 ^ p)
     rw [negExp_add_mod] at hd
-    omega
+    exact ⟨_, by omega⟩
   calc (4 ^ negExp m p * 4 ^ m) % 3 ^ (p + 1) = 4 ^ (negExp m p + m) % 3 ^ (p + 1) := by
         rw [← Nat.pow_add]
-    _ = 4 ^ (0 + 3 ^ p * ((negExp m p + m) / 3 ^ p)) % 3 ^ (p + 1) := by rw [h0, Nat.zero_add]
+    _ = 4 ^ (0 + 3 ^ p * k) % 3 ^ (p + 1) := by rw [hk, Nat.zero_add]
     _ = 4 ^ 0 % 3 ^ (p + 1) := R5B.four_pow_mod_period_mul 0 p _
     _ = 1 := by rw [Nat.pow_zero, R5B.one_mod_three_pow]
 
@@ -317,8 +317,8 @@ theorem negExp_pow_mul (a t : Nat) (ht : t % 3 ≠ 0) :
   symm
   apply negExp_unique
   · have hdm : 3 * (t / 3) + t % 3 = t := Nat.div_add_mod t 3
-    have hte : 3 ^ a * t = 3 ^ a * (3 * (t / 3) + t % 3) := by
-      rw [Nat.mul_add]; exact congrArg (fun z => 3 ^ a * z) hdm.symm
+    have hte : 3 ^ a * t = 3 ^ a * (3 * (t / 3) + t % 3) :=
+      congrArg (fun z => 3 ^ a * z) hdm.symm
     have hr : t % 3 < 3 := Nat.mod_lt _ (by decide)
     have hr0 : 0 < t % 3 := by omega
     have hfac : 3 - t % 3 + (3 * (t / 3) + t % 3) = 3 * (t / 3 + 1) := by omega
@@ -613,7 +613,8 @@ theorem offset_one_law (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
   obtain ⟨c, hc⟩ : ∃ c, 4 ^ m * e L + 4 ^ m * e L + 1 = 3 * c := by
     obtain ⟨x, hx⟩ : ∃ x, 4 ^ m = 3 * x + 1 := ⟨4 ^ m / 3, by have := pow4_mod_three m; omega⟩
     obtain ⟨y, hy⟩ : ∃ y, e L = 3 * y + 1 := ⟨e L / 3, by have := e_mod_three L; omega⟩
-    exact ⟨2 * 4 ^ m * y + 2 * x + 1, by rw [hx, hy]; nring⟩
+    have hq : 4 ^ m * e L = 3 * (3 * x * y + x + y) + 1 := by rw [hx, hy]; nring
+    exact ⟨2 * (3 * x * y + x + y) + 1, by omega⟩
   have hu3 : ∀ z, 3 ^ (L + 1) * (3 * z) = 3 ^ (L + 2) * z := by
     intro z
     calc 3 ^ (L + 1) * (3 * z) = (3 ^ (L + 1) * 3) * z := by nring
@@ -762,12 +763,10 @@ theorem lambda_L_rider (L m : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
     calc (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1)))
           % (3 ^ (L + 1) * 3 ^ (L + 1))
         = (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1))
-            + ((4 ^ m * e L) / 3 ^ (L + 1)) * (3 ^ (L + 1) * 3 ^ (L + 1)))
-          % (3 ^ (L + 1) * 3 ^ (L + 1)) := (Nat.add_mul_mod_self_right _ _ _).symm
-      _ = (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1))
             + 3 ^ (L + 1) * 3 ^ (L + 1) * ((4 ^ m * e L) / 3 ^ (L + 1)))
-          % (3 ^ (L + 1) * 3 ^ (L + 1)) := by rw [show ((4 ^ m * e L) / 3 ^ (L + 1)) * (3 ^ (L + 1) * 3 ^ (L + 1)) = 3 ^ (L + 1) * 3 ^ (L + 1) * ((4 ^ m * e L) / 3 ^ (L + 1)) from by nring]
-      _ = 4 ^ m % (3 ^ (L + 1) * 3 ^ (L + 1)) := by rw [show 3 ^ (L + 1) * 3 ^ (L + 1) * E = E * (3 ^ (L + 1) * 3 ^ (L + 1)) from by nring, Nat.add_mul_mod_self_right]
+          % (3 ^ (L + 1) * 3 ^ (L + 1)) := (Nat.add_mul_mod_self_left _ _ _).symm
+      _ = (4 ^ m + 3 ^ (L + 1) * 3 ^ (L + 1) * E) % (3 ^ (L + 1) * 3 ^ (L + 1)) := by rw [hE]
+      _ = 4 ^ m % (3 ^ (L + 1) * 3 ^ (L + 1)) := Nat.add_mul_mod_self_left _ _ _
   -- (2): rows 0 .. L
   have hX : (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1)))
       % 3 ^ (L + 1) = 4 ^ negExp (3 ^ L - m) (2 * L + 1) % 3 ^ (L + 1) :=
