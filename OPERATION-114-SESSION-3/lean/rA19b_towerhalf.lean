@@ -116,7 +116,7 @@ theorem sheet_quiet_low (s core : Nat) (hc1 : core % 3 = 1) :
     refine ⟨hc1, ?_⟩
     intro k hk2 hk1
     exact absurd hk2 (by omega)
-  exact ((R17D.towerSurv_iff_sheet_digits s 1 core (by omega)).mpr hsurv).2
+  exact ((R17D.towerSurv_iff_sheet_digits s 1 core (by omega)).mp hsurv).2
 
 /-- THE FAMILY'S QUIET WINDOW.  For a sheet `s ≥ 1` and a family core the digits `0 .. s + 2` of
 the sheet power `4 ^ (3 ^ s * core)` are not 2. -/
@@ -609,7 +609,7 @@ theorem depth_law (hT : TowerHalf) (s core : Nat) (hs : 1 ≤ s) (hfree : ¬ 3 �
       omega
     have hdustno : ¬ R15A.omega_diagonal_survivor_dust core := by
       intro hdust
-      exact hdust (j + 1) (by omega) hno
+      exact hno (hdust (j + 1) (by omega))
     refine Or.inl ⟨by omega, hno, ?_, hdustno⟩
     intro S hS
     exact R15A.omega_tower_kill_of_diagonal_two core (j + 1) S (by omega) (by omega)
