@@ -1010,7 +1010,8 @@ theorem erdos_receipt_twelve_literal : ∀ n, 9 ≤ n → 2 ^ n < 3 ^ 12 → R1D
   refine erdos_receipt_twelve n hn ?_
   rw [h3]
   rw [h3] at hlt
-  by_contra hcon
+  apply Classical.byContradiction
+  intro hcon
   have hn' : 20 ≤ n := by omega
   have hle : 2 ^ 20 ≤ 2 ^ n :=
     Nat.le_of_dvd (Nat.pow_pos (by decide : 0 < (2 : Nat))) (Nat.pow_dvd_pow 2 hn')
@@ -2183,7 +2184,8 @@ theorem erdos_receipt_thirteen_literal : ∀ n, 9 ≤ n → 2 ^ n < 3 ^ 13 → R
   refine erdos_receipt_thirteen n hn ?_
   rw [h3]
   rw [h3] at hlt
-  by_contra hcon
+  apply Classical.byContradiction
+  intro hcon
   have hn' : 21 ≤ n := by omega
   have hle : 2 ^ 21 ≤ 2 ^ n :=
     Nat.le_of_dvd (Nat.pow_pos (by decide : 0 < (2 : Nat))) (Nat.pow_dvd_pow 2 hn')

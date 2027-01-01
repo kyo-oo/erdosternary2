@@ -46,6 +46,7 @@ CAP = 80           # the search cap for the kill column of every exponent below 
 NAME = {12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen'}
 LOW = {12: 'twelve', 13: 'thirteen', 14: 'fourteen'}
 PAID = (0, 1, 4)
+CHILDREN = {}     # the pair lists of the levels checked so far (level 12: the R15D pairs)
 
 
 # ---------------------------------------------------------------- exact arithmetic
@@ -271,26 +272,68 @@ def check_level(T, L, text):
         lp = parse_nat_list(t15, 'pairsThirteen')
         lk = parse_pair_list(t15, 'killsThirteen')
         T.check('R15D.pairsThirteen = the adjacent pairs of the classes below 3 ^ 12', lp == pairs)
+        CHILDREN[12] = pairs
         T.check('R15D.killsThirteen = the kill columns of both members (search from 13 over 64 columns)',
                 lk == [(kill_from(r, 13, 64), kill_from(r + 1, 13, 64)) for r in pairs])
         T.check('R15D.pairs_thirteen_die: one member of every pair other than the paid pair dies by column 23',
                 all(r == 0 or min(kc[r], kc[r + 1]) <= 23 for r in pairs))
     else:
-        lp = parse_nat_list(text, f'pairsBelow{Up}')
-        lk = parse_pair_list(text, f'pairKillsBelow{Up}')
-        T.check(f'pairs_below_{low}: the pair list ({len(lp)} entries)', lp == pairs)
-        T.check(f'pairs_below_{low}_count: fib {L + 1}', len(lp) == FIB[L + 1])
-        T.check(f'pair_kills_below_{low}: the kill columns of both members', lk == [(kill_from(r, L + 1, 64), kill_from(r + 1, L + 1, 64)) for r in pairs])
-        dm = re.search(r'theorem pairs_below_' + low + r'_die :.*?pairDiesFrom r (\d+) (\d+) (\d+)\)\)\) = true', text, re.S)
-        T.check(f'pairs_below_{low}_die: the receipt searches from column {L + 1} to the dying column', dm is not None and int(dm.group(1)) == L + 1)
-        if dm:
-            s0, n0, M0 = int(dm.group(1)), int(dm.group(2)), int(dm.group(3))
-            T.check(f'pairs_below_{low}_die: the dying column {M0} is below the cap {s0 + n0}', M0 < s0 + n0)
-            T.check(f'pairs_below_{low}_die: one member of every pair other than the paid pair dies by column {M0}',
-                    all(r == 0 or kill_from(r, s0, n0) <= M0 or kill_from(r + 1, s0, n0) <= M0 for r in pairs))
-            T.check(f'pairs_below_{low}_die: the dying column {M0} is the smallest one',
-                    max(min(kc[r], kc[r + 1]) for r in pairs if r != 0) == M0)
-        T.check(f'no_adjacent_below_three_pow_{low}: the finite form on all pairs', all(min(kc[r], kc[r + 1]) is not None for r in pairs if r != 0))
+        if re.search(r'def pairsBelow' + Up + r' : List Nat :=\s*\[', text):
+            # the literal pair list with the modular filter receipt (the form of the first lane runs)
+            lp = parse_nat_list(text, f'pairsBelow{Up}')
+            lk = parse_pair_list(text, f'pairKillsBelow{Up}') if re.search(r'def pairKillsBelow' + Up, text) else None
+            T.check(f'pairs_below_{low}: the pair list ({len(lp)} entries)', lp == pairs)
+            T.check(f'pairs_below_{low}_count: fib {L + 1}', len(lp) == FIB[L + 1])
+            if lk is not None:
+                T.check(f'pair_kills_below_{low}: the kill columns of both members',
+                        lk == [(kill_from(r, L + 1, 64), kill_from(r + 1, L + 1, 64)) for r in pairs])
+            dm = re.search(r'theorem pairs_below_' + low + r'_die :.*?pairDiesFrom r (\d+) (\d+) (\d+)\)\)\) = true', text, re.S)
+            T.check(f'pairs_below_{low}_die: the receipt searches from column {L + 1} to the dying column',
+                    dm is not None and int(dm.group(1)) == L + 1)
+            if dm:
+                s0, n0, M0 = int(dm.group(1)), int(dm.group(2)), int(dm.group(3))
+                T.check(f'pairs_below_{low}_die: the dying column {M0} is below the cap {s0 + n0}', M0 < s0 + n0)
+                T.check(f'pairs_below_{low}_die: one member of every pair other than the paid pair dies by column {M0}',
+                        all(r == 0 or kill_from(r, s0, n0) <= M0 or kill_from(r + 1, s0, n0) <= M0 for r in pairs))
+                T.check(f'pairs_below_{low}_die: the dying column {M0} is the smallest one',
+                        max(min(kc[r], kc[r + 1]) for r in pairs if r != 0) == M0)
+            T.check(f'no_adjacent_below_three_pow_{low}: the finite form on all pairs',
+                    all(min(kc[r], kc[r + 1]) is not None for r in pairs if r != 0))
+            CHILDREN[L] = pairs
+        else:
+            # the pair list of the level is the merge sort of the children of the pairs of the level
+            # below (the odometer law on two modular digits of 4 ^ r), parsed from the Lean source
+            prev = 'R15D.pairsThirteen' if L == 13 else f'pairsBelow{NAME[L - 1]}'
+            dm = re.search(r'def pairsBelow' + Up + r' : List Nat :=\s*R11B\.msort \((' + re.escape(prev) +
+                           r'\.flatMap \(pairChildren (\d+)\)\))', text)
+            T.check(f'pairsBelow{Up}: the children of the pairs of the level below (lift digit {L - 1})',
+                    dm is not None and dm.group(1).startswith(prev) and int(dm.group(2)) == L - 1)
+            if L == 13:
+                t15 = LEAN15D.read_text(encoding='utf8')
+                prev_pairs = parse_nat_list(t15, 'pairsThirteen')
+            else:
+                prev_pairs = CHILDREN[L - 1]
+
+            def kids(r):
+                a, d = digit_mod(r, L), digit_mod(r, L - 1)
+                return [r + t * 3 ** (L - 1) for t in range(3) if (a + t) % 3 != 2 and (a + t + d) % 3 != 2]
+            children = sorted(x for r in prev_pairs for x in kids(r))
+            CHILDREN[L] = children
+            T.check(f'the children of the {len(prev_pairs)} pairs of the level below are the {len(pairs)} pairs below 3 ^ {L}',
+                    children == pairs)
+            T.check(f'pairs_below_{low}_count: fib {L + 1}', len(children) == FIB[L + 1])
+            dm = re.search(r'theorem pairs_below_' + low + r'_die :.*?pairDiesFrom r (\d+) (\d+) (\d+)\)\)\) = true', text, re.S)
+            T.check(f'pairs_below_{low}_die: the receipt searches from column {L + 1} to the dying column',
+                    dm is not None and int(dm.group(1)) == L + 1)
+            if dm:
+                s0, n0, M0 = int(dm.group(1)), int(dm.group(2)), int(dm.group(3))
+                T.check(f'pairs_below_{low}_die: the dying column {M0} is below the cap {s0 + n0}', M0 < s0 + n0)
+                T.check(f'pairs_below_{low}_die: one member of every pair other than the paid pair dies by column {M0}',
+                        all(r == 0 or kill_from(r, s0, n0) <= M0 or kill_from(r + 1, s0, n0) <= M0 for r in children))
+                T.check(f'pairs_below_{low}_die: the dying column {M0} is the smallest one',
+                        max(min(kc[r], kc[r + 1]) for r in children if r != 0) == M0)
+            T.check(f'no_adjacent_below_three_pow_{low}: the finite form on all pairs',
+                    all(min(kc[r], kc[r + 1]) is not None for r in children if r != 0))
     return S, kc
 
 
