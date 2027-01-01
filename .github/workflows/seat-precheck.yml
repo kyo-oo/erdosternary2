@@ -5,7 +5,7 @@ name: Seat pre-check (GST law files with Mathlib)
 # (root modules and gst-new law files) of the target files. Prints PRECHECK GREEN when every target passes.
 on:
   push:
-    branches: ["astra/**-precheck"]
+    branches: ["astra/*-precheck"]
     paths: ["OPERATION-114-BREACH/session-3-20261229/gst-new/**", "PRECHECK_TARGETS", ".github/workflows/seat-precheck.yml"]
   workflow_dispatch:
 
