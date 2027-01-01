@@ -668,7 +668,8 @@ theorem op114_c1_gap_law (N : Nat) (hN : 2 ≤ N) (hq : op114_c1_quiet (4 ^ N)) 
   · intro h
     exact op114_c1_not_isol_six_pow N ⟨hq, by rw [← op114_c1_pow_add N 6]; exact h⟩
   · intro h1 h
-    have e : 4 ^ (N + 1) = 4 * 4 ^ N := by rw [op114_c1_pow_add]
+    -- REPAIR (lane run 53180317935): under Mathlib `4 ^ 1` is not reduced to `4` after the rewrite.
+    have e : 4 ^ (N + 1) = 4 * 4 ^ N := by rw [op114_c1_pow_add] <;> rw [Nat.pow_one]
     rw [e] at h
     exact op114_c1_loud_of_four_pow N h1 hq h
   · intro h3 h
@@ -681,7 +682,9 @@ theorem op114_c1_gap_law (N : Nat) (hN : 2 ≤ N) (hq : op114_c1_quiet (4 ^ N)) 
     exact op114_c1_not_isol_six_pow (N - 6) ⟨h, by rw [← e]; exact hq⟩
   · intro h1 h
     have e1 : N - 1 + 1 = N := by omega
-    have e : 4 ^ N = 4 * 4 ^ (N - 1) := by rw [← op114_c1_pow_add (N - 1) 1, e1]
+    -- REPAIR (lane run 53180317935): state the intermediate with `4 ^ 1` so the rewrite pattern is present.
+    have e : 4 ^ N = 4 ^ 1 * 4 ^ (N - 1) := by rw [← op114_c1_pow_add (N - 1) 1, e1]
+    rw [Nat.pow_one] at e
     rw [e] at hq
     have hmod : (N - 1) % 3 = 1 ∨ (N - 1) % 3 = 2 := by omega
     rcases hmod with hm | hm
