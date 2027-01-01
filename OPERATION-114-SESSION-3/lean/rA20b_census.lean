@@ -168,34 +168,35 @@ theorem survivor_split (n : Nat) (hn : 2 ≤ n) (c : Nat) (_hc : c < 3 ^ n) :
 
 /-! ### Part 1 — the half census -/
 
-/-- Lengths of two disjoint filters: if no member of l satisfies both p and q, the filters of l
-by p and by q have together as many members as the filter by `p || q`. -/
-theorem length_filter_disj {α : Type} (p q : α → Bool) :
-    ∀ (l : List α), (∀ a ∈ l, ¬ (p a = true ∧ q a = true)) →
-      (l.filter p).length + (l.filter q).length = (l.filter (fun a => p a || q a)).length := by
+/-- Lengths of two disjoint filters: if no member of l satisfies both p and q, and r is the
+disjunction of p and q on l, the filters of l by p and by q have together as many members as the
+filter by r. -/
+theorem length_filter_disj {α : Type} (p q r : α → Bool) :
+    ∀ (l : List α), (∀ a ∈ l, r a = (p a || q a)) → (∀ a ∈ l, ¬ (p a = true ∧ q a = true)) →
+      (l.filter p).length + (l.filter q).length = (l.filter r).length := by
   intro l
   induction l with
-  | nil => intro _; rfl
+  | nil => intro _ _; rfl
   | cons a l ih =>
-    intro hd
+    intro hr hd
     have hd' : ∀ b ∈ l, ¬ (p b = true ∧ q b = true) := fun b hb => hd b (List.mem_cons_of_mem a hb)
-    rw [List.filter_cons, List.filter_cons, List.filter_cons]
+    rw [List.filter_cons, List.filter_cons, List.filter_cons, hr a List.mem_cons_self]
     by_cases hp : p a = true
     · have hq : ¬ q a = true := fun hq => hd a List.mem_cons_self ⟨hp, hq⟩
       have hor : (p a || q a) = true := by rw [hp, Bool.true_or]
       rw [if_pos hp, if_neg hq, if_pos hor, List.length_cons, List.length_cons, List.length_cons]
-      have hih := ih hd'
+      have hih := ih (fun b hb => hr b (List.mem_cons_of_mem a hb)) hd'
       omega
     · have hp' : p a = false := Bool.not_eq_true.mp hp
       by_cases hq : q a = true
       · have hor : (p a || q a) = true := by rw [hq, Bool.or_true]
         rw [if_neg hp, if_pos hq, if_pos hor, List.length_cons, List.length_cons]
-        have hih := ih hd'
+        have hih := ih (fun b hb => hr b (List.mem_cons_of_mem a hb)) hd'
         omega
       · have hq' : q a = false := Bool.not_eq_true.mp hq
         have hor : ¬ (p a || q a) = true := by rw [hp', hq']; decide
         rw [if_neg hp, if_neg hq, if_neg hor]
-        exact ih hd'
+        exact ih (fun b hb => hr b (List.mem_cons_of_mem a hb)) hd'
 
 /-- The total census in the digit test of the lane: `R16C.surv_census` (through `R16C.survL_iff`
 and `surv_mem`) says that exactly `2 ^ L` classes below `3 ^ L` pass the digit test `quietB (L + 1)`. -/
@@ -214,8 +215,7 @@ theorem surv_census_quietB (L : Nat) :
       have hb : ¬ quietB (L + 1) r = true := fun h =>
         hs ((R16C.survL_iff L r).mpr ((surv_mem L r).mpr ⟨hlt, (quietB_iff (L + 1) r).mp h⟩))
       exact Bool.not_eq_true.mp hb
-  rw [← hcongr]
-  exact R16C.surv_census L
+  exact (congrArg List.length hcongr).symm.trans (R16C.surv_census L)
 
 /-- The lift step of the row lattice is duplicate-free. -/
 theorem liftStep_nodup (n r : Nat) : (R17B.liftStep n r).Nodup := by
@@ -286,7 +286,9 @@ theorem halves_partition (n : Nat) (hn : 2 ≤ n) :
     · omega
     · omega
   have hlen := length_filter_disj (fun c => decide (R17B.hard c) && quietB (n + 1) c)
-    (fun c => decide (3 ∣ c) && quietB (n + 1) c) (List.range (3 ^ n)) hdisj
+    (fun c => decide (3 ∣ c) && quietB (n + 1) c)
+    (fun c => (decide (R17B.hard c) && quietB (n + 1) c) || (decide (3 ∣ c) && quietB (n + 1) c))
+    (List.range (3 ^ n)) (fun _ _ => rfl) hdisj
   have hcongr : ((List.range (3 ^ n)).filter
       (fun c => (decide (R17B.hard c) && quietB (n + 1) c) || (decide (3 ∣ c) && quietB (n + 1) c))) =
       (List.range (3 ^ n)).filter (fun c => quietB (n + 1) c) := by
@@ -299,9 +301,7 @@ theorem halves_partition (n : Nat) (hn : 2 ≤ n) :
       · simp [decide_eq_true hhard, hq]
       · simp [decide_eq_true hdvd, hq]
     · simp [Bool.not_eq_true.mp hq]
-  have hlen' := hlen.trans (congrArg List.length hcongr)
-  rw [surv_census_quietB n] at hlen'
-  exact hlen'
+  exact hlen.trans ((congrArg List.length hcongr).trans (surv_census_quietB n))
 
 /-- THE HALF CENSUS AT LEVELS n ≥ 5, derived from the total census and the row lattice. Exactly
 `2 ^ (n - 1)` multiples of 3 below `3 ^ n` have a power quiet below column n + 1. -/
