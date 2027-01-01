@@ -621,7 +621,7 @@ theorem pin_rides_strata {u m' : Nat} (hg : R16A.GhostRay u) (ht : R6A.Thin 1 m'
       rcases hm' with rfl | rfl
       · exact Or.inr ⟨rfl, rfl⟩
       · exact Or.inl ⟨rfl, rfl⟩
-    have hhe : R18D.worldtraceHead u = R18C.riderHead 1 m' := R18C.thin_head hr ht
+    have hhe : R18D.worldtraceHead u = R18C.riderHead 1 m' := R18C.thin_head (Or.inr hr) ht
     rw [R18D.worldtraceHead_eq u] at hhe
     have hD0 : R11A.uStarMulDigit u 0 = u % 3 := R11A.uStarMulDigit_head u
     have hD0lt : u % 3 < 3 := Nat.mod_lt _ (by decide)
@@ -794,9 +794,10 @@ theorem rat_level_of_lock_level (n a u : Nat) (hu : 1 ≤ u) (h : LockLevel n a 
 `u*` through level `n`. -/
 theorem rat_level_unit (n : Nat) (hn : 1 ≤ n) : RatLevel n (R16C.ustar n) 1 := by
   intro s hs hsn
-  exact Or.inl (by
-    rw [Nat.one_mul, R16C.ustar_mod_congr n s hsn hs]
-    exact (Nat.mod_eq_of_lt (R16C.ustar_lt s)).symm)
+  have hcongr : R16C.ustar n % 3 ^ s = R16C.ustar s := R16C.ustar_mod_congr n s hsn hs
+  refine Or.inl ?_
+  calc (1 * R16C.ustar s) % 3 ^ s = R16C.ustar s % 3 ^ s := by rw [Nat.one_mul]
+    _ = R16C.ustar n % 3 ^ s := hcongr.symm
 
 /-- ALL LEVEL-n RATIONAL WITNESSES AGREE UP TO SIGN: two candidates that match `u*` through
 level `n` satisfy `p q' ≡ ± p' q [3 ^ n]` (both products read the residue of `q q' · u*`). -/
