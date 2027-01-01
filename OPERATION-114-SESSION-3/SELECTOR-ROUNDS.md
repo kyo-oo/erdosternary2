@@ -281,6 +281,9 @@ Infrastructure: since round 16 the lane workflow builds with `OPERATION-114-SESS
 | `rA16a_sixexclusions.lean` | `R16A` | `GSTSixExclusions.lean` ported: `six_exclusion_lane : R6A.SixExclusionLane` (no hypothesis), `gate_iff_stair_ustar : R1D.Gate ↔ R6A.ParityStaircaseLane ∧ R6A.UstarLane`, `ghost_lock_thin`, the fire rows for the riders `+1, +7, −5, +5` at every scale and for `−1, −7` at scales ≤ 3 (kernel receipts), the hypotheses `RiderWindow`, `Head4Fire`, `Head4FirstTwo`, `Head1Fire`, `Head1FirstTwo`, `ResidualGhostCompression`, `full_erdos_of_six_exclusions` |
 | `rA16b_parity.lean` | `R16B` | the parity staircase (`Lam`, `wssSurvivor`, `GenerationClean`, `allGenSurvivor`, `FirstFireAt`, `stairRow`, `c4Row`, `c7Row`), `collapse_level5_slice` (the two pinned classes mod 243 are 58 and 43, the rider cores), `no_third_class` (the census is a theorem), the hypotheses `StaircaseLaw`, `PositionThird`, `SurvivorCount`, `NoNaturalPin` |
 | `rA16c_socket.lean` | `R16C` | `GSTUSTARSocket.lean` ported (46 declarations restated, 45 proved or reduced to named clauses): `socket_iff_gap` (corrected: the monolith's right side without `1 ≤ w` is witnessed by `w = 0`), `death_law`, `decimation_receipt` (j < 501), `surv_census` (`2 ^ L` survivor classes at every level L), `strata_ride_iff_shadow`, `ustar_socket_iff_gate`, `gate_of_socket_of_bridge`; hypotheses `UstarSocket`, `UstarIrrational`, `ExpWindowLaw`, `BankedWalls`, `ShadowCoreRides` |
+| `rA17a_neglane.lean` | `R17A` | `GSTNegativeLane.lean` ported (16 of 17 bodies proved): `negExp` as `(3 ^ L − n) % 3 ^ L` (valid for n ≤ 3 ^ L, `negExp_mirror_mod`), `clean_unit_kill_row`, `gate_kill_pos`, `gate_kill_neg`, `lane_gates_antisymmetric`, `offset_one_law`, `shadow_mirror_prefix`, `shared_death_law`, `lambda_L_rider`, `mirror_quota_trichotomy`, `all_integer_lane_classification` (from the gate and `NegativeLaneEmpty`); the hypothesis `NegativeLaneEmpty : ∀ m, 0 < m → ∃ p, digit3Inv m p = 2` (independent of the gate by anything the lane proves) |
+| `rA17b_rowlattice.lean` | `R17B` | the exact row lattice: `dead118 : c % 243 = 118 → d 5 (4 ^ c) = 2` and `dead_extra` (118, 361, 604, 1819, 2062), `rowSurv n` with `mem_rowSurv` (`c ∈ rowSurv n ↔ hard c ∧ quietN (n + 1) c` for every n ≥ 5) and `length_rowSurv : (rowSurv n).length = 2 ^ (n - 1)`, `fire243`, the comparison with the monolith's lists (`monoSurv243_iff`, `monoSurv729_iff`, `monoSurv2187_iff`: each is the exact list plus the dead classes), `mono_118_facts`, `row_two_children`, the hypotheses `RowExact n` with `rowExact_of_gate`, `rowExact_succ`, `mono243_of_exact5`, `mono729_of_exact6`, `mono2187_of_exact7`, `exact_row_tower` |
+| `rA17c_audit2.lean` | `R17C` | the second vacuity audit: sixteen hypotheses classified; `PositionThird` and `SurvivorCount` are theorems (`position_third`, `survivor_count`), `NoAdjacentShadows`, `ResidualGhostCompression` and the row primitives are consequences of the gate, `StaircaseLaw`, `NoNaturalPin`, the four firing hypotheses, `RiderWindow`, the tower primitive and `NoThinCore` are open with their strongest proved relations (`staircase_law_gives_head_hypotheses`, `erdos_of_staircase_and_rgc`, `no_natural_pin_vacates`, `gate_of_rgc_and_no_natural_pin`, `thin_pin_of_shadow`, `head4_first_two_iff_zone`); `scripts/run_all_checks.py` runs every check script |
 
 ```lean
 -- R15D
@@ -309,6 +312,29 @@ theorem surv_census (L : Nat) :
 theorem strata_ride_iff_shadow (m : Nat) : (∀ L, SurvL L (m % 3 ^ L)) ↔ R14B.EternallyShadowed m
 theorem ustar_socket_iff_gate : ustar_socket ↔ R1D.Gate
 theorem gate_of_socket_of_bridge (Hride : ShadowCoreRides) (Hsocket : UstarSocket) : R1D.Gate
+-- R17A
+def NegativeLaneEmpty : Prop := ∀ m : Nat, 0 < m → ∃ p : Nat, digit3Inv m p = 2
+theorem all_integer_lane_classification (hpos : ∀ m, 5 ≤ m → ∃ p, d p (4 ^ m) = 2) (hneg : NegativeLaneEmpty) :
+    ∀ s m, intShadowed s m ↔ ((s = 0 ∨ s = 1) ∧ m = 0) ∨ (s = 0 ∧ (m = 1 ∨ m = 4))
+-- R17B
+theorem dead118 (c : Nat) (h : c % 243 = 118) : d 5 (4 ^ c) = 2
+theorem mem_rowSurv (n : Nat) (hn : 5 ≤ n) (c : Nat) (hc : c < 3 ^ n) :
+    c ∈ rowSurv n ↔ (hard c ∧ quietN (n + 1) c)
+theorem length_rowSurv (n : Nat) (hn : 5 ≤ n) : (rowSurv n).length = 2 ^ (n - 1)
+theorem monoSurv729_iff (c : Nat) :
+    monoSurv729 c ↔ (c % 729 ∈ rowSurv 6 ∨ c % 729 = 361 ∨ c % 729 = 604)
+def RowExact (n : Nat) : Prop :=
+  ∀ c : Nat, 5 ≤ c → hard c → c % 3 ^ n ∈ rowSurv n → ∃ j, n + 1 ≤ j ∧ d j (4 ^ c) = 2
+theorem exact_row_tower (hTower : R15A.tailF_tower_primitive) (hRow : RowExact 5) : R1D.Gate
+theorem row_two_children (n c : Nat) (_hn : 2 ≤ n) (_hc : c < 3 ^ n) (_hhard : hard c) (hq : quietN (n + 1) c) :
+    ∃ u, u < 3 ∧ ¬ quietN (n + 2) (lift n c u) ∧ ∀ t, t < 3 → ¬ quietN (n + 2) (lift n c t) → t = u
+-- R17C
+theorem position_third (k : Nat) (hk : 2 ≤ k) : …          -- R16B.PositionThird k
+theorem survivor_count (s : Nat) (hs : 1 ≤ s) : …           -- R16B.SurvivorCount s
+theorem erdos_of_staircase_and_rgc (HS : R16B.StaircaseLaw) (HC : R16A.ResidualGhostCompression) :
+    R1D.ErdosTernary2
+theorem gate_of_rgc_and_no_natural_pin (HC : R16A.ResidualGhostCompression) (H : R16B.NoNaturalPin) :
+    R1D.Gate
 -- R16B
 theorem collapse_level5_slice :
     2 * Lam 5 % 243 = 113 ∧
