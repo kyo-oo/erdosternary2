@@ -452,7 +452,7 @@ theorem dbl_extend (f : Nat → Nat → Nat) (L K : Nat) (hLK : L ≤ K)
     (fun i hli hiK => R6C.sumTo_eq_zero (fun j => f i j) K (fun j _ => hi i hli hiK j))]
   apply R6C.sumTo_congr
   intro i _
-  exact R6C.sumTo_extend (fun j => f i j) L K hLK (fun j hlj _ => hj i j hlj)
+  exact R6C.sumTo_extend (fun j => f i j) L K hLK (fun j hlj hkj => hj i j hlj hkj)
 
 /-- Grouping a double range sum by the value of i + j below N. -/
 theorem sumTo_group2 (g : Nat → Nat → Nat) (L : Nat) : ∀ N : Nat,
