@@ -280,6 +280,7 @@ Infrastructure: since round 16 the lane workflow builds with `OPERATION-114-SESS
 | `rA15d_adjacent.lean` | `R15D` | the adjacent shadows: `NoAdjacentShadows` (no exponent K ≥ 1 with `quiet (4 ^ K)` and `quiet (4 ^ (K + 1))`), its forms through adjacent ones (`no_adjacent_iff_adjacent_ones`) and through the automaton (`no_adjacent_iff_cycle_rejection`), `no_adjacent_of_gate`, the pair tree (`count_pairs_level`, `pair_lift_iff`, `pair_children`, `pair_parent`, `pair_portrait`), the kernel receipts `no_adjacent_below_501`, `no_adjacent_below_three_pow_twelve`, `pairs_thirteen`, `record_pair_sixteen` (K = 10905609: quiet below column 28, digit 2 at columns 28 and 36) |
 | `rA16a_sixexclusions.lean` | `R16A` | `GSTSixExclusions.lean` ported: `six_exclusion_lane : R6A.SixExclusionLane` (no hypothesis), `gate_iff_stair_ustar : R1D.Gate ↔ R6A.ParityStaircaseLane ∧ R6A.UstarLane`, `ghost_lock_thin`, the fire rows for the riders `+1, +7, −5, +5` at every scale and for `−1, −7` at scales ≤ 3 (kernel receipts), the hypotheses `RiderWindow`, `Head4Fire`, `Head4FirstTwo`, `Head1Fire`, `Head1FirstTwo`, `ResidualGhostCompression`, `full_erdos_of_six_exclusions` |
 | `rA16b_parity.lean` | `R16B` | the parity staircase (`Lam`, `wssSurvivor`, `GenerationClean`, `allGenSurvivor`, `FirstFireAt`, `stairRow`, `c4Row`, `c7Row`), `collapse_level5_slice` (the two pinned classes mod 243 are 58 and 43, the rider cores), `no_third_class` (the census is a theorem), the hypotheses `StaircaseLaw`, `PositionThird`, `SurvivorCount`, `NoNaturalPin` |
+| `rA16c_socket.lean` | `R16C` | `GSTUSTARSocket.lean` ported (46 declarations restated, 45 proved or reduced to named clauses): `socket_iff_gap` (corrected: the monolith's right side without `1 ≤ w` is witnessed by `w = 0`), `death_law`, `decimation_receipt` (j < 501), `surv_census` (`2 ^ L` survivor classes at every level L), `strata_ride_iff_shadow`, `ustar_socket_iff_gate`, `gate_of_socket_of_bridge`; hypotheses `UstarSocket`, `UstarIrrational`, `ExpWindowLaw`, `BankedWalls`, `ShadowCoreRides` |
 
 ```lean
 -- R15D
@@ -302,6 +303,12 @@ theorem full_erdos_of_six_exclusions (H4 : Head4Fire) (H7 : Head1Fire) (HC : Res
     R1D.ErdosTernary2
 def ResidualGhostCompression : Prop :=
   ∀ K σ u : Nat, 500 < K → K = 3 ^ σ * u → ¬ 3 ∣ u → R4D.Shadow K → GhostRay u
+-- R16C
+theorem surv_census (L : Nat) :
+    ((List.range (3 ^ L)).filter (fun r => decide (SurvL L r))).length = 2 ^ L
+theorem strata_ride_iff_shadow (m : Nat) : (∀ L, SurvL L (m % 3 ^ L)) ↔ R14B.EternallyShadowed m
+theorem ustar_socket_iff_gate : ustar_socket ↔ R1D.Gate
+theorem gate_of_socket_of_bridge (Hride : ShadowCoreRides) (Hsocket : UstarSocket) : R1D.Gate
 -- R16B
 theorem collapse_level5_slice :
     2 * Lam 5 % 243 = 113 ∧
