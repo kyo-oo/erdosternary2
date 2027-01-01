@@ -41,7 +41,8 @@ Contents.
   Part 2 — THE SHEET-ONE DESCRIPTION (`sheet_one_iff`, `sheetB`, `sheet_one_census`,
     `sheet_two_children`): the class `3 * u` survives level n exactly when the sheet-one cut
     word `omegaCutWord 1 u` (the digits of `64 ^ u` from column 2 on, read through `e 1`) has
-    no digit 2 in its columns 0..n-2; the sheet-one half has `2 ^ (n - 1)` classes.
+    no digit 2 in its columns 0..n-2; the sheet-one half has `2 ^ (n - 1)` classes
+    (`sheet_one_census`, and `sheetTest_census` in the window form of the dust tests).
   Part 3 — the dictionary with the tower of `R17D` (`sheetTest`, `sheetTest_dust`,
     `tower_sheet_one_window`) and the refuted identification with `TowerSurv` outside the
     dictionary window.
@@ -55,8 +56,9 @@ Contents.
 
 Refuted forms (exact arithmetic: `../scripts/r20b_check.py`; smallest counterexamples).
   * "the classes 3 and 6 modulo 9 die at digit 0": digit 0 of every power of 4 is 1; the classes
-    2, 5, 8 die at digit 1, the classes 6, 7 die at digit 2, the classes 0, 1, 3, 4 survive the
-    first three digits (the class 3 dies at digit 3).
+    2, 5, 8 modulo 9 die at digit 1, the classes 6, 7 die at digit 2 (the class 5 has digit 2 in
+    columns 1 and 2), the classes 0, 1, 3, 4 survive the first three digits (the class 3 dies at
+    digit 3).
   * "the sheet-one half of level n is 3 times the survivor set of level n - 1": false at
     n = 4, u = 1 (`refuted_scaled_level`: 1 survives level 3 and `4 ^ 3` has digit 2 in
     column 3); among the 8 survivors u of level 3 exactly 6 lift (all four multiples of 3 and
@@ -566,6 +568,24 @@ def sheetTest (k u : Nat) : Prop := R8C.omegaCutWord 1 u % 3 ^ (k + 1) < 2 * 3 ^
 theorem sheetTest_iff (k u : Nat) : sheetTest k u ↔ d k (R8C.omegaCutWord 1 u) ≠ 2 :=
   (R17D.window_ne_two_iff _ _).symm
 
+open Classical in
+/-- THE SHEET-ONE CENSUS IN THE WINDOW FORM OF THE DUST TESTS. For every level n ≥ 2 exactly
+`2 ^ (n - 1)` classes u below `3 ^ (n - 1)` pass the sheet-one tests at the levels 0..n-2 (the
+windows of the sheet-one cut word lie below two thirds of their moduli). -/
+theorem sheetTest_census (n : Nat) (hn : 2 ≤ n) :
+    ((List.range (3 ^ (n - 1))).filter (fun u => decide (∀ k, k + 2 ≤ n → sheetTest k u))).length
+      = 2 ^ (n - 1) := by
+  refine Eq.trans (congrArg List.length ?_) (sheet_one_census n hn)
+  apply List.filter_congr
+  intro u _
+  by_cases hs : ∀ k, k + 2 ≤ n → sheetTest k u
+  · rw [decide_eq_true hs]
+    exact ((sheetB_iff n u).mpr fun i hi => (sheetTest_iff i u).mp (hs i hi)).symm
+  · rw [decide_eq_false hs]
+    have hb : ¬ sheetB n u = true := fun h =>
+      hs (fun k hk => (sheetTest_iff k u).mpr ((sheetB_iff n u).mp h k hk))
+    exact (eq_false_of_ne_true hb).symm
+
 /-- THE DICTIONARY AT SHEET ONE. The sheet-one test at level k (k ≤ 1) is the dust test of
 `R17D` at level k + 1: the dust tests at the levels 1 and 2 read the digits 0 and 1 of the
 sheet-one cut word (`R17D.dust_level_iff_digit`). -/
@@ -901,6 +921,7 @@ theorem three_phi_bval (n : Nat) (hn : 1 ≤ n) (s : List Bool) (hs : s.length =
 #print axioms sheet_lift_eq
 #print axioms sheet_two_children
 #print axioms sheetTest_iff
+#print axioms sheetTest_census
 #print axioms sheetTest_dust
 #print axioms tower_sheet_one_window
 #print axioms refuted_tower_sheet_one
