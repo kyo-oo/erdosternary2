@@ -262,7 +262,7 @@ theorem mem_rowSurvN_zero (x : Nat) :
     exact ⟨show x < 243 from List.mem_range.mp h1, hhard, (R7B.quietMod_iff 6 x).mp hmod⟩
   · intro h
     obtain ⟨h1, h2, h3⟩ := h
-    rw [rowSurvN_zero_filter]
+    rw [← rowSurvN_zero_filter]
     exact List.mem_filter.mpr
       ⟨List.mem_range.mpr (show x < 243 from h1),
         decide_eq_true ⟨h2, (R7B.quietMod_iff 6 x).mpr h3⟩⟩
@@ -745,6 +745,14 @@ theorem mono_118_facts : ¬ monoFire243 118 ∧ monoFire729 118 ∧ ¬ monoFire7
 118 (fourteen classes at the moduli 27, 81, 243). -/
 @[reducible] def correctedFire243 (c : Nat) : Prop := monoFire243 c ∨ c % 243 = 118
 
+/-- The corrected fire list is a property of the class modulo 243. -/
+theorem correctedFire243_rep (c : Nat) : correctedFire243 (c % 243) ↔ correctedFire243 c := by
+  unfold correctedFire243 monoFire243
+  have h27 : c % 243 % 27 = c % 27 := Nat.mod_mod_of_dvd c ⟨9, rfl⟩
+  have h81 : c % 243 % 81 = c % 81 := Nat.mod_mod_of_dvd c ⟨3, rfl⟩
+  have h243 : c % 243 % 243 = c % 243 := Nat.mod_mod_of_self c 243
+  simp only [h27, h81, h243]
+
 /-- KERNEL RECEIPT. The hard classes below 243 in the corrected fire list are the 38 fired
 classes of `firedList243`. -/
 theorem correctedFire243_filter :
@@ -779,7 +787,7 @@ theorem correctedFire243_iff (c : Nat) : correctedFire243 c ↔ (hard c ∧ c % 
     rw [firedList243_filter] at h1
     have h2 : c % 243 ∈ (List.range 243).filter (fun x => decide (correctedFire243 x)) := by
       rw [correctedFire243_filter]; exact h1
-    exact of_decide_eq_true (List.mem_filter.mp h2).2
+    exact (correctedFire243_rep c).mp (of_decide_eq_true (List.mem_filter.mp h2).2)
 
 /-! ### Part 5 — the exact row primitive and its receipts -/
 
@@ -1001,7 +1009,7 @@ three lifts fails to be quiet below column n + 2: the failing lift is the one wh
 is (a + t) % 3 = 2, where a is column n + 1 of 4 ^ c.  (The law needs neither the hard family
 nor a bound on n.) -/
 theorem two_children_unique (n c : Nat) (hq : quietN (n + 1) c) :
-    ExistsUnique (fun t => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) := by
+    ExistsUnique (fun t : Nat => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) := by
   have key : ∀ t : Nat, (¬ quietN (n + 2) (lift n c t) ↔ (d (n + 1) (4 ^ c) + t) % 3 = 2) := by
     intro t
     rw [quiet_lift_iff, odometer]
@@ -1036,7 +1044,8 @@ level n (c < 3 ^ n, hard, quiet below column n + 1) exactly one of the three lif
 `lift n c 0`, `lift n c 1`, `lift n c 2` fails to be quiet below column n + 2; the other two
 are exact survivors of level n + 1 (`mem_lifts`, `hard_lift`). -/
 theorem row_two_children (n c : Nat) (_hn : 2 ≤ n) (_hc : c < 3 ^ n) (_hhard : hard c)
-    (hq : quietN (n + 1) c) : ExistsUnique (fun t => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) :=
+    (hq : quietN (n + 1) c) :
+    ExistsUnique (fun t : Nat => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) :=
   two_children_unique n c hq
 
 /-! ### Audit: axioms of the main theorems -/
@@ -1093,6 +1102,7 @@ theorem row_two_children (n c : Nat) (_hn : 2 ≤ n) (_hc : c < 3 ^ n) (_hhard :
 #print axioms monoFireList729_filter
 #print axioms monoFire729_fire
 #print axioms mono_118_facts
+#print axioms correctedFire243_rep
 #print axioms correctedFire243_filter
 #print axioms correctedFire243_iff
 #print axioms quiet_below_of_mem
