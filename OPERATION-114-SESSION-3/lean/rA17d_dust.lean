@@ -152,7 +152,6 @@ theorem dust_child_anatomy (m c : Nat) :
   · intro j
     have hm3 : omegaCutWord m 1 % 3 = 1 := by
       rw [R15A.omega_cut_word_mod3]
-      decide
     obtain ⟨w, hw⟩ : ∃ w, omegaCutWord m 1 = 3 * w + 1 := by
       refine ⟨omegaCutWord m 1 / 3, ?_⟩
       have hdm := Nat.div_add_mod (omegaCutWord m 1) 3
@@ -190,7 +189,9 @@ theorem dust_child_anatomy (m c : Nat) :
               + r % 3 ^ m := by rw [hcongr]
         _ = ((r / 3 ^ m + j) % 3) * 3 ^ m + r % 3 ^ m
               + 3 ^ (m + 1) * ((r / 3 ^ m + j) / 3) := by rw [h31]; nring
-    have hv : (r / 3 ^ m + j) % 3 ≤ 2 := Nat.le_of_lt (Nat.mod_lt _ (by decide))
+    have hv : (r / 3 ^ m + j) % 3 ≤ 2 := by
+      have hlt : (r / 3 ^ m + j) % 3 < 3 := by omega
+      omega
     have hprod : (r / 3 ^ m + j) % 3 * 3 ^ m ≤ 2 * 3 ^ m := Nat.mul_le_mul_right _ hv
     have hbound : (r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m < 3 ^ (m + 1) := by
       rw [h31]
@@ -237,7 +238,7 @@ theorem DustAt_eq (m c : Nat) : DustAt m c ↔ ∀ k : Nat, 3 ≤ k → k ≤ m 
 children `c + j * 3 ^ m` (`j < 3`) fails the level-`(m + 1)` dust test: the other two sit in the
 bottom and the middle third of the next level. -/
 theorem dust_unique_firing_child (m c : Nat) :
-    ∃! j : Nat, j < 3 ∧ ¬ dustTest (m + 1) (c + j * 3 ^ m) := by
+    ExistsUnique (fun j : Nat => j < 3 ∧ ¬ dustTest (m + 1) (c + j * 3 ^ m)) := by
   obtain ⟨q, u, hu, _, hdigit⟩ := dust_child_anatomy m c
   have hmod : ∀ j : Nat, (q + j) % 3 < 3 := fun _ => Nat.mod_lt _ (by decide)
   have hfire : ∀ j : Nat, (¬ dustTest (m + 1) (c + j * 3 ^ m)) ↔ (q + j) % 3 = 2 := by
@@ -247,7 +248,8 @@ theorem dust_unique_firing_child (m c : Nat) :
     rw [Nat.add_sub_cancel, hdigit j]
     constructor
     · intro hle
-      by_contra hne
+      apply Classical.byContradiction
+      intro hne
       have hlt : (q + j) % 3 < 2 := by omega
       have hprod : (q + j) % 3 * 3 ^ m ≤ 1 * 3 ^ m := Nat.mul_le_mul_right _ hlt
       rw [Nat.one_mul] at hprod
@@ -332,8 +334,7 @@ theorem dust_base_three : DustAt 3 1 := by
   subst hk
   show (omegaCutWord 2 1 * 1) % 27 < 2 * 9
   have hW : omegaCutWord 2 1 = 9709 := by rw [R8C.cut_word_one, R5B.e_two]
-  rw [hW, Nat.mul_one]
-  decide
+  rw [hW, Nat.mul_one] <;> decide
 
 /-- **THE IMMORTALITY OF THE DUST** (the monolith's `dust_immortal`).  At every level `m ≥ 3`
 there is a positive core carrying the level-`m` dust: the dust never empties at a finite level. -/
@@ -379,7 +380,7 @@ theorem floor_identity : R1D.Gate ↔ ∀ K : Nat, 8 ≤ K → R1D.noTernaryTwo 
       · exact R1D.loud_of_digit small_powers_loud.2.1
       · exact R1D.loud_of_digit small_powers_loud.2.2
     · intro hq
-      have ht : R1D.noTernaryTwo (4 ^ K) = true := (R1D.quiet_iff_no_two _).mpr hq
+      have ht : R1D.noTernaryTwo (4 ^ K) = true := (R1D.quiet_iff_no_two (4 ^ K)).mp hq
       have hn := h K h8
       rw [hn] at ht
       exact Bool.noConfusion ht
@@ -472,7 +473,8 @@ theorem dust_two_children (n c : Nat) (hc : DustAt n c) :
   obtain ⟨j, hj, hfire, huniq⟩ := dust_unique_firing_child n c
   have htest : ∀ j' : Nat, j' < 3 → j' ≠ j → dustTest (n + 1) (c + j' * 3 ^ n) := by
     intro j' hj' hne
-    by_contra hcon
+    apply Classical.byContradiction
+    intro hcon
     exact hne (huniq j' ⟨hj', hcon⟩)
   have hdust : ∀ j' : Nat, j' < 3 → j' ≠ j → DustAt (n + 1) (c + j' * 3 ^ n) := by
     intro j' hj' hne
@@ -486,8 +488,9 @@ theorem dust_two_children (n c : Nat) (hc : DustAt n c) :
       exact htest j' hj' hne
   have hja : (j + 1) % 3 ≠ j := by omega
   have hjb : (j + 2) % 3 ≠ j := by omega
-  refine ⟨(j + 1) % 3, (j + 2) % 3, Nat.mod_lt _ (by decide), Nat.mod_lt _ (by decide), by omega,
-    hdust _ (Nat.mod_lt _ (by decide)) hja, hdust _ (Nat.mod_lt _ (by decide)) hjb, ?_⟩
+  have ha : (j + 1) % 3 < 3 := by omega
+  have hb : (j + 2) % 3 < 3 := by omega
+  refine ⟨(j + 1) % 3, (j + 2) % 3, ha, hb, by omega, hdust _ ha hja, hdust _ hb hjb, ?_⟩
   intro j' hj' hja' hjb' hD
   have hX : (omegaCutWord n 1 * (c + j' * 3 ^ n)) % 3 ^ (n + 1) < 2 * 3 ^ n :=
     hD (n + 1) (by omega) (by omega)
@@ -499,7 +502,8 @@ theorem dust_two_children (n c : Nat) (hc : DustAt n c) :
 exactly one of the three children `core`, `core + 3 ^ n`, `core + 2 * 3 ^ n` dies at the next
 digit: digit `s + n + 1` of its sheet-`s` power is 2. -/
 theorem two_children_digits (s n c : Nat) (hns : n ≤ s) :
-    ∃! j : Nat, j < 3 ∧ d (s + (n + 1)) (4 ^ (3 ^ s * (c + j * 3 ^ n))) = 2 := by
+    ExistsUnique (fun j : Nat =>
+      j < 3 ∧ d (s + (n + 1)) (4 ^ (3 ^ s * (c + j * 3 ^ n))) = 2) := by
   obtain ⟨j, hj, hfire, huniq⟩ := dust_unique_firing_child n c
   have hkey : ∀ j' : Nat,
       (d (s + (n + 1)) (4 ^ (3 ^ s * (c + j' * 3 ^ n))) = 2) ↔ ¬ dustTest (n + 1) (c + j' * 3 ^ n) := by
@@ -509,91 +513,101 @@ theorem two_children_digits (s n c : Nat) (hns : n ≤ s) :
     · intro h2 htest
       exact (hobs.mp htest) h2
     · intro hnt
-      by_contra hne
+      apply Classical.byContradiction
+      intro hne
       exact hnt (hobs.mpr hne)
   refine ⟨j, ⟨hj.1, (hkey j).mpr hfire⟩, ?_⟩
   intro j' hj'
   exact huniq j' ⟨hj'.1, (hkey j').mp hj'.2⟩
 
-/-- The lifts of a class `c` at level `n`: the children `c + j * 3 ^ n` (`j < 3`) that pass the
-level-`(n + 1)` dust test. -/
-def dustLift (n c : Nat) : List Nat :=
-  ((List.range 3).filter (fun j => decide ((omegaCutWord n 1 * (c + j * 3 ^ n)) % 3 ^ (n + 1)
-    < 2 * 3 ^ n))).map (fun j => c + j * 3 ^ n)
+/-- The child `j` of a class `c` at level `n`, kept when it passes the level-`(n + 1)` test. -/
+def dustChild (n c j : Nat) : List Nat :=
+  if (omegaCutWord n 1 * (c + j * 3 ^ n)) % 3 ^ (n + 1) < 2 * 3 ^ n then [c + j * 3 ^ n] else []
+
+/-- The lifts of a class `c` at level `n`: its three children `c + j * 3 ^ n` (`j < 3`) that pass
+the level-`(n + 1)` dust test. -/
+def dustLift (n c : Nat) : List Nat := dustChild n c 0 ++ dustChild n c 1 ++ dustChild n c 2
+
+/-- The members of a child list. -/
+theorem dustChild_mem (n c j x : Nat) :
+    x ∈ dustChild n c j ↔ dustTest (n + 1) (c + j * 3 ^ n) ∧ x = c + j * 3 ^ n := by
+  unfold dustChild
+  by_cases h : (omegaCutWord n 1 * (c + j * 3 ^ n)) % 3 ^ (n + 1) < 2 * 3 ^ n
+  · rw [if_pos h, List.mem_singleton]
+    constructor
+    · intro hx
+      exact ⟨h, hx⟩
+    · intro hpair
+      exact hpair.2
+  · rw [if_neg h]
+    constructor
+    · intro hx
+      exact absurd hx (List.not_mem_nil x)
+    · intro hpair
+      exact absurd hpair.1 h
 
 /-- The members of a lift list are the children that pass the next test. -/
 theorem dustLift_mem (n c x : Nat) :
     x ∈ dustLift n c ↔ ∃ j : Nat, j < 3 ∧ dustTest (n + 1) (c + j * 3 ^ n) ∧ x = c + j * 3 ^ n := by
   unfold dustLift
+  rw [List.mem_append, List.mem_append, dustChild_mem, dustChild_mem, dustChild_mem]
   constructor
-  · intro hx
-    obtain ⟨j, hj, hxj⟩ := List.mem_map.mp hx
-    obtain ⟨hjr, htest⟩ := List.mem_filter.mp hj
-    exact ⟨j, List.mem_range.mp hjr, of_decide_eq_true htest, hxj⟩
-  · intro ⟨j, hj, htest, hxj⟩
-    refine List.mem_map.mpr ⟨j, List.mem_filter.mpr ⟨List.mem_range.mpr hj, ?_⟩, hxj⟩
-    exact decide_eq_true
-      (show (omegaCutWord n 1 * (c + j * 3 ^ n)) % 3 ^ (n + 1) < 2 * 3 ^ n from htest)
+  · rintro (⟨h0, rfl⟩ | ⟨h1, rfl⟩ | ⟨h2, rfl⟩)
+    · exact ⟨0, by decide, h0, rfl⟩
+    · exact ⟨1, by decide, h1, rfl⟩
+    · exact ⟨2, by decide, h2, rfl⟩
+  · rintro ⟨j, hj, htest, rfl⟩
+    rcases Nat.lt_or_ge j 1 with h1 | h1
+    · have hj0 : j = 0 := by omega
+      subst hj0
+      exact Or.inl (Or.inl ⟨htest, rfl⟩)
+    · rcases Nat.lt_or_ge j 2 with h2 | h2
+      · have hj1 : j = 1 := by omega
+        subst hj1
+        exact Or.inl (Or.inr ⟨htest, rfl⟩)
+      · have hj2 : j = 2 := by omega
+        subst hj2
+        exact Or.inr ⟨htest, rfl⟩
 
-/-- The length of a filter over `List.range 3` is the count of its passing elements. -/
-theorem length_filter_range_three' (p : Nat → Bool) :
-    ((List.range 3).filter p).length =
-      (if p 0 = true then 1 else 0) + (if p 1 = true then 1 else 0) +
-        (if p 2 = true then 1 else 0) := by
-  have hr : List.range 3 = [0, 1, 2] := rfl
-  rw [hr, List.filter_cons, List.filter_cons, List.filter_cons]
-  cases hb0 : p 0 <;> cases hb1 : p 1 <;> cases hb2 : p 2 <;> rfl
+/-- The length of a child list that passes the test. -/
+theorem dustChild_length_of_test (n c j : Nat) (h : dustTest (n + 1) (c + j * 3 ^ n)) :
+    (dustChild n c j).length = 1 := by
+  unfold dustChild
+  rw [if_pos h, List.length_singleton]
 
-/-- A filter over `List.range 3` keeps two elements when exactly one of them fails. -/
-theorem length_filter_range_three (p : Nat → Bool) (j : Nat) (hj : j < 3)
-    (hp : ∀ j' : Nat, j' < 3 → (p j' = false ↔ j' = j)) :
-    ((List.range 3).filter p).length = 2 := by
-  rw [length_filter_range_three' p]
-  have hf : p j = false := (hp j hj).mpr rfl
-  have hne : ∀ j' : Nat, j' < 3 → j' ≠ j → p j' = true := by
-    intro j' hj' hne'
-    cases hb : p j' with
-    | true => rfl
-    | false => exact absurd ((hp j' hj').mp hb) hne'
-  rcases Nat.lt_or_ge j 1 with h1 | h1
-  · have hj0 : j = 0 := by omega
-    subst hj0
-    rw [hf, hne 1 (by decide) (by decide), hne 2 (by decide) (by decide)]
-    rfl
-  · rcases Nat.lt_or_ge j 2 with h2 | h2
-    · have hj1 : j = 1 := by omega
-      subst hj1
-      rw [hne 0 (by decide) (by decide), hf, hne 2 (by decide) (by decide)]
-      rfl
-    · have hj2 : j = 2 := by omega
-      subst hj2
-      rw [hne 0 (by decide) (by decide), hne 1 (by decide) (by decide), hf]
-      rfl
+/-- The length of a child list that fails the test. -/
+theorem dustChild_length_of_fail (n c j : Nat) (h : ¬ dustTest (n + 1) (c + j * 3 ^ n)) :
+    (dustChild n c j).length = 0 := by
+  unfold dustChild
+  rw [if_neg h, List.length_nil]
 
 /-- Every class has exactly two surviving children. -/
 theorem dustLift_length (n c : Nat) : (dustLift n c).length = 2 := by
   obtain ⟨j, hj, hfire, huniq⟩ := dust_unique_firing_child n c
-  have hlen : ((List.range 3).filter (fun j' => decide ((omegaCutWord n 1 * (c + j' * 3 ^ n))
-      % 3 ^ (n + 1) < 2 * 3 ^ n))).length = 2 := by
-    apply length_filter_range_three _ j hj.1
-    intro j' hj' _
-    constructor
-    · intro hb
-      have hb' : decide ((omegaCutWord n 1 * (c + j' * 3 ^ n)) % 3 ^ (n + 1) < 2 * 3 ^ n)
-          = false := hb
-      have hcon : ¬ dustTest (n + 1) (c + j' * 3 ^ n) := by
-        intro ht
-        have ht' : (omegaCutWord n 1 * (c + j' * 3 ^ n)) % 3 ^ (n + 1) < 2 * 3 ^ n := ht
-        rw [decide_eq_true ht'] at hb'
-        exact Bool.noConfusion hb'
-      exact huniq j' ⟨hj', hcon⟩
-    · intro he
-      subst he
-      have hf' : ¬ (omegaCutWord n 1 * (c + j * 3 ^ n)) % 3 ^ (n + 1) < 2 * 3 ^ n := hfire
-      exact decide_eq_false hf'
+  have hpass : ∀ j' : Nat, j' < 3 → j' ≠ j → dustTest (n + 1) (c + j' * 3 ^ n) := by
+    intro j' hj' hne
+    apply Classical.byContradiction
+    intro hcon
+    exact hne (huniq j' ⟨hj', hcon⟩)
   unfold dustLift
-  rw [List.length_map]
-  exact hlen
+  rw [List.length_append, List.length_append]
+  rcases Nat.lt_or_ge j 1 with h1 | h1
+  · have hj0 : j = 0 := by omega
+    subst hj0
+    rw [dustChild_length_of_fail n c 0 hfire,
+      dustChild_length_of_test n c 1 (hpass 1 (by decide) (by decide)),
+      dustChild_length_of_test n c 2 (hpass 2 (by decide) (by decide))] <;> decide
+  · rcases Nat.lt_or_ge j 2 with h2 | h2
+    · have hj1 : j = 1 := by omega
+      subst hj1
+      rw [dustChild_length_of_test n c 0 (hpass 0 (by decide) (by decide)),
+        dustChild_length_of_fail n c 1 hfire,
+        dustChild_length_of_test n c 2 (hpass 2 (by decide) (by decide))] <;> decide
+    · have hj2 : j = 2 := by omega
+      subst hj2
+      rw [dustChild_length_of_test n c 0 (hpass 0 (by decide) (by decide)),
+        dustChild_length_of_test n c 1 (hpass 1 (by decide) (by decide)),
+        dustChild_length_of_fail n c 2 hfire] <;> decide
 
 /-- **THE DUST TREE.**  Level 1 is the class 1; every next level is the list of the lifts of the
 previous level. -/
@@ -621,16 +635,13 @@ theorem dustTree_mem : ∀ n x : Nat, x ∈ dustTree (n + 1) ↔ x < 3 ^ (n + 1)
       constructor
       · intro hx
         refine ⟨?_, ?_, ?_⟩
-        · rw [hx]; decide
-        · rw [hx]; decide
+        · rw [hx] <;> decide
+        · rw [hx] <;> decide
         · intro k hk2 hk1
           exact absurd hk2 (by omega)
       · rintro ⟨hlt, hc1, -⟩
         have hx : x = 0 ∨ x = 1 ∨ x = 2 := by omega
-        rcases hx with h | h | h
-        · subst h; exact absurd hc1 (by decide)
-        · exact h.symm
-        · subst h; exact absurd hc1 (by decide)
+        rcases hx with h | h | h <;> omega
   | succ n ih =>
       intro x
       rw [dustTree_succ, List.mem_flatMap]
@@ -685,9 +696,10 @@ theorem dustTree_mem : ∀ n x : Nat, x ∈ dustTree (n + 1) ↔ x < 3 ^ (n + 1)
         have htest : dustTest (n + 1 + 1) (x % 3 ^ (n + 1) + x / 3 ^ (n + 1) * 3 ^ (n + 1)) := by
           rw [← hlift]
           exact htests (n + 1 + 1) (by omega) (by omega)
-        exact List.mem_flatMap.mpr ⟨x % 3 ^ (n + 1), (ih _).mpr hpar,
-          (dustLift_mem (n + 1) (x % 3 ^ (n + 1)) x).mpr
-            ⟨x / 3 ^ (n + 1), htl, htest, hlift⟩⟩
+        have hmem : x % 3 ^ (n + 1) ∈ dustTree (n + 1) := (ih _).mpr hpar
+        have hliftmem : x ∈ dustLift (n + 1) (x % 3 ^ (n + 1)) :=
+          (dustLift_mem (n + 1) (x % 3 ^ (n + 1)) x).mpr ⟨x / 3 ^ (n + 1), htl, htest, hlift⟩
+        exact List.mem_flatMap.mpr ⟨x % 3 ^ (n + 1), hmem, hliftmem⟩
 
 /-- The membership law at a level `n ≥ 1`. -/
 theorem dustTree_mem_level (n : Nat) (hn : 1 ≤ n) (x : Nat) :
@@ -720,13 +732,33 @@ theorem dust_lift_inj (n a j b j' : Nat) (ha : a < 3 ^ (n + 1)) (hb : b < 3 ^ (n
   rw [hm] at h
   exact Nat.eq_of_mul_eq_mul_right (three_pow_pos _) (Nat.add_left_cancel h)
 
+/-- A child list is duplicate-free (it is empty or a singleton). -/
+theorem dustChild_nodup (n c j : Nat) : (dustChild n c j).Nodup := by
+  unfold dustChild
+  split <;> simp
+
+/-- Two different children of a class never coincide. -/
+theorem dustChild_disjoint (n c j j' : Nat) (hne : j ≠ j') (x y : Nat)
+    (hx : x ∈ dustChild n c j) (hy : y ∈ dustChild n c j') : x ≠ y := by
+  obtain ⟨_, rfl⟩ := (dustChild_mem n c j x).mp hx
+  obtain ⟨_, hy'⟩ := (dustChild_mem n c j' y).mp hy
+  intro hxy
+  apply hne
+  exact Nat.eq_of_mul_eq_mul_right (three_pow_pos n) (Nat.add_left_cancel (hxy.trans hy'.symm))
+
 /-- The lifts of one class are duplicate-free. -/
 theorem dustLift_nodup (n c : Nat) : (dustLift n c).Nodup := by
   unfold dustLift
-  apply nodup_map_of_inj
-  · exact nodup_filter _ _ List.nodup_range
-  · intro j _ j' _ h
-    exact Nat.eq_of_mul_eq_mul_right (three_pow_pos n) (Nat.add_left_cancel h)
+  rw [List.nodup_append]
+  refine ⟨dustChild_nodup n c 0, ?_, ?_⟩
+  · rw [List.nodup_append]
+    exact ⟨dustChild_nodup n c 1, dustChild_nodup n c 2,
+      dustChild_disjoint n c 1 2 (by decide)⟩
+  · intro x hx y hy
+    rw [List.mem_append] at hy
+    rcases hy with hy | hy
+    · exact dustChild_disjoint n c 0 1 (by decide) x y hx hy
+    · exact dustChild_disjoint n c 0 2 (by decide) x y hx hy
 
 /-- **THE DUST TREE IS DUPLICATE-FREE** at every level `n + 1`. -/
 theorem dustTree_nodup : ∀ n : Nat, (dustTree (n + 1)).Nodup := by
@@ -774,7 +806,7 @@ theorem tower_lift_iff (n c j : Nat) (hn : 1 ≤ n) (hc : TowerSurv n c) (hj : j
 /-- **THE TWO-CHILDREN LAW OF THE TOWER SURVIVORS.**  Every survivor class at level `n ≥ 1` has
 exactly two survivor children at level `n + 1`. -/
 theorem tower_two_children (n c : Nat) (hn : 1 ≤ n) (hc : TowerSurv n c) :
-    ∃! j : Nat, j < 3 ∧ ¬ TowerSurv (n + 1) (c + j * 3 ^ n) := by
+    ExistsUnique (fun j : Nat => j < 3 ∧ ¬ TowerSurv (n + 1) (c + j * 3 ^ n)) := by
   obtain ⟨j, hj, hfire, huniq⟩ := dust_unique_firing_child n c
   refine ⟨j, ⟨hj.1, fun h => hfire ((tower_lift_iff n c j hn hc hj.1).mp h)⟩, ?_⟩
   intro j' hj'
@@ -805,18 +837,20 @@ theorem sheet_low_digits (s c p : Nat) (_hc1 : c % 3 = 1) (hp : p ≤ s) :
   unfold d
   have h1 : 1 / 3 ^ p ≤ 1 := Nat.div_le_self _ _
   have h2 : 1 / 3 ^ p < 3 := by omega
-  rw [Nat.mod_eq_of_lt h2]
-  omega
+  rw [Nat.mod_eq_of_lt h2] <;> omega
 
 /-- The unit of sheet zero is one. -/
 theorem e_zero : e 0 = 1 := by decide
 
 /-- Digit `s + 1` of a sheet-`s` power of a core of the family is 1 (the level-one test). -/
 theorem sheet_level_one (s c : Nat) (hc1 : c % 3 = 1) : d (s + 1) (4 ^ (3 ^ s * c)) ≠ 2 := by
-  have hlt : (omegaCutWord 0 1 * c) % 3 ^ 1 < 2 * 3 ^ 0 := by
-    rw [R8C.cut_word_one, e_zero, Nat.one_mul]
+  have hlt : dustTest 1 c := by
+    unfold dustTest
+    have he0 : omegaCutWord 0 1 = 1 := by rw [R8C.cut_word_one, e_zero]
+    show (omegaCutWord 0 1 * c) % 3 ^ 1 < 2 * 3 ^ 0
+    rw [he0, Nat.one_mul]
     omega
-  exact (dust_level_iff_digit s 1 c (by omega) (by omega)).mpr hlt
+  exact (dust_level_iff_digit s 1 c (by omega) (by omega)).mp hlt
 
 /-- **THE TOWER SURVIVORS ON A SHEET POWER.**  For every sheet `s` and `n ≤ s + 1`: the class
 `core` survives at level `n` exactly when it is of the family and its sheet-`s` power
@@ -844,15 +878,13 @@ theorem towerSurv_iff_sheet_digits (s n c : Nat) (hns : n ≤ s + 1) :
     · obtain ⟨k, rfl⟩ : ∃ k, p = s + k := ⟨p - s, by omega⟩
       have hk2 : 2 ≤ k := by omega
       have hkn : k ≤ n := by omega
-      rw [dust_level_iff_digit s k c (by omega) (by omega)]
-      exact htests k hk2 hkn
+      exact (dust_level_iff_digit s k c (by omega) (by omega)).mp (htests k hk2 hkn)
   · intro h
     have hc1 : c % 3 = 1 := h.1
     have hdigits : ∀ p : Nat, p ≤ s + n → d p (4 ^ (3 ^ s * c)) ≠ 2 := h.2
     refine ⟨hc1, ?_⟩
     intro k hk2 hkn
-    rw [dust_level_iff_digit s k c (by omega) (by omega)]
-    exact hdigits (s + k) (by omega)
+    exact (dust_level_iff_digit s k c (by omega) (by omega)).mpr (hdigits (s + k) (by omega))
 
 /-! ### Part 4 — kernel receipts by modular powers -/
 
@@ -896,11 +928,15 @@ theorem towerSurvB_iff (n c : Nat) : towerSurvB n c = true ↔ TowerSurv n c := 
   unfold towerSurvB TowerSurv
   rw [Bool.and_eq_true, decide_eq_true_iff, List.all_eq_true]
   constructor
-  · rintro ⟨hc1, hall⟩ k hk2 hkn
+  · rintro ⟨hc1, hall⟩
+    refine ⟨hc1, ?_⟩
+    intro k hk2 hkn
     have hb := hall (k - 2) (List.mem_range.mpr (by omega))
     have ht := (dustTestB_iff (k - 2 + 2) c (by omega)).mp hb
     rwa [show k - 2 + 2 = k from by omega] at ht
-  · intro h i hi
+  · intro h
+    refine ⟨h.1, ?_⟩
+    intro i hi
     have hi' : i < n - 1 := List.mem_range.mp hi
     exact (dustTestB_iff (i + 2) c (by omega)).mpr (h.2 (i + 2) (by omega) (by omega))
 
@@ -931,6 +967,7 @@ theorem sheetQuietB_iff (s c n : Nat) :
     rw [R7B.digitMod_eq] at hb
     exact bne_iff_ne.mp hb
   · intro h p hp
+    have hp' : p < n + 1 := List.mem_range.mp hp
     rw [R7B.digitMod_eq]
     exact bne_iff_ne.mpr (h p (by omega))
 
@@ -979,12 +1016,10 @@ theorem fire_of_mod3_two (s core : Nat) (h : core % 3 = 2) :
 theorem fire_of_mod9_one (s core : Nat) (hs : 1 ≤ s) (h : core % 9 = 1) :
     d (s + 2) (4 ^ (3 ^ s * core)) = 2 := by
   have h9 : omegaCutWord s core % 9 = 7 := by
-    rw [R8C.cut_word_mod9 s core hs, h]
-    decide
+    rw [R8C.cut_word_mod9 s core hs, Nat.mul_mod, h] <;> decide
   have hw : d 1 (omegaCutWord s core) = 2 := by
     apply R8C.window_two
-    rw [show (3 : Nat) ^ (1 + 1) = 9 from rfl, h9]
-    decide
+    rw [show (3 : Nat) ^ (1 + 1) = 9 from rfl, h9] <;> decide
   have hd : d (s + 2) (4 ^ (3 ^ s * core)) = d 1 (omegaCutWord s core) := by
     rw [show s + 2 = s + 1 + 1 from by omega]
     exact R8C.cut_digits s core 1
@@ -1043,7 +1078,8 @@ words of the monolith (the digits `0..s` of the sheet power are those of `4 ^ (3
 digits from `s + 1` on are the digits of the cut word). -/
 theorem dust_certificate_iff (K : Nat) : DustCertificate K ↔ 1 ≤ K ∧ quiet (4 ^ K) := by
   constructor
-  · intro ⟨s, core, hKsc, _hfree, hfam, hnever⟩
+  · intro hcert
+    obtain ⟨s, core, hKsc, _hfree, hfam, hnever⟩ := hcert
     have hc1 : core % 3 = 1 := by
       rcases hfam with h4 | ⟨_, h1⟩ | ⟨_, h7⟩ <;> omega
     have hc0 : 0 < core := by
@@ -1059,8 +1095,7 @@ theorem dust_certificate_iff (K : Nat) : DustCertificate K ↔ 1 ≤ K ∧ quiet
             unfold d
             have h1 : 1 / 3 ^ p ≤ 1 := Nat.div_le_self _ _
             have h2 : 1 / 3 ^ p < 3 := by omega
-            rw [Nat.mod_eq_of_lt h2]
-            omega
+            rw [Nat.mod_eq_of_lt h2] <;> omega
           · have hp1 : p = s + 1 := by omega
             subst hp1
             exact sheet_level_one s core hc1
@@ -1105,7 +1140,8 @@ theorem gate_of_one_lane : R1D.Gate ↔ ¬ ∃ K : Nat, 5 ≤ K ∧ DustCertific
 counterexample `K = 0`: the power `4 ^ 0 = 1` has no digit 2 and `0 = 3 ^ s * core` forces
 `3 ∣ core`. -/
 theorem refuted_one_lane_zero : ¬ ((∃ p : Nat, d p (4 ^ 0) = 2) ∨ DustCertificate 0) := by
-  rintro (⟨p, hp⟩ | ⟨s, core, hKsc, hfree, _, _⟩)
+  intro h
+  rcases h with ⟨p, hp⟩ | hc
   · have h1 : (4 : Nat) ^ 0 = 1 := by decide
     rw [h1] at hp
     unfold d at hp
@@ -1114,7 +1150,8 @@ theorem refuted_one_lane_zero : ¬ ((∃ p : Nat, d p (4 ^ 0) = 2) ∨ DustCerti
       omega
     rw [Nat.mod_eq_of_lt h2] at hp
     omega
-  · have h0 : core = 0 := by
+  · obtain ⟨s, core, hKsc, hfree, _, _⟩ := hc
+    have h0 : core = 0 := by
       have hz : 3 ^ s * core = 0 := by rw [← hKsc]
       exact Nat.eq_zero_of_mul_eq_zero hz
     subst h0
