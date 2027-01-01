@@ -1057,6 +1057,7 @@ theorem op114_c3_minus_half (r : Nat) :
   have e : 3 * 3 ^ r = 6 * op114_c3_R r + 3 := by rw [← hR]; omega
   have hkey : 2 ^ (3 ^ (r + 1)) = 8 * 64 ^ (op114_c3_R r) := by
     rw [hexp, e, Nat.pow_add, Nat.mul_comm (2 ^ (6 * op114_c3_R r)) (2 ^ (3 : Nat)), Nat.pow_mul]
+    try rw [show (2 : Nat) ^ 3 = 8 by decide, show (2 : Nat) ^ 6 = 64 by decide]
   rw [hkey, ← op114_bx1_Z_pow, hp2, Nat.mul_assoc 9 (3 ^ r) w] at hw
   refine ⟨w, ?_, hw3⟩
   apply Nat.mul_right_cancel (show (0 : Nat) < 9 by decide)
