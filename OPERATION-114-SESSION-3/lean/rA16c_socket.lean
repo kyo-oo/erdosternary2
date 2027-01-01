@@ -477,12 +477,15 @@ theorem socket_iff_gap :
               exact Nat.lt_irrefl j (Nat.lt_of_lt_of_le h (Nat.le_trans hmod hle))
           have hdvdW : 3 ^ W ∣ j / 3 ^ (n * W) := Nat.dvd_of_mod_eq_zero hz
           have hpow : 3 ^ ((n + 1) * W) = 3 ^ (n * W) * 3 ^ W := by
-            rw [show (n + 1) * W = n * W + W from by omega, Nat.pow_add]
+            rw [show (n + 1) * W = n * W + W from by rw [Nat.add_mul, Nat.one_mul], Nat.pow_add]
           have hj : j = 3 ^ (n * W) * (j / 3 ^ (n * W)) := (Nat.mul_div_cancel' hdvd).symm
           refine ⟨?_, ?_⟩
           · rw [hpow, hj]
             exact Nat.mul_dvd_mul (Nat.dvd_refl _) hdvdW
-          · exact (in_strata_eq _).mp (strata_pow_descent _ ((in_strata_eq _).mpr hride') _ hdvdW)
+          · have hdiv : j / 3 ^ (n * W) / 3 ^ W = j / 3 ^ ((n + 1) * W) := by
+              rw [Nat.div_div_eq_div_mul, ← hpow]
+            rw [← hdiv]
+            exact (in_strata_eq _).mp (strata_pow_descent _ ((in_strata_eq _).mpr hride') _ hdvdW)
     obtain ⟨hdvd, -⟩ := key (j + 1)
     have hge : 3 ^ (j + 1) ≤ 3 ^ ((j + 1) * W) :=
       Nat.pow_le_pow_right (by decide) (Nat.le_mul_of_pos_right (j + 1) hW1)
@@ -837,10 +840,12 @@ theorem ustar_irrational (H : UstarIrrational) : ¬ UstarRational := H
 /-- KERNEL RECEIPT of the rational reconstruction: no rational `p / q` with `|p| ≤ 20` and
 `q ≤ 20` (in lowest terms with `3 ∤ q`) matches `u*` through the first seven digits — the
 monolith's receipt "no rational of height ≤ 3 ^ 20" on the range the kernel can evaluate. -/
+set_option diagnostics true
 theorem ustar_not_rational_small : ∀ q p : Nat, q < 21 → p < 21 →
     ¬ (0 < q ∧ ¬ 3 ∣ q ∧
       ((∀ s : Nat, s < 8 → 1 ≤ s → q * ustarMod s % 3 ^ s = p % 3 ^ s) ∨
        (∀ s : Nat, s < 8 → 1 ≤ s → (q * ustarMod s + p) % 3 ^ s = 0))) := by decide
+set_option diagnostics false
 
 /-- The anchor defect at precision `s` (the monolith's `kappaS`, without ℤ):
 `κ (w, a, s) = (u*⁻¹ · c_a − a) / 3 ^ w` where `c_a = u* · a mod 3 ^ w`; for an anchor
@@ -1008,7 +1013,7 @@ theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s 
           have hcoh' : Q' * f (s + 1) % 3 ^ s = Q' * f s % 3 ^ s :=
             (R11A.mul_mod_right_cancel _ _ _).symm.trans
               ((mod_mul_congr (3 ^ s) Q' (f (s + 1) % 3 ^ s) (f s % 3 ^ s)
-                (by rw [Nat.mod_mod, ← hcoh s hs])).trans (R11A.mul_mod_right_cancel _ _ _))
+                (by rw [← hcoh s hs, Nat.mod_mod])).trans (R11A.mul_mod_right_cancel _ _ _))
           rw [hcoh']
           exact hred
         · right
@@ -1027,7 +1032,7 @@ theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s 
           have hcoh' : Q' * f (s + 1) % 3 ^ s = Q' * f s % 3 ^ s :=
             (R11A.mul_mod_right_cancel _ _ _).symm.trans
               ((mod_mul_congr (3 ^ s) Q' (f (s + 1) % 3 ^ s) (f s % 3 ^ s)
-                (by rw [Nat.mod_mod, ← hcoh s hs])).trans (R11A.mul_mod_right_cancel _ _ _))
+                (by rw [← hcoh s hs, Nat.mod_mod])).trans (R11A.mul_mod_right_cancel _ _ _))
           have hstep : (Q' * f (s + 1) + P') % 3 ^ s = (Q' * f s + P') % 3 ^ s :=
             R13A.add_congr_right _ _ _ _ hcoh'
           rw [← hstep]
