@@ -220,6 +220,7 @@ rows = TABLES.get('dust_levels', [])
 top_level = max(num(r['level']) for r in rows)
 levels = {3: array('Q', [c for c in range(1, 27, 3) if dust_test(3, c)])}
 reps = {3: 0}
+fam_counts = {3: sum(1 for c in levels[3] if family(c))}
 explicit_level = min(top_level, FAST_LEVEL if FAST else top_level)
 two_children_bad = 0
 for m in range(3, explicit_level):
@@ -237,6 +238,7 @@ for m in range(3, explicit_level):
             nxt.append(c + j * T)
     levels[m + 1] = nxt
     reps[m + 1] = rep
+    fam_counts[m + 1] = sum(1 for c in nxt if family(c))
 record('two-children law (explicit tests on all parents up to level %d)' % explicit_level,
        two_children_bad == 0, two_children_bad)
 for r in rows:
@@ -247,7 +249,9 @@ for r in rows:
         continue
     ok = (num(r['dust cores']) == len(levels[m]) and num(r['repeats (same integer as at the previous level)'])
           == reps[m] and num(r['newborn']) == len(levels[m]) - reps[m]
-          and num(r['3·2^(level−2)']) == 3 * 2 ** (m - 2) == len(levels[m]))
+          and num(r['3·2^(level−2)']) == 3 * 2 ** (m - 2) == len(levels[m])
+          and num(r['family cores (4 or 7 mod 9)']) == fam_counts[m] == 2 ** (m - 1)
+          and num(r['class-1 cores (1 mod 9)']) == len(levels[m]) - fam_counts[m])
     check_row('dust_levels', ok, r)
 
 # --- TABLE fail_tail and the maximality claims: the chain of the children j = 0 -------------------
@@ -634,6 +638,17 @@ else:
     st = statement('familySearch') or ''
     record('lean familySearch (the bounded search over the sheets below 12)',
            'familySearch 12 K' in (statement('familyQuietTwelve_filter') or ''), ())
+    # the mirror of the kernel receipt: the exact bounded search over the sheets 1 .. 11, applied to
+    # the members of the level-12 table (the classes below 3 ^ 12 whose powers are quiet through
+    # column 12), selects exactly the list
+    def family_search_exact(K, bound=12):
+        return any(0 < s and K % 3 ** s == 0 and (K // 3 ** s) % 9 in (4, 7) for s in range(bound))
+
+    table12 = [r for r in range(3 ** 12) if all(digit_mod(r, p) != 2 for p in range(13))]
+    record('level-12 table of the lane by per-column digits (4096 members)',
+           len(table12) == 4096 and table12 == sorted(table12), len(table12))
+    record('lean familyQuietTwelve_filter (the exact search selects exactly the list among the table members)',
+           [r for r in table12 if family_search_exact(r)] == quiet12, ())
     record('lean familyQuietTwelve_filter (the entries are the tower exponents of the family)',
            all(family(K // 3 ** exact_sheet(K)) for K in quiet12), ())
     # every family exponent below 3^12 is either in the list or killed at a column <= 12

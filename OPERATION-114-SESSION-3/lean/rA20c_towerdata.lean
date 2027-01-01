@@ -77,6 +77,8 @@ set_option autoImplicit false
 
 namespace R20C
 
+open R8C
+
 /-! ### Part 0 — reading lemmas for the modular receipts -/
 
 /-- A failing modular quietness test is a digit 2 below the window: if `R7B.quietMod n K` is false,
@@ -204,39 +206,36 @@ theorem fire_deepest_three :
 theorem first_fire_deepest_one :
     (∀ p : Nat, p < 3 → d p (4 ^ (3 ^ 1 * 2055224300626)) ≠ 2) ∧ d 3 (4 ^ (3 ^ 1 * 2055224300626)) = 2 ∧
       (∀ p : Nat, p < 4 → d p (4 ^ (3 ^ 2 * 2055224300626)) ≠ 2) ∧
-      d 4 (4 ^ (3 ^ 2 * 2055224300626)) = 2 :=
-  ⟨digits_of_receipt (3 ^ 1 * 2055224300626) 3 ⟨fire_deepest_one.1, fire_deepest_one.2.1⟩.1,
-    digits_of_receipt (3 ^ 1 * 2055224300626) 3 ⟨fire_deepest_one.1, fire_deepest_one.2.1⟩.2,
-    digits_of_receipt (3 ^ 2 * 2055224300626) 4 ⟨fire_deepest_one.2.2.1, fire_deepest_one.2.2.2⟩.1,
-    digits_of_receipt (3 ^ 2 * 2055224300626) 4 ⟨fire_deepest_one.2.2.1, fire_deepest_one.2.2.2⟩.2⟩
+      d 4 (4 ^ (3 ^ 2 * 2055224300626)) = 2 := by
+  have h1 := digits_of_receipt (3 ^ 1 * 2055224300626) 3 ⟨fire_deepest_one.1, fire_deepest_one.2.1⟩
+  have h2 := digits_of_receipt (3 ^ 2 * 2055224300626) 4 ⟨fire_deepest_one.2.2.1, fire_deepest_one.2.2.2⟩
+  exact ⟨h1.1, h1.2, h2.1, h2.2⟩
 
 /-- The first fires of the deepest core 1314669197704, read on its sheet powers. -/
 theorem first_fire_deepest_two :
     (∀ p : Nat, p < 4 → d p (4 ^ (3 ^ 1 * 1314669197704)) ≠ 2) ∧ d 4 (4 ^ (3 ^ 1 * 1314669197704)) = 2 ∧
       (∀ p : Nat, p < 20 → d p (4 ^ (3 ^ 2 * 1314669197704)) ≠ 2) ∧
-      d 20 (4 ^ (3 ^ 2 * 1314669197704)) = 2 :=
-  ⟨digits_of_receipt (3 ^ 1 * 1314669197704) 4 ⟨fire_deepest_two.1, fire_deepest_two.2.1⟩.1,
-    digits_of_receipt (3 ^ 1 * 1314669197704) 4 ⟨fire_deepest_two.1, fire_deepest_two.2.1⟩.2,
-    digits_of_receipt (3 ^ 2 * 1314669197704) 20 ⟨fire_deepest_two.2.2.1, fire_deepest_two.2.2.2⟩.1,
-    digits_of_receipt (3 ^ 2 * 1314669197704) 20 ⟨fire_deepest_two.2.2.1, fire_deepest_two.2.2.2⟩.2⟩
+      d 20 (4 ^ (3 ^ 2 * 1314669197704)) = 2 := by
+  have h1 := digits_of_receipt (3 ^ 1 * 1314669197704) 4 ⟨fire_deepest_two.1, fire_deepest_two.2.1⟩
+  have h2 := digits_of_receipt (3 ^ 2 * 1314669197704) 20 ⟨fire_deepest_two.2.2.1, fire_deepest_two.2.2.2⟩
+  exact ⟨h1.1, h1.2, h2.1, h2.2⟩
 
 /-- The first fires of the deepest core 490246152316, read on its sheet powers. -/
 theorem first_fire_deepest_three :
     (∀ p : Nat, p < 7 → d p (4 ^ (3 ^ 1 * 490246152316)) ≠ 2) ∧ d 7 (4 ^ (3 ^ 1 * 490246152316)) = 2 ∧
       (∀ p : Nat, p < 10 → d p (4 ^ (3 ^ 2 * 490246152316)) ≠ 2) ∧
-      d 10 (4 ^ (3 ^ 2 * 490246152316)) = 2 :=
-  ⟨digits_of_receipt (3 ^ 1 * 490246152316) 7 ⟨fire_deepest_three.1, fire_deepest_three.2.1⟩.1,
-    digits_of_receipt (3 ^ 1 * 490246152316) 7 ⟨fire_deepest_three.1, fire_deepest_three.2.1⟩.2,
-    digits_of_receipt (3 ^ 2 * 490246152316) 10 ⟨fire_deepest_three.2.2.1, fire_deepest_three.2.2.2⟩.1,
-    digits_of_receipt (3 ^ 2 * 490246152316) 10 ⟨fire_deepest_three.2.2.1, fire_deepest_three.2.2.2⟩.2⟩
+      d 10 (4 ^ (3 ^ 2 * 490246152316)) = 2 := by
+  have h1 := digits_of_receipt (3 ^ 1 * 490246152316) 7 ⟨fire_deepest_three.1, fire_deepest_three.2.1⟩
+  have h2 := digits_of_receipt (3 ^ 2 * 490246152316) 10 ⟨fire_deepest_three.2.2.1, fire_deepest_three.2.2.2⟩
+  exact ⟨h1.1, h1.2, h2.1, h2.2⟩
 
 /-- KERNEL RECEIPT: the deepest core 2055224300626 does not dodge its window at sheet 1 (the
 residue of its sheet-1 cut word modulo 27 lies in the top third), so it has no window dodge. -/
-theorem no_window_dodge_deepest_one : ¬ R18C.WindowDodge 2055224300626 := by
+theorem no_window_dodge_deepest_one : ¬ R18C.WindowDodge 2055224300626 :=
   no_window_dodge_of_sheet 2055224300626 1 (by decide) (by decide)
 
 /-- KERNEL RECEIPT: the deepest core 1314669197704 does not dodge its window at sheet 1. -/
-theorem no_window_dodge_deepest_two : ¬ R18C.WindowDodge 1314669197704 := by
+theorem no_window_dodge_deepest_two : ¬ R18C.WindowDodge 1314669197704 :=
   no_window_dodge_of_sheet 1314669197704 1 (by decide) (by decide)
 
 /-- KERNEL RECEIPT: the deepest core 490246152316 dodges its window at the sheets 1 and 2 and not
@@ -340,36 +339,40 @@ theorem first_fire_max_sheet_four :
 /-! ### Part 3 — the tower half below 3 ^ 12 through a closed kernel list -/
 
 /-- THE BOUNDED SEARCH FOR THE SHEET OF A FAMILY EXPONENT.  `familySearch f K` is true when some
-sheet `s` with `s < f` divides `K` into a core `K / 3 ^ s` that is 4 or 7 modulo 9.  Such a core is
-one modulo 3, so it is three-free and `s` is the exact power of three in `K`: `K` is a tower
-exponent `3 ^ s · u` of the family with a sheet `s ≥ 1`. -/
+sheet `s` with `s < f` divides `K` (`3 ^ s ∣ K`) into a core `K / 3 ^ s` that is 4 or 7 modulo 9.
+Such a core is one modulo 3, so it is three-free and `s` is the exact power of three in `K`: `K` is
+a tower exponent `3 ^ s · u` of the family with a sheet `s ≥ 1`.  (Without the divisibility clause the
+floored quotient `K / 3 ^ f` could hit the classes 4 and 7 by accident.) -/
 def familySearch : Nat → Nat → Bool
   | 0, _ => false
-  | f + 1, K => familySearch f K || decide (0 < f ∧ (K / 3 ^ f % 9 = 4 ∨ K / 3 ^ f % 9 = 7))
+  | f + 1, K =>
+      familySearch f K || decide (0 < f ∧ K % 3 ^ f = 0 ∧ (K / 3 ^ f % 9 = 4 ∨ K / 3 ^ f % 9 = 7))
 
 /-- The step of the search. -/
 theorem familySearch_succ (f K : Nat) :
     familySearch (f + 1) K =
-      (familySearch f K || decide (0 < f ∧ (K / 3 ^ f % 9 = 4 ∨ K / 3 ^ f % 9 = 7))) :=
+      (familySearch f K ||
+        decide (0 < f ∧ K % 3 ^ f = 0 ∧ (K / 3 ^ f % 9 = 4 ∨ K / 3 ^ f % 9 = 7))) :=
   rfl
 
-/-- A WITNESS INSIDE THE BOUND MAKES THE SEARCH TRUE.  If `s < f`, `s ≥ 1` and `K / 3 ^ s` is 4 or 7
-modulo 9, then `familySearch f K` is true. -/
+/-- A WITNESS INSIDE THE BOUND MAKES THE SEARCH TRUE.  If `s < f`, `s ≥ 1`, `3 ^ s` divides `K` and
+`K / 3 ^ s` is 4 or 7 modulo 9, then `familySearch f K` is true. -/
 theorem familySearch_of_witness : ∀ (f s K : Nat), s < f → 0 < s →
-    (K / 3 ^ s % 9 = 4 ∨ K / 3 ^ s % 9 = 7) → familySearch f K = true
-  | 0, s, K, hs, _, _ => absurd hs (by omega)
-  | f + 1, s, K, hs, h0, h => by
+    K % 3 ^ s = 0 → (K / 3 ^ s % 9 = 4 ∨ K / 3 ^ s % 9 = 7) → familySearch f K = true
+  | 0, s, K, hs, _, _, _ => absurd hs (by omega)
+  | f + 1, s, K, hs, h0, hdvd, h => by
       rw [familySearch_succ]
       rcases Nat.lt_or_ge s f with hlt | hge
-      · rw [familySearch_of_witness f s K hlt h0 h]
+      · rw [familySearch_of_witness f s K hlt h0 hdvd h]
         rfl
       · have hs' : s = f := by omega
-        subst hs'
+        rw [hs'] at h0 hdvd h
         cases hf : familySearch f K with
         | true => rw [hf]; rfl
         | false =>
             rw [hf]
-            exact decide_eq_true_iff.mpr (⟨h0, h⟩ : 0 < f ∧ (K / 3 ^ f % 9 = 4 ∨ K / 3 ^ f % 9 = 7))
+            exact decide_eq_true_iff.mpr
+              (⟨h0, hdvd, h⟩ : 0 < f ∧ K % 3 ^ f = 0 ∧ (K / 3 ^ f % 9 = 4 ∨ K / 3 ^ f % 9 = 7))
 
 /-- THE CLOSED LIST: the 2046 tower exponents below 3 ^ 12 (a sheet `s ≥ 1`, a core 4 or 7 modulo
 9) whose powers are quiet through column 12 — the tower exponents among the members of the level-12
@@ -531,13 +534,15 @@ theorem tower_half_below_three_pow_twelve : ∀ s u : Nat, 1 ≤ s → 3 ^ s * u
     rcases hfam with h | h <;> omega
   by_cases hmem : 3 ^ s * u ∈ R11B.levelUp 12
   · have hs12 : s < 12 := by
-      by_contra h
+      apply Classical.byContradiction
+      intro h
       have hle : 3 ^ 12 ≤ 3 ^ s := Nat.pow_le_pow_right (by decide) (by omega)
       have h1 : 3 ^ s * 4 ≤ 3 ^ s * u := Nat.mul_le_mul_left _ hu
       omega
     have hcore : 3 ^ s * u / 3 ^ s = u := Nat.div_eq_of_eq_mul_right (three_pow_pos s) rfl
     have hsearch : familySearch 12 (3 ^ s * u) = true :=
-      familySearch_of_witness 12 s (3 ^ s * u) hs12 hs (by rw [hcore]; exact hfam)
+      familySearch_of_witness 12 s (3 ^ s * u) hs12 hs (Nat.mul_mod_right (3 ^ s) u)
+        (by rw [hcore]; exact hfam)
     have hin : 3 ^ s * u ∈ familyQuietTwelve := by
       rw [← familyQuietTwelve_filter, List.mem_filter]
       exact ⟨hmem, hsearch⟩

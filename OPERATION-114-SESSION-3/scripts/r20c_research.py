@@ -259,6 +259,7 @@ level = array('Q', roots)
 m = 3
 counts = {3: len(level)}
 repeats = {3: 0}
+fam_counts = {3: sum(1 for c in level if family(c))}
 total_nodes = len(level)
 t_tree = time.time()
 while m < LEVEL_CAP:
@@ -294,6 +295,7 @@ while m < LEVEL_CAP:
     level = nxt
     counts[m] = len(level)
     repeats[m] = rep
+    fam_counts[m] = sum(1 for c in level if family(c))
     total_nodes += len(level)
     del nxt
 M_TOP = m
@@ -302,13 +304,17 @@ log(f'The traversal reached level {M_TOP} in {t_tree:.1f} s ({total_nodes} nodes
     f'level {M_TOP} holds {counts[M_TOP]} cores, below the cap 2 ^ 26 = {NODE_CAP}).')
 log()
 log('**TABLE dust_levels**')
-log('| level | dust cores | repeats (same integer as at the previous level) | newborn | 3·2^(level−2) |')
-log('|---|---|---|---|---|')
+log('| level | dust cores | repeats (same integer as at the previous level) | newborn | 3·2^(level−2) | family cores (4 or 7 mod 9) | class-1 cores (1 mod 9) |')
+log('|---|---|---|---|---|---|---|')
 for k in range(3, M_TOP + 1):
-    log(f'| {k} | {counts[k]} | {repeats[k]} | {counts[k] - repeats[k]} | {3 * 2 ** (k - 2)} |')
+    log(f'| {k} | {counts[k]} | {repeats[k]} | {counts[k] - repeats[k]} | {3 * 2 ** (k - 2)} | '
+        f'{fam_counts[k]} | {counts[k] - fam_counts[k]} |')
 log()
 log('Every level count equals 3 · 2 ^ (level − 2); at every level ≥ 4 one third of the cores are the '
-    'integers of the level below (the child j = 0) and two thirds are newborn.')
+    'integers of the level below (the child j = 0) and two thirds are newborn.  The class modulo 9 is '
+    'kept by the two-children law (the children differ by multiples of 3 ^ m, m ≥ 3), so the family '
+    'cores (the roots 4, 7, 16, 22) are two thirds of every level and the class-1 cores (the roots 1, '
+    '19) one third: the family dust is nonempty at every level reached.')
 log()
 
 # the first failing levels of the integers of the top level: the j = 0 chain

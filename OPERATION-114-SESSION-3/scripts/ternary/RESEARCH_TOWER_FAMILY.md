@@ -15,39 +15,39 @@ Cross-checked entry by entry by `scripts/r20c_check.py`.  Lane definitions: `d p
 
 The level-3 roots (the classes c < 27 with c ≡ 1 (mod 3) and `DustAt 3 c`): [1, 4, 7, 16, 19, 22]; their heads (e 1 · c) % 9: [7, 1, 4, 4, 7, 1].
 
-The traversal reached level 26 in 70.9 s (100663290 nodes visited in all; level 26 holds 50331648 cores, below the cap 2 ^ 26 = 67108864).
+The traversal reached level 26 in 58.2 s (100663290 nodes visited in all; level 26 holds 50331648 cores, below the cap 2 ^ 26 = 67108864).
 
 **TABLE dust_levels**
-| level | dust cores | repeats (same integer as at the previous level) | newborn | 3·2^(level−2) |
-|---|---|---|---|---|
-| 3 | 6 | 0 | 6 | 6 |
-| 4 | 12 | 4 | 8 | 12 |
-| 5 | 24 | 6 | 18 | 24 |
-| 6 | 48 | 17 | 31 | 48 |
-| 7 | 96 | 31 | 65 | 96 |
-| 8 | 192 | 62 | 130 | 192 |
-| 9 | 384 | 129 | 255 | 384 |
-| 10 | 768 | 259 | 509 | 768 |
-| 11 | 1536 | 513 | 1023 | 1536 |
-| 12 | 3072 | 1030 | 2042 | 3072 |
-| 13 | 6144 | 2054 | 4090 | 6144 |
-| 14 | 12288 | 4107 | 8181 | 12288 |
-| 15 | 24576 | 8196 | 16380 | 24576 |
-| 16 | 49152 | 16358 | 32794 | 49152 |
-| 17 | 98304 | 32775 | 65529 | 98304 |
-| 18 | 196608 | 65560 | 131048 | 196608 |
-| 19 | 393216 | 131054 | 262162 | 393216 |
-| 20 | 786432 | 262166 | 524266 | 786432 |
-| 21 | 1572864 | 524347 | 1048517 | 1572864 |
-| 22 | 3145728 | 1048748 | 2096980 | 3145728 |
-| 23 | 6291456 | 2097233 | 4194223 | 6291456 |
-| 24 | 12582912 | 4194023 | 8388889 | 12582912 |
-| 25 | 25165824 | 8388589 | 16777235 | 25165824 |
-| 26 | 50331648 | 16777083 | 33554565 | 50331648 |
+| level | dust cores | repeats (same integer as at the previous level) | newborn | 3·2^(level−2) | family cores (4 or 7 mod 9) | class-1 cores (1 mod 9) |
+|---|---|---|---|---|---|---|
+| 3 | 6 | 0 | 6 | 6 | 4 | 2 |
+| 4 | 12 | 4 | 8 | 12 | 8 | 4 |
+| 5 | 24 | 6 | 18 | 24 | 16 | 8 |
+| 6 | 48 | 17 | 31 | 48 | 32 | 16 |
+| 7 | 96 | 31 | 65 | 96 | 64 | 32 |
+| 8 | 192 | 62 | 130 | 192 | 128 | 64 |
+| 9 | 384 | 129 | 255 | 384 | 256 | 128 |
+| 10 | 768 | 259 | 509 | 768 | 512 | 256 |
+| 11 | 1536 | 513 | 1023 | 1536 | 1024 | 512 |
+| 12 | 3072 | 1030 | 2042 | 3072 | 2048 | 1024 |
+| 13 | 6144 | 2054 | 4090 | 6144 | 4096 | 2048 |
+| 14 | 12288 | 4107 | 8181 | 12288 | 8192 | 4096 |
+| 15 | 24576 | 8196 | 16380 | 24576 | 16384 | 8192 |
+| 16 | 49152 | 16358 | 32794 | 49152 | 32768 | 16384 |
+| 17 | 98304 | 32775 | 65529 | 98304 | 65536 | 32768 |
+| 18 | 196608 | 65560 | 131048 | 196608 | 131072 | 65536 |
+| 19 | 393216 | 131054 | 262162 | 393216 | 262144 | 131072 |
+| 20 | 786432 | 262166 | 524266 | 786432 | 524288 | 262144 |
+| 21 | 1572864 | 524347 | 1048517 | 1572864 | 1048576 | 524288 |
+| 22 | 3145728 | 1048748 | 2096980 | 3145728 | 2097152 | 1048576 |
+| 23 | 6291456 | 2097233 | 4194223 | 6291456 | 4194304 | 2097152 |
+| 24 | 12582912 | 4194023 | 8388889 | 12582912 | 8388608 | 4194304 |
+| 25 | 25165824 | 8388589 | 16777235 | 25165824 | 16777216 | 8388608 |
+| 26 | 50331648 | 16777083 | 33554565 | 50331648 | 33554432 | 16777216 |
 
-Every level count equals 3 · 2 ^ (level − 2); at every level ≥ 4 one third of the cores are the integers of the level below (the child j = 0) and two thirds are newborn.
+Every level count equals 3 · 2 ^ (level − 2); at every level ≥ 4 one third of the cores are the integers of the level below (the child j = 0) and two thirds are newborn.  The class modulo 9 is kept by the two-children law (the children differ by multiples of 3 ^ m, m ≥ 3), so the family cores (the roots 4, 7, 16, 22) are two thirds of every level and the class-1 cores (the roots 1, 19) one third: the family dust is nonempty at every level reached.
 
-The first failing level of every integer of level 26 was determined by the chain of the children j = 0 (95.4 s): all 50331648 integers leave the dust; the largest first failing level is 76.
+The first failing level of every integer of level 26 was determined by the chain of the children j = 0 (61.2 s): all 50331648 integers leave the dust; the largest first failing level is 76.
 
 **TABLE fail_tail**
 | first failing level | integers of the top level |
@@ -399,4 +399,4 @@ The bound holds on the whole range (0 violations in 52488 exponents).  Its only 
 * The window dodge of the three deepest cores (read on the sheets 1..60): 2055224300626 fails at sheet 1; 1314669197704 fails at sheet 1; 490246152316 fails at sheet 3.  Each of them leaves the dust, so by `R18C.ghost_iff_dust_and_dodge` none of them rides a ghost ray.
 * `TowerHalf → tailF_tower_primitive`: on the range of item 2 every window-dodging sheet has a digit 2 at a depth ≥ s + 2 (deepest 30); the first fire itself can sit at the sheet row (`R19B.receipt_sheet_row_22`), so the verbatim primitive needs the later fires.
 
-Run time 171.9 s.
+Run time 123.6 s.
