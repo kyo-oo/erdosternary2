@@ -178,11 +178,11 @@ theorem thin_half_residue (s m' u n : Nat) (h : R10B.ThinLevel s m' n u) :
   have hunit : (2 : Nat) % 3 ≠ 0 := by decide
   refine R10B.unit_congr n 2 (u * e (n - 1)) (R10B.target s m' n * half n) hunit ?_
   have h1 : 2 * (u * e (n - 1)) = 2 * u * e (n - 1) := by nring
-  have h2 : 2 * (R10B.target s m' n * half n) = R10B.target s m' n * (3 ^ n + 1) := by
+  have h2 : 2 * (R10B.target s m' n * half n) = R10B.target s m' n + R10B.target s m' n * 3 ^ n := by
     calc 2 * (R10B.target s m' n * half n) = R10B.target s m' n * (2 * half n) := by nring
       _ = R10B.target s m' n * (3 ^ n + 1) := by rw [hH]
-  rw [h1, h, h2, Nat.mul_add, Nat.mul_one, Nat.add_mul_mod_self_right,
-    Nat.mod_eq_of_lt (R10B.target_lt s m' n)]
+      _ = R10B.target s m' n + R10B.target s m' n * 3 ^ n := by nring
+  rw [h1, h, h2, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (R10B.target_lt s m' n)]
 
 /-- THE WINDOW DIGIT OF A THIN CORE.  If `u` solves the level-`(i + 1)` congruence of the rider
 `(s, m')`, then digit `i` of the u*-multiple `u · u*` is digit `i` of `target s m' (i + 1) · H (i + 1)`. -/
@@ -237,7 +237,7 @@ theorem window_digit_head_seven_zero (u : Nat) (h : R10B.ThinLevel 0 5 1 u) :
 (The rider `−0` has target 0 at every level, not `3 ^ n`.) -/
 theorem target_pin (a n : Nat) (ha : 0 < a) (h : a < 3 ^ n) : R10B.target 1 a n = 3 ^ n - a := by
   rw [R10B.target_one, Nat.mod_eq_of_lt h]
-  exact Nat.mod_eq_of_lt (Nat.sub_lt_self (Nat.le_of_lt h) (three_pow_pos n) ha)
+  exact Nat.mod_eq_of_lt (Nat.sub_lt_self h)
 
 /-- THE PIN `−1`: `target · H = rep (2n)`, the repunit of length `2n` (n ≥ 1). -/
 theorem pin_one_product (n : Nat) (hn : 1 ≤ n) : R10B.target 1 1 n * half n = R6C.rep (2 * n) := by
@@ -247,18 +247,21 @@ theorem pin_one_product (n : Nat) (hn : 1 ≤ n) : R10B.target 1 1 n * half n = 
   have hT : R10B.target 1 1 n = 3 ^ n - 1 := target_pin 1 n (by decide) h1n
   rw [hT]
   have hH := two_mul_half n
-  have hpos : 1 ≤ 3 ^ n := three_pow_pos n
   have key : (3 ^ n - 1) * half n * 2 = 3 ^ n * 3 ^ n - 1 := by
     rw [Nat.mul_assoc, Nat.mul_comm (half n) 2, hH, Nat.sub_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
     omega
   have key' : 3 ^ n * 3 ^ n - 1 = 2 * ((3 ^ n - 1) * half n) := by
     rw [Nat.mul_comm 2 ((3 ^ n - 1) * half n)]
     exact key.symm
-  have hdiv : (3 ^ n * 3 ^ n - 1) / 2 = (3 ^ n - 1) * half n :=
-    Nat.div_eq_of_eq_mul_right (by decide) key'
   have hsq : 3 ^ n * 3 ^ n = 3 ^ (2 * n) := by rw [← Nat.pow_add]; congr 1; omega
-  rw [← hdiv, hsq]
-  unfold R6C.rep
+  -- both sides are the half of `3 ^ (2 * n) - 1`: `2 · x + 1 = 3 ^ (2 * n)` determines x
+  have hpos2 : 0 < 3 ^ (2 * n) := three_pow_pos (2 * n)
+  have e1 : 2 * ((3 ^ n - 1) * half n) + 1 = 3 ^ (2 * n) := by
+    rw [← key', hsq]
+    omega
+  have e2 : 2 * R6C.rep (2 * n) + 1 = 3 ^ (2 * n) := R6C.two_mul_rep (2 * n)
+  generalize hX : (3 ^ n - 1) * half n = X at e1 ⊢
+  omega
 
 /-- Column `i < N` of the repunit of length N is 1. -/
 theorem digit_rep (N i : Nat) (hi : i < N) : d i (R6C.rep N) = 1 := by
@@ -290,7 +293,7 @@ theorem pin_seven_residue (n : Nat) (hn : 2 ≤ n) :
     have k2 : (3 ^ n - 7) * (3 ^ n + 1) = (3 ^ n - 7) + 3 ^ n * (3 ^ n - 7) := by nring
     rw [k2, h2]
   refine R10B.unit_congr n 2 (R10B.target 1 7 n * half n) (1 + 3 ^ 2 * R6C.rep (n - 2)) (by decide) ?_
-  rw [hkey, Nat.add_mod, Nat.mul_mod_left, Nat.zero_add, Nat.mod_mod]
+  rw [hkey, Nat.add_mul_mod_self_left]
 
 /-- Column 0 of `1 + 9 · rep m` is 1. -/
 theorem digit_pin_seven_zero (m : Nat) : d 0 (1 + 3 ^ 2 * R6C.rep m) = 1 := by
@@ -910,8 +913,9 @@ theorem first_two_mm1_head4 (H4 : Head4FirstTwo) (u : Nat) (h : R6A.Thin 1 1 u) 
 theorem fires_mm7_head1 (H7 : Head1Fire) (u : Nat) (h : R6A.Thin 1 7 u) (σ : Nat) :
     d (head1Row σ) (4 ^ (3 ^ σ * u)) = 2 := by
   by_cases hσ : 4 ≤ σ
-  · have hfire := H7 u h σ hσ
-    rw [head1Row_law σ (by omega)] at hfire
+  · have hlaw := head1Row_law σ (by omega)
+    have hfire := H7 u h σ hσ
+    rw [hlaw] at hfire ⊢
     exact hfire
   · have hr := pin_seven_receipts u h
     rcases Nat.lt_or_ge σ 1 with h0 | h1
@@ -1020,7 +1024,9 @@ theorem dotSum_congr {x y : Nat} : ∀ n : Nat, (∀ i : Nat, i < n → d i x = 
 theorem mod_eq_of_digits {x y : Nat} (n : Nat) (h : ∀ i : Nat, i < n → d i x = d i y) :
     x % 3 ^ n = y % 3 ^ n := by
   cases n with
-  | zero => simp
+  | zero =>
+    show x % 1 = y % 1
+    rw [Nat.mod_one, Nat.mod_one]
   | succ n =>
     rw [mod_eq_dotSum x n, mod_eq_dotSum y n, dotSum_congr (n + 1) (fun i hi => h i (by omega))]
 
@@ -1093,12 +1099,13 @@ theorem ghost_congr (u : Nat) (hd : ∀ i : Nat, 2 ≤ i → R11A.uStarMulDigit 
         · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 0 (by decide),
             R6C.digit_zero, show R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1 =
               R11A.uStarMulDigit u 0 + R11A.uStarMulDigit u 1 * 3 from by nring,
-            Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hD0lt]
+            Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hD0lt]
         · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 1 (by decide),
             show R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1 =
               R11A.uStarMulDigit u 0 + R11A.uStarMulDigit u 1 * 3 from by nring]
           unfold d
-          rw [Nat.pow_one, Nat.add_mul_div_left (R11A.uStarMulDigit u 0) (R11A.uStarMulDigit u 1) (by decide),
+          rw [Nat.pow_one,
+            Nat.add_mul_div_left (R11A.uStarMulDigit u 0) (R11A.uStarMulDigit u 1) (show 0 < 3 from by decide),
             Nat.div_eq_of_lt hD0lt, Nat.zero_add, Nat.mod_eq_of_lt hD1lt]
       · rw [R6C.digit_add_block_ge (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 i (by omega) (by omega),
           R6C.rep_digit, if_pos (by omega)]
