@@ -288,6 +288,7 @@ Infrastructure: since round 16 the lane workflow builds with `OPERATION-114-SESS
 | `rA19a_quietarith.lean` | `R19A` | the arithmetic of quiet numbers: `quiet_two_mul` (`quiet (2 * x) ↔ x = 0`), `add_digit` (the sum of two quiet numbers never carries), `quiet_add_iff`, `quiet_square_iff` (`quiet (x * x) ↔ x = 0 ∨ x = 3 ^ a`), `odd_even_exponents`, `quiet_square_root`, `erdos_iff_not_quiet`, `no_two_consecutive_quiet_powers`, the exact product digit law `mul_digit`, `quiet_mul_of_distinct_sums`, `two_pairs_kill`, `least_double_digit`, `quiet_four_mul_iff`, `quiet_shift_add_iff`, `quiet_below_count`, `quiet_iff_cantorSet`, `quiet_iff_bval`; the cube law refuted (`refuted_cube_law`, x = 10) |
 | `rA18d_mahler.lean` | `R18D` | `GSTWorldtraceMahlerRelativePrecision.lean` ported (the two named slots `MahlerSharp`, `ScaledCompression`; `worldtraceWitness_factor`, `worldtraceWitness_baseline`, `ghost_implies_relative_lock`, `scaled_compression_of_residual_ghost`, `worldtraceHead_admissible`, `mahler_excludes_relative_lock`, `worldtrace_mahler_fracture_ge_two`, `worldtrace_mahler_no_cantorian`, `gate_of_mahler_and_compression`, the structure `MahlerCrown` with `mahler_crown`), the new rigidity law `lock_rigid` (two cores with a relative lock and the same head are equal; `lock_unique_per_head`, `no_three_free_lock`), and the pair-read laws of `GSTWorldtraceArithmetic.lean` (`pair_read_formula`, `pair_residue_mod27`, `pair_read_fire_general`, `pair_read_fire`, `top_split`, `window_congr`, `window_row_two`, the receipts) |
 | `rA18c_ghostray.lean` | `R18C` | `GSTGhostRayExclusion.lean` and `GSTDiagonalRead.lean` ported (the ghost congruence, residue shape, tower lock, witness, convergence, head unit, three-free decomposition; the window law, the frozen diagonal, the fire families of levels 1–3, the triage, the dust socket); new laws: `ghost_iff_linear` and `ghost_iff_congr` (the ghost ray is one linear congruence), `ghost_rigid`, `ghost_unique_mod_nine` (at most one natural ghost ray per head), `ghost_window_dodge`, `ghost_iff_dust_and_dodge`, `ghost_iff_thin`, the 27-structure laws, `gate_of_no_natural_ghost`, `gate_of_no_free_ghost`, `every_exponent_fires` |
+| `rA19b_towerhalf.lean` | `R19B` | the tower half of the gate in its exact form: `TowerHalf` (every tower-family power fires), `gate_iff_row_and_tower_half : R1D.Gate ↔ R17B.RowExact 5 ∧ TowerHalf`, the corrected primitive `TowerPrimitiveExact` (fire at depth `s + 1`, not `s + 2`; equivalent to `TowerHalf`; implied by the verbatim monolith primitive), `gate_of_verbatim_and_row`, `depth_law` (the first fire is a diagonal fire beyond the sheet or the sheet row of a core in the level-`s + 1` dust), `sheet_word_stable`, `sheet_digit_iff_diagonal_fire`, `window_dodge_iff_dustAt`, `tower_half_below_2187`; refuted: the dust is not the tower half (`refuted_dust_gives_quiet_sheet`: core 7 is in the dust through level 14 and its sheet-1 power `4 ^ 21` fires at position 4) |
 
 ```lean
 -- R15D
@@ -386,6 +387,14 @@ theorem ghost_iff_dust_and_dodge (u : Nat) (hfree : u % 3 = 1 ∨ u % 3 = 2) :
 theorem gate_of_no_natural_ghost (HC : R16A.ResidualGhostCompression)
     (H : ∀ u : Nat, ¬ 3 ∣ u → 5 ≤ u → R16A.GhostRay u → ¬ WindowDodge u) : R1D.Gate
 theorem every_exponent_fires (K : Nat) (hK : 0 < K) : (∃ p, d p (4 ^ K) = 2) ∨ WindowCleanDust K
+-- R19B
+def TowerHalf : Prop :=
+  ∀ s core : Nat, 1 ≤ s → ¬ 3 ∣ core → (core % 9 = 4 ∨ core % 9 = 7) →
+    ∃ p : Nat, d p (4 ^ (3 ^ s * core)) = 2
+theorem gate_iff_row_and_tower_half : R1D.Gate ↔ R17B.RowExact 5 ∧ TowerHalf
+theorem tower_primitive_exact_iff : TowerPrimitiveExact ↔ TowerHalf
+theorem tower_primitive_exact_of_verbatim (h : R15A.tailF_tower_primitive) : TowerPrimitiveExact
+theorem dust_seven_fourteen : DustAt 14 7 ∧ ¬ DustAt 15 7
 -- R16B
 theorem collapse_level5_slice :
     2 * Lam 5 % 243 = 113 ∧
