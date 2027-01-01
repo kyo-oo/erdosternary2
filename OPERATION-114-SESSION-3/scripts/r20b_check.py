@@ -171,6 +171,9 @@ for n in range(2, 9):
     sheet = [u for u in range(3 ** (n - 1)) if sheet_quiet(n, u)]
     ms = [c for c in range(3 ** n) if c % 3 == 0 and quietN(n + 1, c)]
     check("sheet_one_census: 2 ^ (n - 1) sheet-one classes", len(sheet) == 2 ** (n - 1), (n, len(sheet)))
+    wsheet = [u for u in range(3 ** (n - 1))
+              if all(cut_res(1, u, k + 1) < 2 * 3 ** k for k in range(n - 1))]
+    check("sheetTest_census (window form): the same 2 ^ (n - 1) classes", wsheet == sheet, n)
     check("the sheet-one half is 3 * u for the sheet-one classes", sorted(3 * u for u in sheet) == ms, n)
     # the two-children law
     ok = True
