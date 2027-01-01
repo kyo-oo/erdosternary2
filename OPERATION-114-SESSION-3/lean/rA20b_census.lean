@@ -100,7 +100,7 @@ theorem eq_false_of_ne_true {a : Bool} (h : ¬ a = true) : a = false := by
 theorem pow_succ_sub_one (a n : Nat) (hn : 1 ≤ n) : a ^ n = a ^ (n - 1) * a := by
   have h := Nat.pow_add a (n - 1) 1
   rw [Nat.pow_one] at h
-  exact (congrArg (fun k => a ^ k) (show n = n - 1 + 1 from by omega)).symm.trans h
+  exact (congrArg (fun k => a ^ k) (show n = n - 1 + 1 from by omega)).trans h
 
 /-! ### Part 0 — the digits 0, 1, 2 of a power of 4 and the split of the survivors -/
 
@@ -281,11 +281,11 @@ theorem hard_half_census (n : Nat) (hn : 5 ≤ n) :
   · intro h
     obtain ⟨hlt, hc⟩ := h
     obtain ⟨h1, h2⟩ := and_true_mp hc
-    exact ⟨hlt, of_decide_eq_true h1, (quietB_iff (n + 1) c).mpr h2⟩
+    exact ⟨hlt, of_decide_eq_true h1, (quietB_iff (n + 1) c).mp h2⟩
   · intro h
     obtain ⟨hlt, hhard, hq⟩ := h
     exact ⟨hlt, and_true_mpr
-      ⟨decide_eq_true hhard, (quietB_iff (n + 1) c).mp hq⟩⟩
+      ⟨decide_eq_true hhard, (quietB_iff (n + 1) c).mpr hq⟩⟩
 
 open Classical in
 /-- THE PARTITION OF EVERY LEVEL n ≥ 2 INTO THE TWO FAMILIES. The hard survivors and the
@@ -389,7 +389,7 @@ theorem half_census_two : ((List.range (3 ^ 2)).filter (fun c => decide (3 ∣ c
 
 theorem hard_census_four : ((List.range (3 ^ 4)).filter (fun c => decide (R17B.hard c) && quietB 5 c)).length
     = 2 ^ (4 - 1) := by
-  refine Eq.trans (congrArg List.length ?_) half_census_receipts.2.2.2.1
+  refine Eq.trans (congrArg List.length ?_) half_census_receipts.2.2.2.2.2
   apply List.filter_congr
   intro c _
   rw [R7B.quietMod_eq_quietB]
@@ -403,7 +403,7 @@ theorem hard_census_three : ((List.range (3 ^ 3)).filter (fun c => decide (R17B.
 
 theorem hard_census_two : ((List.range (3 ^ 2)).filter (fun c => decide (R17B.hard c) && quietB 3 c)).length
     = 2 ^ (2 - 1) := by
-  refine Eq.trans (congrArg List.length ?_) half_census_receipts.2.2.2.2.2
+  refine Eq.trans (congrArg List.length ?_) half_census_receipts.2.2.2.1
   apply List.filter_congr
   intro c _
   rw [R7B.quietMod_eq_quietB]
@@ -479,7 +479,8 @@ theorem sheetB_iff (n u : Nat) :
   · intro h i hi
     exact bne_iff_ne.mp (h i (List.mem_range.mpr (by omega)))
   · intro h i hi
-    exact bne_iff_ne.mpr (h i (List.mem_range.mpr (by omega)))
+    have hi' : i < n - 1 := List.mem_range.mp hi
+    exact bne_iff_ne.mpr (h i (by omega))
 
 /-- A transport of lengths: if the members of a duplicate-free list `l₂` are exactly the images
 `f a` of the members of a duplicate-free list `l`, and `f` is injective on `l`, the lengths agree. -/
@@ -508,6 +509,7 @@ theorem sheet_one_census (n : Nat) (hn : 2 ≤ n) :
       have hdvd : 3 ∣ c := of_decide_eq_true (and_true_mp hc).1
       have hmod : c % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hdvd
       obtain ⟨u, rfl⟩ : ∃ u, c = 3 * u := ⟨c / 3, by omega⟩
+      have hlt' : 3 * u < 3 ^ n := List.mem_range.mp hlt
       refine ⟨u, ?_, rfl⟩
       rw [List.mem_filter, List.mem_range]
       have hq : quietN (n + 1) (3 * u) := (quietB_iff (n + 1) (3 * u)).mp (and_true_mp hc).2
@@ -551,7 +553,7 @@ theorem sheet_two_children (n u : Nat) (hn : 1 ≤ n) (hu : sheetB n u = true) :
     intro hq'
     apply hs
     have hs' : quietN (n + 2) (3 * (u + t' * 3 ^ (n - 1))) := by
-      rw [sheet_lift_eq n u t' hn]
+      rw [← sheet_lift_eq n u t' hn]
       exact hq'
     exact (sheetB_iff (n + 1) _).mpr ((sheet_one_iff (n + 1) (u + t' * 3 ^ (n - 1))).mp hs')
 
@@ -755,6 +757,7 @@ theorem quiet_below_count_two_pow (n : Nat) (hn : 2 ≤ n) :
       obtain ⟨hb, hr⟩ := and_true_mp hxq
       have h1 : x % 3 = 1 := of_decide_eq_true hr
       obtain ⟨y, rfl⟩ : ∃ y, x = 3 * y + 1 := ⟨x / 3, by omega⟩
+      have hlt' : 3 * y + 1 < 3 ^ n := List.mem_range.mp hlt
       refine ⟨y, ?_, rfl⟩
       rw [List.mem_filter, List.mem_range]
       exact ⟨by omega, (quietBn_three_add_one n y (by omega)).mp hb⟩
@@ -773,6 +776,7 @@ theorem quiet_below_count_two_pow (n : Nat) (hn : 2 ≤ n) :
       obtain ⟨hb, hr⟩ := and_true_mp hxq
       have h1 : x % 3 = 0 := of_decide_eq_true hr
       obtain ⟨y, rfl⟩ : ∃ y, x = 3 * y := ⟨x / 3, by omega⟩
+      have hlt' : 3 * y < 3 ^ n := List.mem_range.mp hlt
       refine ⟨y, ?_, rfl⟩
       rw [List.mem_filter, List.mem_range]
       exact ⟨by omega, (quietBn_three n y (by omega)).mp hb⟩
