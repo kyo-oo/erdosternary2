@@ -44,7 +44,9 @@ Checks (each line prints MATCH / MISMATCH counts):
      inverse_receipt_triviality_four_power, shadow_not_negShadowed
   5. the mirror: shadow_mirror_prefix, shared_death_law, offset_one_law, offset_one_reflection,
      mirror_quota_trichotomy
-  6. the rider: rider_core (additive form), the five conjuncts of lambda_L_rider
+  6. the rider: rider_core (additive form), the five conjuncts of lambda_L_rider; the second
+     order: q_square_pred_multiple, q_square_pred_step, q_square_step, negExp_mirror_three,
+     rider_core_second (additive form), lambda_L_rider_second_order and its integer form
   7. the empty lane: NegativeLaneEmpty on all 0 < m < 3 ** 12 through row 40;
      all_integer_lane_classification (both directions), intShadowed_zero, intShadowed_one_four,
      not_intShadowed_small, intShadowed_pos_small, negShadowed_iff_levels,
@@ -83,6 +85,11 @@ def nsub(a, b):
 
 def d(p, x):
     return x // P3[p] % 3
+
+
+def binom2(j):
+    """The quadratic binomial coefficient q j = C (j, 2) of spine.lean."""
+    return j * (j - 1) // 2
 
 
 def negExp(m, p):
@@ -342,6 +349,38 @@ for L in range(0, LR + 1):
         s = (A * lam) // u
         lhs = pow(4, k, u2 * u) + u * r + u2 * s
         check('rider_core (additive form)', (lhs - A) % u2 == 0 and lhs >= A, (L, m))
+# the second order: the quadratic coefficient, the exponent at scale 3 L + 2, the additive core,
+# the congruence of the monolith (as a congruence of ℕ) and its integer divisibility form
+for n in range(1, 9):
+    u = P3[n]
+    assert (binom2(u * u - 1) - 1) % u == 0
+    check('q_square_pred_multiple', (binom2(u * u - 1) - 1) % u == 0, n)
+    check('q_square_pred_step', 1 <= binom2(u * u - 1) and 2 * (binom2(u * u - 1) - 1) == u * (u * (u * u - 3)), n)
+for u in range(3, 40):
+    check('q_square_step', nsub(u * u - 1, 0) * nsub(u * u, 2) + 3 * (u * u) == u * u * (u * u) + 2
+          and (u * u - 1) * (u * u - 2) + 3 * (u * u) == u * u * (u * u) + 2, u)
+LS = 5 if FAST else 6
+for L in range(0, LS + 1):
+    lam = e(L)
+    u = P3[L + 1]; u2 = P3[2 * L + 2]; u3 = P3[3 * L + 3]
+    for m in range(1, P3[L]):
+        n = P3[L] - m
+        k = negExp(n, 3 * L + 2)
+        check('negExp_mirror_three', k == P3[L] * (u2 - 1) + m, (L, m))
+        A = 4 ** m
+        r = (A * lam) % u2
+        s = (A * lam) // u2
+        r2 = (A * ((lam * lam) % u)) % u
+        lhs = pow(4, k, u3 * u3) + u * r + u3 * s
+        check('rider_core_second (additive form)', lhs >= A + u2 * r2 and (lhs - (A + u2 * r2)) % u3 == 0, (L, m))
+        MV = mirrorVal(n, 3 * L + 2)
+        lhs2 = (MV + u * (A * lam % u2)) % u3
+        rhs2 = (A + u2 * (A * ((lam * lam) % u) % u)) % u3
+        check('lambda_L_rider_second_order', lhs2 == rhs2, (L, m))
+        # the integer form of the monolith: 3 ^ (3 L + 3) divides MV - A + 3 ^ (L + 1) * (A λ % 3 ^ (2 L + 2))
+        #                                  - 3 ^ (2 L + 2) * (A * ((λ λ) % 3 ^ (L + 1)) % 3 ^ (L + 1))
+        val = MV - pow(4, m, u3) + u * ((A * lam) % u2) - u2 * ((A * ((lam * lam) % u)) % u)
+        check('lambda_L_rider_second_order (integer form)', val % u3 == 0, (L, m))
 tick('rider done')
 
 # ---- 7. the empty lane and the classification --------------------------------------------

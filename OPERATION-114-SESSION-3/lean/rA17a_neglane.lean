@@ -48,7 +48,10 @@ Contents.
   Section 5 — the mirror: `shadow_mirror_prefix`, `shared_death_law`, `offset_one_law`,
       `offset_one_reflection`, `mirror_quota_trichotomy`.
   Section 6 — the rider: `rider_algebra`, `rider_core` (the additive form of the geometric law),
-      `lambda_L_rider` (five conjuncts).
+      `lambda_L_rider` (five conjuncts); the second order: `q_square_step`, `q_square_pred_step`,
+      `q_square_pred_multiple` (the quadratic coefficient q(u² − 1) ≡ 1 modulo u),
+      `negExp_mirror_three`, `rider_algebra_second`, `rider_core_second`,
+      `lambda_L_rider_second_order`.
   Section 7 — the empty lane and the classification: `NegativeLaneEmpty` (the hypothesis),
       `all_integer_lane_classification`, `integer_classification_iff` (the classification is
       equivalent to the conjunction of the positive half and `NegativeLaneEmpty`),
@@ -73,7 +76,7 @@ digit 2 in some row.  Neither statement implies the other by anything the lane p
     "gate ∧ NegativeLaneEmpty" (`integer_classification_iff`).
 Exact arithmetic (`../scripts/r17a_check.py`): `NegativeLaneEmpty` holds for all 0 < m < 3 ^ 12 with
 the witness row at most 33 (the largest death row is 33, at m = 249318); the positive death row
-of the same exponents is at most 81.
+(the least row carrying a digit 2) of the same exponents is at most 36 (at m = 124984).
 
 REFUTED AND CORRECTED FORMS (exact arithmetic, `../scripts/r17a_check.py`; smallest counterexamples):
   * "negExp n L = (3 ^ L − n) % 3 ^ L for all n, L" — false; smallest counterexample n = 4, L = 1
@@ -814,6 +817,172 @@ theorem lambda_L_rider (L m : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
     omega
   exact ⟨e_mod_three L, h2, h3, h4, h5⟩
 
+/-- Pure algebra: `(a − 1)(a − 2) + 3a = a² + 2` for `a ≥ 2`. -/
+theorem q_square_step (a : Nat) (ha : 2 ≤ a) : (a - 1) * (a - 2) + 3 * a = a * a + 2 := by
+  rw [Nat.sub_mul, Nat.mul_sub, Nat.one_mul]
+  omega
+
+/-- THE QUADRATIC COEFFICIENT OF THE SECOND-ORDER EXPONENT: for `u ≥ 3` the number `q (u² − 1)` is at
+least 1 and `2 (q (u² − 1) − 1) = u · (u · (u² − 3))` (from `2 q = (u² − 1)(u² − 2) = u⁴ − 3u² + 2`),
+so `q (u² − 1) ≡ 1` modulo `u` once the unit 2 is cancelled. -/
+theorem q_square_pred_step (u : Nat) (hu : 3 ≤ u) :
+    1 ≤ q (u * u - 1) ∧ 2 * (q (u * u - 1) - 1) = u * (u * (u * u - 3)) := by
+  have h9 : 3 * 3 ≤ u * u := Nat.mul_le_mul hu hu
+  have hu2 : 2 ≤ u * u := by omega
+  have hp3 : 3 ≤ u * u := by omega
+  have hp : 3 * (u * u) ≤ u * u * (u * u) := Nat.mul_le_mul_right (u * u) hp3
+  have hq := two_mul_q (u * u - 1)
+  have h1 : u * u - 1 - 1 = u * u - 2 := by omega
+  rw [h1] at hq
+  have h2 := q_square_step (u * u) hu2
+  have hz : u * (u * (u * u - 3)) + 3 * (u * u) = u * u * (u * u) := by
+    have e1 : u * (u * (u * u - 3)) = u * u * (u * u - 3) := by nring
+    rw [e1, Nat.mul_sub]
+    have e2 : u * u * 3 = 3 * (u * u) := by nring
+    rw [e2]
+    omega
+  have h8 : 8 * 7 ≤ (u * u - 1) * (u * u - 2) := Nat.mul_le_mul (by omega) (by omega)
+  exact ⟨by omega, by omega⟩
+
+/-- For `n ≥ 1` the quadratic coefficient of the second-order exponent is `1` modulo `3 ^ n`:
+`q (3 ^ 2n − 1) = 1 + 3 ^ n · w` for some `w` (the step above and the unit 2). -/
+theorem q_square_pred_multiple (n : Nat) (hn : 1 ≤ n) :
+    ∃ w : Nat, q (3 ^ n * 3 ^ n - 1) = 1 + 3 ^ n * w := by
+  have hu : 3 ≤ 3 ^ n := by
+    obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    calc 3 = 3 ^ 1 := (Nat.pow_one 3).symm
+      _ ≤ 3 ^ (n' + 1) := Nat.pow_le_pow_right (by decide) (by omega)
+  obtain ⟨hq1, hkey⟩ := q_square_pred_step (3 ^ n) hu
+  have hd : 3 ^ n ∣ 2 * (q (3 ^ n * 3 ^ n - 1) - 1) := ⟨_, hkey⟩
+  have hd' := R10B.unit_dvd n 2 (q (3 ^ n * 3 ^ n - 1) - 1) (by decide) hd
+  obtain ⟨w, hw⟩ := hd'
+  exact ⟨w, by omega⟩
+
+/-- THE MIRROR EXPONENT AT SCALE 3 L + 2: for `0 < m < 3 ^ L` it is
+`3 ^ L · (3 ^ (2 L + 2) − 1) + m`, the representative of `m − 3 ^ L` in the window of `3 L + 3`
+rows. -/
+theorem negExp_mirror_three (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
+    negExp (3 ^ L - m) (3 * L + 2) = 3 ^ L * (3 ^ (2 * L + 2) - 1) + m := by
+  have h2 : m + (3 ^ L - m) = 3 ^ L := by omega
+  have h3 : 3 ^ (2 * L + 2) - 1 + 1 = 3 ^ (2 * L + 2) := by
+    have := three_pow_pos (2 * L + 2); omega
+  have hp : 3 ^ (3 * L + 2) = 3 ^ L * 3 ^ (2 * L + 2) := by rw [← Nat.pow_add]; congr 1; omega
+  have h1 : 3 ^ L * (3 ^ (2 * L + 2) - 1) + m + (3 ^ L - m) = 3 ^ L * 3 ^ (2 * L + 2) := by
+    calc 3 ^ L * (3 ^ (2 * L + 2) - 1) + m + (3 ^ L - m) = 3 ^ L * (3 ^ (2 * L + 2) - 1) + 3 ^ L := by
+        omega
+      _ = 3 ^ L * (3 ^ (2 * L + 2) - 1 + 1) := by rw [h3]; nring
+      _ = 3 ^ L * 3 ^ (2 * L + 2) := by rw [h3]
+  apply negExp_unique
+  · rw [h1, hp, Nat.mod_self]
+  · rw [hp]
+    calc 3 ^ L * (3 ^ (2 * L + 2) - 1) + m < 3 ^ L * (3 ^ (2 * L + 2) - 1) + 3 ^ L := by omega
+      _ = 3 ^ L * (3 ^ (2 * L + 2) - 1 + 1) := by rw [h3]; nring
+      _ = 3 ^ L * 3 ^ (2 * L + 2) := by rw [h3]
+
+/-- Pure algebra of the second-order rider: with `u² = j + 1`, `u² s + r = A e`, `u t + r2 = A e²`
+and `q j = 1 + u w`, the binomial expansion of `A · (1 + u e) ^ j` satisfies
+`A · (1 + j u e + (u e)² q j + (u e)³ c) + u r + u³ s = A + u² r2 + u³ (A e + t + A e² w + A e³ c)`. -/
+theorem rider_algebra_second (A u e j s r t r2 w c : Nat) (hju : u * u = j + 1)
+    (hsr : u * u * s + r = A * e) (htr : u * t + r2 = A * e * e) (hq : q j = 1 + u * w) :
+    A * (1 + j * (u * e) + (u * e) * (u * e) * q j + (u * e) * (u * e) * (u * e) * c) + u * r
+        + u * u * u * s
+      = A + u * u * r2 + u * u * u * (A * e + t + A * e * e * w + A * e * e * e * c) := by
+  have hI1 : A * (1 + j * (u * e) + (u * e) * (u * e) * q j + (u * e) * (u * e) * (u * e) * c)
+      = A + u * (A * j * e) + u * u * (A * e * e) * q j + u * u * u * (A * e * e * e * c) := by nring
+  have hq' : u * u * (A * e * e) * q j = u * u * (A * e * e) + u * u * u * (A * e * e * w) := by
+    rw [hq]; nring
+  have h1 : A * j * e + r + u * u * s = u * u * (A * e) := by
+    rw [Nat.add_right_comm, ← Nat.add_assoc, hsr, hju]; nring
+  have h2 : u * (A * j * e) + u * r + u * u * u * s = u * u * u * (A * e) := by
+    calc u * (A * j * e) + u * r + u * u * u * s = u * (A * j * e + r + u * u * s) := by nring
+      _ = u * (u * u * (A * e)) := by rw [h1]
+      _ = u * u * u * (A * e) := by nring
+  have h3 : u * u * (A * e * e) = u * u * r2 + u * u * u * t := by
+    calc u * u * (A * e * e) = u * u * (u * t + r2) := by rw [← htr]
+      _ = u * u * r2 + u * u * u * t := by nring
+  have h4 : u * u * u * (A * e + t + A * e * e * w + A * e * e * e * c)
+      = u * u * u * (A * e) + u * u * u * t + u * u * u * (A * e * e * w)
+        + u * u * u * (A * e * e * e * c) := by nring
+  rw [hI1, hq']
+  omega
+
+/-- THE SECOND-ORDER RIDER CORE, ADDITIVE FORM: with `u = 3 ^ (L + 1)`,
+`r = (4 ^ m λ_L) % u²`, `s = (4 ^ m λ_L) / u²` and `r2 = (4 ^ m · ((λ_L²) % u)) % u`,
+`4 ^ (−(3 ^ L − m)) + u · r + u³ · s = 4 ^ m + u² · r2 + u³ · F` for some `F` (the mirror exponent
+at scale `3 L + 2` is `3 ^ L · (u² − 1) + m`, the binomial expansion of `(1 + u λ_L) ^ (u² − 1)`
+is read modulo `u³`, and its quadratic coefficient is `q (u² − 1) ≡ 1` modulo `u`). -/
+theorem rider_core_second (L m : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
+    ∃ F : Nat, 4 ^ negExp (3 ^ L - m) (3 * L + 2)
+        + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (2 * L + 2))
+        + 3 ^ (3 * L + 3) * ((4 ^ m * e L) / 3 ^ (2 * L + 2))
+      = 4 ^ m + 3 ^ (2 * L + 2) * ((4 ^ m * ((e L * e L) % 3 ^ (L + 1))) % 3 ^ (L + 1))
+        + 3 ^ (3 * L + 3) * F := by
+  have hu2 : 3 ^ (L + 1) * 3 ^ (L + 1) = 3 ^ (2 * L + 2) := pow3_sq L
+  have hu3 : 3 ^ (L + 1) * 3 ^ (L + 1) * 3 ^ (L + 1) = 3 ^ (3 * L + 3) := by
+    rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; omega
+  obtain ⟨w, hw0⟩ := q_square_pred_multiple (L + 1) (Nat.le_succ L)
+  have hw : q (3 ^ (2 * L + 2) - 1) = 1 + 3 ^ (L + 1) * w := by
+    have h : 3 ^ (L + 1) * 3 ^ (L + 1) - 1 = 3 ^ (2 * L + 2) - 1 := by rw [hu2]
+    rw [h] at hw0; exact hw0
+  obtain ⟨c, hc⟩ := binom_quad (3 ^ (L + 1) * e L) (3 ^ (2 * L + 2) - 1)
+  have hpow : 4 ^ negExp (3 ^ L - m) (3 * L + 2)
+      = 4 ^ m * (1 + (3 ^ (2 * L + 2) - 1) * (3 ^ (L + 1) * e L)
+          + (3 ^ (L + 1) * e L) * (3 ^ (L + 1) * e L) * q (3 ^ (2 * L + 2) - 1)
+          + (3 ^ (L + 1) * e L) * (3 ^ (L + 1) * e L) * (3 ^ (L + 1) * e L) * c) := by
+    rw [negExp_mirror_three m L hm hml, Nat.pow_add, Nat.pow_mul, pow4_3s_eq L, hc]; nring
+  have hsr : 3 ^ (L + 1) * 3 ^ (L + 1) * ((4 ^ m * e L) / 3 ^ (2 * L + 2))
+      + (4 ^ m * e L) % 3 ^ (2 * L + 2) = 4 ^ m * e L := by
+    rw [hu2]
+    exact Nat.div_add_mod (4 ^ m * e L) (3 ^ (2 * L + 2))
+  have hmod : (4 ^ m * e L * e L) % 3 ^ (L + 1)
+      = (4 ^ m * ((e L * e L) % 3 ^ (L + 1))) % 3 ^ (L + 1) := by
+    calc (4 ^ m * e L * e L) % 3 ^ (L + 1) = (4 ^ m * (e L * e L)) % 3 ^ (L + 1) := by nring
+      _ = (4 ^ m * ((e L * e L) % 3 ^ (L + 1))) % 3 ^ (L + 1) := R10B.mul_mod_right _ _ _
+  have htr : 3 ^ (L + 1) * ((4 ^ m * e L * e L) / 3 ^ (L + 1))
+      + (4 ^ m * ((e L * e L) % 3 ^ (L + 1))) % 3 ^ (L + 1) = 4 ^ m * e L * e L := by
+    have hd := Nat.div_add_mod (4 ^ m * e L * e L) (3 ^ (L + 1))
+    rw [hmod] at hd
+    exact hd
+  have halg := rider_algebra_second (4 ^ m) (3 ^ (L + 1)) (e L) (3 ^ (2 * L + 2) - 1)
+    ((4 ^ m * e L) / 3 ^ (2 * L + 2)) ((4 ^ m * e L) % 3 ^ (2 * L + 2))
+    ((4 ^ m * e L * e L) / 3 ^ (L + 1)) ((4 ^ m * ((e L * e L) % 3 ^ (L + 1))) % 3 ^ (L + 1)) w c
+    (by rw [hu2]; have := three_pow_pos (2 * L + 2); omega) hsr htr hw
+  rw [← hpow, hu3, hu2] at halg
+  exact ⟨_, halg⟩
+
+/-- **THE RIDER'S SECOND ORDER** (the monolith's `lambda_L_rider_second_order`, as a congruence of ℕ):
+through the window of `3 L + 3` rows the mirror reads the two-term geometric series
+`4 ^ m − 3 ^ (L + 1) · (4 ^ m λ_L) + 3 ^ (2 L + 2) · (4 ^ m λ_L²)`, each product reduced to the
+window of its own scale: `(mirrorVal n (3 L + 2) + 3 ^ (L + 1) · (4 ^ m λ_L % 3 ^ (2 L + 2))) % 3 ^ (3 L + 3)
+= (4 ^ m + 3 ^ (2 L + 2) · (4 ^ m · ((λ_L · λ_L) % 3 ^ (L + 1)) % 3 ^ (L + 1))) % 3 ^ (3 L + 3)`. -/
+theorem lambda_L_rider_second_order (L m : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
+    (mirrorVal (3 ^ L - m) (3 * L + 2) + 3 ^ (L + 1) * (4 ^ m * lambdaL L % 3 ^ (2 * L + 2))) % 3 ^ (3 * L + 3)
+      = (4 ^ m + 3 ^ (2 * L + 2)
+          * (4 ^ m * ((lambdaL L * lambdaL L) % 3 ^ (L + 1)) % 3 ^ (L + 1))) % 3 ^ (3 * L + 3) := by
+  rw [show lambdaL L = e L from rfl]
+  have hpow : 3 ^ (3 * L + 2 + 1) = 3 ^ (3 * L + 3) := by congr 1; omega
+  obtain ⟨F, hF⟩ := rider_core_second L m hm hml
+  have hMV : mirrorVal (3 ^ L - m) (3 * L + 2)
+      = 4 ^ negExp (3 ^ L - m) (3 * L + 2) % 3 ^ (3 * L + 3) := by
+    unfold mirrorVal; rw [hpow]
+  rw [hMV]
+  calc (4 ^ negExp (3 ^ L - m) (3 * L + 2) % 3 ^ (3 * L + 3)
+          + 3 ^ (L + 1) * (4 ^ m * e L % 3 ^ (2 * L + 2))) % 3 ^ (3 * L + 3)
+      = (4 ^ negExp (3 ^ L - m) (3 * L + 2) + 3 ^ (L + 1) * (4 ^ m * e L % 3 ^ (2 * L + 2)))
+          % 3 ^ (3 * L + 3) := by
+        rw [Nat.add_mod, Nat.mod_mod]
+        exact (Nat.add_mod _ _ _).symm
+    _ = (4 ^ negExp (3 ^ L - m) (3 * L + 2) + 3 ^ (L + 1) * (4 ^ m * e L % 3 ^ (2 * L + 2))
+          + 3 ^ (3 * L + 3) * ((4 ^ m * e L) / 3 ^ (2 * L + 2))) % 3 ^ (3 * L + 3) := by
+        rw [show 3 ^ (3 * L + 3) * ((4 ^ m * e L) / 3 ^ (2 * L + 2))
+            = ((4 ^ m * e L) / 3 ^ (2 * L + 2)) * 3 ^ (3 * L + 3) from by nring,
+            Nat.add_mul_mod_self_right]
+    _ = (4 ^ m + 3 ^ (2 * L + 2) * ((4 ^ m * ((e L * e L) % 3 ^ (L + 1))) % 3 ^ (L + 1))
+          + 3 ^ (3 * L + 3) * F) % 3 ^ (3 * L + 3) := by rw [hF]
+    _ = (4 ^ m + 3 ^ (2 * L + 2) * ((4 ^ m * ((e L * e L) % 3 ^ (L + 1))) % 3 ^ (L + 1)))
+          % 3 ^ (3 * L + 3) := by
+        rw [show 3 ^ (3 * L + 3) * F = F * 3 ^ (3 * L + 3) from by nring, Nat.add_mul_mod_self_right]
+
 /-! ### Section 7 — the empty lane and the classification of the integer points -/
 
 /-- **THE NEGATIVE LANE IS EMPTY** (the monolith's `negative_lane_empty`, as a hypothesis): for every
@@ -1005,6 +1174,13 @@ end R17A
 #print axioms rider_core
 #print axioms mul_mod_comm'
 #print axioms lambda_L_rider
+#print axioms q_square_step
+#print axioms q_square_pred_step
+#print axioms q_square_pred_multiple
+#print axioms negExp_mirror_three
+#print axioms rider_algebra_second
+#print axioms rider_core_second
+#print axioms lambda_L_rider_second_order
 #print axioms gate_iff_exists_digit
 #print axioms digit3Inv_one_one
 #print axioms all_integer_lane_classification
