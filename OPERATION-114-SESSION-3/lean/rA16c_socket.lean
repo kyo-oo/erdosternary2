@@ -837,17 +837,13 @@ def UstarIrrational : Prop := ¬ UstarRational
 it from `MahlerSharp`; here the Mahler input is the named clause `UstarIrrational`. -/
 theorem ustar_irrational (H : UstarIrrational) : ¬ UstarRational := H
 
-set_option diagnostics true
-set_option diagnostics.threshold 1
 /-- KERNEL RECEIPT of the rational reconstruction: no rational `p / q` with `|p| ≤ 20` and
 `q ≤ 20` (in lowest terms with `3 ∤ q`) matches `u*` through the first seven digits — the
 monolith's receipt "no rational of height ≤ 3 ^ 20" on the range the kernel can evaluate. -/
-theorem ustar_not_rational_small : ∀ q p : Nat, q < 21 → p < 21 →
+theorem ustar_not_rational_small : ∀ q : Nat, q < 21 → ∀ p : Nat, p < 21 →
     ¬ (0 < q ∧ q % 3 ≠ 0 ∧
       ((∀ s : Nat, s < 8 → 1 ≤ s → q * ustarMod s % 3 ^ s = p % 3 ^ s) ∨
        (∀ s : Nat, s < 8 → 1 ≤ s → (q * ustarMod s + p) % 3 ^ s = 0))) := by decide
-set_option diagnostics false
-set_option diagnostics.threshold 40
 
 /-- The anchor defect at precision `s` (the monolith's `kappaS`, without ℤ):
 `κ (w, a, s) = (u*⁻¹ · c_a − a) / 3 ^ w` where `c_a = u* · a mod 3 ^ w`; for an anchor
@@ -1014,7 +1010,7 @@ theorem rational_cancel (f : Nat → Nat) (hcoh : ∀ s : Nat, 1 ≤ s → f (s 
           have hred : Q' * f (s + 1) % 3 ^ s = P' % 3 ^ s := Nat.mul_left_cancel (by omega) h2
           have hcoh' : Q' * f (s + 1) % 3 ^ s = Q' * f s % 3 ^ s := by
             rw [← R11A.mul_mod_right_cancel Q' (f (s + 1)) (3 ^ s), hcoh s hs]
-          rw [hcoh']
+          rw [← hcoh']
           exact hred
         · right
           intro s hs

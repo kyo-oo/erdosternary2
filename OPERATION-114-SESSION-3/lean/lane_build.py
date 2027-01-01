@@ -156,10 +156,6 @@ def main():
             hfile.write_text(digest)
         else:
             rc = 1
-            if src == 'rA16c_socket.lean':  # TEMPORARY r16c diagnostic
-                print('--- FULL OUTPUT ' + src, flush=True)
-                for line in out.splitlines():
-                    print('   | ' + line, flush=True)
             for m in olean, hfile, lfile:
                 if m.exists():
                     m.unlink()
