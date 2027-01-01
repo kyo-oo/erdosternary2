@@ -143,12 +143,15 @@ theorem op114_b4_Z_eq_T (u j : Nat) : op114_bx1_Z (u * 3 ^ j) = op114_b4_T u j u
     apply op114_a2_sum_congr
     intro i hi hi'
     have hge : 2 ≤ (j + 2) * i := by
-      have := Nat.le_mul_of_pos_right (show 0 < i from hi) (j + 2)
+      have hle := Nat.mul_le_mul_left (j + 2) (show 1 ≤ i from hi)
+      rw [Nat.mul_one] at hle
+      omega
+    have hp1 : 3 ^ ((j + 2) * i) = 3 ^ ((j + 2) * i - 2) * 3 ^ 2 := by
+      rw [← Nat.pow_add]
+      congr 1
       omega
     have hpow : (3 ^ (j + 2) * op114_b2_E j) ^ i = 9 * (3 ^ ((j + 2) * i - 2) * op114_b2_E j ^ i) := by
-      rw [Nat.mul_pow, Nat.pow_mul]
-      have he : (j + 2) * i = ((j + 2) * i - 2) + 2 := by omega
-      rw [he, Nat.pow_add, show 3 ^ 2 = 9 from rfl]
+      rw [Nat.mul_pow, Nat.pow_mul, hp1, show 3 ^ 2 = 9 from rfl]
       simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
     rw [hpow]
     simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
