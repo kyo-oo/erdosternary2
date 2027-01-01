@@ -322,13 +322,13 @@ theorem refuted_certificate_imp_dust_form :
         (∀ i : Nat, R8C.omegaCutWord s core % 3 ^ (i + 1) < 2 * 3 ^ i) →
         R15A.omega_diagonal_survivor_dust core) := by
   intro h
-  obtain ⟨⟨s, core, hK, hfree, -, hnever⟩, -⟩ :=
-    (R17D.dust_certificate_iff 4).mp R17D.refuted_certificate_imp_dust.1
+  obtain ⟨s, core, hK, -, -, hnever⟩ := R17D.refuted_certificate_imp_dust.1
   have hs : s = 0 := by
     apply Classical.byContradiction
     intro hs0
     have hs1 : 1 ≤ s := by omega
-    have hd : 3 ∣ 3 ^ s * core := Nat.dvd_mul_of_dvd_right (R17C.three_dvd_three_pow s hs1) core
+    have hd : 3 ∣ 3 ^ s * core :=
+      Nat.dvd_trans (R17C.three_dvd_three_pow s hs1) (Nat.dvd_mul_right (3 ^ s) core)
     have h4 : 3 ∣ 4 := by rw [← hK]; exact hd
     exact absurd (Nat.dvd_iff_mod_eq_zero.mp h4) (by decide)
   subst hs
@@ -747,9 +747,9 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
   have c7 : ¬ R19A.quiet (2 ^ m) :=
     (R19A.quiet_square_root m h).resolve_left (fun h0 => absurd h0 (by omega))
   have c8 : R18C.WindowCleanDust m :=
-    (R18C.every_exponent_fires m (by omega)).resolve_left (fun hex => h hex.1 hex.2)
-  have hanti := R17A.lane_gates_antisymmetric m (by omega) (fun p _ => h p)
-  have c9 : ∃ a t : Nat, m = 3 ^ a * t ∧ t % 3 = 1 := hanti.1 (fun p _ => h p)
+    (R18C.every_exponent_fires m (by omega)).resolve_left (fun hex => Exists.elim hex (fun p hp => h p hp))
+  obtain ⟨hcore, -⟩ := R17A.lane_gates_antisymmetric m (by omega) (fun p _ => h p)
+  have c9 : ∃ a t : Nat, m = 3 ^ a * t ∧ t % 3 = 1 := hcore (fun p _ => h p)
   have c10 : ¬ R17A.NegShadowed m := R17A.shadow_not_negShadowed m (by omega) h
   have c11 : ∀ D E : Nat, D ≤ E →
       ∃ r' : Nat, r' ∈ surv (E + 1) ∧ r' % 3 ^ D = m % 3 ^ D ∧
