@@ -103,20 +103,22 @@ theorem three_pow_gt_self (N : Nat) : N < 3 ^ N := by
 
 /-- `9 < 3 ^ k` for `3 ≤ k`. -/
 theorem pow9_lt {k : Nat} (hk : 3 ≤ k) : 9 < 3 ^ k := by
-  have h : 3 ^ 3 ≤ 3 ^ k := Nat.pow_le_pow_right (by decide) hk
+  have h3 : (3 : Nat) ^ 3 = 27 := by decide
+  have h : 27 ≤ 3 ^ k := by rw [← h3]; exact Nat.pow_le_pow_right (by decide) hk
   omega
 
 /-- The head of a ghost ray is a residue modulo 9. -/
 theorem head_lt (u : Nat) : (e 1 * u) % 9 < 9 := Nat.mod_lt _ (by decide)
 
-/-- Twice the head stays below `3 ^ k` for `3 ≤ k`. -/
+/-- Twice the head stays below `3 ^ k` for `3 ≤ k` (`27 ≤ 3 ^ k` and the head is below 9). -/
 theorem two_head_lt {u k : Nat} (hk : 3 ≤ k) : 2 * ((e 1 * u) % 9) < 3 ^ k := by
   have h1 := head_lt u
-  have h2 := pow9_lt hk
+  have h3 : (3 : Nat) ^ 3 = 27 := by decide
+  have h2 : 27 ≤ 3 ^ k := by rw [← h3]; exact Nat.pow_le_pow_right (by decide) hk
   omega
 
 /-- Cast of a natural power to the integers. -/
-theorem int_cast_pow (b n : Nat) : ((b ^ n : Nat) : ℤ) = (b : ℤ) ^ n := by
+theorem int_cast_pow (b n : Nat) : ((b ^ n : Nat) : Int) = (b : Int) ^ n := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -124,60 +126,61 @@ theorem int_cast_pow (b n : Nat) : ((b ^ n : Nat) : ℤ) = (b : ℤ) ^ n := by
         simp only [Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
 
 /-- A positive natural, cast to the integers and multiplied by a positive integer, stays positive. -/
-theorem int_cast_mul_pos {An : Nat} (hAn : 0 < An) {z : ℤ} (hz : 0 < z) :
-    0 < ((An : Nat) : ℤ) * z := by
-  obtain ⟨w, hw0, hwz⟩ : ∃ w : Nat, 0 < w ∧ (w : ℤ) = z :=
+theorem int_cast_mul_pos {An : Nat} (hAn : 0 < An) {z : Int} (hz : 0 < z) :
+    0 < ((An : Nat) : Int) * z := by
+  obtain ⟨w, hw0, hwz⟩ : ∃ w : Nat, 0 < w ∧ (w : Int) = z :=
     ⟨Int.toNat z, ?_, Int.toNat_of_nonneg (by omega)⟩
   · rw [← hwz, ← Int.natCast_mul]
     exact Int.ofNat_lt.mpr (Nat.mul_pos hAn hw0)
   · intro h0
-    have h1 := Int.toNat_of_nonneg (le_of_lt hz)
+    have h1 := Int.toNat_of_nonneg (by omega : 0 ≤ z)
     rw [h0] at h1
     have hz0 : z = 0 := by rw [← h1]; rfl
     omega
 
 /-- Cancellation of a positive natural cast in the integers. -/
-theorem int_cast_mul_cancel {An : Nat} (hAn : 0 < An) {x y : ℤ}
-    (h : ((An : Nat) : ℤ) * x = ((An : Nat) : ℤ) * y) : x = y := by
+theorem int_cast_mul_cancel {An : Nat} (hAn : 0 < An) {x y : Int}
+    (h : ((An : Nat) : Int) * x = ((An : Nat) : Int) * y) : x = y := by
   by_cases hne : x = y
   · exact hne
-  have h1 : ((An : Nat) : ℤ) * (x - y) = 0 := by rw [Int.mul_sub, h, Int.sub_self]
-  have h2 : ((An : Nat) : ℤ) * (y - x) = 0 := by rw [Int.mul_sub, h, Int.sub_self]
+  have h1 : ((An : Nat) : Int) * (x - y) = 0 := by rw [Int.mul_sub, h, Int.sub_self]
+  have h2 : ((An : Nat) : Int) * (y - x) = 0 := by rw [Int.mul_sub, h, Int.sub_self]
   have hxy : x - y ≠ 0 := by
     intro h0
     apply hne
     omega
-  rcases le_or_lt (x - y) 0 with hle | hlt
+  by_cases hle : 0 ≤ x - y
+  · have hlt : 0 < x - y := by omega
+    have hpos := int_cast_mul_pos hAn hlt
+    rw [h1] at hpos
+    omega
   · have hp : 0 < y - x := by omega
     have hpos := int_cast_mul_pos hAn hp
     rw [h2] at hpos
     omega
-  · have hpos := int_cast_mul_pos hAn hlt
-    rw [h1] at hpos
-    omega
 
 /-- A natural that equals a positive natural cast times an integer is a natural multiple of it, and
 the integer factor is a natural. -/
-theorem nat_cast_mul_eq {An Zn : Nat} (hAn : 0 < An) {m : ℤ}
-    (h : (Zn : ℤ) = ((An : Nat) : ℤ) * m) : ∃ q : Nat, m = (q : ℤ) ∧ Zn = An * q := by
-  rcases le_or_lt 0 m with hm | hm
-  · have hm' : ((Int.toNat m : Nat) : ℤ) = m := Int.toNat_of_nonneg hm
+theorem nat_cast_mul_eq {An Zn : Nat} (hAn : 0 < An) {m : Int}
+    (h : (Zn : Int) = ((An : Nat) : Int) * m) : ∃ q : Nat, m = (q : Int) ∧ Zn = An * q := by
+  by_cases hm : 0 ≤ m
+  · have hm' : ((Int.toNat m : Nat) : Int) = m := Int.toNat_of_nonneg hm
     refine ⟨Int.toNat m, hm', ?_⟩
     apply Int.ofNat_inj.mp
-    calc (Zn : ℤ) = ((An : Nat) : ℤ) * m := h
-      _ = ((An : Nat) : ℤ) * ((Int.toNat m : Nat) : ℤ) := by rw [hm']
-      _ = ((An * Int.toNat m : Nat) : ℤ) := (Int.natCast_mul An (Int.toNat m)).symm
+    calc (Zn : Int) = ((An : Nat) : Int) * m := h
+      _ = ((An : Nat) : Int) * ((Int.toNat m : Nat) : Int) := by rw [hm']
+      _ = ((An * Int.toNat m : Nat) : Int) := (Int.natCast_mul An (Int.toNat m)).symm
   · exfalso
     have hneg : 0 < -m := by omega
     have hpos := int_cast_mul_pos hAn hneg
-    have hzero : ((An : Nat) : ℤ) * m + ((An : Nat) : ℤ) * -m = 0 := by
+    have hzero : ((An : Nat) : Int) * m + ((An : Nat) : Int) * -m = 0 := by
       rw [← Int.mul_add, Int.add_right_neg, Int.mul_zero]
-    have hle : 0 ≤ (Zn : ℤ) := Int.natCast_nonneg Zn
+    have hle : 0 ≤ (Zn : Int) := Int.natCast_nonneg Zn
     omega
 
 /-- The algebra of the tower lock, forward: from `2 E U + 9 = 2 a + Q M` follows
 `2 U (Q E) − (2 a − 9) Q = Q Q M` over the integers. -/
-theorem int_lock_algebra (Q U E a M : ℤ) (h : 2 * (E * U) + 9 = 2 * a + Q * M) :
+theorem int_lock_algebra (Q U E a M : Int) (h : 2 * (E * U) + 9 = 2 * a + Q * M) :
     2 * U * (Q * E) - (2 * a - 9) * Q = Q * Q * M := by
   have h' : Q * (2 * (E * U) + 9) = Q * (2 * a + Q * M) := by rw [h]
   simp only [Int.mul_add, Int.add_mul, Int.sub_mul, Int.mul_assoc, Int.mul_comm,
@@ -188,7 +191,7 @@ theorem int_lock_algebra (Q U E a M : ℤ) (h : 2 * (E * U) + 9 = 2 * a + Q * M)
 
 /-- The algebra of the tower lock, backward: the lock with a natural difference `Z` forces
 `Q · Z = Q · (Q · M)`. -/
-theorem int_lock_cancel (Q U E a M Z : ℤ) (h : 2 * (E * U) + 9 = 2 * a + Z)
+theorem int_lock_cancel (Q U E a M Z : Int) (h : 2 * (E * U) + 9 = 2 * a + Z)
     (hlock : 2 * U * (Q * E) - (2 * a - 9) * Q = Q * Q * M) : Q * Z = Q * (Q * M) := by
   have h' : Q * (2 * (E * U) + 9) = Q * (2 * a + Z) := by rw [h]
   simp only [Int.mul_add, Int.add_mul, Int.sub_mul, Int.mul_assoc, Int.mul_comm,
@@ -197,12 +200,12 @@ theorem int_lock_cancel (Q U E a M Z : ℤ) (h : 2 * (E * U) + 9 = 2 * a + Z)
 
 /-- Digit `j` of a number whose window of `j + 1` columns has residue `c` with `c / 3 ^ j = 2`. -/
 theorem digit_of_window (j x c : Nat) (h : x % 3 ^ (j + 1) = c) (hc : c / 3 ^ j = 2) : d j x = 2 := by
-  rw [← window_digit x j, h, hc]
+  rw [← R15A.window_digit x j, h, hc]
 
 /-- The residue of `u · e v` from the residues of its factors modulo `3 ^ n`. -/
 theorem mul_mod_class (u v n c r : Nat) (hu : u % 3 ^ n = c) (hv : e v % 3 ^ n = r) :
     (u * e v) % 3 ^ n = (c * r) % 3 ^ n := by
-  rw [Nat.mul_mod, hu, hv]
+  rw [Nat.mul_mod u (e v) (3 ^ n), hu, hv]
 
 /-- Moving a residue under a doubled summand: `(2 X + 9) % 3 ^ k = (2 (X % 3 ^ k) + 9) % 3 ^ k`
 when `9 < 3 ^ k`. -/
@@ -210,10 +213,12 @@ theorem mod_add_nine (X k : Nat) (hk : 9 < 3 ^ k) :
     (2 * X + 9) % 3 ^ k = (2 * (X % 3 ^ k) + 9) % 3 ^ k := by
   have h9 : (9 : Nat) % 3 ^ k = 9 := Nat.mod_eq_of_lt hk
   have h2 : (2 : Nat) % 3 ^ k = 2 := Nat.mod_eq_of_lt (by omega)
-  calc (2 * X + 9) % 3 ^ k = (2 * X % 3 ^ k + 9 % 3 ^ k) % 3 ^ k := Nat.add_mod _ _ _
-    _ = (2 * X % 3 ^ k + 9) % 3 ^ k := by rw [h9]
-    _ = ((2 * (X % 3 ^ k)) % 3 ^ k + 9) % 3 ^ k := by rw [Nat.mul_mod, h2]
-    _ = (2 * (X % 3 ^ k) + 9) % 3 ^ k := by rw [Nat.add_mod, h9]
+  have hA : (2 * X) % 3 ^ k = (2 * (X % 3 ^ k)) % 3 ^ k := by
+    rw [Nat.mul_mod, h2]
+  calc (2 * X + 9) % 3 ^ k = ((2 * X) % 3 ^ k + 9 % 3 ^ k) % 3 ^ k := Nat.add_mod _ _ _
+    _ = (2 * (X % 3 ^ k) % 3 ^ k + 9 % 3 ^ k) % 3 ^ k := by rw [hA]
+    _ = (2 * (X % 3 ^ k) % 3 ^ k + 9) % 3 ^ k := by rw [h9]
+    _ = (2 * (X % 3 ^ k) + 9) % 3 ^ k := (Nat.add_mod (2 * (X % 3 ^ k)) 9 (3 ^ k)).symm
 
 /-- The digit of a window lying in the exact middle third is 1. -/
 theorem digit_one_of_middle (x n : Nat) (hlo : 3 ^ n ≤ x % 3 ^ (n + 1))
@@ -280,7 +285,7 @@ theorem shape_of_congr (X a k : Nat) (hk : 3 ≤ k) (ha : a < 9)
   have htle : t ≤ 2 := by
     rcases Nat.lt_or_ge t 3 with hlt | hge
     · omega
-    · have h3 : 3 * 3 ^ k ≤ 3 ^ k * t := Nat.mul_le_mul_left _ (by omega)
+    · have h3 : 3 ^ k * 3 ≤ 3 ^ k * t := Nat.mul_le_mul_left _ (by omega)
       omega
   have ht0 : t ≠ 0 := by
     intro h0
@@ -348,24 +353,24 @@ theorem ghost_congruence (u : Nat) (hg : R16A.GhostRay u) (k : Nat) (hk : 3 ≤ 
 /-- THE TOWER LOCK (the monolith's `ghost_tower_lock`, document (7.1)).  For every `s ≥ 2` the
 integer `2 u (4 ^ (3 ^ s) − 1) − (2 a − 9) · 3 ^ (s + 1)` is a multiple of `3 ^ (2 s + 2)`. -/
 theorem ghost_tower_lock (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ s) :
-    ∃ m : ℤ, (2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
-        - (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 : ℤ) ^ (s + 1))
-      = (3 : ℤ) ^ (2 * s + 2) * m := by
+    ∃ m : Int, (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
+        - (2 * (((e 1 * u) % 9 : Nat) : Int) - 9) * (3 : Int) ^ (s + 1))
+      = (3 : Int) ^ (2 * s + 2) * m := by
   obtain ⟨m₀, hm₀⟩ := ghost_congruence u hg (s + 1) (by omega)
-  have hP : (4 : ℤ) ^ (3 ^ s) = 1 + ((3 ^ (s + 1) : Nat) : ℤ) * ((e s : Nat) : ℤ) := by
-    calc (4 : ℤ) ^ (3 ^ s) = ((4 ^ (3 ^ s) : Nat) : ℤ) := (int_cast_pow 4 (3 ^ s)).symm
-      _ = ((1 + 3 ^ (s + 1) * e s : Nat) : ℤ) := by rw [pow4_3s_eq s]
-      _ = 1 + ((3 ^ (s + 1) : Nat) : ℤ) * ((e s : Nat) : ℤ) := by
+  have hP : (4 : Int) ^ (3 ^ s) = 1 + ((3 ^ (s + 1) : Nat) : Int) * ((e s : Nat) : Int) := by
+    calc (4 : Int) ^ (3 ^ s) = ((4 ^ (3 ^ s) : Nat) : Int) := (int_cast_pow 4 (3 ^ s)).symm
+      _ = ((1 + 3 ^ (s + 1) * e s : Nat) : Int) := by rw [pow4_3s_eq s]
+      _ = 1 + ((3 ^ (s + 1) : Nat) : Int) * ((e s : Nat) : Int) := by
           simp only [Int.natCast_add, Int.natCast_mul, Int.cast_ofNat_Int]
-  have hP' : (4 : ℤ) ^ (3 ^ s) - 1 = ((3 ^ (s + 1) : Nat) : ℤ) * ((e s : Nat) : ℤ) := by omega
-  have hQ : (3 : ℤ) ^ (s + 1) = ((3 ^ (s + 1) : Nat) : ℤ) := (int_cast_pow 3 (s + 1)).symm
+  have hP' : (4 : Int) ^ (3 ^ s) - 1 = ((3 ^ (s + 1) : Nat) : Int) * ((e s : Nat) : Int) := by omega
+  have hQ : (3 : Int) ^ (s + 1) = ((3 ^ (s + 1) : Nat) : Int) := (int_cast_pow 3 (s + 1)).symm
   have hRN : 3 ^ (2 * s + 2) = 3 ^ (s + 1) * 3 ^ (s + 1) := by
     rw [show 2 * s + 2 = (s + 1) + (s + 1) from by omega, Nat.pow_add]
-  have hR : (3 : ℤ) ^ (2 * s + 2) =
-      ((3 ^ (s + 1) : Nat) : ℤ) * ((3 ^ (s + 1) : Nat) : ℤ) := by
+  have hR : (3 : Int) ^ (2 * s + 2) =
+      ((3 ^ (s + 1) : Nat) : Int) * ((3 ^ (s + 1) : Nat) : Int) := by
     rw [← int_cast_pow 3 (2 * s + 2), hRN, Int.natCast_mul]
-  have hcast : ((2 * (e s * u) + 9 : Nat) : ℤ) =
-      ((2 * ((e 1 * u) % 9) + 3 ^ (s + 1) * m₀ : Nat) : ℤ) := by rw [hm₀]
+  have hcast : ((2 * (e s * u) + 9 : Nat) : Int) =
+      ((2 * ((e 1 * u) % 9) + 3 ^ (s + 1) * m₀ : Nat) : Int) := by rw [hm₀]
   simp only [Int.natCast_add, Int.natCast_mul, Int.cast_ofNat_Int] at hcast
   refine ⟨m₀, ?_⟩
   rw [hP', hQ, hR]
@@ -374,21 +379,21 @@ theorem ghost_tower_lock (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ 
 /-- THE MAHLER WITNESS (the monolith's `ghost_witness`).  For every `s ≥ 2` the integer
 `2 u (4 ^ (3 ^ s) − 1) − (6 a − 27) · 3 ^ s` is a multiple of `3 ^ (2 s + 2)`. -/
 theorem ghost_witness (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ s) :
-    ∃ m : ℤ, (2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
-        - ((6 * (((e 1 * u) % 9 : Nat) : ℤ) - 27) * (3 : ℤ) ^ s))
-      = (3 : ℤ) ^ (2 * s + 2) * m := by
+    ∃ m : Int, (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
+        - ((6 * (((e 1 * u) % 9 : Nat) : Int) - 27) * (3 : Int) ^ s))
+      = (3 : Int) ^ (2 * s + 2) * m := by
   obtain ⟨m, hm⟩ := ghost_tower_lock u hg s hs
   refine ⟨m, ?_⟩
   -- `(6 a − 27) · 3 ^ s = (2 a − 9) · 3 ^ (s + 1)` over the integers
-  have hps : (3 : ℤ) ^ (s + 1) = ((3 ^ s : Nat) : ℤ) * ((3 : Nat) : ℤ) := by
+  have hps : (3 : Int) ^ (s + 1) = ((3 ^ s : Nat) : Int) * ((3 : Nat) : Int) := by
     rw [← int_cast_pow 3 (s + 1), Nat.pow_succ, Int.natCast_mul]
-  have hcast : (3 : ℤ) ^ s = ((3 ^ s : Nat) : ℤ) := (int_cast_pow 3 s).symm
-  have h6 : (6 : ℤ) = (2 : ℤ) * (3 : ℤ) := by decide
-  have h27 : (27 : ℤ) = (9 : ℤ) * (3 : ℤ) := by decide
-  have hWL : (2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
-      - (6 * (((e 1 * u) % 9 : Nat) : ℤ) - 27) * (3 : ℤ) ^ s)
-      = 2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
-        - (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 : ℤ) ^ (s + 1) := by
+  have hcast : (3 : Int) ^ s = ((3 ^ s : Nat) : Int) := (int_cast_pow 3 s).symm
+  have h6 : (6 : Int) = (2 : Int) * (3 : Int) := by decide
+  have h27 : (27 : Int) = (9 : Int) * (3 : Int) := by decide
+  have hWL : (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
+      - (6 * (((e 1 * u) % 9 : Nat) : Int) - 27) * (3 : Int) ^ s)
+      = 2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
+        - (2 * (((e 1 * u) % 9 : Nat) : Int) - 9) * (3 : Int) ^ (s + 1) := by
     rw [hps, hcast, h6, h27]
     simp only [Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
     omega
@@ -398,8 +403,8 @@ theorem ghost_witness (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ s) 
 /-- THE WITNESS CONVERGENCE (the monolith's `ghost_convergence`).  For every precision `k` there is
 a depth `S` such that all deeper witnesses are divisible by `3 ^ k`. -/
 theorem ghost_convergence (u : Nat) (hg : R16A.GhostRay u) : ∀ k : Nat, ∃ S : Nat, ∀ s : Nat, S ≤ s →
-    (3 : ℤ) ^ k ∣ (2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
-      - ((6 * (((e 1 * u) % 9 : Nat) : ℤ) - 27) * (3 : ℤ) ^ s)) := by
+    (3 : Int) ^ k ∣ (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
+      - ((6 * (((e 1 * u) % 9 : Nat) : Int) - 27) * (3 : Int) ^ s)) := by
   intro k
   refine ⟨max 2 k, ?_⟩
   intro s hs
@@ -407,10 +412,10 @@ theorem ghost_convergence (u : Nat) (hg : R16A.GhostRay u) : ∀ k : Nat, ∃ S 
   have hN : 3 ^ (2 * s + 2) = 3 ^ k * 3 ^ (2 * s + 2 - k) :=
     (congrArg (fun t : Nat => 3 ^ t) (show 2 * s + 2 = k + (2 * s + 2 - k) by omega)).trans
       (Nat.pow_add 3 k (2 * s + 2 - k))
-  have hpow : (3 : ℤ) ^ (2 * s + 2) = (3 : ℤ) ^ k * (3 : ℤ) ^ (2 * s + 2 - k) := by
+  have hpow : (3 : Int) ^ (2 * s + 2) = (3 : Int) ^ k * (3 : Int) ^ (2 * s + 2 - k) := by
     rw [← int_cast_pow 3 (2 * s + 2), hN, Int.natCast_mul, int_cast_pow 3 k,
       int_cast_pow 3 (2 * s + 2 - k)]
-  refine ⟨(3 : ℤ) ^ (2 * s + 2 - k) * m, ?_⟩
+  refine ⟨(3 : Int) ^ (2 * s + 2 - k) * m, ?_⟩
   rw [hm, hpow, Int.mul_assoc]
 
 /-- THE HEAD IS A UNIT (the monolith's `ghost_head_unit`): if `3 ∤ u` then the head
@@ -685,10 +690,10 @@ theorem the_diagonal_read_receipt :
 when for every `s ≥ 2` the integer `2 u (4 ^ (3 ^ s) − 1) − (2 a − 9) · 3 ^ (s + 1)` is a multiple
 of `3 ^ (2 s + 2)`, where `a = (e 1 · u) % 9` is the head. -/
 theorem ghost_iff_congr (u : Nat) :
-    R16A.GhostRay u ↔ ∀ s : Nat, 2 ≤ s → ∃ m : ℤ,
-      (2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
-        - (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 : ℤ) ^ (s + 1))
-        = (3 : ℤ) ^ (2 * s + 2) * m := by
+    R16A.GhostRay u ↔ ∀ s : Nat, 2 ≤ s → ∃ m : Int,
+      (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
+        - (2 * (((e 1 * u) % 9 : Nat) : Int) - 9) * (3 : Int) ^ (s + 1))
+        = (3 : Int) ^ (2 * s + 2) * m := by
   constructor
   · intro hg s hs
     exact ghost_tower_lock u hg s hs
@@ -696,19 +701,19 @@ theorem ghost_iff_congr (u : Nat) :
     refine (ghost_iff_linear u).mpr ?_
     intro n hn
     obtain ⟨m, hm⟩ := h (n - 1) (by omega)
-    have hP : (4 : ℤ) ^ (3 ^ (n - 1)) = 1 + ((3 ^ n : Nat) : ℤ) * ((e (n - 1) : Nat) : ℤ) := by
-      calc (4 : ℤ) ^ (3 ^ (n - 1)) = ((4 ^ (3 ^ (n - 1)) : Nat) : ℤ) :=
+    have hP : (4 : Int) ^ (3 ^ (n - 1)) = 1 + ((3 ^ n : Nat) : Int) * ((e (n - 1) : Nat) : Int) := by
+      calc (4 : Int) ^ (3 ^ (n - 1)) = ((4 ^ (3 ^ (n - 1)) : Nat) : Int) :=
             (int_cast_pow 4 (3 ^ (n - 1))).symm
-        _ = ((1 + 3 ^ ((n - 1) + 1) * e (n - 1) : Nat) : ℤ) := by rw [pow4_3s_eq (n - 1)]
-        _ = ((1 + 3 ^ n * e (n - 1) : Nat) : ℤ) := by rw [Nat.sub_add_cancel (by omega : 1 ≤ n)]
-        _ = 1 + ((3 ^ n : Nat) : ℤ) * ((e (n - 1) : Nat) : ℤ) := by
+        _ = ((1 + 3 ^ ((n - 1) + 1) * e (n - 1) : Nat) : Int) := by rw [pow4_3s_eq (n - 1)]
+        _ = ((1 + 3 ^ n * e (n - 1) : Nat) : Int) := by rw [Nat.sub_add_cancel (by omega : 1 ≤ n)]
+        _ = 1 + ((3 ^ n : Nat) : Int) * ((e (n - 1) : Nat) : Int) := by
             simp only [Int.natCast_add, Int.natCast_mul, Int.cast_ofNat_Int]
-    have hP' : (4 : ℤ) ^ (3 ^ (n - 1)) - 1 = ((3 ^ n : Nat) : ℤ) * ((e (n - 1) : Nat) : ℤ) := by
+    have hP' : (4 : Int) ^ (3 ^ (n - 1)) - 1 = ((3 ^ n : Nat) : Int) * ((e (n - 1) : Nat) : Int) := by
       omega
-    have hQ : (3 : ℤ) ^ (n - 1 + 1) = ((3 ^ n : Nat) : ℤ) := by
+    have hQ : (3 : Int) ^ (n - 1 + 1) = ((3 ^ n : Nat) : Int) := by
       rw [Nat.sub_add_cancel (by omega : 1 ≤ n)]
       exact (int_cast_pow 3 n).symm
-    have hR : (3 : ℤ) ^ (2 * (n - 1) + 2) = ((3 ^ n : Nat) : ℤ) * ((3 ^ n : Nat) : ℤ) := by
+    have hR : (3 : Int) ^ (2 * (n - 1) + 2) = ((3 ^ n : Nat) : Int) * ((3 ^ n : Nat) : Int) := by
       rw [← int_cast_pow 3 (2 * (n - 1) + 2), show 2 * (n - 1) + 2 = n + n from by omega,
         Nat.pow_add, Int.natCast_mul]
     rw [hP', hQ, hR] at hm
@@ -727,13 +732,13 @@ theorem ghost_iff_congr (u : Nat) :
         have hlt := head_lt u
         omega
     obtain ⟨Zn, hZn⟩ : ∃ Zn, 2 * (e (n - 1) * u) + 9 = 2 * ((e 1 * u) % 9) + Zn :=
-      ⟨_, by omega⟩
-    have hcast : ((2 * (e (n - 1) * u) + 9 : Nat) : ℤ) =
-        ((2 * ((e 1 * u) % 9) + Zn : Nat) : ℤ) := by rw [← hZn]
+      ⟨2 * (e (n - 1) * u) + 9 - 2 * ((e 1 * u) % 9), by omega⟩
+    have hcast : ((2 * (e (n - 1) * u) + 9 : Nat) : Int) =
+        ((2 * ((e 1 * u) % 9) + Zn : Nat) : Int) := by rw [← hZn]
     simp only [Int.natCast_add, Int.natCast_mul, Int.cast_ofNat_Int] at hcast
-    have hAz := int_lock_cancel (((3 ^ n : Nat) : ℤ)) ((u : ℤ)) ((e (n - 1) : Nat) : ℤ)
-      (((e 1 * u) % 9 : Nat) : ℤ) m ((Zn : Nat) : ℤ) hcast hm
-    have hZn' : (Zn : ℤ) = ((3 ^ n : Nat) : ℤ) * m := int_cast_mul_cancel (three_pow_pos n) hAz
+    have hAz := int_lock_cancel (((3 ^ n : Nat) : Int)) ((u : Int)) ((e (n - 1) : Nat) : Int)
+      (((e 1 * u) % 9 : Nat) : Int) m ((Zn : Nat) : Int) hcast hm
+    have hZn' : (Zn : Int) = ((3 ^ n : Nat) : Int) * m := int_cast_mul_cancel (three_pow_pos n) hAz
     obtain ⟨q, hq, hZnq⟩ := nat_cast_mul_eq (three_pow_pos n) hZn'
     have hcongr : 2 * (e (n - 1) * u) + 9 = 2 * ((e 1 * u) % 9) + 3 ^ n * q := by omega
     calc (2 * (e (n - 1) * u) + 9) % 3 ^ n = (2 * ((e 1 * u) % 9) + 3 ^ n * q) % 3 ^ n := by
@@ -744,10 +749,10 @@ theorem ghost_iff_congr (u : Nat) :
 sides.  (Without it on the left the equivalence fails at `u = 0`, see the header.) -/
 theorem ghost_iff_congr_free (u : Nat) :
     (¬ 3 ∣ u → R16A.GhostRay u) ↔
-      (¬ 3 ∣ u → ∀ s : Nat, 2 ≤ s → ∃ m : ℤ,
-        (2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
-          - (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 : ℤ) ^ (s + 1))
-          = (3 : ℤ) ^ (2 * s + 2) * m) := by rw [ghost_iff_congr]
+      (¬ 3 ∣ u → ∀ s : Nat, 2 ≤ s → ∃ m : Int,
+        (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
+          - (2 * (((e 1 * u) % 9 : Nat) : Int) - 9) * (3 : Int) ^ (s + 1))
+          = (3 : Int) ^ (2 * s + 2) * m) := by rw [ghost_iff_congr]
 
 /-- The natural form of the integer congruence: a ghost ray satisfies the linear congruence
 `2 · (u · e s) + 9 ≡ 2 · a [MOD 3 ^ (s + 1)]` at every `s ≥ 2`, and conversely. -/
@@ -1216,8 +1221,7 @@ and dodges its window at every sheet, the gate holds (under the residual ghost c
 theorem gate_of_no_natural_ghost (HC : R16A.ResidualGhostCompression)
     (H : ∀ u : Nat, ¬ 3 ∣ u → 5 ≤ u → R16A.GhostRay u → ¬ WindowDodge u) : R1D.Gate :=
   gate_of_no_free_ghost HC fun u hu hg => by
-    rcases le_or_lt 5 u with h5 | h5
-    · exact H u hu h5 hg (ghost_window_dodge u hg)
+    rcases Nat.lt_or_ge u 5 with h5 | h5
     · obtain ⟨h1, h2, h4⟩ := no_small_ghost
       rcases R10B.mod_three_cases u with h0 | h1' | h2'
       · exact absurd (Nat.dvd_of_mod_eq_zero h0) hu
@@ -1228,6 +1232,7 @@ theorem gate_of_no_natural_ghost (HC : R16A.ResidualGhostCompression)
         rcases hu24 with rfl | rfl
         · exact h2 hg
         · exact h4 hg
+    · exact H u hu h5 hg (ghost_window_dodge u hg)
 
 /-- THE RECEIPT THROUGH THE PINS.  If no natural core is thin for a pin (`R16B.NoNaturalPin`),
 the gate holds under the residual ghost compression: a shadow's core rides a ghost ray, hence is
@@ -1387,7 +1392,7 @@ theorem dust_surviving_child (m c : Nat) (hc : DustAt m c) :
       have hj : (q + 0) % 3 = q := by omega
       rw [show m + 1 - 1 = m from by omega, hpos 0, hj]
       have hq1 : q ≤ 1 := by omega
-      calc q * 3 ^ m + ρ ≤ 1 * 3 ^ m + ρ := Nat.add_le_add (Nat.mul_le_mul_left _ hq1) (Nat.le_refl _)
+      calc q * 3 ^ m + ρ ≤ 1 * 3 ^ m + ρ := Nat.add_le_add (Nat.mul_le_mul_right _ hq1) (Nat.le_refl _)
         _ < 2 * 3 ^ m := by omega
 
 /-- THE BASE (the monolith's `dust_base_three`): the unit core carries the level-three dust
