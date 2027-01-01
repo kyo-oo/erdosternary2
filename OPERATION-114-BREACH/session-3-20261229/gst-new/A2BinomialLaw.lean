@@ -2,8 +2,8 @@
 -- Repository mathematics only: core arithmetic on BX1's `op114_bx1_Z`. All theorems NEW.
 -- No Mathlib lemma, sorry, admit, axiom, native_decide, or set_option is used.
 -- `op114_a2_sum f j` is the core-recursive finite sum f(1)+...+f(j); `op114_a2_choose`
--- is the Pascal binomial coefficient (the lane may identify it with Nat.choose).
--- PROVED: the binomial expansion; valuation specification/multiplicativity; Legendre's sum.
+-- is the binomial coefficient (choose-step identity) (the lane may identify it with Nat.choose).
+-- PROVED: the binomial expansion; valuation specification/multiplicativity; the factorial-valuation sum.
 -- NOT PROVED: digit-sum/carry forms, a Lean entry-row theorem, or the target (A)/(B).
 import ErdosTernary2
 import BX1RepunitReductionLaw
@@ -33,7 +33,7 @@ def op114_a2_v3 : Nat → Nat
 theorem op114_a2_sum_succ (f : Nat → Nat) (j : Nat) :
     op114_a2_sum f (j + 1) = op114_a2_sum f j + f (j + 1) := rfl
 
-theorem op114_a2_choose_pascal (n k : Nat) :
+theorem op114_a2_choose_step (n k : Nat) :
     op114_a2_choose (n + 1) (k + 1) = op114_a2_choose n k + op114_a2_choose n (k + 1) := rfl
 
 theorem op114_a2_choose_zero_of_lt : ∀ n k, n < k → op114_a2_choose n k = 0 := by
@@ -45,7 +45,7 @@ theorem op114_a2_choose_zero_of_lt : ∀ n k, n < k → op114_a2_choose n k = 0 
       cases k with
       | zero => omega
       | succ k =>
-          rw [op114_a2_choose_pascal]
+          rw [op114_a2_choose_step]
           rw [ih (k + 1) (by omega), ih k (by omega)]
 
 theorem op114_a2_S_succ' (m j : Nat) :
@@ -55,7 +55,7 @@ theorem op114_a2_term_succ (m j : Nat) :
     op114_a2_term (m + 1) (j + 1) = op114_a2_term m (j + 1) +
       7 ^ (j + 1) * 3 ^ (2 * (j + 1) - 2) * op114_a2_choose m j := by
   unfold op114_a2_term
-  rw [op114_a2_choose_pascal, Nat.left_distrib]
+  rw [op114_a2_choose_step, Nat.left_distrib]
   omega
 
 theorem op114_a2_term_shift (j : Nat) (c : Nat) :
@@ -420,7 +420,7 @@ theorem op114_a2_v3_fact : ∀ n, op114_a2_v3 (op114_a2_fact n) = op114_a2_F n :
 
 
 #print axioms op114_a2_sum_succ
-#print axioms op114_a2_choose_pascal
+#print axioms op114_a2_choose_step
 #print axioms op114_a2_choose_zero_of_lt
 #print axioms op114_a2_S_succ
 #print axioms op114_a2_term_succ
