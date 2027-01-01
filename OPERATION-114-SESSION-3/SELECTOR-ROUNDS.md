@@ -290,6 +290,7 @@ Infrastructure: since round 16 the lane workflow builds with `OPERATION-114-SESS
 | `rA18c_ghostray.lean` | `R18C` | `GSTGhostRayExclusion.lean` and `GSTDiagonalRead.lean` ported (the ghost congruence, residue shape, tower lock, witness, convergence, head unit, three-free decomposition; the window law, the frozen diagonal, the fire families of levels 1–3, the triage, the dust socket); new laws: `ghost_iff_linear` and `ghost_iff_congr` (the ghost ray is one linear congruence), `ghost_rigid`, `ghost_unique_mod_nine` (at most one natural ghost ray per head), `ghost_window_dodge`, `ghost_iff_dust_and_dodge`, `ghost_iff_thin`, the 27-structure laws, `gate_of_no_natural_ghost`, `gate_of_no_free_ghost`, `every_exponent_fires` |
 | `rA19b_towerhalf.lean` | `R19B` | the tower half of the gate in its exact form: `TowerHalf` (every tower-family power fires), `gate_iff_row_and_tower_half : R1D.Gate ↔ R17B.RowExact 5 ∧ TowerHalf`, the corrected primitive `TowerPrimitiveExact` (fire at depth `s + 1`, not `s + 2`; equivalent to `TowerHalf`; implied by the verbatim monolith primitive), `gate_of_verbatim_and_row`, `depth_law` (the first fire is a diagonal fire beyond the sheet or the sheet row of a core in the level-`s + 1` dust), `sheet_word_stable`, `sheet_digit_iff_diagonal_fire`, `window_dodge_iff_dustAt`, `tower_half_below_2187`; refuted: the dust is not the tower half (`refuted_dust_gives_quiet_sheet`: core 7 is in the dust through level 14 and its sheet-1 power `4 ^ 21` fires at position 4) |
 | `rA20b_census.lean` | `R20B` | the survivor tree by families: `survivor_split` (every survivor class is hard or a multiple of 3), `half_census` / `half_census_all` / `hard_census_all` (each half has `2 ^ (n - 1)` classes at every level n ≥ 2; levels 2–4 by kernel receipts), `rowSurv_nodup`, the sheet-one identity `sheet_one_iff : quietN (n + 1) (3 * u) ↔ ∀ i, i + 2 ≤ n → d i (omegaCutWord 1 u) ≠ 2`, `sheet_one_census`, `sheet_two_children`, `gate_two_families`, `quiet_below_count_two_pow`; refuted: the sheet-one half is not three times the previous level (`refuted_scaled_level`) |
+| `rA18b_kernel12.lean` | `R18B` | the kernel base raised from `3 ^ 7` to `3 ^ 12` and `3 ^ 13`: `quiet_below_three_pow_L : ∀ K, K < 3 ^ L → (quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4)`, `gate_below_three_pow_L`, `shadow_below_three_pow_L`, `cantorian_below_three_pow_L`, `erdos_receipt_L`, `surv_below_three_pow_L`, `kill_bound5_below_three_pow_L` (the kill bound `c (K) ≤ 3 * D K + 3` for every K below the base), `kill_column_max_thirteen : … → c ≤ 36` with the unique maximiser `maximiser_thirteen_unique` (K = 124984), `no_adjacent_below_three_pow_thirteen` (377 pairs, each with a member dead by column 23); the kernel receipts `quiet_twelve_mod`, the kill tables `kills_twelve`, `kills_thirteen`; level 14 withdrawn (the kernel table did not compile within the module budget) |
 
 ```lean
 -- R15D
@@ -404,6 +405,13 @@ theorem half_census (n : Nat) (hn : 5 ≤ n) :
 theorem sheet_one_iff (n u : Nat) : quietN (n + 1) (3 * u) ↔ ∀ i, i + 2 ≤ n → d i (R8C.omegaCutWord 1 u) ≠ 2
 theorem gate_two_families :
     R1D.Gate ↔ (∀ c, 5 ≤ c → R17B.hard c → ∃ p, d p (4 ^ c) = 2) ∧ (∀ u, 1 ≤ u → ∃ p, d p (4 ^ (3 * u)) = 2)
+-- R18B (L = 12 or 13)
+theorem quiet_below_three_pow_L : ∀ K, K < 3 ^ L → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4)
+theorem gate_below_three_pow_L : ∀ K, 5 ≤ K → K < 3 ^ L → ∃ p, d p (4 ^ K) = 2
+theorem kill_bound5_below_three_pow_L : ∀ K, 5 ≤ K → K < 3 ^ L → ∃ p, p ≤ 3 * R4A.D K + 3 ∧ d p (4 ^ K) = 2
+theorem maximiser_thirteen_unique : ∀ K, K < 3 ^ 13 → R4A.killColumn K = some 36 → K = 124984
+theorem no_adjacent_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 →
+    ¬ (R1D.quiet (4 ^ K) ∧ R1D.quiet (4 ^ (K + 1)))
 -- R16B
 theorem collapse_level5_slice :
     2 * Lam 5 % 243 = 113 ∧
