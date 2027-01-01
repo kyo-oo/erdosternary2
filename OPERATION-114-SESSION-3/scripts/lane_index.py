@@ -704,6 +704,73 @@ THEMES: list[dict] = [
         ],
     },
     {
+        "title": "Rounds 15 to 20: the monolith ports, the exact lattice, the two halves of the gate",
+        "text": (
+            "The last rounds port the remaining monolith modules into core Lean (the six "
+            "exclusions, the parity staircase, the socket, the negative lane, the dust, the ghost "
+            "ray, the Mahler slots), correct the row-survivor lists of the monolith (the dead "
+            "class 118 and its lifts), raise the kernel base from 3 ^ 7 to 3 ^ 13, and split the "
+            "gate into its row half (`R17B.RowExact 5`, the hard family) and its tower half "
+            "(`R19B.TowerHalf`): `R1D.Gate ↔ R17B.RowExact 5 ∧ R19B.TowerHalf`. The arithmetic of "
+            "quiet numbers (`R19A`) and the census of the survivor tree by families (`R20B`) are "
+            "proved without hypothesis. The audits `R17C` and `R19C` classify every hypothesis by "
+            "its relation to the gate; the crown `R20A` gathers the final ledger."
+        ),
+        "modules": [
+            ("rA15d_adjacent.lean", "the adjacent shadows: no exponent K with quiet powers at K and K + 1 is excluded by the gate alone",
+             ["NoAdjacentShadows", "no_adjacent_of_gate", "no_adjacent_iff_adjacent_ones",
+              "count_pairs_level", "pair_portrait", "no_adjacent_below_three_pow_twelve"]),
+            ("rA16a_sixexclusions.lean", "the six exclusions of the monolith: the lane `SixExclusionLane` is proved",
+             ["six_exclusion_lane", "gate_iff_stair_ustar", "ghost_lock_thin",
+              "full_erdos_of_six_exclusions", "ResidualGhostCompression", "GhostRay"]),
+            ("rA16b_parity.lean", "the parity staircase: the two pinned classes modulo 243 are the rider cores",
+             ["collapse_level5_slice", "no_third_class", "StaircaseLaw", "NoNaturalPin"]),
+            ("rA16c_socket.lean", "the socket of the monolith: `2 ^ L` survivor classes at every level",
+             ["surv_census", "strata_ride_iff_shadow", "ustar_socket_iff_gate",
+              "gate_of_socket_of_bridge", "UstarSocket", "UstarIrrational"]),
+            ("rA17a_neglane.lean", "the negative lane of the monolith (sixteen of seventeen bodies proved)",
+             ["negExp_mirror_mod", "all_integer_lane_classification", "NegativeLaneEmpty"]),
+            ("rA17b_rowlattice.lean", "the exact row lattice of the hard family and the corrected monolith lists",
+             ["dead118", "dead_extra", "mem_rowSurv", "length_rowSurv", "fire243", "monoSurv729_iff",
+              "mono_118_facts", "RowExact", "rowExact_of_gate", "exact_row_tower"]),
+            ("rA17c_audit2.lean", "the second vacuity audit: `PositionThird` and `SurvivorCount` are theorems",
+             ["position_third", "survivor_count", "staircase_law_gives_head_hypotheses",
+              "erdos_of_staircase_and_rgc", "gate_of_rgc_and_no_natural_pin"]),
+            ("rA17d_dust.lean", "the dust of the monolith: immortal at every finite level; the one-lane dichotomy",
+             ["dust_immortal", "floor_identity", "one_lane", "gate_of_one_lane",
+              "tower_classes_count", "tower_two_children"]),
+            ("rA18b_kernel12.lean", "the kernel base `3 ^ 12` and `3 ^ 13`: the quiet powers below them are 0, 1, 4",
+             ["quiet_below_three_pow_twelve", "gate_below_three_pow_thirteen",
+              "kill_bound5_below_three_pow_thirteen", "maximiser_thirteen_unique",
+              "no_adjacent_below_three_pow_thirteen"]),
+            ("rA18c_ghostray.lean", "the ghost ray is one linear congruence; at most one natural core per head rides it",
+             ["ghost_iff_linear", "ghost_iff_congr", "ghost_rigid", "ghost_unique_mod_nine",
+              "ghost_iff_dust_and_dodge", "gate_of_no_natural_ghost", "every_exponent_fires"]),
+            ("rA18d_mahler.lean", "the two named slots `MahlerSharp` and `ScaledCompression`; the pair-read fire laws",
+             ["MahlerSharp", "ScaledCompression", "gate_of_mahler_and_compression", "lock_rigid",
+              "mahler_crown", "pair_read_formula", "pair_read_fire_general"]),
+            ("rA19a_quietarith.lean", "the arithmetic of quiet numbers: sums, doubles, squares, products",
+             ["quiet_two_mul", "quiet_add_iff", "quiet_square_iff", "quiet_square_root",
+              "no_two_consecutive_quiet_powers", "two_pairs_kill", "quiet_four_mul_iff"]),
+            ("rA19b_towerhalf.lean", "the tower half of the gate in its exact form",
+             ["TowerHalf", "gate_iff_row_and_tower_half", "TowerPrimitiveExact",
+              "tower_primitive_exact_iff", "depth_law", "refuted_dust_gives_quiet_sheet"]),
+            ("rA19c_audit3.lean", "the third vacuity audit: the implication graph and the sufficient pairs",
+             ["hypothesis_graph", "sufficient_pairs", "scaled_compression_iff_residual_ghost",
+              "relative_lock_iff_ghost_ray", "ustar_irrational_implies_mahler_sharp"]),
+            ("rA20a_crown3.lean", "the final crown: the ledgers of round 20 and the remaining proposition",
+             ["ledger_equivalent_3", "ledger_stronger_3", "ledger_refuted_3",
+              "ledger_open_consequences_3", "shadow_portrait_3", "kernel_base_thirteen",
+              "ledger_audit3", "the_remaining_proposition"]),
+            ("rA20b_census.lean", "the survivor tree by families: the hard half and the multiples of 3",
+             ["survivor_split", "half_census", "hard_census_all", "sheet_one_iff",
+              "gate_two_families", "quiet_below_count_two_pow"]),
+            ("rA20c_towerdata.lean", "exact data of the tower family and the dust tree with kernel receipts",
+             ["dust_deepest_one", "fire_deepest_one", "fire_max_sheet_one",
+              "tower_half_below_three_pow_twelve", "kill_bound_family_maximisers"]),
+        ],
+    },
+    {
         "title": "The modular tools",
         "text": (
             "The kernel never forms a power with an exponent at or above the default "
