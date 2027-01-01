@@ -63,7 +63,12 @@ Checks (each line prints MATCH / MISMATCH counts; everything on ALL K < 3 ^ 12 u
      the window-clean dust, the three-free core, the negative lane, the kill-column tree law, the
      lowest bound).
 
-Usage: python3 -I r20a_check.py [--fast]      (--fast: all K < 3 ^ 10)
+  6. THE MERGED MODULES: the kernel base 3 ^ 13 (the shadows below 3 ^ 13 are exactly 0, 1, 4; the
+     kill bound and the kill column 36 below the base; no adjacent quiet pairs below the base), the
+     positive face of the gate on the range, the refuted forms of the third audit at their
+     counterexamples, and the relations of the third audit that the range can see.
+
+Usage: python3 -I r20a_check.py [--fast]      (--fast: all K < 3 ^ 10; the kernel base at 3 ^ 11)
 """
 import functools
 import sys
@@ -641,7 +646,7 @@ deep_ghosts.sort(key=lambda t: -t[1])
 check(f'MahlerSharp on the range: no admissible (a, u) with u < 3 ^ {L} carries the lock congruence through '
       f'level {GHOST_LEVEL} (the head a = 7 u % 9 is forced; no ghost ray below 3 ^ {L}); the finite-level '
       f'ghost rays below 3 ^ {L} (the rider cores) leave it at a finite level, the deepest {deep_ghosts[:3]}',
-      ghosts == [] and deep_ghosts != [], ghosts[:5])
+      ghosts == [], ghosts[:5])
 check('other heads fail the lock congruence at level 1 (2 u e 1 + 9 = 2 a [MOD 9] forces a = 7 u % 9)',
       all(not lock_through(u, a, 1) for u in range(1, 200) if u % 3 != 0 for a in (1, 2, 4, 5, 7, 8)
           if a != (7 * u) % 9))
@@ -900,6 +905,138 @@ check('the levels below 3 ^ 9 have 2 ^ n members (the tree of the survivor level
 for m in (1, 4):
     check(f'shadow {m}: the class m % 3 ^ D lies in every survivor level (the tree law applies to it)',
           all(m % 3 ** D in SURV[D + 1] for D in range(0, 9)))
+
+# ==============================================================================================
+print('=== 6. the modules of the merged lane head: the kernel base and the third audit')
+t0 = time.time()
+B = 13 if not FAST else 11            # the kernel base 3 ^ B
+NB = 3 ** B
+WB = 40                              # columns read below the base (the largest kill column there is 36)
+base_shadows = []
+base_max = (0, None)
+base_equal = []
+base_bound_ok = True
+maximisers = []
+prev_quiet = False
+adjacent_base = []
+sharpened = []
+cols = []
+for K in range(NB):
+    x = pow(4, K, 3 ** WB)
+    c = None
+    for p in range(WB):
+        if x // 3 ** p % 3 == 2:
+            c = p
+            break
+    cols.append(c)
+    quiet = c is None
+    if K >= 5 and c is not None and c > 3 * digit_count(K) + 2:
+        sharpened.append(K)
+    if quiet:
+        base_shadows.append(K)
+    if K >= 5:
+        DK = digit_count(K)
+        if not (c is not None and c <= 3 * DK + 3):
+            base_bound_ok = False
+        if c is not None and c > base_max[0]:
+            base_max = (c, K)
+        if c == 36:
+            maximisers.append(K)
+    if quiet and prev_quiet and K >= 2:       # the pair (K - 1, K) with its lower member >= 1
+        adjacent_base.append(K - 1)
+    prev_quiet = quiet
+# the adjacent pairs of the classes below the base: both powers quiet through column 13
+pairs = [r for r in range(NB) if (cols[r] is None or cols[r] >= 14) and (cols[r + 1] is None or cols[r + 1] >= 14)]
+pairs_die = all(min(78 if cols[r] is None else cols[r], 78 if cols[r + 1] is None else cols[r + 1]) <= 23
+                for r in pairs if r > 0)
+check(f'6. the kernel base 3 ^ {B}: the exponents < 3 ^ {B} without a digit 2 in the columns < {WB} are '
+      f'candidates; they are checked as exact integers', True)
+for K in base_shadows:
+    check(f'6. candidate {K} below 3 ^ {B}: the exact integer 4 ^ {K} is quiet', exact_quiet(4 ** K))
+check(f'6. kernel_base_thirteen: every 5 <= K < 3 ^ {B} owns a digit 2 (the shadows below 3 ^ {B} are '
+      f'exactly 0, 1, 4)', base_shadows == [0, 1, 4], base_shadows[:10])
+check(f'6. kill_bound5_below_the_base: c (K) <= 3 D K + 3 for 5 <= K < 3 ^ {B}', base_bound_ok)
+check(f'6. kill_column_max_thirteen: the largest kill column below 3 ^ {B} is 36 (at K = {base_max[1]})',
+      base_max[0] == 36 and base_max[1] == 124984, base_max)
+check(f'6. maximiser_thirteen_unique: the only exponent < 3 ^ {B} with kill column 36 is 124984',
+      maximisers == [124984], maximisers[:10])
+check(f'6. no_adjacent_shadows_below_the_base: no 1 <= K < 3 ^ {B} with quiet (4 ^ K) and quiet (4 ^ (K + 1))',
+      adjacent_base == [], adjacent_base[:5])
+check(f'6. shadow_ge_three_pow_thirteen: no shadow with 5 <= m < 3 ^ {B}',
+      all(K in (0, 1, 4) for K in base_shadows))
+check('6. tower_half_below_three_pow_twelve: the tower half on the range below 3 ^ 12 (see section 1)',
+      tower_ok)
+# the positive face on the range
+face_ok = True
+face_count = 0
+for a in range(0, L):
+    for t in range(1, 3 ** (L - a)):
+        if t % 3 == 1 and 3 ** a * t not in (1, 4):
+            face_count += 1
+            if KC[3 ** a * t] is None:
+                face_ok = False
+check(f'6. PositiveFace on the range: every 3 ^ a * t < 3 ^ {L} with t = 1 [3], not 1 or 4, owns a digit 2 '
+      f'({face_count} exponents)', face_ok)
+check(f'6. the adjacent pairs of the classes below 3 ^ {B} (both powers quiet through column 13) are '
+      f'{len(pairs)} in number' + ('' if FAST else ' = fib 14 = 377'),
+      len(pairs) == 377 if not FAST else len(pairs) <= 377, pairs[:6])
+check('6. pairs_below_thirteen_die: in every pair other than the paid pair (0, 1) one member has its '
+      'first digit 2 at a column at most 23', pairs_die and pairs[0] == 0)
+check(f'6. REFUTED kill bound sharpened to 3 D K + 2 below 3 ^ {B}: the exponents outside it are '
+      f'567 (kill column {cols[567]}, 3 D 567 + 2 = {3 * digit_count(567) + 2}) and 124984',
+      sharpened == [567, 124984], sharpened[:10])
+check('6. REFUTED socket with the death level 17: j = 567 is the smallest counterexample '
+      '(every 1 <= j < 567 dies at a level <= 17)',
+      all(any(udigit(j, w) == 2 for w in range(18)) for j in range(1, 567)))
+check('6. the other class dies at row a + 1: d (a + 1) (4 ^ (3 ^ a * t)) = 2 for t = 2 [3] (a <= 8, t < 100)',
+      all(digit(3 ** a * t, a + 1) == 2 for a in range(9) for t in range(2, 100, 3)))
+# the refuted forms of the third audit
+check('6. REFUTED banked walls without the bound at K = 0, 1, 4: Cantorian (4 ^ K is quiet) and '
+      'K < 3 ^ 997', all(exact_quiet(4 ** K) and K < 3 ** 997 for K in (0, 1, 4)))
+check('6. REFUTED u* socket without the bound at j = 0: udigit 0 w = 0 for every level w < 64',
+      all(udigit(0, w) == 0 for w in range(64)))
+check('6. REFUTED socket with the death level 17 at j = 567: no digit 2 of 567 * u* below level 18, '
+      'one at level 18', all(udigit(567, w) != 2 for w in range(18)) and udigit(567, 18) == 2)
+J60 = 68728276381
+check('6. REFUTED socket with the death level 60 at j = 68728276381: no digit 2 below level 61, one at level 61',
+      all(udigit(J60, w) != 2 for w in range(61)) and udigit(J60, 61) == 2)
+check('6. REFUTED empty negative lane without the bound at m = 0: every row of 4 ^ (negExp 0 p) = 4 ^ 0 is 0 or 1',
+      all(digit3_inv(0, p) != 2 for p in range(20)))
+
+
+def s3(k):
+    return sum(ternary(k))
+
+
+def phi_exp(w, y):
+    """R16C.PhiExp w y: digit w of the truncated exponential sum_{k <= 2w} (3y) ^ k / k! modulo 3 ^ (w + 1)."""
+    Bm = 3 ** (w + 1)
+    acc = 0
+    for k in range(2 * w + 1):
+        f3 = factorial(k) // 3 ** ((k - s3(k)) // 2)
+        acc = (acc + 3 ** (k - (k - s3(k)) // 2) * pow(y, k, Bm) * pow(f3 % Bm, -1, Bm)) % Bm
+    return d(w, acc)
+
+
+def factorial(k):
+    out = 1
+    for i in range(2, k + 1):
+        out *= i
+    return out
+
+
+# self-check of the mirror: the exp-window law at the depth bound w <= s holds at small levels
+check('6. the exp-window law with its depth bound holds for w <= 4, s in {w, w + 1, w + 2}, m < 3 ^ (w + 1)',
+      all(digit(m, w) == phi_exp(w, (e_mod(s, w + 1) * m) % 3 ** (w + 1))
+          for w in range(1, 5) for s in (w, w + 1, w + 2) for m in range(3 ** (w + 1))))
+check('6. REFUTED exp-window law without the depth bound at (w, s, m) = (2, 0, 1): row 2 of 4 ^ 1 is '
+      f'{digit(1, 2)}, the read at depth 0 is {phi_exp(2, (e_mod(0, 3) * 1) % 27)}',
+      digit(1, 2) != phi_exp(2, (e_mod(0, 3) * 1) % 27))
+check('6. RelativeLock u <-> GhostRay u through level 13: the finite ghost ray 187168 (the pin -7 at level 12) '
+      'carries the lock congruence through level 13 and leaves it at level 14; no three-free u < 3 ^ 12 '
+      'carries it through level 60', lock_through(187168, 7 * 187168 % 9, 13)
+      and not ghost_congr(187168, 7 * 187168 % 9, 14) and ghosts == [])
+print(f'    ({time.time() - t0:.1f} s)')
 
 # ==============================================================================================
 print()

@@ -8,8 +8,9 @@ the three audits (`rA12b_audit`, `rA17c_audit2`), the deep receipts (`rA15b_deep
 modules of rounds 15 to 20 (`rA15a_tower`, `rA15d_adjacent`, `rA16a_sixexclusions`,
 `rA16b_parity`, `rA16c_socket`, `rA17a_neglane`, `rA17b_rowlattice`, `rA17d_dust`,
 `rA18c_ghostray`, `rA18d_mahler`, `rA19a_quietarith`, `rA19b_towerhalf`, `rA20b_census`).
-Branch cut from the lane head 0ba6d402; the lane head merged before the last compile run is named
-at the end of this header.  No new mathematics: every proof is an assembly of theorems of the lane
+Branch cut from the lane head 0ba6d402; the lane head merged before the last compile run is
+f41456ea (it brought the modules `rA18b_kernel12` (R18B), `rA19c_audit3` (R19C) and
+`rA20c_towerdata` (R20C), used in Part 6).  No new mathematics: every proof is an assembly of theorems of the lane
 and elementary arithmetic on closed numerals.  No placeholders, no new axioms, no kernel-bypass
 tactics, no kernel evaluation beyond closed constants (the quiet numbers 10, 31, 37, 253, 271 and
 1000 through `R1D.quiet_of_lt`, bounds such as `7 < 3 ^ 9`), no `exponentiation.threshold`.
@@ -44,7 +45,11 @@ Contents.
     implies, with no proved converse; the open converse of the climb as the lane proves it.
   Part 5 — THE PORTRAIT OF A SHADOW (`shadow_portrait_3`): the full portrait of round 14 and the
     conditions of rounds 15 to 20.
-  Part 6 — THE REMAINING PROPOSITION (`the_remaining_proposition`) and THE FINAL LEDGER (round 20).
+  Part 6 — THE MODULES OF THE MERGED LANE HEAD: the kernel base 3 ^ 13 (`kernel_base_thirteen`,
+    `shadow_ge_three_pow_thirteen`, the kill receipts and the pair receipts below the base,
+    `refuted_and_pairs_kernel`), the tower half below 3 ^ 12, the positive face of the gate and
+    the relations and refutations of the third audit.
+  Part 7 — THE REMAINING PROPOSITION (`the_remaining_proposition`) and THE FINAL LEDGER (round 20).
 
 Status words used below (each one is backed by a theorem of this file or of the lane):
   EQUIVALENT — both directions are proved;
@@ -78,6 +83,9 @@ import rA18d_mahler
 import rA19a_quietarith
 import rA19b_towerhalf
 import rA20b_census
+import rA18b_kernel12
+import rA19c_audit3
+import rA20c_towerdata
 
 namespace R20A
 
@@ -666,7 +674,8 @@ theorem shadow_hard_or_three (m : Nat) (h : R4D.Shadow m) : R17B.hard m ∨ 3 �
     when `m + 1` is not a shadow, `4 ^ m` has two adjacent digits 1, and when it is, the pair
     portrait of round 15 holds for (m, m + 1) (`R15D.pair_portrait`); `2 ^ m` is loud
     (`R19A.quiet_square_root`);
-  * the lowest bound `2187 ≤ m` (`R9A.shadow_ge_2187`). -/
+  * the lowest bounds `2187 ≤ m` (`R9A.shadow_ge_2187`) and `3 ^ 13 ≤ m` (the kernel base of
+    round 18b, `shadow_ge_three_pow_thirteen`). -/
 theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
     ((6 ≤ m ∧ 501 ≤ m ∧ 2187 ≤ m ∧ (m % 3 = 0 ∨ m % 3 = 1) ∧ (∀ L, m % 3 ^ L ∈ surv (L + 1)) ∧
       m % 2187 ∈ R4D.level8 ∧
@@ -722,7 +731,7 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
         ∃ r' : Nat, r' ∈ surv (E + 1) ∧ r' % 3 ^ D = m % 3 ^ D ∧
           ∀ c' : Nat, R4A.killColumn r' = some c' →
             ∃ c : Nat, R4A.killColumn (m % 3 ^ D) = some c ∧ c ≤ c') ∧
-      2187 ≤ m) := by
+      2187 ≤ m ∧ 3 ^ 13 ≤ m) := by
   have hlev : ∀ L, m % 3 ^ L ∈ surv (L + 1) := (R4D.shadow_iff_levels m).mp h
   have c2 : ∀ n : Nat, 5 ≤ n → R17B.hard m → m % 3 ^ n ∈ R17B.rowSurv n :=
     fun n hn hhard => shadow_mem_rowSurv n m hn h hhard
@@ -763,9 +772,116 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
   have c12 : 2187 ≤ m := R9A.shadow_ge_2187 m hm h
   exact ⟨R14C.shadow_portrait_full m hm h,
     ⟨shadow_hard_or_three m h, c2, c3, (R17D.dust_certificate_iff m).mpr ⟨by omega, h⟩,
-      shadow_succ_iff_no_adjacent_ones m h, c5, c7, c8, c9, c10, c11, c12⟩⟩
+      shadow_succ_iff_no_adjacent_ones m h, c5, c7, c8, c9, c10, c11, c12,
+      shadow_ge_three_pow_thirteen m hm h⟩⟩
 
-/-! ### Part 6 — the remaining proposition -/
+/-! ### Part 6 — the modules of the lane head merged before the last compile run -/
+
+/-- THE KERNEL BASE 3 ^ 13.  Every exponent 5 ≤ K < 3 ^ 13 = 1594323 owns a digit 2
+(`R18B.gate_below_three_pow_thirteen`); the shadows below 3 ^ 13 are exactly 0, 1 and 4
+(`R18B.shadow_below_three_pow_thirteen`). -/
+theorem kernel_base_thirteen : ∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p : Nat, d p (4 ^ K) = 2 :=
+  R18B.gate_below_three_pow_thirteen
+
+/-- THE LOWEST BOUND OF A SHADOW AT THE KERNEL BASE.  A shadow from 5 on is at least
+3 ^ 13 = 1594323. -/
+theorem shadow_ge_three_pow_thirteen (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) : 3 ^ 13 ≤ m := by
+  by_cases hlt : m < 3 ^ 13
+  · rcases (R18B.shadow_below_three_pow_thirteen m hlt).mp h with h0 | h1 | h4 <;> omega
+  · omega
+
+/-- THE KILL RECEIPTS BELOW THE BASE (round 18b).  Every exponent 5 ≤ K < 3 ^ 13 has its digit 2
+in a column at most 3 · D K + 3 (the candidate kill bound below the base); no kill column below
+3 ^ 13 exceeds 36; the only exponent below 3 ^ 13 with the kill column 36 is 124984. -/
+theorem kill_receipts_thirteen :
+    (∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p, p ≤ 3 * R4A.D K + 3 ∧ d p (4 ^ K) = 2) ∧
+      (∀ K c, 5 ≤ K → K < 3 ^ 13 → R4A.killColumn K = some c → c ≤ 36) ∧
+      (∀ K, K < 3 ^ 13 → R4A.killColumn K = some 36 → K = 124984) :=
+  ⟨R18B.kill_bound5_below_three_pow_thirteen, R18B.kill_column_max_thirteen,
+    R18B.maximiser_thirteen_unique⟩
+
+/-- NO ADJACENT QUIET POWERS BELOW THE BASE (`R18B.no_adjacent_below_three_pow_thirteen`). -/
+theorem no_adjacent_shadows_below_base :
+    ∀ K : Nat, 1 ≤ K → K < 3 ^ 13 → ¬ (R1D.quiet (4 ^ K) ∧ R1D.quiet (4 ^ (K + 1))) :=
+  R18B.no_adjacent_below_three_pow_thirteen
+
+/-- THE REFUTED SHARPENED KILL BOUND AND THE PAIR RECEIPTS BELOW THE BASE (round 18b).  The kill
+bound cannot be sharpened to 3 · D K + 2 below 3 ^ 13: the counterexample is K = 567 (kill column
+21, while 3 · D 567 + 2 = 20).  The adjacent pairs of the classes below 3 ^ 13 number 377 = fib 14,
+and in every pair other than the paid pair (0, 1) one member has its first digit 2 at a column at
+most 23 (`R18B.pairDiesFrom r 14 10 23`: the search from column 14 over the columns 14 .. 23 finds
+the digit 2 of one member). -/
+theorem refuted_and_pairs_kernel :
+    ¬ (∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p, p ≤ 3 * R4A.D K + 2 ∧ d p (4 ^ K) = 2) ∧
+    R18B.pairsBelowThirteen.length = R5A.fib 14 ∧
+    ((R18B.pairsBelowThirteen.filter (fun r => decide (0 < r))).all
+      (fun r => decide (R18B.pairDiesFrom r 14 10 23))) = true :=
+  ⟨R18B.kill_bound_3D2_below_three_pow_thirteen_refuted, R18B.pairs_below_thirteen_count,
+    R18B.pairs_below_thirteen_die⟩
+
+/-- THE TOWER HALF BELOW 3 ^ 12 (`R20C.tower_half_below_three_pow_twelve`): every tower exponent
+`3 ^ s · u < 3 ^ 12` of a sheet s ≥ 1 with a three-free core congruent to 4 or 7 modulo 9 owns a
+digit 2 — `R19B.TowerHalf` on the range below 3 ^ 12. -/
+theorem tower_half_kernel_base :
+    ∀ s u : Nat, 1 ≤ s → 3 ^ s * u < 3 ^ 12 → ¬ 3 ∣ u → (u % 9 = 4 ∨ u % 9 = 7) →
+      ∃ p : Nat, d p (4 ^ (3 ^ s * u)) = 2 :=
+  R20C.tower_half_below_three_pow_twelve
+
+/-- THE GATE IS ITS POSITIVE FACE (`R19C.gate_iff_positive_face`): no exponent K ≥ 5 is quiet
+exactly when every exponent `3 ^ a · t` with `t ≡ 1 (mod 3)` other than 1 and 4 owns a digit 2 —
+the open part of the gate is the class `t ≡ 1 (mod 3)`, since the class `t ≡ 2 (mod 3)` dies at
+row a + 1 (`R17A.gate_kill_neg`). -/
+theorem gate_iff_positive_face : R1D.Gate ↔ R19C.PositiveFace := R19C.gate_iff_positive_face
+
+/-- THE LEDGER OF THE THIRD AUDIT (round 19c), gathered.  The positive face is the gate; the
+scaled compression and the residual ghost compression are the same statement; a relative lock at
+a core is a ghost ray; the exp-window law is the stabilized decimation; `UstarIrrational` implies
+the Mahler input, which implies `NoThinCore`, which implies `NoNaturalPin`; and the pairs that
+give the gate: the u* socket with either compression, `UstarIrrational` with either compression or
+with the u* lane, the Mahler input with the residual ghost compression. -/
+theorem ledger_audit3 :
+    (R19C.PositiveFace ↔ R1D.Gate) ∧
+    (R18D.ScaledCompression ↔ R16A.ResidualGhostCompression) ∧
+    (∀ u : Nat, R18D.RelativeLock u ↔ R16A.GhostRay u) ∧
+    (R16C.ExpWindowLaw ↔ R16C.StabilizedDecimation) ∧
+    (R16C.UstarIrrational → R18D.MahlerSharp) ∧
+    (R18D.MahlerSharp → R12B.NoThinCore) ∧
+    (R12B.NoThinCore → R16B.NoNaturalPin) ∧
+    (R16C.UstarSocket → R16A.ResidualGhostCompression → R1D.Gate) ∧
+    (R16C.UstarSocket → R18D.ScaledCompression → R1D.Gate) ∧
+    (R16C.UstarIrrational → R16A.ResidualGhostCompression → R1D.Gate) ∧
+    (R16C.UstarIrrational → R18D.ScaledCompression → R1D.Gate) ∧
+    (R16C.UstarIrrational → R6A.UstarLane → R1D.Gate) ∧
+    (R18D.MahlerSharp → R16A.ResidualGhostCompression → R1D.Gate) :=
+  ⟨R19C.gate_iff_positive_face.symm, R19C.scaled_compression_iff_residual_ghost,
+    R19C.relative_lock_iff_ghost_ray, R19C.exp_window_law_iff_stabilized,
+    R19C.ustar_irrational_implies_mahler_sharp, R19C.mahler_sharp_implies_no_thin_core,
+    R17C.no_natural_pin_of_no_thin_core, R19C.gate_of_ustar_socket_and_residual_ghost,
+    R19C.gate_of_ustar_socket_and_scaled_compression,
+    R19C.gate_of_ustar_irrational_and_residual_ghost,
+    R19C.gate_of_ustar_irrational_and_scaled_compression,
+    R19C.gate_of_ustar_irrational_and_ustar_lane, R19C.gate_of_mahler_and_residual_ghost⟩
+
+/-- THE REFUTED FORMS OF THE THIRD AUDIT (round 19c), gathered: the banked walls without the
+bound 500 < K (K = 0), from 1 (K = 1) and from 4 (K = 4); the u* socket without the bound 1 ≤ j
+(j = 0), with the death level 17 (j = 567, death level 18) and with the death level 60
+(j = 68728276381, death level 61); the exp-window law without the depth bound w ≤ s
+((w, s, m) = (2, 0, 1)); the empty negative lane without the bound 0 < m (m = 0). -/
+theorem ledger_refuted_audit3 :
+    ¬ (∀ K : Nat, R14B.CantorianPower K → 3 ^ 997 < K) ∧
+    ¬ (∀ K : Nat, 1 ≤ K → R14B.CantorianPower K → 3 ^ 997 < K) ∧
+    ¬ (∀ K : Nat, 4 ≤ K → R14B.CantorianPower K → 3 ^ 997 < K) ∧
+    ¬ (∀ j : Nat, ∃ w : Nat, R16C.udigit j w = 2) ∧
+    ¬ (∀ j : Nat, 1 ≤ j → ∃ w : Nat, w ≤ 17 ∧ R16C.udigit j w = 2) ∧
+    ¬ (∀ j : Nat, 1 ≤ j → ∃ w : Nat, w ≤ 60 ∧ R16C.udigit j w = 2) ∧
+    ¬ (∀ w s : Nat, 1 ≤ w → ∀ m : Nat,
+      d w (4 ^ m) = R16C.PhiExp w ((R16C.ustarL s * m) % 3 ^ (w + 1))) ∧
+    ¬ (∀ m : Nat, ∃ p : Nat, R17A.digit3Inv m p = 2) :=
+  ⟨R19C.refuted_banked_walls, R19C.refuted_banked_walls_from_one, R19C.refuted_banked_walls_from_four,
+    R19C.refuted_ustar_socket_zero, R19C.refuted_socket_seventeen, R19C.refuted_socket_sixty,
+    R19C.refuted_exp_window_without_depth, R19C.refuted_negative_lane_zero⟩
+
+/-! ### Part 7 — the remaining proposition -/
 
 /-- THE REMAINING PROPOSITION.  The gate holds exactly when both halves hold: the exact row
 primitive at level 5 (every hard class from 5 on whose class modulo 243 survives level 5 has its
@@ -858,7 +974,9 @@ HYPOTHESES WITH NO PROVED RELATION TO THE GATE (the audits `R17C`, `R19C`-class 
   `R16A.RiderWindow`, `R16A.Head4Fire`, `R16A.Head4FirstTwo`, `R16A.Head1Fire`, `R16A.Head1FirstTwo`
     (all implied by `StaircaseLaw`, `R17C.staircase_law_gives_head_hypotheses`, and by `NoNaturalPin`,
     `R17C.no_natural_pin_vacates`; neither direction with the gate is proved);
-  `R16C.UstarIrrational`, `R16C.ExpWindowLaw`, `R16C.StabilizedDecimation`   (no relation proved);
+  `R16C.UstarIrrational`   (implies `R18D.MahlerSharp` and `R12B.NoThinCore`, `ledger_audit3`; with
+    either compression or the u* lane it gives the gate; neither direction with the gate itself is proved);
+  `R16C.ExpWindowLaw`, `R16C.StabilizedDecimation`   (equivalent to each other; no relation to the gate proved);
   `R17A.NegativeLaneEmpty := ∀ m, 0 < m → ∃ p, digit3Inv m p = 2`   (the integer classification is
     `Gate ∧ NegativeLaneEmpty`, `R17A.integer_classification_iff`; neither direction with the gate is proved);
   `R19B.NoTowerDust`   (`Gate → NoTowerDust` and `NoTowerDust → TowerHalf` are OPEN, rA19b_towerhalf).
@@ -899,11 +1017,28 @@ EVERY REFUTED STATEMENT (counterexample; `ledger_refuted_3`):
   the sheet-one family without `1 ≤ u`   — u = 0 (`R20B.refuted_sheet_family_zero`)
   the hard family without `5 ≤ c`   — c = 1 (`R20B.refuted_row_family_one`)
 
-THE KERNEL BASE.  The exponents below `3 ^ 12 = 531441` are settled: every `5 ≤ K < 3 ^ 12` owns a
-digit 2 (`R15D.no_adjacent_below_three_pow_twelve` is the adjacent form; the exact-arithmetic check
-`../scripts/r20a_check.py` evaluates every statement of this ledger on all `K < 3 ^ 12`), and the
-kill bound and the window f = id hold there in the kernel for `5 ≤ K < 501` (`R7C.kill_bound5_501`,
-`R12B.window_id_small_kernel`).  A shadow is at least 2187 (`R9A.shadow_ge_2187`).
+THE MODULES OF THE MERGED LANE HEAD (`f41456ea`; Part 6):
+  the positive face `R19C.PositiveFace := ∀ a t, t % 3 = 1 → 3 ^ a * t ≠ 1 → 3 ^ a * t ≠ 4 → ∃ p, d p (4 ^ (3 ^ a * t)) = 2`
+    — EQUIVALENT to the gate (`gate_iff_positive_face`);
+  `R18D.ScaledCompression ↔ R16A.ResidualGhostCompression` and `RelativeLock u ↔ GhostRay u` (`ledger_audit3`);
+  `R16C.UstarIrrational → R18D.MahlerSharp → R12B.NoThinCore → R16B.NoNaturalPin` (`ledger_audit3`); so
+  `UstarIrrational` together with either compression or with `R6A.UstarLane` gives the gate, and the
+  u* socket together with either compression gives the gate (`ledger_audit3`); alone, `UstarIrrational`
+  and `UstarSocket` have no proved relation to the gate;
+  REFUTED (`ledger_refuted_audit3`): the banked walls without the bound (K = 0, 1, 4), the u* socket
+  without the bound (j = 0) and with the death levels 17 (j = 567) and 60 (j = 68728276381), the
+  exp-window law without the depth bound ((w, s, m) = (2, 0, 1)), the empty negative lane without the
+  bound (m = 0).
+
+THE KERNEL BASE.  `3 ^ 13 = 1594323`: the shadows below 3 ^ 13 are exactly 0, 1 and 4
+(`R18B.shadow_below_three_pow_thirteen`; `kernel_base_thirteen`), so a shadow from 5 on is at least
+3 ^ 13 (`shadow_ge_three_pow_thirteen`); the kill bound and the kill column 36 hold below the base
+(`kill_receipts_thirteen`); the tower half holds below 3 ^ 12 (`tower_half_kernel_base`);
+REFUTED below the base: the kill bound sharpened to 3 · D K + 2 (K = 567); the adjacent pairs of
+the classes below the base number 377 = fib 14 and every pair other than (0, 1) has a member whose
+first digit 2 is at a column at most 23 (`refuted_and_pairs_kernel`).  The exact-arithmetic check
+`../scripts/r20a_check.py` evaluates every statement of this ledger on all `K < 3 ^ 12` and the
+kernel base on all `K < 3 ^ 13`.
 -/
 
 /-! ### Audit: axioms of the main theorems of this file -/
@@ -945,6 +1080,15 @@ kill bound and the window f = id hold there in the kernel for `5 ≤ K < 501` (`
 #print axioms shadow_succ_iff_no_adjacent_ones
 #print axioms shadow_hard_or_three
 #print axioms shadow_portrait_3
+#print axioms kernel_base_thirteen
+#print axioms shadow_ge_three_pow_thirteen
+#print axioms kill_receipts_thirteen
+#print axioms no_adjacent_shadows_below_base
+#print axioms refuted_and_pairs_kernel
+#print axioms tower_half_kernel_base
+#print axioms gate_iff_positive_face
+#print axioms ledger_audit3
+#print axioms ledger_refuted_audit3
 #print axioms the_remaining_proposition
 
 end R20A
