@@ -1062,18 +1062,4 @@ theorem row_primitive_status : (R1D.Gate → R15A.tailF_row_primitive) ∧
 #print axioms no_adjacent_of_gate
 #print axioms row_primitive_status
 
-/-! PROBES (temporary; removed before the merge) -/
-theorem probe_mem (s X : Nat) : survBox s X 1 ∈ (fun x => [survBox s x 1, survBox s x 2]) X :=
-  List.mem_cons.mpr (Or.inl rfl)
-
-theorem probe_simp (s X : Nat) : survBox s X 1 ∈ (fun x => [survBox s x 1, survBox s x 2]) X := by simp
-
-theorem probe_simp_only (s X : Nat) : survBox s X 1 ∈ (fun x => [survBox s x 1, survBox s x 2]) X := by
-  simp only [List.mem_cons, List.mem_singleton]
-
-theorem probe_simpa (s X c : Nat) (h : c ∈ (fun x => [survBox s x 1, survBox s x 2]) X) :
-    c = survBox s X 1 ∨ c = survBox s X 2 := by simpa using h
-
-theorem probe_not_mem {α : Type} (a : α) : a ∉ [] := List.not_mem_nil a
-
 end R17C
