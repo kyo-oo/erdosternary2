@@ -111,9 +111,12 @@ theorem family_sheet_quiet_two (s core : Nat) (hs : 1 ≤ s)
 /-- The digits `0 .. s + 1` of the sheet-`s` power of a core one modulo three are not 2 (the
 lane's `R17D.towerSurv_iff_sheet_digits` at level one). -/
 theorem sheet_quiet_low (s core : Nat) (hc1 : core % 3 = 1) :
-    ∀ p : Nat, p ≤ s + 1 → d p (4 ^ (3 ^ s * core)) ≠ 2 :=
-  ((R17D.towerSurv_iff_sheet_digits s 1 core (by omega)).mpr
-    ⟨hc1, fun k hk2 hk1 => absurd hk2 (by omega)⟩).2
+    ∀ p : Nat, p ≤ s + 1 → d p (4 ^ (3 ^ s * core)) ≠ 2 := by
+  have hsurv : R17D.TowerSurv 1 core := by
+    refine ⟨hc1, ?_⟩
+    intro k hk2 hk1
+    exact absurd hk2 (by omega)
+  exact ((R17D.towerSurv_iff_sheet_digits s 1 core (by omega)).mpr hsurv).2
 
 /-- THE FAMILY'S QUIET WINDOW.  For a sheet `s ≥ 1` and a family core the digits `0 .. s + 2` of
 the sheet power `4 ^ (3 ^ s * core)` are not 2. -/
@@ -292,7 +295,7 @@ theorem gate_iff_row_and_tower_half : R1D.Gate ↔ R17B.RowExact 5 ∧ TowerHalf
 /-- A digit 2 is a window in the top third (the converse of `R17D.window_ne_two_iff`). -/
 theorem window_ge_of_digit_two (x n : Nat) (h : d n x = 2) : 2 * 3 ^ n ≤ x % 3 ^ (n + 1) := by
   by_cases hw : x % 3 ^ (n + 1) < 2 * 3 ^ n
-  · exact absurd h ((R17D.window_ne_two_iff x n).mp hw)
+  · exact absurd h ((R17D.window_ne_two_iff x n).mpr hw)
   · omega
 
 /-- **THE CORRECTED TOWER PRIMITIVE.**  For a sheet `s ≥ 1` and a family core: if the sheet's
@@ -574,21 +577,27 @@ theorem depth_law (hT : TowerHalf) (s core : Nat) (hs : 1 ≤ s) (hfree : ¬ 3 �
       (∀ q : Nat, q < j → d (s + 1 + q) (4 ^ (3 ^ s * core)) ≠ 2) ∧
       d (s + 1 + j) (4 ^ (3 ^ s * core)) = 2 ∧
       ((j ≤ s ∧ ¬ R17D.dustTest (j + 1) core ∧
-          ∀ S : Nat, j ≤ S → d (S + (j + 1)) (4 ^ (3 ^ S * core)) = 2 ∧
+          (∀ S : Nat, j ≤ S → d (S + (j + 1)) (4 ^ (3 ^ S * core)) = 2) ∧
           ¬ R15A.omega_diagonal_survivor_dust core)
         ∨ (s + 1 ≤ j ∧ R17D.DustAt (s + 1) core)) := by
   obtain ⟨p, hp⟩ := hT s core hs hfree hfam
   have hquiet := family_sheet_quiet_window s core hs hfam
+  have hp2 : s + 3 ≤ p := by
+    rcases Nat.lt_or_ge p (s + 3) with hlt | hge
+    · exact absurd hp (hquiet p (by omega))
+    · exact hge
   have hex : ∃ j : Nat, d (s + 1 + j) (4 ^ (3 ^ s * core)) = 2 := by
     refine ⟨p - (s + 1), ?_⟩
     rw [show s + 1 + (p - (s + 1)) = p from by omega]
     exact hp
   obtain ⟨j, hj, hmin⟩ := R1A.nat_least_witness hex
+  have hmin' : ∀ q : Nat, q < j → d (s + 1 + q) (4 ^ (3 ^ s * core)) ≠ 2 :=
+    fun q hq hfire => Nat.lt_irrefl q (Nat.lt_of_lt_of_le hq (hmin q hfire))
   have hj2 : 2 ≤ j := by
     rcases Nat.lt_or_ge j 2 with hlt | hge
     · exact absurd hj (hquiet _ (by omega))
     · exact hge
-  refine ⟨j, hj2, fun q hq hfire => Nat.lt_irrefl q (Nat.lt_of_lt_of_le hq (hmin q hfire)), hj, ?_⟩
+  refine ⟨j, hj2, hmin', hj, ?_⟩
   rcases Nat.lt_or_ge j (s + 1) with hlt | hge
   · have hno : ¬ R17D.dustTest (j + 1) core := by
       intro hdust
@@ -604,7 +613,7 @@ theorem depth_law (hT : TowerHalf) (s core : Nat) (hs : 1 ≤ s) (hfree : ¬ 3 �
       (R15A.omega_diagonal_two_universal (j + 1) core (by omega) hfire)
   · refine Or.inr ⟨hge, ?_⟩
     intro k hk3 hks
-    have hmk := hmin (k - 1) (by omega)
+    have hmk := hmin' (k - 1) (by omega)
     rw [show s + 1 + (k - 1) = s + k from by omega] at hmk
     exact (R17D.dust_level_iff_digit s k core (by omega) hks).mpr hmk
 
