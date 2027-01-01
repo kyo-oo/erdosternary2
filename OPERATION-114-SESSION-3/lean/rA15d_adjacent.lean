@@ -613,8 +613,9 @@ theorem all_decide_imp {α : Type} (p : α → Prop) [DecidablePred p] : ∀ (l 
       rw [h1] at hcons
       simp at hcons
 
-/-- One member of the pair (r, r + 1) has its first digit 2 at a column at most 23. -/
-def pairDies (r : Nat) : Prop := killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23
+/-- One member of the pair (r, r + 1) has its first digit 2 at a column at most 23 (reducible, so
+that the kernel test `decide (pairDies r)` finds the instance of the disjunction). -/
+@[reducible] def pairDies (r : Nat) : Prop := killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23
 
 /-- KERNEL RECEIPT: one member of every pair of level 13 other than the paid pair has its first
 digit 2 at a column at most 23.  REFUTED FORM: both members at a column at most 23 is false
