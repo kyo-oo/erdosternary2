@@ -209,21 +209,19 @@ theorem nat_mod_eq_of_int_dvd_sub {A B n : Nat}
     have hnat : 3 ^ n ∣ B - A := (Int.natCast_dvd_natCast).mp hd'
     obtain ⟨k, hk⟩ := hnat
     have hB : B = A + 3 ^ n * k := by omega
-    rw [hB, Nat.add_mul_mod_self_right]
-  · have hsub : ((A : Nat) : Int) - ((B : Nat) : Int) = ((A - B : Nat) : Int) :=
-      Int.natCast_sub hge
-    rw [hsub] at h
+    rw [hB, Nat.add_mul_mod_self_left]
+  · rw [← Int.natCast_sub hge] at h
     have hnat : 3 ^ n ∣ A - B := (Int.natCast_dvd_natCast).mp h
     obtain ⟨k, hk⟩ := hnat
     have hA : A = B + 3 ^ n * k := by omega
-    rw [hA, Nat.add_mul_mod_self_right]
+    rw [hA, Nat.add_mul_mod_self_left]
 
 /-- `3 ∣ u` makes the product `2 · u · c` vanish modulo 3, and the sum `2 · u · c + m'` reads
 `m'` modulo 3. -/
 theorem mod_three_of_dvd {u c m' : Nat} (hc : 3 ∣ u) (h : (2 * u * c + m') % 3 = 0) :
     m' % 3 = 0 := by
   have hd : (3 : Nat) ∣ 2 * u * c :=
-    Nat.dvd_mul_of_dvd_left (Nat.dvd_mul_of_dvd_right hc 2) c
+    Nat.dvd_mul_right_of_dvd (Nat.dvd_mul_left_of_dvd hc 2) c
   rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.zero_add, Nat.mod_mod] at h
   exact h
 
@@ -233,7 +231,7 @@ theorem thin_core_free {s m' u : Nat} (hr : R6A.SixRider s m' ∨ R6A.PinnedRide
     (ht : R6A.Thin s m' u) : ¬ 3 ∣ u := by
   intro hc
   have hd : (3 : Nat) ∣ 2 * u * e (1 - 1) :=
-    Nat.dvd_mul_of_dvd_left (Nat.dvd_mul_of_dvd_right hc 2) _
+    Nat.dvd_mul_right_of_dvd (Nat.dvd_mul_left_of_dvd hc 2) _
   have h1 := ht 1 (by decide)
   rcases h1 with ⟨hs1, hdvd⟩ | ⟨hs0, hcongr⟩
   · have h0 : (2 * u * e (1 - 1) + m') % 3 = 0 := Nat.mod_eq_zero_of_dvd hdvd
@@ -303,7 +301,7 @@ theorem cantorian_wall_lane_strict (K : Nat) (hK : 500 < K) (h : R14B.CantorianP
   have hne : K ≠ 2187 := by
     intro hEq
     subst hEq
-    exact not_shadow_2187 ((R14B.cantorian_iff_shadow K).mp h)
+    exact not_shadow_2187 ((R14B.cantorian_iff_shadow 2187).mp h)
   omega
 
 /-- THE WALL 2187 IS A THEOREM (the statement of `BankedWalls` with the wall `3 ^ 997` replaced
@@ -328,7 +326,7 @@ theorem banked_walls_of_gate (hG : R1D.Gate) : R16C.BankedWalls := by
 /-- `BankedWalls` implies the wall 2187 (which is a theorem anyway). -/
 theorem banked_walls_implies_wall_2187 (H : R16C.BankedWalls) :
     ∀ K : Nat, 500 < K → R14B.CantorianPower K → 2187 < K :=
-  banked_walls_mono (3 ^ 997) 2187 (le_of_lt three_pow_997_bounds.2.1) H
+  banked_walls_mono (3 ^ 997) 2187 (Nat.le_of_lt three_pow_997_bounds.2.1) H
 
 /-- No Cantorian exponent lies in (500, 2187]. -/
 theorem no_cantorian_above_500_below_2187 (K : Nat) (hK : 500 < K) (hK2 : K ≤ 2187) :
@@ -490,7 +488,7 @@ theorem ustar_rational_of_raw (q p : Nat) (hq : 0 < q)
     (h : (∀ s : Nat, 1 ≤ s → q * R16C.ustar s % 3 ^ s = p % 3 ^ s) ∨
       (∀ s : Nat, 1 ≤ s → (q * R16C.ustar s + p) % 3 ^ s = 0)) : R16C.UstarRational := by
   obtain ⟨P', Q', hQ'pos, hQ'3, hfinal⟩ :=
-    R16C.rational_cancel R16C.ustar R16C.ustar_coh q p (Nat.le_refl q) hq h
+    R16C.rational_cancel R16C.ustar R16C.ustar_coh q q p (Nat.le_refl q) hq h
   exact ⟨P', Q', hQ'pos, hQ'3, hfinal⟩
 
 /-- THE RATIONAL SHAPE OF A LOCK.  If the core `u ≥ 1` locks the head `a` (`2 u · u* + 9 ≡ 2 a`
@@ -500,7 +498,7 @@ theorem ustar_rational_of_lock (a u : Nat) (hu : 1 ≤ u)
     (h : ∀ n : Nat, 1 ≤ n → (2 * u * R16C.ustar n + 9) % 3 ^ n = (2 * a) % 3 ^ n) :
     R16C.UstarRational := by
   have hq : 0 < 2 * u := by omega
-  rcases Nat.lt_or_ge 5 a with h5 | h5
+  rcases Nat.lt_or_ge a 5 with h5 | h5
   · refine ustar_rational_of_raw (2 * u) (9 - 2 * a) hq (Or.inr ?_)
     intro s hs
     have hsum : 2 * u * R16C.ustar s + (9 - 2 * a) + 2 * a = 2 * u * R16C.ustar s + 9 := by omega
@@ -549,7 +547,8 @@ theorem raw_rational_of_thin_one (m' u : Nat) (ht : R6A.Thin 1 m' u) :
   intro i hi
   rcases ht i hi with ⟨hs1, hd⟩ | ⟨hs0, _⟩
   · have h0 : (2 * u * e (i - 1) + m') % 3 ^ i = 0 := Nat.mod_eq_zero_of_dvd hd
-    rw [add_congr_left' (3 ^ i) (2 * u * e (i - 1)) (2 * u * R16C.ustar i) m' (mod_mul_ustar (2 * u) i)]
+    rw [add_congr_left' (3 ^ i) (2 * u * R16C.ustar i) (2 * u * e (i - 1)) m'
+      (mod_mul_ustar (2 * u) i).symm]
     exact h0
   · exact absurd hs0 (by decide)
 
@@ -558,7 +557,8 @@ theorem raw_rational_of_thin_one (m' u : Nat) (ht : R6A.Thin 1 m' u) :
 theorem ustar_rational_of_thin {s m' u : Nat} (hr : R6A.SixRider s m' ∨ R6A.PinnedRider s m')
     (hu : 1 ≤ u) (ht : R6A.Thin s m' u) : R16C.UstarRational :=
   ustar_rational_of_raw (2 * u) m' (by omega)
-    (by rcases hr with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) |
+    (by
+      rcases hr with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) |
         (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
       · exact Or.inl (raw_rational_of_thin_zero 1 u ht)
       · exact Or.inl (raw_rational_of_thin_zero 7 u ht)
@@ -619,8 +619,8 @@ theorem pin_rides_strata {u m' : Nat} (hg : R16A.GhostRay u) (ht : R6A.Thin 1 m'
   rcases Nat.lt_or_ge w 2 with hw2 | hw2
   · have hr : R6A.PinnedRider 1 m' := by
       rcases hm' with rfl | rfl
-      · exact Or.inl ⟨rfl, rfl⟩
       · exact Or.inr ⟨rfl, rfl⟩
+      · exact Or.inl ⟨rfl, rfl⟩
     have hhe : R18D.worldtraceHead u = R18C.riderHead 1 m' := R18C.thin_head hr ht
     rw [R18D.worldtraceHead_eq u] at hhe
     have hD0 : R11A.uStarMulDigit u 0 = u % 3 := R11A.uStarMulDigit_head u
@@ -641,7 +641,8 @@ theorem pin_rides_strata {u m' : Nat} (hg : R16A.GhostRay u) (ht : R6A.Thin 1 m'
       · rw [R18C.riderHead_table.2.2.2.2.1] at hhe
         omega
   · rw [R16C.udigit_mul]
-    exact le_of_eq ((R16A.ghostRay_iff u).mp hg w hw2)
+    have h1 : R11A.uStarMulDigit u w = 1 := ((R16A.ghostRay_iff u).mp hg) w hw2
+    omega
 
 /-! ### Part 3 — the receipts to the gate -/
 
@@ -668,7 +669,7 @@ theorem gate_of_ustar_socket_and_residual_ghost (Hsocket : R16C.UstarSocket)
   intro K hK hsh
   by_cases h500 : K ≤ 500
   · exact R8C.base_500 K hK h500 hsh
-  · obtain ⟨hunit, -⟩ := v3_spec K (by omega)
+  · obtain ⟨-, hunit⟩ := v3_spec K (by omega)
     have hu : ¬ 3 ∣ K / 3 ^ v3 K := fun hc => hunit (Nat.mod_eq_zero_of_dvd hc)
     have hu1 : 1 ≤ K / 3 ^ v3 K := pos_of_not_dvd_three hu
     have hride : R16C.InStrata (K / 3 ^ v3 K) := core_rides_of_rgc HC K (by omega) hsh
@@ -770,7 +771,7 @@ theorem lock_level_of_rider (s m' : Nat) (hr : R6A.SixRider s m' ∨ R6A.PinnedR
 through level `n` exhibits the rational `(2 a − 9) / (2 u)` (or its negative) through level `n`. -/
 theorem rat_level_of_lock_level (n a u : Nat) (hu : 1 ≤ u) (h : LockLevel n a u) :
     RatLevel n (2 * a - 9) (2 * u) ∨ RatLevel n (9 - 2 * a) (2 * u) := by
-  rcases Nat.lt_or_ge 5 a with h5 | h5
+  rcases Nat.lt_or_ge a 5 with h5 | h5
   · right
     intro s hs hsn
     exact Or.inr (by
@@ -803,7 +804,9 @@ theorem rat_level_unique (n p q p' q' : Nat) (hn : 1 ≤ n) (h : RatLevel n p q)
     (p * q') % 3 ^ n = (p' * q) % 3 ^ n ∨ (p * q' + p' * q) % 3 ^ n = 0 := by
   have key : ∀ x y z : Nat, x % 3 ^ n = y % 3 ^ n → (x * z) % 3 ^ n = (y * z) % 3 ^ n := by
     intro x y z hx
-    rw [Nat.mul_mod, Nat.mul_mod, hx]
+    calc (x * z) % 3 ^ n = (z * x) % 3 ^ n := by nring
+      _ = (z * y) % 3 ^ n := R16C.mod_mul_congr (3 ^ n) z x y hx
+      _ = (y * z) % 3 ^ n := by nring
   have key0 : ∀ x z : Nat, x % 3 ^ n = 0 → (x * z) % 3 ^ n = 0 := by
     intro x z hx
     rw [Nat.mul_mod, hx, Nat.zero_mul, Nat.zero_mod]
@@ -813,10 +816,7 @@ theorem rat_level_unique (n p q p' q' : Nat) (hn : 1 ≤ n) (h : RatLevel n p q)
   have hsplit : ∀ a b : Nat, a < 3 ^ n → b < 3 ^ n → (a + b) % 3 ^ n = 0 →
       b = 3 ^ n - a ∨ (a = 0 ∧ b = 0) := by
     intro a b ha hb hab
-    obtain ⟨k, hk⟩ : ∃ k, a + b = 3 ^ n * k := ⟨(a + b) / 3 ^ n, by
-      have hd := Nat.div_add_mod (a + b) (3 ^ n)
-      rw [hab] at hd
-      omega⟩
+    obtain ⟨k, hk⟩ := Nat.dvd_of_mod_eq_zero hab
     rcases Nat.lt_or_ge k 2 with hk2 | hk2
     · rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
       · simp only [Nat.mul_zero, Nat.add_eq_zero] at hk
@@ -849,8 +849,8 @@ theorem rat_level_unique (n p q p' q' : Nat) (hn : 1 ≤ n) (h : RatLevel n p q)
     · right
       have e2 : (q' * R16C.ustar n * q) % 3 ^ n = (p' * q) % 3 ^ n := key _ _ _ h1'
       rw [Nat.add_mod, hcross, e2] at e1
-      rw [Nat.add_mod]
-      omega
+      rw [Nat.add_mod, Nat.add_comm]
+      exact e1
     · left
       have e2 : (q' * R16C.ustar n * q + p' * q) % 3 ^ n = 0 := by
         have hz := key0 (q' * R16C.ustar n + p') q h2'
@@ -947,7 +947,7 @@ theorem refuted_ustar_socket_zero : ¬ (∀ j : Nat, ∃ w : Nat, R16C.udigit j 
   intro h
   obtain ⟨w, hw⟩ := h 0
   rw [udigit_zero] at hw
-  decide
+  omega
 
 /-- KERNEL RECEIPT: the digits 0 .. 17 of `567 · u*` avoid the digit 2 (read through the modular
 arithmetic of the lane). -/
@@ -1037,8 +1037,9 @@ theorem negative_lane_hard_family :
     rcases R10B.mod_three_cases (m / 3 ^ v3 m) with h0 | h1 | h2
     · exact absurd h0 hu
     · refine ⟨v3 m + 1, ?_⟩
-      rw [← hspec]
-      exact R17A.gate_kill_neg (v3 m) (m / 3 ^ v3 m) h1
+      have hk := R17A.gate_kill_neg (v3 m) (m / 3 ^ v3 m) h1
+      rw [← hspec] at hk
+      exact hk
     · have hex := h (v3 m) (m / 3 ^ v3 m) h2
       rw [← hspec] at hex
       exact hex
@@ -1058,13 +1059,6 @@ theorem gate_iff_positive_face : R1D.Gate ↔ PositiveFace := by
     · have ht1 : 1 ≤ t := by omega
       have hlow : 3 ^ a * t < 5 := by omega
       rcases Nat.lt_or_ge a 2 with ha | ha
-      · have h9 : 9 ≤ 3 ^ a := by
-          have h := Nat.pow_le_pow_right (by decide : 1 ≤ 3) ha
-          rw [show (3 : Nat) ^ 2 = 9 from by decide] at h
-          exact h
-        have hmul : 3 ^ a * 1 ≤ 3 ^ a * t := Nat.mul_le_mul_left _ ht1
-        rw [Nat.mul_one] at hmul
-        omega
       · rcases (show a = 0 ∨ a = 1 by omega) with rfl | rfl
         · rw [Nat.pow_zero, Nat.one_mul] at hlow h1 h4
           omega
@@ -1074,6 +1068,12 @@ theorem gate_iff_positive_face : R1D.Gate ↔ PositiveFace := by
           have hK3 : 3 ^ 1 * 1 = 3 := by decide
           rw [hK3]
           exact R1D.exists_digit_of_not_quiet (4 ^ 3) R4D.loud_three
+      · have h9 : 9 ≤ 3 ^ a := by
+          calc 9 = 3 ^ 2 := by decide
+            _ ≤ 3 ^ a := Nat.pow_le_pow_right (by decide : 1 ≤ 3) ha
+        have hmul : 3 ^ a * 1 ≤ 3 ^ a * t := Nat.mul_le_mul_left _ ht1
+        rw [Nat.mul_one] at hmul
+        omega
   · intro hF K hK hq
     obtain ⟨hspec, hunit⟩ := v3_spec K (by omega)
     have hu : K / 3 ^ v3 K % 3 ≠ 0 := hunit
@@ -1083,8 +1083,9 @@ theorem gate_iff_positive_face : R1D.Gate ↔ PositiveFace := by
       rw [← hspec] at hp
       exact hq p hp
     · refine hq (v3 K + 1) ?_
-      rw [← hspec]
-      exact R17A.gate_kill_pos (v3 K) (K / 3 ^ v3 K) h2
+      have hk := R17A.gate_kill_pos (v3 K) (K / 3 ^ v3 K) h2
+      rw [← hspec] at hk
+      exact hk
 
 /-- A NEGATIVE SURVIVOR GIVES DEEP CLEAN PREFIXES, AND NOTHING MORE: if `n ≥ 1` is a point of E
 through the negative lane, then for every level `L` the positive exponent `3 ^ L − n` (at least
@@ -1145,7 +1146,7 @@ theorem mono_row_prim_of_gate (hG : R1D.Gate) : R17B.monoRowPrim729 ∧ R17B.mon
 theorem row_exact_status :
     (∀ n : Nat, 5 ≤ n → R1D.Gate → R17B.RowExact n) ∧
       (R17B.RowExact 5 → R15A.tailF_tower_primitive → R1D.Gate) :=
-  ⟨R17B.rowExact_of_gate, fun h1 h2 => R17B.exact_row_tower h2 h1⟩
+  ⟨fun n hn hG => R17B.rowExact_of_gate hG n hn, fun h1 h2 => R17B.exact_row_tower h2 h1⟩
 
 /-! ### Part 8b — the exact tower half (round 19b) -/
 
@@ -1238,7 +1239,8 @@ theorem hypothesis_graph :
     (R16C.UstarIrrational → R6A.UstarLane → R1D.Gate) ∧
     (R16A.Head4Fire → R16A.Head1Fire → R16A.ResidualGhostCompression → R1D.ErdosTernary2) :=
   ⟨relative_lock_iff_ghost_ray, scaled_compression_iff_residual_ghost, R17C.rgc_of_gate,
-    scaled_compression_of_gate, shadow_core_rides_of_gate, banked_walls_of_gate, R17B.rowExact_of_gate,
+    scaled_compression_of_gate, shadow_core_rides_of_gate, banked_walls_of_gate,
+    fun n hn hG => R17B.rowExact_of_gate hG n hn,
     fun hG => (mono_row_prim_of_gate hG).1, fun hG => (mono_row_prim_of_gate hG).2,
     tower_half_of_gate, gate_iff_row_exact_five_and_tower_half, tower_half_iff_primitive_exact,
     no_dodging_core_iff_no_tower_dust,
@@ -1253,7 +1255,7 @@ theorem hypothesis_graph :
     gate_of_mahler_and_residual_ghost, R17C.gate_of_rgc_and_no_natural_pin,
     R17C.gate_of_staircase_and_rgc, R17C.gate_of_ustar_lane_and_no_natural_pin,
     fun h1 h2 => R17B.exact_row_tower h2 h1, R19B.tower_primitive_exact_of_verbatim,
-    fun h => R16A.gate_iff_stair_ustar.mpr h, core_rides_of_rgc,
+    fun h1 h2 => R16A.gate_iff_stair_ustar.mpr ⟨h1, h2⟩, core_rides_of_rgc,
     fun hs hb => R16C.gate_of_socket_of_bridge hb hs,
     gate_of_ustar_socket_and_residual_ghost, gate_of_ustar_socket_and_scaled_compression,
     gate_of_ustar_irrational_and_residual_ghost, gate_of_ustar_irrational_and_scaled_compression,
