@@ -749,13 +749,17 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
   have c8 : R18C.WindowCleanDust m :=
     (R18C.every_exponent_fires m (by omega)).resolve_left (fun hex => Exists.elim hex (fun p hp => h p hp))
   obtain ⟨hcore, -⟩ := R17A.lane_gates_antisymmetric m (by omega)
-  have c9 : ∃ a t : Nat, m = 3 ^ a * t ∧ t % 3 = 1 := hcore (fun p _ => h p)
+  have c9 : ∃ a t : Nat, m = 3 ^ a * t ∧ t % 3 = 1 := hcore (fun p => h p)
   have c10 : ¬ R17A.NegShadowed m := R17A.shadow_not_negShadowed m (by omega) h
   have c11 : ∀ D E : Nat, D ≤ E →
       ∃ r' : Nat, r' ∈ surv (E + 1) ∧ r' % 3 ^ D = m % 3 ^ D ∧
         ∀ c' : Nat, R4A.killColumn r' = some c' →
-          ∃ c : Nat, R4A.killColumn (m % 3 ^ D) = some c ∧ c ≤ c' :=
-    fun D E hDE => R15B.kill_descendants D E hDE (m % 3 ^ D) (hlev D)
+          ∃ c : Nat, R4A.killColumn (m % 3 ^ D) = some c ∧ c ≤ c' := by
+    intro D E hDE
+    obtain ⟨r', hmem, hres, hkill⟩ := R15B.kill_descendants D E hDE (m % 3 ^ D) (hlev D)
+    refine ⟨r', hmem, ?_, hkill⟩
+    rw [Nat.mod_mod_of_dvd m (Nat.dvd_refl (3 ^ D))]
+    exact hres
   have c12 : 2187 ≤ m := R9A.shadow_ge_2187 m hm h
   exact ⟨R14C.shadow_portrait_full m hm h,
     ⟨shadow_hard_or_three m h, c2, c3, (R17D.dust_certificate_iff m).mpr ⟨by omega, h⟩,
