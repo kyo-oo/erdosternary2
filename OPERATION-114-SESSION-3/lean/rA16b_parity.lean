@@ -1206,9 +1206,9 @@ theorem digits_survivorY (s t1 t2 : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : t2
     unfold survivorY
     rw [digit_add_shift (s + 1) ((1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2)) t2]
     have h0 : d (s + 1) ((1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2)) = 0 := by
-      have hX := hlb.2.2 (s - 1)
-      rw [show 2 + (s - 1) = s + 1 from by omega, show s + 1 - 2 = s - 1 from by omega] at hX
-      rw [hX, R6C.rep_digit, if_neg (show ¬ s - 1 < s - 1 from by omega)]
+      have hX := hlb.2.2 (s + 1 - 2)
+      rw [show 2 + (s + 1 - 2) = s + 1 from by omega] at hX
+      rw [hX, R6C.rep_digit, if_neg (show ¬ s + 1 - 2 < s + 1 - 2 from by omega)]
     rw [h0, Nat.zero_add, Nat.mod_eq_of_lt ht2]
   refine ⟨(hdigit 0 (by omega)).trans hlb.1, ?_, ?_, htop⟩
   · rw [hdigit 1 (by omega), hlb.2.1]
@@ -1382,7 +1382,7 @@ theorem no_third_class : NoThirdClass := by
       have hs' := survivorC_survives s (i / 2) (i % 2 + 1) hs (by omega) (by omega) (by omega)
       have hpred : (fun c => c % 3 == 1 && allGenSurvivor s c) (survivorC s (i / 2) (i % 2 + 1)) = true := by
         show (survivorC s (i / 2) (i % 2 + 1) % 3 == 1 && allGenSurvivor s (survivorC s (i / 2) (i % 2 + 1))) = true
-        rw [hu, hs']
+        exact (Bool.and_eq_true _ _).mpr ⟨beq_iff_eq.mpr hu, hs'⟩
       have hilt := survivorC_lt s (i / 2) (i % 2 + 1)
       rw [hce] at hilt hpred
       exact ⟨hilt, hpred⟩
