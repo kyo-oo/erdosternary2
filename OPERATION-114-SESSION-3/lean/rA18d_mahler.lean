@@ -92,7 +92,7 @@ theorem int_dvd_of_mod_eq {A B N : Nat} (h : A % N = B % N) :
   simp only [Int.natCast_add, Int.natCast_mul] at e1 e2
   refine ⟨((A / N : Nat) : Int) - ((B / N : Nat) : Int), ?_⟩
   rw [e1, e2, h]
-  simp only [← Int.mul_sub]
+  simp only [Int.mul_sub]
   omega
 
 /-- THE UNIT LAW.  A factor congruent to 1 or 2 modulo 3 is a unit: if `3 ^ k` divides `X * c`
@@ -103,9 +103,13 @@ theorem three_pow_dvd_of_unit (k : Nat) {X c : Int} (hc : c % (3 : Int) = 1 ∨ 
   | zero => exact Int.one_dvd _
   | succ k ih =>
     obtain ⟨q, hq⟩ : ∃ q, q = c / 3 := ⟨_, rfl⟩
-    have hdm : c % (3 : Int) + 3 * q = c := by rw [← hq]; exact Int.emod_add_mul_ediv c 3
+    have hdm : c % (3 : Int) + 3 * q = c := by
+      have h := Int.emod_add_mul_ediv c 3
+      rw [← hq] at h
+      exact h
     have h3 : (3 : Int) ∣ X * c := by
-      have h1 : (3 : Int) ^ 1 ∣ X * c := (int_pow_dvd_pow 3 (by omega : 1 ≤ k + 1)).trans h
+      have h1 : (3 : Int) ^ 1 ∣ X * c :=
+        Int.dvd_trans (int_pow_dvd_pow 3 (by omega : 1 ≤ k + 1)) h
       rwa [Int.pow_one] at h1
     have hX : (3 : Int) ∣ X := by
       rcases hc with h1 | h2
@@ -113,14 +117,16 @@ theorem three_pow_dvd_of_unit (k : Nat) {X c : Int} (hc : c % (3 : Int) = 1 ∨ 
         have heq : X * c = 3 * (X * q) + X := by
           rw [← hdm]
           simp only [Int.mul_add, Int.add_mul, Int.mul_one, Int.one_mul, Int.mul_comm,
-            Int.mul_left_comm, Int.mul_assoc, Int.add_comm, Int.add_left_comm, Int.add_assoc]
+            Int.mul_left_comm, Int.mul_assoc, Int.add_comm, Int.add_left_comm, Int.add_assoc] <;>
+            omega
         rw [heq] at h3
         exact (Int.dvd_add_right (Int.dvd_mul_right 3 (X * q))).mp h3
       · rw [h2] at hdm
         have heq : X * c = 3 * (X * q) + 2 * X := by
           rw [← hdm]
           simp only [Int.mul_add, Int.add_mul, Int.mul_one, Int.one_mul, Int.mul_comm,
-            Int.mul_left_comm, Int.mul_assoc, Int.add_comm, Int.add_left_comm, Int.add_assoc]
+            Int.mul_left_comm, Int.mul_assoc, Int.add_comm, Int.add_left_comm, Int.add_assoc] <;>
+            omega
         rw [heq] at h3
         have h2X : (3 : Int) ∣ 2 * X := (Int.dvd_add_right (Int.dvd_mul_right 3 (X * q))).mp h3
         have hsub := Int.dvd_sub (Int.dvd_mul_right 3 X) h2X
@@ -224,12 +230,16 @@ theorem worldtraceWitness_factor (u s : Nat) :
     have h := pow4_3s_eq s
     have h' : ((4 ^ (3 ^ s) : Nat) : Int) = ((1 + 3 ^ (s + 1) * e s : Nat) : Int) := by rw [h]
     exact h'
-  have hpow : (3 : Int) ^ (s + 1) = 3 * (3 : Int) ^ s := (Int.pow_succ 3 s).trans (Int.mul_comm _ _)
+  have hpow : (3 : Int) ^ (s + 1) = (3 : Int) ^ s * 3 := Int.pow_succ 3 s
+  have hP : (4 : Int) ^ (3 ^ s) - 1 = (3 : Int) ^ s * 3 * ((e s : Nat) : Int) := by
+    rw [h4, hpow]
+    omega
+  have h6 : (6 : Int) = 3 * 2 := rfl
+  have h27 : (27 : Int) = 3 * 9 := rfl
   unfold worldtraceWitness
-  rw [h4, hpow]
-  simp only [Int.mul_add, Int.add_mul, Int.mul_sub, Int.sub_mul, Int.mul_one, Int.one_mul,
-    Int.mul_comm, Int.mul_left_comm, Int.mul_assoc, Int.add_comm, Int.add_left_comm, Int.add_assoc]
-  omega
+  rw [hP, hpow, h6, h27, Int.sub_mul, Int.mul_add, Int.mul_sub]
+  simp only [Int.mul_comm, Int.mul_left_comm, Int.mul_assoc, Int.add_comm, Int.add_left_comm,
+    Int.add_assoc] <;> omega
 
 /-- THE BASELINE (the monolith's `worldtraceWitness_baseline`): the witness is divisible by
 `3 ^ (s + 1)` for every core and every depth. -/
@@ -252,21 +262,26 @@ theorem ghost_implies_relative_lock (u : Nat) (hg : R16A.GhostRay u) : RelativeL
     exact h
   have hdvd := int_dvd_of_mod_eq hcongr
   rw [worldtraceWitness_factor]
-  have hpow : (3 : Int) ^ (s + q) = (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1) := by
-    have hidx : s + q = s + 1 + (q - 1) := by omega
-    rw [hidx, Int.pow_add]
+  have hpow : (3 : Int) ^ (s + q) ∣ (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1) := by
+    rcases Nat.eq_zero_or_pos q with hq0 | hq0
+    · rw [hq0]
+      simp only [Nat.add_zero, Nat.zero_sub, Int.pow_zero, Int.mul_one]
+      exact int_pow_dvd_pow 3 (by omega : s ≤ s + 1)
+    · rw [show s + q = s + 1 + (q - 1) by omega, Int.pow_add]
   have hd : (3 : Int) ^ (q - 1) ∣ ((3 ^ (s + 1) : Nat) : Int) := by
     show (3 : Int) ^ (q - 1) ∣ (3 : Int) ^ (s + 1)
     exact int_pow_dvd_pow 3 (by omega : q - 1 ≤ s + 1)
   have hX : ((2 * u * e s + 9 : Nat) : Int) - ((2 * worldtraceHead u : Nat) : Int)
       = 2 * (u : Int) * (e s : Int) - 2 * (worldtraceHead u : Int) + 9 := by
-    simp only [Int.natCast_add, Int.natCast_mul]
+    simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_ofNat]
     omega
-  rw [hpow]
-  calc (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1) ∣ (3 : Int) ^ (s + 1) * ((3 ^ (s + 1) : Nat) : Int) :=
-        Int.mul_dvd_mul_left _ hd
-    _ ∣ (3 : Int) ^ (s + 1) * (2 * (u : Int) * (e s : Int) - 2 * (worldtraceHead u : Int) + 9) :=
-        Int.mul_dvd_mul_left _ (hX ▸ hdvd)
+  have hstep : (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1)
+      ∣ (3 : Int) ^ (s + 1) * ((3 ^ (s + 1) : Nat) : Int) :=
+    Int.mul_dvd_mul_left _ hd
+  have hlast : (3 : Int) ^ (s + 1) * ((3 ^ (s + 1) : Nat) : Int)
+      ∣ (3 : Int) ^ (s + 1) * (2 * (u : Int) * (e s : Int) - 2 * (worldtraceHead u : Int) + 9) :=
+    Int.mul_dvd_mul_left _ (hX ▸ hdvd)
+  exact Int.dvd_trans hpow (Int.dvd_trans hstep hlast)
 
 /-- The residual ghost compression implies the scaled compression (the monolith's
 `scaled_compression_of_residual_ghost`). -/
@@ -285,7 +300,7 @@ theorem worldtraceHead_admissible (u : Nat) (hu : ¬ 3 ∣ u) :
   have h3 : worldtraceHead u % 3 = u % 3 := worldtraceHead_mod_three u
   have h0 : worldtraceHead u % 3 = 0 := Nat.mod_eq_zero_of_dvd hc
   rw [h0] at h3
-  exact Nat.dvd_of_mod_eq_zero h3
+  exact Nat.dvd_of_mod_eq_zero h3.symm
 
 /-- `MahlerSharp` excludes the relative lock of every three-free core (the monolith's
 `mahler_excludes_relative_lock`). -/
@@ -293,7 +308,10 @@ theorem mahler_excludes_relative_lock (H : MahlerSharp) (u : Nat) (hu : ¬ 3 ∣
     ¬ RelativeLock u := by
   intro hlock
   apply H
-  exact ⟨worldtraceHead u, u, worldtraceHead_admissible u hu, hu, hlock⟩
+  refine ⟨worldtraceHead u, u, (worldtraceHead_admissible u hu).1, (worldtraceHead_admissible u hu).2,
+    hu, ?_⟩
+  intro q
+  exact hlock q
 
 theorem not_relative_lock_iff_fracture (u : Nat) :
     ¬ RelativeLock u ↔
@@ -345,7 +363,7 @@ theorem worldtrace_mahler_fracture_ge_two (H : MahlerSharp) (u : Nat) (hu : ¬ 3
     obtain ⟨s, _, hfail⟩ := hq 0
     apply hfail
     have hd : (3 : Int) ^ (s + q) ∣ (3 : Int) ^ (s + 1) := int_pow_dvd_pow 3 (by omega)
-    exact hd.trans (worldtraceWitness_baseline u s)
+    exact Int.dvd_trans hd (worldtraceWitness_baseline u s)
   exact ⟨q, hq2, hq⟩
 
 /-- THE EXTINCTION ABOVE THE KERNEL BASE (the monolith's `worldtrace_mahler_extinction`): scaled
@@ -470,8 +488,7 @@ theorem lock_rigid (u v : Nat) (hu : RelativeLock u) (hv : RelativeLock v)
         = 2 * (((u : Nat) : Int) - ((v : Nat) : Int)) * ((4 : Int) ^ (3 ^ max Su Sv) - 1) := by
       unfold worldtraceWitness
       rw [h]
-      simp only [Int.mul_add, Int.add_mul, Int.mul_sub, Int.sub_mul, Int.mul_one, Int.one_mul,
-        Int.mul_comm, Int.mul_left_comm, Int.mul_assoc, Int.add_comm, Int.add_left_comm, Int.add_assoc]
+      simp only [Int.mul_add, Int.add_mul, Int.mul_sub, Int.sub_mul]
       omega
     rw [hdiff] at hsub
     have hfac : (4 : Int) ^ (3 ^ max Su Sv) - 1
@@ -494,7 +511,7 @@ theorem lock_rigid (u v : Nat) (hu : RelativeLock u) (hv : RelativeLock v)
           * ((3 : Int) ^ (max Su Sv + 1) * ((e (max Su Sv) : Nat) : Int))
         = (3 : Int) ^ (max Su Sv + 1)
           * (2 * (((u : Nat) : Int) - ((v : Nat) : Int)) * ((e (max Su Sv) : Nat) : Int)) := by
-      simp only [Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+      ac_rfl
     rw [hmul] at hsub
     have hcancel := Int.dvd_of_mul_dvd_mul_left (Int.pow_ne_zero (by decide : (3 : Int) ≠ 0)) hsub
     have he1 : ((e (max Su Sv) : Nat) : Int) % (3 : Int) = 1 := by
@@ -502,8 +519,12 @@ theorem lock_rigid (u v : Nat) (hu : RelativeLock u) (hv : RelativeLock v)
       rw [e_mod_three, Int.natCast_one] at h
       exact h.symm
     have htwo : (2 : Int) % (3 : Int) = 2 := by decide
-    have hkey := three_pow_dvd_of_unit k (Or.inl he1) hcancel
-    exact three_pow_dvd_of_unit k (Or.inr htwo) hkey
+    have hkey : (3 : Int) ^ k ∣ 2 * (((u : Nat) : Int) - ((v : Nat) : Int)) :=
+      three_pow_dvd_of_unit k (Or.inl he1) hcancel
+    have hkey2 : (3 : Int) ^ k ∣ (((u : Nat) : Int) - ((v : Nat) : Int)) * (2 : Int) := by
+      rw [Int.mul_comm]
+      exact hkey
+    exact three_pow_dvd_of_unit k (Or.inr htwo) hkey2
   apply Classical.byContradiction
   intro hne
   rcases Nat.lt_or_ge u v with hlt | hge
@@ -520,7 +541,7 @@ theorem lock_rigid (u v : Nat) (hu : RelativeLock u) (hv : RelativeLock v)
     have h2 : 3 ^ v < 3 ^ (v + 1) := Nat.pow_lt_pow_right (by decide : 1 < 3) (by omega : v < v + 1)
     omega
   · have hd := key (u + 1)
-    rw [Int.natCast_sub (by omega : v ≤ u)] at hd
+    rw [← Int.natCast_sub (by omega : v ≤ u)] at hd
     have hnat : 3 ^ (u + 1) ∣ u - v := (Int.natCast_dvd_natCast).mp hd
     have hpos : 0 < u - v := by omega
     have hle := Nat.le_of_dvd hpos hnat
@@ -737,12 +758,13 @@ theorem window_row_two (K H : Nat) (hH : 1 ≤ H) (hK : K < 3 ^ (H + 1)) :
       have hle : 3 ^ H * 3 ≤ 3 ^ H * (K / 3 ^ H) := Nat.mul_le_mul_left _ (by omega)
       omega
   have hx3 : (K / 3 ^ H * e H * 4 ^ (K % 3 ^ H)) % 3 = K / 3 ^ H := by
-    have h1 : (K / 3 ^ H * e H * 4 ^ (K % 3 ^ H)) % 3
+    calc (K / 3 ^ H * e H * 4 ^ (K % 3 ^ H)) % 3
         = ((K / 3 ^ H * e H) % 3) * (4 ^ (K % 3 ^ H) % 3) % 3 := Nat.mul_mod _ _ _
-    have h2 : (K / 3 ^ H * e H) % 3 = (K / 3 ^ H) % 3 * (e H % 3) % 3 := Nat.mul_mod _ _ _
-    rw [h1, h2, pow4_mod_three, e_mod_three]
-    simp only [Nat.mul_one, Nat.mod_mod]
-    omega
+      _ = ((K / 3 ^ H * e H) % 3) * 1 % 3 := by rw [pow4_mod_three]
+      _ = ((K / 3 ^ H) % 3 * (e H % 3) % 3) * 1 % 3 := by rw [Nat.mul_mod (K / 3 ^ H) (e H) 3]
+      _ = ((K / 3 ^ H) % 3 * 1 % 3) * 1 % 3 := by rw [e_mod_three]
+      _ = (K / 3 ^ H) % 3 := by simp only [Nat.mul_one, Nat.mod_mod]
+      _ = K / 3 ^ H := (Nat.mod_eq_of_lt ht).symm
   rw [window_congr K H (H + 2) (by omega)]
   unfold d
   have hpow : (3 : Nat) ^ (H + 2) = 3 ^ (H + 1) * 3 := Nat.pow_succ 3 (H + 1)
