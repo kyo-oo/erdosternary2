@@ -819,13 +819,6 @@ theorem extinction_receipt_501 : ∀ j : Nat, j < 501 → 1 ≤ j → ∃ w : Na
   rw [← udigitMod_eq]
   exact hval
 
-/-- THE EXTINCTION RECEIPT ON THE MONOLITH'S RANGE (the monolith's `extinction_receipt_1e11`): the
-range `j < 10 ^ 11` with death levels `≤ 61` is beyond the kernel range of the lane (the kernel
-receipt `extinction_receipt_501` covers `j < 501` with levels `≤ 17`); on the full range the
-statement is the named clause `UstarSocket`. -/
-theorem extinction_receipt_1e11 (Hsocket : UstarSocket) (j : Nat) (h1 : 1 ≤ j) (hj : j < 10 ^ 11) :
-    ∃ w : Nat, udigit j w = 2 := Hsocket j h1
-
 /-! ### §4 The irrationality — the Q-exit -/
 
 /-- `u* ∈ ℚ` (the monolith's `UstarRational`, without ℤ): a rational `p / q` with `q > 0`, `3 ∤ q`,
@@ -1454,6 +1447,13 @@ theorem cantorian_wall_lane (K : Nat) (h5 : 5 ≤ K) (h : R14B.CantorianPower K)
 /-- **THE u*-SOCKET, NAMED** (the monolith's `UstarSocket`): no positive integer multiple of `u*`
 is Cantor-clean. -/
 def UstarSocket : Prop := ∀ j : Nat, 1 ≤ j → ∃ w : Nat, udigit j w = 2
+
+/-- THE EXTINCTION RECEIPT ON THE MONOLITH'S RANGE (the monolith's `extinction_receipt_1e11`): the
+range `j < 10 ^ 11` with death levels `≤ 61` is beyond the kernel range of the lane (the kernel
+receipt `extinction_receipt_501` covers `j < 501` with levels `≤ 17`); on the full range the
+statement is the named clause `UstarSocket`. -/
+theorem extinction_receipt_1e11 (Hsocket : UstarSocket) (j : Nat) (h1 : 1 ≤ j) (hj : j < 10 ^ 11) :
+    ∃ w : Nat, udigit j w = 2 := Hsocket j h1
 
 /-- THE u*-SOCKET IS THE ABSENCE OF POSITIVE RIDERS: the socket holds exactly when no positive
 integer rides the strata. -/
