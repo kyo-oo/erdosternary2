@@ -267,13 +267,16 @@ theorem ghost_implies_relative_lock (u : Nat) (hg : R16A.GhostRay u) : RelativeL
     · rw [hq0]
       simp only [Nat.add_zero, Nat.zero_sub, Int.pow_zero, Int.mul_one]
       exact int_pow_dvd_pow 3 (by omega : s ≤ s + 1)
-    · rw [show s + q = s + 1 + (q - 1) by omega, Int.pow_add]
+    · have hidx : s + q = s + 1 + (q - 1) := by omega
+      have h1 : (3 : Int) ^ (s + 1 + (q - 1)) = (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1) :=
+        Int.pow_add _ _ _
+      rw [hidx, h1]
   have hd : (3 : Int) ^ (q - 1) ∣ ((3 ^ (s + 1) : Nat) : Int) := by
     show (3 : Int) ^ (q - 1) ∣ (3 : Int) ^ (s + 1)
     exact int_pow_dvd_pow 3 (by omega : q - 1 ≤ s + 1)
   have hX : ((2 * u * e s + 9 : Nat) : Int) - ((2 * worldtraceHead u : Nat) : Int)
       = 2 * (u : Int) * (e s : Int) - 2 * (worldtraceHead u : Int) + 9 := by
-    simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_ofNat]
+    simp only [Int.natCast_add, Int.natCast_mul, Nat.ToInt.natCast_ofNat]
     omega
   have hstep : (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1)
       ∣ (3 : Int) ^ (s + 1) * ((3 ^ (s + 1) : Nat) : Int) :=
@@ -764,10 +767,13 @@ theorem window_row_two (K H : Nat) (hH : 1 ≤ H) (hK : K < 3 ^ (H + 1)) :
       _ = ((K / 3 ^ H) % 3 * (e H % 3) % 3) * 1 % 3 := by rw [Nat.mul_mod (K / 3 ^ H) (e H) 3]
       _ = ((K / 3 ^ H) % 3 * 1 % 3) * 1 % 3 := by rw [e_mod_three]
       _ = (K / 3 ^ H) % 3 := by simp only [Nat.mul_one, Nat.mod_mod]
-      _ = K / 3 ^ H := (Nat.mod_eq_of_lt ht).symm
+      _ = K / 3 ^ H := Nat.mod_eq_of_lt ht
   rw [window_congr K H (H + 2) (by omega)]
   unfold d
-  have hpow : (3 : Nat) ^ (H + 2) = 3 ^ (H + 1) * 3 := Nat.pow_succ 3 (H + 1)
+  have hpow : (3 : Nat) ^ (H + 2) = 3 ^ (H + 1) * 3 := by
+    have h := Nat.pow_succ 3 (H + 1)
+    rw [Nat.succ_eq_add_one] at h
+    exact h
   have hA2 : 4 ^ (K % 3 ^ H)
       = 3 ^ (H + 2) * (4 ^ (K % 3 ^ H) / 3 ^ (H + 2)) + 4 ^ (K % 3 ^ H) % 3 ^ (H + 2) :=
     Nat.div_add_mod _ _
