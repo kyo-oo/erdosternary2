@@ -407,7 +407,7 @@ theorem d4_pa_zero_bridge (m : Nat) :
       rw [hs] at hd'
       unfold gstDigit at hd'
       have h9 : (3^(1+1) : Nat) = 9 := by decide
-      rw [h9] at hd'
+      rw [h9, show (3 : Nat) ^ 1 = 3 by decide] at hd'
       have hr1 : (4 + 9 * (4 * gstNavigationConstant 1 m)) / 3 % 3 = 1 := by omega
       rw [hr1] at hd'
       exact absurd hd' (by decide)
