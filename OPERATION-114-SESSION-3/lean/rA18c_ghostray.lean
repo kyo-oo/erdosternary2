@@ -1370,7 +1370,7 @@ theorem dust_child_position (m c : Nat) :
         = 3 ^ (m + 1) * ((r / 3 ^ m + j) / 3) + (r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m := by
       rw [h1, hp]
       nring
-    rw [hsplit2, ← Nat.add_assoc, Nat.mul_add_mod_self_left (3 ^ (m + 1)) ((r / 3 ^ m + j) / 3)
+    rw [hsplit2, Nat.add_assoc, Nat.mul_add_mod_self_left (3 ^ (m + 1)) ((r / 3 ^ m + j) / 3)
       ((r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m)]
     have hle : (r / 3 ^ m + j) % 3 * 3 ^ m ≤ 2 * 3 ^ m :=
       Nat.mul_le_mul_right _ (Nat.le_of_lt_succ (Nat.mod_lt _ (by decide)))
