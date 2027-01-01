@@ -349,7 +349,7 @@ theorem d4_seed_mismatch_two (m : Nat) :
     simp only [Nat.pow_zero, Nat.mod_one, Nat.mul_zero, Nat.add_zero, Nat.div_one]
   · rw [d4_nav_zero_split 2 m (by decide), h9]
     unfold gstCarry
-    rw [Nat.add_mul_mod_self_left] <;> decide
+    rw [h9, Nat.add_mul_mod_self_left] <;> decide
 
 /-- At `k = 3` the repository's seed is one while the true parent's incoming carry at row three is zero.
 LABEL: NEW (necessity: the repository's `gstOmega 0 3 m` is not the parent orbit). -/
@@ -364,7 +364,7 @@ theorem d4_seed_mismatch_three (m : Nat) :
     simp only [Nat.pow_zero, Nat.mod_one, Nat.mul_zero, Nat.add_zero, Nat.div_one]
   · rw [d4_nav_zero_split 3 m (by decide), h27]
     unfold gstCarry
-    rw [Nat.add_mul_mod_self_left] <;> decide
+    rw [h27, Nat.add_mul_mod_self_left] <;> decide
 
 /-- At `k = 1` the repository's word `2 + 4 * Nav 1 m` differs from the true word `4 * Nav 1 m` at row zero for
 every `m` (the offsets differ by `2 ≢ 0 (mod 3)`).
@@ -377,7 +377,7 @@ theorem d4_word_mismatch_one (m : Nat) :
   rw [Nat.pow_zero, Nat.div_one]
   have hmod := gst_navigation_constant_mod3_allS 1 m (by decide)
   have e2 : (7 : Nat) / 3 = 2 := by decide
-  rw [e2]
+  rw [show (3 : Nat) ^ 1 = 3 by decide, e2]
   intro h
   have hlt : m % 3 < 3 := Nat.mod_lt _ (by decide)
   have hmod' : gstNavigationConstant 1 m % 3 = m % 3 := hmod
@@ -391,18 +391,20 @@ power are `11`).
 LABEL: NEW (PA₀, exact bridge). -/
 theorem d4_pa_zero_bridge (m : Nat) :
     CantorianPower (1 + 3 * m) ↔ ∀ j, gstDigit (4 * gstNavigationConstant 1 m) j ≠ 2 := by
+  have hs : 4 ^ (1 + 3 * m) = 4 + 3 ^ (1 + 1) * (4 * gstNavigationConstant 1 m) := by
+    simpa only [Nat.pow_one] using d4_sheet_power 1 m (by decide)
   constructor
   · intro hC j
     have hd : gstDigit (4^(1 + 3 * m)) ((1 + 1) + j) ≠ 2 :=
       op114_pa_digit_ne_two_of_no_two _ _ (cantorian_no_two _ hC)
-    rw [d4_sheet_power 1 m (by decide), d4_digit_shift 4 (1 + 1) _ j (d4_four_lt_pow _ (by decide))] at hd
+    rw [hs, d4_digit_shift 4 (1 + 1) _ j (d4_four_lt_pow _ (by decide))] at hd
     exact hd
   · intro h p hp hd
     have hd' : gstDigit (4^(1 + 3 * m)) p = 2 := hd
     rcases Nat.lt_or_ge p 2 with hp2 | hp2
     · have hp1 : p = 1 := by omega
       subst hp1
-      rw [d4_sheet_power 1 m (by decide)] at hd'
+      rw [hs] at hd'
       unfold gstDigit at hd'
       have h9 : (3^(1+1) : Nat) = 9 := by decide
       rw [h9] at hd'
@@ -410,7 +412,7 @@ theorem d4_pa_zero_bridge (m : Nat) :
       rw [hr1] at hd'
       exact absurd hd' (by decide)
     · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hp2
-      rw [d4_sheet_power 1 m (by decide), d4_digit_shift 4 (1 + 1) _ j (d4_four_lt_pow _ (by decide))] at hd'
+      rw [hs, d4_digit_shift 4 (1 + 1) _ j (d4_four_lt_pow _ (by decide))] at hd'
       exact h j hd'
 
 /-- **PA₀ (complete-bad form).** A Cantorian sheet-zero exponent `1 + 3m` makes the level-one Navigation constant
