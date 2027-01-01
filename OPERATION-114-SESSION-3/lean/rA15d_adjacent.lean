@@ -630,7 +630,7 @@ theorem pairs_thirteen_die' : ∀ r ∈ pairsThirteen, r ≠ 0 →
     killFrom r 13 64 ≤ 23 ∨ killFrom (r + 1) 13 64 ≤ 23 := by
   intro r hr hr0
   exact all_decide_imp pairDies (pairsThirteen.filter (fun r => decide (0 < r))) pairs_thirteen_die r
-    (List.mem_filter.mpr ⟨hr, decide_eq_true_iff.mpr hr0⟩)
+    (List.mem_filter.mpr ⟨hr, decide_eq_true_iff.mpr (show 0 < r by omega)⟩)
 
 /-- The kill columns of both members of every pair of level 13, in the order of the list; the cap
 77 = 13 + 64 marks a member without a digit 2 below column 77 (the paid pair). -/
