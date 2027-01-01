@@ -70,7 +70,7 @@ namespace R17B
 /-! ### Part 0 — the hard family -/
 
 /-- THE HARD FAMILY: the exponent classes 1 and 4 modulo 9. -/
-def hard (c : Nat) : Prop := c % 9 = 1 ∨ c % 9 = 4
+@[reducible] def hard (c : Nat) : Prop := c % 9 = 1 ∨ c % 9 = 4
 
 /-- For n ≥ 2 the modulus 3 ^ n is 9 times a power of three. -/
 theorem pow_three_two_le (n : Nat) (hn : 2 ≤ n) : 3 ^ n = 9 * 3 ^ (n - 2) := by
@@ -88,7 +88,7 @@ theorem hard_lift (n r t : Nat) (hn : 2 ≤ n) : lift n r t % 9 = r % 9 := by
 
 /-- Reducing a class modulo 3 ^ n (n ≥ 2) does not change its residue modulo 9. -/
 theorem hard_mod (n c : Nat) (hn : 2 ≤ n) : c % 3 ^ n % 9 = c % 9 :=
-  Nat.mod_mod_of_dvd c ⟨3 ^ (n - 2), (pow_three_two_le n hn).symm⟩
+  Nat.mod_mod_of_dvd c ⟨3 ^ (n - 2), pow_three_two_le n hn⟩
 
 /-! ### Part 1 — the dead class 118 -/
 
@@ -140,10 +140,10 @@ theorem mem_liftStep (n r x : Nat) :
   · intro h
     obtain ⟨t, ht, hx⟩ := h
     obtain ⟨ht3, htest⟩ := List.mem_filter.mp ht
-    exact ⟨t, List.mem_range.mp ht3, hx, by simpa using htest⟩
+    exact ⟨t, List.mem_range.mp ht3, hx.symm, by simpa using htest⟩
   · intro h
     obtain ⟨t, ht3, hx, htest⟩ := h
-    exact ⟨t, List.mem_filter.mpr ⟨List.mem_range.mpr ht3, by simpa using htest⟩, hx⟩
+    exact ⟨t, List.mem_filter.mpr ⟨List.mem_range.mpr ht3, by simpa using htest⟩, hx.symm⟩
 
 /-- Exactly two of the three lifts of any class survive the next column. -/
 theorem liftStep_length (n r : Nat) : (liftStep n r).length = 2 := by
@@ -173,7 +173,7 @@ theorem mem_lifts (n : Nat) (hn : 2 ≤ n) (l : List Nat)
       exact hhard
     · rw [quiet_lift_iff]
       refine ⟨hq, ?_⟩
-      rw [odometer, R7B.digitMod_eq]
+      rw [odometer, ← R7B.digitMod_eq]
       exact hne
   · intro h
     obtain ⟨hlt, hhard, hq⟩ := h
@@ -206,7 +206,7 @@ theorem mem_lifts (n : Nat) (hn : 2 ≤ n) (l : List Nat)
     refine List.mem_flatMap.mpr ⟨x % 3 ^ n, (hl _).mpr ⟨hrn, hhard', hrq⟩, ?_⟩
     refine (mem_liftStep n (x % 3 ^ n) x).mpr ⟨x / 3 ^ n, htl, hxl, ?_⟩
     have htop := ((quiet_lift_iff n (x % 3 ^ n) (x / 3 ^ n)).mp hql).2
-    rw [odometer, R7B.digitMod_eq] at htop
+    rw [odometer, ← R7B.digitMod_eq] at htop
     exact htop
 
 /-- The length of a lift step: every class contributes exactly two lifts. -/
@@ -306,9 +306,13 @@ theorem length_rowSurvN (m : Nat) : (rowSurvN m).length = 2 ^ (m + 4) := by
   induction m with
   | zero => rfl
   | succ m ih =>
+      have h1 : ((rowSurvN m).flatMap (liftStep (m + 5))).length = 2 * 2 ^ (m + 4) := by
+        rw [length_lifts, ih]
+      have h2 : 2 ^ (m + 1 + 4) = 2 ^ (m + 4) * 2 := by
+        rw [show m + 1 + 4 = (m + 4) + 1 from by omega, Nat.pow_succ]
       show ((rowSurvN m).flatMap (liftStep (m + 5))).length = 2 ^ (m + 1 + 4)
-      rw [length_lifts, ih, show m + 1 + 4 = (m + 4) + 1 from by omega, Nat.pow_succ]
-      omega
+      rw [h1, h2]
+      exact Nat.mul_comm 2 (2 ^ (m + 4))
 
 /-- THE COUNT OF THE EXACT SURVIVORS. Every level n ≥ 5 of the row lattice has 2 ^ (n - 1)
 classes: sixteen at level 5, thirty-two at level 6, sixty-four at level 7, one hundred twenty-eight
@@ -430,7 +434,7 @@ theorem fired_classes_fourteen :
 /-! ### Part 4 — the monolith's lists, verbatim, and their exact comparisons -/
 
 /-- The monolith's seventeen mod-243 survivor classes (`tailF_row_survivor_class`), verbatim. -/
-def monoSurv243 (c : Nat) : Prop :=
+@[reducible] def monoSurv243 (c : Nat) : Prop :=
   c % 243 = 1 ∨ c % 243 = 4 ∨ c % 243 = 10 ∨ c % 243 = 13 ∨
   c % 243 = 28 ∨ c % 243 = 31 ∨ c % 243 = 37 ∨ c % 243 = 40 ∨
   c % 243 = 82 ∨ c % 243 = 94 ∨ c % 243 = 109 ∨ c % 243 = 118 ∨
@@ -439,7 +443,7 @@ def monoSurv243 (c : Nat) : Prop :=
 
 /-- The monolith's thirty-four mod-729 survivor classes (`tailF_row_survivor_class_mod729`),
 verbatim. -/
-def monoSurv729 (c : Nat) : Prop :=
+@[reducible] def monoSurv729 (c : Nat) : Prop :=
   c % 729 = 1 ∨ c % 729 = 4 ∨ c % 729 = 10 ∨ c % 729 = 13 ∨
   c % 729 = 28 ∨ c % 729 = 40 ∨ c % 729 = 82 ∨ c % 729 = 94 ∨
   c % 729 = 109 ∨ c % 729 = 121 ∨ c % 729 = 166 ∨ c % 729 = 193 ∨
@@ -452,7 +456,7 @@ def monoSurv729 (c : Nat) : Prop :=
 
 /-- The monolith's sixty-eight mod-2187 survivor classes (`tailF_row_survivor_class_mod2187`),
 verbatim. -/
-def monoSurv2187 (c : Nat) : Prop :=
+@[reducible] def monoSurv2187 (c : Nat) : Prop :=
   c % 2187 = 1 ∨ c % 2187 = 4 ∨ c % 2187 = 13 ∨
   c % 2187 = 40 ∨ c % 2187 = 82 ∨ c % 2187 = 94 ∨
   c % 2187 = 109 ∨ c % 2187 = 121 ∨ c % 2187 = 166 ∨
@@ -479,14 +483,14 @@ def monoSurv2187 (c : Nat) : Prop :=
 
 /-- The monolith's thirteen fired classes at the moduli 27, 81, 243 (`s0_lattice_fire_class`),
 verbatim. -/
-def monoFire243 (c : Nat) : Prop :=
+@[reducible] def monoFire243 (c : Nat) : Prop :=
   c % 27 = 19 ∨ c % 27 = 22 ∨
   c % 81 = 55 ∨ c % 81 = 58 ∨ c % 81 = 64 ∨ c % 81 = 67 ∨
   c % 243 = 85 ∨ c % 243 = 91 ∨ c % 243 = 112 ∨ c % 243 = 163 ∨
   c % 243 = 175 ∨ c % 243 = 190 ∨ c % 243 = 202
 
 /-- The monolith's seventeen mod-729 fired classes (`s0_lattice_fire_class_mod729`), verbatim. -/
-def monoFire729 (c : Nat) : Prop :=
+@[reducible] def monoFire729 (c : Nat) : Prop :=
   c % 729 = 31 ∨ c % 729 = 37 ∨ c % 729 = 118 ∨ c % 729 = 172 ∨
   c % 729 = 253 ∨ c % 729 = 256 ∨ c % 729 = 271 ∨ c % 729 = 337 ∨
   c % 729 = 352 ∨ c % 729 = 409 ∨ c % 729 = 487 ∨ c % 729 = 490 ∨
@@ -679,19 +683,19 @@ theorem monoFire243_fire (c : Nat) (h : monoFire243 c) : ∃ p, p ≤ 5 ∧ d p 
   rw [monoFire243_iff_r15a] at h
   unfold R15A.s0_lattice_fire_class at h
   rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h
-  · exact ⟨3, by decide, R15A.digit3_pow4_pos3_of_class c 19 h R15A.four_pow_19_mod81 (by decide)⟩
-  · exact ⟨3, by decide, R15A.digit3_pow4_pos3_of_class c 22 h R15A.four_pow_22_mod81 (by decide)⟩
-  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 55 h R15A.four_pow_55_mod243 (by decide)⟩
-  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 58 h R15A.four_pow_58_mod243 (by decide)⟩
-  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 64 h R15A.four_pow_64_mod243 (by decide)⟩
-  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 67 h R15A.four_pow_67_mod243 (by decide)⟩
-  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 85 h R15A.four_pow_85_mod729 (by decide)⟩
-  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 91 h R15A.four_pow_91_mod729 (by decide)⟩
-  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 112 h R15A.four_pow_112_mod729 (by decide)⟩
-  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 163 h R15A.four_pow_163_mod729 (by decide)⟩
-  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 175 h R15A.four_pow_175_mod729 (by decide)⟩
-  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 190 h R15A.four_pow_190_mod729 (by decide)⟩
-  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 202 h R15A.four_pow_202_mod729 (by decide)⟩
+  · exact ⟨3, by decide, R15A.digit3_pow4_pos3_of_class c 19 58 h R15A.four_pow_19_mod81 (by decide)⟩
+  · exact ⟨3, by decide, R15A.digit3_pow4_pos3_of_class c 22 67 h R15A.four_pow_22_mod81 (by decide)⟩
+  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 55 166 h R15A.four_pow_55_mod243 (by decide)⟩
+  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 58 175 h R15A.four_pow_58_mod243 (by decide)⟩
+  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 64 193 h R15A.four_pow_64_mod243 (by decide)⟩
+  · exact ⟨4, by decide, R15A.digit3_pow4_pos4_of_class c 67 202 h R15A.four_pow_67_mod243 (by decide)⟩
+  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 85 499 h R15A.four_pow_85_mod729 (by decide)⟩
+  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 91 517 h R15A.four_pow_91_mod729 (by decide)⟩
+  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 112 580 h R15A.four_pow_112_mod729 (by decide)⟩
+  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 163 490 h R15A.four_pow_163_mod729 (by decide)⟩
+  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 175 526 h R15A.four_pow_175_mod729 (by decide)⟩
+  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 190 571 h R15A.four_pow_190_mod729 (by decide)⟩
+  · exact ⟨5, by decide, R15A.digit3_pow4_pos5_of_class c 202 607 h R15A.four_pow_202_mod729 (by decide)⟩
 
 /-- Every exponent of a fired class of the monolith's level-5 fire list is hard. -/
 theorem monoFire243_hard (c : Nat) (h : monoFire243 c) : hard c := by
@@ -739,7 +743,7 @@ theorem mono_118_facts : ¬ monoFire243 118 ∧ monoFire729 118 ∧ ¬ monoFire7
 
 /-- THE CORRECTED LEVEL-5 FIRE LIST: the monolith's thirteen fired classes and the dead class
 118 (fourteen classes at the moduli 27, 81, 243). -/
-def correctedFire243 (c : Nat) : Prop := monoFire243 c ∨ c % 243 = 118
+@[reducible] def correctedFire243 (c : Nat) : Prop := monoFire243 c ∨ c % 243 = 118
 
 /-- KERNEL RECEIPT. The hard classes below 243 in the corrected fire list are the 38 fired
 classes of `firedList243`. -/
@@ -867,7 +871,7 @@ theorem mono243_of_exact5 (h : RowExact 5) : R15A.tailF_row_primitive_mod243 := 
       have hm : core % 3 ^ 5 % 9 = core % 9 := hard_mod 5 core (by decide)
       unfold hard at hhard' ⊢
       omega
-    obtain ⟨j, hj, hd⟩ := h core hK hhard hmem
+    obtain ⟨j, hj, hd⟩ := h core (by omega) hhard hmem
     refine (row_fire_iff core).mpr ⟨j - 1, ?_⟩
     rw [show 1 + (j - 1) = j from by omega]
     exact hd
@@ -896,7 +900,7 @@ theorem mono729_of_exact6 (h : RowExact 6) : monoRowPrim729 := by
       have hm : core % 3 ^ 6 % 9 = core % 9 := hard_mod 6 core (by decide)
       unfold hard at hhard' ⊢
       omega
-    obtain ⟨j, hj, hd⟩ := h core hK hhard hmem
+    obtain ⟨j, hj, hd⟩ := h core (by omega) hhard hmem
     refine (row_fire_iff core).mpr ⟨j - 1, ?_⟩
     rw [show 1 + (j - 1) = j from by omega]
     exact hd
@@ -915,7 +919,7 @@ theorem mono2187_of_exact7 (h : RowExact 7) : monoRowPrim2187 := by
       have hm : core % 3 ^ 7 % 9 = core % 9 := hard_mod 7 core (by decide)
       unfold hard at hhard' ⊢
       omega
-    obtain ⟨j, hj, hd⟩ := h core hK hhard hmem
+    obtain ⟨j, hj, hd⟩ := h core (by omega) hhard hmem
     refine (row_fire_iff core).mpr ⟨j - 1, ?_⟩
     rw [show 1 + (j - 1) = j from by omega]
     exact hd
@@ -948,12 +952,16 @@ theorem exact_row_tower (hTower : R15A.tailF_tower_primitive) (hRow : RowExact 5
       · exact Or.inr h4
       · exact Or.inl h1
       · exact absurd h1s (by omega)
+    have hhard' : hard (K % 3 ^ 5) := by
+      have hm : K % 3 ^ 5 % 9 = K % 9 := hard_mod 5 K (by decide)
+      unfold hard at hhard ⊢
+      omega
     have hmem : K % 3 ^ 5 ∈ rowSurv 5 := by
       refine (mem_rowSurv 5 (by decide) (K % 3 ^ 5) (Nat.mod_lt _ (three_pow_pos 5))).mpr
-        ⟨hhard, ?_⟩
+        ⟨hhard', ?_⟩
       intro q hq6
       rw [← R4A.digits_below_mod' 5 K q (by omega)]
-      exact hq q hq6
+      exact hq q
     obtain ⟨j, _, hj⟩ := hRow K hK hhard hmem
     exact hq j hj
   · have hc47 : (K / 3 ^ v3 K) % 9 = 4 ∨ (K / 3 ^ v3 K) % 9 = 7 := by
@@ -963,7 +971,7 @@ theorem exact_row_tower (hTower : R15A.tailF_tower_primitive) (hRow : RowExact 5
       · exact Or.inr h7
     obtain ⟨i, _, hfire⟩ := hTower (v3 K) (K / 3 ^ v3 K) hs1 hcore hc47 hD
     have hd := R15A.tower_observation_digit_two (v3 K) (K / 3 ^ v3 K) i hfire
-    have hK' : 4 ^ K = 4 ^ (3 ^ v3 K * (K / 3 ^ v3 K)) := by rw [hm]
+    have hK' : 4 ^ K = 4 ^ (3 ^ v3 K * (K / 3 ^ v3 K)) := congrArg (fun k : Nat => 4 ^ k) hm
     refine hq (v3 K + 1 + i) ?_
     rw [hK']
     exact hd
@@ -993,7 +1001,7 @@ three lifts fails to be quiet below column n + 2: the failing lift is the one wh
 is (a + t) % 3 = 2, where a is column n + 1 of 4 ^ c.  (The law needs neither the hard family
 nor a bound on n.) -/
 theorem two_children_unique (n c : Nat) (hq : quietN (n + 1) c) :
-    ∃! t, t < 3 ∧ ¬ quietN (n + 2) (lift n c t) := by
+    ExistsUnique (fun t => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) := by
   have key : ∀ t : Nat, (¬ quietN (n + 2) (lift n c t) ↔ (d (n + 1) (4 ^ c) + t) % 3 = 2) := by
     intro t
     rw [quiet_lift_iff, odometer]
@@ -1028,7 +1036,7 @@ level n (c < 3 ^ n, hard, quiet below column n + 1) exactly one of the three lif
 `lift n c 0`, `lift n c 1`, `lift n c 2` fails to be quiet below column n + 2; the other two
 are exact survivors of level n + 1 (`mem_lifts`, `hard_lift`). -/
 theorem row_two_children (n c : Nat) (_hn : 2 ≤ n) (_hc : c < 3 ^ n) (_hhard : hard c)
-    (hq : quietN (n + 1) c) : ∃! t, t < 3 ∧ ¬ quietN (n + 2) (lift n c t) :=
+    (hq : quietN (n + 1) c) : ExistsUnique (fun t => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) :=
   two_children_unique n c hq
 
 /-! ### Audit: axioms of the main theorems -/
