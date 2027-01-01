@@ -34,7 +34,7 @@ column of the candidate kill bound `R7C.KillBound5` at that level) the kernel ev
   * at level 12 also the modular filter `R4C2.quietMod 40` of the classes below 3 ^ 12, which
     keeps the paid classes 0, 1 and 4 only (`quiet_twelve_mod`; the quiet set of level 12 is proved
     from this filter and, as a consistency receipt, from the kill table: `quiet_below_three_pow_
-    twelve_table`); at the deeper levels the kill table alone certifies the quiet set, at a sixth
+    twelve_table`); at the deeper levels the kill table alone certifies the quiet set, at a fraction
     of the kernel work of the filter;
   * for level 13 the adjacent pairs of the classes below 3 ^ L (`pairs_below_<level>`), the kill
     columns of both members of every pair (`pair_kills_below_<level>`) and the dying column of
@@ -81,7 +81,7 @@ import rA11b_tables
 import rA14b_climbfamily
 import rA15d_adjacent
 
--- The kernel receipts of this file evaluate one modular test per class of the levels 12 and 13
+-- The kernel receipts of this file evaluate one modular search per class of the levels 12 and 13
 -- (exponents below 3 ^ 13, moduli below 3 ^ 44) and walk lists of up to 8192 entries; the heartbeat
 -- budget and the recursion depth of the elaborator are raised for them (the kernel has no such
 -- limits).  No `exponentiation.threshold` is set anywhere in this file.
@@ -108,7 +108,7 @@ theorem killFrom_le (K s c : Nat) : R15D.killFrom K s c ≤ s + c := by
   | succ c ih =>
     simp only [R15D.killFrom]
     split
-    · exact Nat.le_refl s
+    · omega
     · exact Nat.le_trans (ih (s + 1)) (show (s + 1) + c ≤ s + (c + 1) by omega)
 
 /-- THE CLASSES OF LEVEL L BELOW 3 ^ L: the members of the table `R11B.levelUp L` (the members of
@@ -263,13 +263,14 @@ theorem kill_max_of_table (L n M : Nat) (hmem : ∀ x, x ∈ R11B.levelUp L ↔ 
     omega
 
 /-- THE MAXIMISER IS UNIQUE.  Under the hypotheses of `kill_le_entry`: if every entry at a column
-at least M is MAX or a paid class, and L ≤ M, then MAX is the only exponent below 3 ^ L whose kill
-column is M (a paid class has no kill column). -/
+at least M is MAX or a paid class, and L < M, then MAX is the only exponent below 3 ^ L whose kill
+column is M (a paid class has no kill column; an exponent with kill column M ≥ L + 1 is a class of
+level L + 1 by `R7C.surv_below`). -/
 theorem maximiser_of_table (L n M MAX : Nat) (hmem : ∀ x, x ∈ R11B.levelUp L ↔ x ∈ surv (L + 1))
     (kills : List (Nat × Nat))
     (htab : (classesOf L).map (fun r => (r, R15D.killFrom r (L + 1) n)) = kills)
     (hcap : ∀ rc ∈ kills, rc.2 < L + 1 + n ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4)
-    (hsingle : ∀ rc ∈ kills, rc.1 = MAX ∨ rc.2 < M ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) (hLM : L ≤ M) :
+    (hsingle : ∀ rc ∈ kills, rc.1 = MAX ∨ rc.2 < M ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) (hLM : L + 1 ≤ M) :
     ∀ K, K < 3 ^ L → R4A.killColumn K = some M → K = MAX := by
   intro K hK hc
   have hs : K ∈ surv (L + 1) := by
@@ -396,84 +397,6 @@ theorem no_adjacent_of_pairs (L n M : Nat) (hL : 1 ≤ L) (hmem : ∀ x, x ∈ R
 /-- KERNEL RECEIPT (LEVEL 12, THE QUIET CLASSES): of the 4096 classes below 3 ^ 12 whose powers are quiet through column 12 (the table `R11B.levelUp 12`), exactly the three paid classes 0, 1 and 4 pass the modular test of the lane through column 39 = 3 · 12 + 3, the bound column of the candidate kill bound at this level (the kernel evaluates one modular test of 40 columns per class, cut at the first digit 2). -/
 theorem quiet_twelve_mod : (classesOf 12).filter (fun r => R4C2.quietMod 40 r) = [0, 1, 4] := by
   decide
-
-/-- THE QUIET EXPONENTS BELOW 3 ^ 12: the exponents K < 3 ^ 12 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 12 is a member of level 13 of the survivor tree (`R1C.quiet_surv_mod`: its residue modulo 3 ^ 12, which is K itself), hence a class of the table, and it passes every modular test; the receipt leaves 0, 1 and 4 only. -/
-theorem quiet_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  quiet_of_mod_filter 12 40 R11B.mem_twelve quiet_twelve_mod
-
-/-- CONSISTENCY RECEIPT: the kill table of level 12 gives the same quiet set (`quiet_of_kill_table` with `kills_twelve_cap`). -/
-theorem quiet_below_three_pow_twelve_table : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  quiet_of_kill_table 12 27 R11B.mem_twelve killsTwelve kills_twelve
-    (R15D.all_decide_imp (fun rc => rc.2 < 40 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsTwelve kills_twelve_cap)
-
-
-/-- The same statement in the vocabulary of the quiet tree (`R1C.quiet` of r1c_tree_gate.lean is the same predicate as `R1D.quiet`). -/
-theorem quiet_tree_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R1C.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  fun K hK => Iff.rfl.trans (quiet_below_three_pow_twelve K hK)
-
-/-- The same statement in the survivor tree: for 1 ≤ K < 3 ^ 12, K is a member of its own level 2 · K (`R1C.quiet_iff_surv`) exactly when K is 1 or 4. -/
-theorem surv_below_three_pow_twelve : ∀ K, 1 ≤ K → K < 3 ^ 12 → (K ∈ surv (2 * K) ↔ K = 1 ∨ K = 4) := by
-  intro K hK hKlt
-  have h1 : R1C.quiet (4 ^ K) ↔ K ∈ surv (2 * K) := R1C.quiet_iff_surv K hK
-  have h2 : R1C.quiet (4 ^ K) ↔ (K = 0 ∨ K = 1 ∨ K = 4) :=
-    Iff.rfl.trans (quiet_below_three_pow_twelve K hKlt)
-  rw [← h1, h2]
-  constructor
-  · rintro (rfl | rfl | rfl)
-    · omega
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr rfl)
-
-/-- THE GATE BELOW 3 ^ 12: every exponent 5 ≤ K < 3 ^ 12 owns a column of 4 ^ K carrying the digit 2. -/
-theorem gate_below_three_pow_twelve : ∀ K, 5 ≤ K → K < 3 ^ 12 → ∃ p, d p (4 ^ K) = 2 := by
-  intro K hK5 hK
-  have h : ¬ R1D.quiet (4 ^ K) := by
-    intro hq
-    rcases (quiet_below_three_pow_twelve K hK).mp hq with h | h | h <;> omega
-  exact (R1C.not_quiet_iff (4 ^ K)).mp h
-
-/-- The gate form: no exponent 5 ≤ K < 3 ^ 12 is quiet. -/
-theorem not_quiet_below_three_pow_twelve : ∀ K, 5 ≤ K → K < 3 ^ 12 → ¬ R1D.quiet (4 ^ K) := by
-  intro K hK5 hK hq
-  rcases (quiet_below_three_pow_twelve K hK).mp hq with h | h | h <;> omega
-
-/-- THE SHADOWS BELOW 3 ^ 12 (`R4D.Shadow` of r4d_element.lean is the quietness of the power): the shadows below 3 ^ 12 are exactly 0, 1 and 4. -/
-theorem shadow_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R4D.Shadow K ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  fun K hK => Iff.rfl.trans (quiet_below_three_pow_twelve K hK)
-
-/-- THE CANTORIAN POWERS BELOW 3 ^ 12: the Cantorian exponents of the monolith (`R14B.CantorianPower`) below 3 ^ 12 are exactly 0, 1 and 4 (`R14B.cantorian_iff_shadow`). -/
-theorem cantorian_below_three_pow_twelve : ∀ m, m < 3 ^ 12 → (R14B.CantorianPower m ↔ m = 0 ∨ m = 1 ∨ m = 4) :=
-  fun m hm => (R14B.cantorian_iff_shadow m).trans (shadow_below_three_pow_twelve m hm)
-
-/-- THE MONOLITH'S STATEMENT BELOW THE NEW BASE: for every n ≥ 9 with n / 2 < 3 ^ 12 the power 2 ^ n carries a ternary digit 2.  An odd n is loud (`R1D.odd_loud`); an even n is the power 4 ^ (n / 2) with n / 2 ≥ 5 (`R1D.two_pow_even`).  The form with the hypothesis 2 ^ n < 3 ^ 12 (the corollary below) is weaker: it stops at n = 19, whereas n / 2 < 3 ^ 12 covers every even n with n / 2 below the base. -/
-theorem erdos_receipt_twelve : ∀ n, 9 ≤ n → n / 2 < 3 ^ 12 → R1D.noTernaryTwo (2 ^ n) = false := by
-  intro n hn hK
-  by_cases hodd : n % 2 = 1
-  · exact R1D.odd_loud n hodd
-  · have heven : n % 2 = 0 := by omega
-    have hK5 : 5 ≤ n / 2 := by omega
-    obtain ⟨p, _, hp⟩ := gate_below_three_pow_twelve (n / 2) hK5 hK
-    apply (R1D.noTernaryTwo_false_iff (2 ^ n)).mpr
-    refine ⟨p, ?_⟩
-    rw [R1D.two_pow_even n heven]
-    exact hp
-
-/-- The weaker form: for every n ≥ 9 with 2 ^ n < 3 ^ 12 the power 2 ^ n is loud. -/
-/-- The weaker form of the research note: for every n ≥ 9 with 2 ^ n < 3 ^ 12 the power 2 ^ n is loud (this hypothesis stops at n = 19, since 2 ^ 20 > 3 ^ 12). -/
-theorem erdos_receipt_twelve_literal : ∀ n, 9 ≤ n → 2 ^ n < 3 ^ 12 → R1D.noTernaryTwo (2 ^ n) = false := by
-  intro n hn hlt
-  have h3 : (3 : Nat) ^ 12 = 531441 := by decide
-  have hpow : 531441 < (2 : Nat) ^ 20 := by decide
-  refine erdos_receipt_twelve n hn ?_
-  rw [h3]
-  rw [h3] at hlt
-  by_contra hcon
-  have hn' : 20 ≤ n := by omega
-  have hle : 2 ^ 20 ≤ 2 ^ n := Nat.pow_le_pow_left hn'
-  omega
 
 /-- The kill column table of the classes below 3 ^ 12: for every class r of the table the entry (r, c), where c is the first column at or after 13 (the first column the table leaves open) at which the power 4 ^ r carries the digit 2, searched through column 39; the cap 40 marks a class without a digit 2 in the columns 13..39.  The literal is produced by `../scripts/r18b_check.py --gen`. -/
 def killsTwelve : List (Nat × Nat) :=
@@ -1016,6 +939,83 @@ theorem kills_twelve_maximiser :
     (killsTwelve.all (fun rc => decide (rc.1 = 124984 ∨ rc.2 < 36 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4))) = true := by
   decide
 
+/-- THE QUIET EXPONENTS BELOW 3 ^ 12: the exponents K < 3 ^ 12 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 12 is a member of level 13 of the survivor tree (`R1C.quiet_surv_mod`: its residue modulo 3 ^ 12, which is K itself), hence a class of the table, and it passes every modular test; the receipt leaves 0, 1 and 4 only. -/
+theorem quiet_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  quiet_of_mod_filter 12 40 R11B.mem_twelve quiet_twelve_mod
+
+/-- CONSISTENCY RECEIPT: the kill table of level 12 gives the same quiet set (`quiet_of_kill_table` with `kills_twelve_cap`). -/
+theorem quiet_below_three_pow_twelve_table : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  quiet_of_kill_table 12 27 R11B.mem_twelve killsTwelve kills_twelve
+    (R15D.all_decide_imp (fun rc => rc.2 < 40 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsTwelve kills_twelve_cap)
+
+/-- The same statement in the vocabulary of the quiet tree (`R1C.quiet` of r1c_tree_gate.lean is the same predicate as `R1D.quiet`). -/
+theorem quiet_tree_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R1C.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  fun K hK => Iff.rfl.trans (quiet_below_three_pow_twelve K hK)
+
+/-- The same statement in the survivor tree: for 1 ≤ K < 3 ^ 12, K is a member of its own level 2 · K (`R1C.quiet_iff_surv`) exactly when K is 1 or 4. -/
+theorem surv_below_three_pow_twelve : ∀ K, 1 ≤ K → K < 3 ^ 12 → (K ∈ surv (2 * K) ↔ K = 1 ∨ K = 4) := by
+  intro K hK hKlt
+  have h1 : R1C.quiet (4 ^ K) ↔ K ∈ surv (2 * K) := R1C.quiet_iff_surv K hK
+  have h2 : R1C.quiet (4 ^ K) ↔ (K = 0 ∨ K = 1 ∨ K = 4) :=
+    Iff.rfl.trans (quiet_below_three_pow_twelve K hKlt)
+  rw [← h1, h2]
+  constructor
+  · rintro (rfl | rfl | rfl)
+    · omega
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr rfl)
+
+/-- THE GATE BELOW 3 ^ 12: every exponent 5 ≤ K < 3 ^ 12 owns a column of 4 ^ K carrying the digit 2. -/
+theorem gate_below_three_pow_twelve : ∀ K, 5 ≤ K → K < 3 ^ 12 → ∃ p, d p (4 ^ K) = 2 := by
+  intro K hK5 hK
+  have h : ¬ R1D.quiet (4 ^ K) := by
+    intro hq
+    rcases (quiet_below_three_pow_twelve K hK).mp hq with h | h | h <;> omega
+  exact (R1C.not_quiet_iff (4 ^ K)).mp h
+
+/-- The gate form: no exponent 5 ≤ K < 3 ^ 12 is quiet. -/
+theorem not_quiet_below_three_pow_twelve : ∀ K, 5 ≤ K → K < 3 ^ 12 → ¬ R1D.quiet (4 ^ K) := by
+  intro K hK5 hK hq
+  rcases (quiet_below_three_pow_twelve K hK).mp hq with h | h | h <;> omega
+
+/-- THE SHADOWS BELOW 3 ^ 12 (`R4D.Shadow` of r4d_element.lean is the quietness of the power): the shadows below 3 ^ 12 are exactly 0, 1 and 4. -/
+theorem shadow_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R4D.Shadow K ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  fun K hK => Iff.rfl.trans (quiet_below_three_pow_twelve K hK)
+
+/-- THE CANTORIAN POWERS BELOW 3 ^ 12: the Cantorian exponents of the monolith (`R14B.CantorianPower`) below 3 ^ 12 are exactly 0, 1 and 4 (`R14B.cantorian_iff_shadow`). -/
+theorem cantorian_below_three_pow_twelve : ∀ m, m < 3 ^ 12 → (R14B.CantorianPower m ↔ m = 0 ∨ m = 1 ∨ m = 4) :=
+  fun m hm => (R14B.cantorian_iff_shadow m).trans (shadow_below_three_pow_twelve m hm)
+
+/-- THE MONOLITH'S STATEMENT BELOW THE NEW BASE: for every n ≥ 9 with n / 2 < 3 ^ 12 the power 2 ^ n carries a ternary digit 2.  An odd n is loud (`R1D.odd_loud`); an even n is the power 4 ^ (n / 2) with n / 2 ≥ 5 (`R1D.two_pow_even`).  The form with the hypothesis 2 ^ n < 3 ^ 12 (the corollary below) is weaker: it stops at n = 19, whereas n / 2 < 3 ^ 12 covers every even n with n / 2 below the base. -/
+theorem erdos_receipt_twelve : ∀ n, 9 ≤ n → n / 2 < 3 ^ 12 → R1D.noTernaryTwo (2 ^ n) = false := by
+  intro n hn hK
+  by_cases hodd : n % 2 = 1
+  · exact R1D.odd_loud n hodd
+  · have heven : n % 2 = 0 := by omega
+    have hK5 : 5 ≤ n / 2 := by omega
+    obtain ⟨p, hp⟩ := gate_below_three_pow_twelve (n / 2) hK5 hK
+    apply (R1D.noTernaryTwo_false_iff (2 ^ n)).mpr
+    refine ⟨p, ?_⟩
+    rw [R1D.two_pow_even n heven]
+    exact hp
+
+/-- The weaker form of the research note: for every n ≥ 9 with 2 ^ n < 3 ^ 12 the power 2 ^ n is loud (this hypothesis stops at n = 19, since 2 ^ 20 > 3 ^ 12). -/
+theorem erdos_receipt_twelve_literal : ∀ n, 9 ≤ n → 2 ^ n < 3 ^ 12 → R1D.noTernaryTwo (2 ^ n) = false := by
+  intro n hn hlt
+  have h3 : (3 : Nat) ^ 12 = 531441 := by decide
+  have hpow : 531441 < (2 : Nat) ^ 20 := by decide
+  refine erdos_receipt_twelve n hn ?_
+  rw [h3]
+  rw [h3] at hlt
+  by_contra hcon
+  have hn' : 20 ≤ n := by omega
+  have hle : 2 ^ 20 ≤ 2 ^ n :=
+    Nat.le_of_dvd (Nat.pow_pos (by decide : 0 < (2 : Nat))) (Nat.pow_dvd_pow 2 hn')
+  omega
+
 /-- THE KILL COLUMN BELOW 3 ^ 12 IS AT MOST 36.  A class of level 13 with kill column c has c at most the entry of its row of the table (`kill_le_entry`), and the entry is at most 36 unless the class is paid (a paid class has no kill column); an exponent that is not a class of the level has its first digit 2 at a column at most 12 (`R11B.fire_row_of_table`). -/
 theorem kill_column_max_twelve_all : ∀ K, K < 3 ^ 12 → ∀ c, R4A.killColumn K = some c → c ≤ 36 :=
   kill_max_of_table 12 27 36 R11B.mem_twelve killsTwelve kills_twelve
@@ -1023,11 +1023,11 @@ theorem kill_column_max_twelve_all : ∀ K, K < 3 ^ 12 → ∀ c, R4A.killColumn
     (R15D.all_decide_imp (fun rc => rc.2 ≤ 36 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsTwelve kills_twelve_max)
     (by decide)
 
-/-- The form with the hypothesis 5 ≤ K. -/
-theorem kill_column_max_twelve : ∀ K, 5 ≤ K → K < 3 ^ 12 → R4A.killColumn K = some c → c ≤ 36 :=
-  fun K _ hK c hc => kill_column_max_twelve_all K hK c hc
+/-- The form with the hypothesis 5 ≤ K (the kill column bound named in the statement). -/
+theorem kill_column_max_twelve : ∀ K c, 5 ≤ K → K < 3 ^ 12 → R4A.killColumn K = some c → c ≤ 36 :=
+  fun K c _ hK hc => kill_column_max_twelve_all K hK c hc
 
-/-- THE MAXIMISER OF THE KILL COLUMN BELOW 3 ^ 12: K = 124984 has kill column 36 (`R7C.kill_124984`), it lies below 3 ^ 12, and it is the only exponent below 3 ^ 12 with this kill column. -/
+/-- THE MAXIMISER OF THE KILL COLUMN BELOW 3 ^ 12: K = 124984 has kill column 36 (`R7C.kill_124984`) and it lies below 3 ^ 12. -/
 theorem maximiser_twelve : R4A.killColumn 124984 = some 36 ∧ 124984 < 3 ^ 12 :=
   ⟨R7C.kill_124984, by decide⟩
 
@@ -1062,80 +1062,6 @@ theorem no_adjacent_below_three_pow_twelve : ∀ K, 1 ≤ K → K < 3 ^ 12 →
 
 
 /-! ### Level 13: the exponents below 3 ^ 13 = 1594323 -/
-
-/-- THE QUIET EXPONENTS BELOW 3 ^ 13: the exponents K < 3 ^ 13 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 13 is a member of level {L + 1} of the survivor tree, hence a class of the table, so its pair is an entry of the kill table; a hit of the search below the cap would be a digit 2 of a quiet power, so the entry sits at the cap 43, and the entries at the cap are the paid classes (`kills_thirteen_cap`).  (The modular filter through column 39 of every class, the receipt of level 12, is not repeated at this level: the kill table certifies the same set at a sixth of the kernel work.) -/
-theorem quiet_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  quiet_of_kill_table 13 29 R11B.mem_thirteen killsThirteen kills_thirteen
-    (R15D.all_decide_imp (fun rc => rc.2 < 43 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsThirteen kills_thirteen_cap)
-
-
-/-- The same statement in the vocabulary of the quiet tree (`R1C.quiet` of r1c_tree_gate.lean is the same predicate as `R1D.quiet`). -/
-theorem quiet_tree_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R1C.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  fun K hK => Iff.rfl.trans (quiet_below_three_pow_thirteen K hK)
-
-/-- The same statement in the survivor tree: for 1 ≤ K < 3 ^ 13, K is a member of its own level 2 · K (`R1C.quiet_iff_surv`) exactly when K is 1 or 4. -/
-theorem surv_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 → (K ∈ surv (2 * K) ↔ K = 1 ∨ K = 4) := by
-  intro K hK hKlt
-  have h1 : R1C.quiet (4 ^ K) ↔ K ∈ surv (2 * K) := R1C.quiet_iff_surv K hK
-  have h2 : R1C.quiet (4 ^ K) ↔ (K = 0 ∨ K = 1 ∨ K = 4) :=
-    Iff.rfl.trans (quiet_below_three_pow_thirteen K hKlt)
-  rw [← h1, h2]
-  constructor
-  · rintro (rfl | rfl | rfl)
-    · omega
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr rfl)
-
-/-- THE GATE BELOW 3 ^ 13: every exponent 5 ≤ K < 3 ^ 13 owns a column of 4 ^ K carrying the digit 2. -/
-theorem gate_below_three_pow_thirteen : ∀ K, 5 ≤ K → K < 3 ^ 13 → ∃ p, d p (4 ^ K) = 2 := by
-  intro K hK5 hK
-  have h : ¬ R1D.quiet (4 ^ K) := by
-    intro hq
-    rcases (quiet_below_three_pow_thirteen K hK).mp hq with h | h | h <;> omega
-  exact (R1C.not_quiet_iff (4 ^ K)).mp h
-
-/-- The gate form: no exponent 5 ≤ K < 3 ^ 13 is quiet. -/
-theorem not_quiet_below_three_pow_thirteen : ∀ K, 5 ≤ K → K < 3 ^ 13 → ¬ R1D.quiet (4 ^ K) := by
-  intro K hK5 hK hq
-  rcases (quiet_below_three_pow_thirteen K hK).mp hq with h | h | h <;> omega
-
-/-- THE SHADOWS BELOW 3 ^ 13 (`R4D.Shadow` of r4d_element.lean is the quietness of the power): the shadows below 3 ^ 13 are exactly 0, 1 and 4. -/
-theorem shadow_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R4D.Shadow K ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  fun K hK => Iff.rfl.trans (quiet_below_three_pow_thirteen K hK)
-
-/-- THE CANTORIAN POWERS BELOW 3 ^ 13: the Cantorian exponents of the monolith (`R14B.CantorianPower`) below 3 ^ 13 are exactly 0, 1 and 4 (`R14B.cantorian_iff_shadow`). -/
-theorem cantorian_below_three_pow_thirteen : ∀ m, m < 3 ^ 13 → (R14B.CantorianPower m ↔ m = 0 ∨ m = 1 ∨ m = 4) :=
-  fun m hm => (R14B.cantorian_iff_shadow m).trans (shadow_below_three_pow_thirteen m hm)
-
-/-- THE MONOLITH'S STATEMENT BELOW THE NEW BASE: for every n ≥ 9 with n / 2 < 3 ^ 13 the power 2 ^ n carries a ternary digit 2.  An odd n is loud (`R1D.odd_loud`); an even n is the power 4 ^ (n / 2) with n / 2 ≥ 5 (`R1D.two_pow_even`).  The form with the hypothesis 2 ^ n < 3 ^ 13 (the corollary below) is weaker: it stops at n = 20, whereas n / 2 < 3 ^ 13 covers every even n with n / 2 below the base. -/
-theorem erdos_receipt_thirteen : ∀ n, 9 ≤ n → n / 2 < 3 ^ 13 → R1D.noTernaryTwo (2 ^ n) = false := by
-  intro n hn hK
-  by_cases hodd : n % 2 = 1
-  · exact R1D.odd_loud n hodd
-  · have heven : n % 2 = 0 := by omega
-    have hK5 : 5 ≤ n / 2 := by omega
-    obtain ⟨p, _, hp⟩ := gate_below_three_pow_thirteen (n / 2) hK5 hK
-    apply (R1D.noTernaryTwo_false_iff (2 ^ n)).mpr
-    refine ⟨p, ?_⟩
-    rw [R1D.two_pow_even n heven]
-    exact hp
-
-/-- The weaker form: for every n ≥ 9 with 2 ^ n < 3 ^ 13 the power 2 ^ n is loud. -/
-/-- The weaker form of the research note: for every n ≥ 9 with 2 ^ n < 3 ^ 13 the power 2 ^ n is loud (this hypothesis stops at n = 20, since 2 ^ 21 > 3 ^ 13). -/
-theorem erdos_receipt_thirteen_literal : ∀ n, 9 ≤ n → 2 ^ n < 3 ^ 13 → R1D.noTernaryTwo (2 ^ n) = false := by
-  intro n hn hlt
-  have h3 : (3 : Nat) ^ 13 = 1594323 := by decide
-  have hpow : 1594323 < (2 : Nat) ^ 21 := by decide
-  refine erdos_receipt_thirteen n hn ?_
-  rw [h3]
-  rw [h3] at hlt
-  by_contra hcon
-  have hn' : 21 ≤ n := by omega
-  have hle : 2 ^ 21 ≤ 2 ^ n := Nat.pow_le_pow_left hn'
-  omega
 
 /-- The kill column table of the classes below 3 ^ 13: for every class r of the table the entry (r, c), where c is the first column at or after 14 (the first column the table leaves open) at which the power 4 ^ r carries the digit 2, searched through column 42; the cap 43 marks a class without a digit 2 in the columns 14..42.  The literal is produced by `../scripts/r18b_check.py --gen`. -/
 def killsThirteen : List (Nat × Nat) :=
@@ -2190,6 +2116,79 @@ theorem kills_thirteen_maximiser :
     (killsThirteen.all (fun rc => decide (rc.1 = 124984 ∨ rc.2 < 36 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4))) = true := by
   decide
 
+/-- THE QUIET EXPONENTS BELOW 3 ^ 13: the exponents K < 3 ^ 13 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 13 is a member of level 14 of the survivor tree, hence a class of the table, so its pair is an entry of the kill table; a hit of the search below the cap would be a digit 2 of a quiet power, so the entry sits at the cap 43, and the entries at the cap are the paid classes (`kills_thirteen_cap`).  (The modular filter through column 42 of every class, the receipt of level 12, is not repeated at this level: the kill table certifies the same set at about a sixth of the kernel work.) -/
+theorem quiet_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  quiet_of_kill_table 13 29 R11B.mem_thirteen killsThirteen kills_thirteen
+    (R15D.all_decide_imp (fun rc => rc.2 < 43 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsThirteen kills_thirteen_cap)
+
+/-- The same statement in the vocabulary of the quiet tree (`R1C.quiet` of r1c_tree_gate.lean is the same predicate as `R1D.quiet`). -/
+theorem quiet_tree_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R1C.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  fun K hK => Iff.rfl.trans (quiet_below_three_pow_thirteen K hK)
+
+/-- The same statement in the survivor tree: for 1 ≤ K < 3 ^ 13, K is a member of its own level 2 · K (`R1C.quiet_iff_surv`) exactly when K is 1 or 4. -/
+theorem surv_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 → (K ∈ surv (2 * K) ↔ K = 1 ∨ K = 4) := by
+  intro K hK hKlt
+  have h1 : R1C.quiet (4 ^ K) ↔ K ∈ surv (2 * K) := R1C.quiet_iff_surv K hK
+  have h2 : R1C.quiet (4 ^ K) ↔ (K = 0 ∨ K = 1 ∨ K = 4) :=
+    Iff.rfl.trans (quiet_below_three_pow_thirteen K hKlt)
+  rw [← h1, h2]
+  constructor
+  · rintro (rfl | rfl | rfl)
+    · omega
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr rfl)
+
+/-- THE GATE BELOW 3 ^ 13: every exponent 5 ≤ K < 3 ^ 13 owns a column of 4 ^ K carrying the digit 2. -/
+theorem gate_below_three_pow_thirteen : ∀ K, 5 ≤ K → K < 3 ^ 13 → ∃ p, d p (4 ^ K) = 2 := by
+  intro K hK5 hK
+  have h : ¬ R1D.quiet (4 ^ K) := by
+    intro hq
+    rcases (quiet_below_three_pow_thirteen K hK).mp hq with h | h | h <;> omega
+  exact (R1C.not_quiet_iff (4 ^ K)).mp h
+
+/-- The gate form: no exponent 5 ≤ K < 3 ^ 13 is quiet. -/
+theorem not_quiet_below_three_pow_thirteen : ∀ K, 5 ≤ K → K < 3 ^ 13 → ¬ R1D.quiet (4 ^ K) := by
+  intro K hK5 hK hq
+  rcases (quiet_below_three_pow_thirteen K hK).mp hq with h | h | h <;> omega
+
+/-- THE SHADOWS BELOW 3 ^ 13 (`R4D.Shadow` of r4d_element.lean is the quietness of the power): the shadows below 3 ^ 13 are exactly 0, 1 and 4. -/
+theorem shadow_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R4D.Shadow K ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  fun K hK => Iff.rfl.trans (quiet_below_three_pow_thirteen K hK)
+
+/-- THE CANTORIAN POWERS BELOW 3 ^ 13: the Cantorian exponents of the monolith (`R14B.CantorianPower`) below 3 ^ 13 are exactly 0, 1 and 4 (`R14B.cantorian_iff_shadow`). -/
+theorem cantorian_below_three_pow_thirteen : ∀ m, m < 3 ^ 13 → (R14B.CantorianPower m ↔ m = 0 ∨ m = 1 ∨ m = 4) :=
+  fun m hm => (R14B.cantorian_iff_shadow m).trans (shadow_below_three_pow_thirteen m hm)
+
+/-- THE MONOLITH'S STATEMENT BELOW THE NEW BASE: for every n ≥ 9 with n / 2 < 3 ^ 13 the power 2 ^ n carries a ternary digit 2.  An odd n is loud (`R1D.odd_loud`); an even n is the power 4 ^ (n / 2) with n / 2 ≥ 5 (`R1D.two_pow_even`).  The form with the hypothesis 2 ^ n < 3 ^ 13 (the corollary below) is weaker: it stops at n = 20, whereas n / 2 < 3 ^ 13 covers every even n with n / 2 below the base. -/
+theorem erdos_receipt_thirteen : ∀ n, 9 ≤ n → n / 2 < 3 ^ 13 → R1D.noTernaryTwo (2 ^ n) = false := by
+  intro n hn hK
+  by_cases hodd : n % 2 = 1
+  · exact R1D.odd_loud n hodd
+  · have heven : n % 2 = 0 := by omega
+    have hK5 : 5 ≤ n / 2 := by omega
+    obtain ⟨p, hp⟩ := gate_below_three_pow_thirteen (n / 2) hK5 hK
+    apply (R1D.noTernaryTwo_false_iff (2 ^ n)).mpr
+    refine ⟨p, ?_⟩
+    rw [R1D.two_pow_even n heven]
+    exact hp
+
+/-- The weaker form of the research note: for every n ≥ 9 with 2 ^ n < 3 ^ 13 the power 2 ^ n is loud (this hypothesis stops at n = 20, since 2 ^ 21 > 3 ^ 13). -/
+theorem erdos_receipt_thirteen_literal : ∀ n, 9 ≤ n → 2 ^ n < 3 ^ 13 → R1D.noTernaryTwo (2 ^ n) = false := by
+  intro n hn hlt
+  have h3 : (3 : Nat) ^ 13 = 1594323 := by decide
+  have hpow : 1594323 < (2 : Nat) ^ 21 := by decide
+  refine erdos_receipt_thirteen n hn ?_
+  rw [h3]
+  rw [h3] at hlt
+  by_contra hcon
+  have hn' : 21 ≤ n := by omega
+  have hle : 2 ^ 21 ≤ 2 ^ n :=
+    Nat.le_of_dvd (Nat.pow_pos (by decide : 0 < (2 : Nat))) (Nat.pow_dvd_pow 2 hn')
+  omega
+
 /-- THE KILL COLUMN BELOW 3 ^ 13 IS AT MOST 36.  A class of level 14 with kill column c has c at most the entry of its row of the table (`kill_le_entry`), and the entry is at most 36 unless the class is paid (a paid class has no kill column); an exponent that is not a class of the level has its first digit 2 at a column at most 13 (`R11B.fire_row_of_table`). -/
 theorem kill_column_max_thirteen_all : ∀ K, K < 3 ^ 13 → ∀ c, R4A.killColumn K = some c → c ≤ 36 :=
   kill_max_of_table 13 29 36 R11B.mem_thirteen killsThirteen kills_thirteen
@@ -2197,11 +2196,11 @@ theorem kill_column_max_thirteen_all : ∀ K, K < 3 ^ 13 → ∀ c, R4A.killColu
     (R15D.all_decide_imp (fun rc => rc.2 ≤ 36 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsThirteen kills_thirteen_max)
     (by decide)
 
-/-- The form with the hypothesis 5 ≤ K. -/
-theorem kill_column_max_thirteen : ∀ K, 5 ≤ K → K < 3 ^ 13 → R4A.killColumn K = some c → c ≤ 36 :=
-  fun K _ hK c hc => kill_column_max_thirteen_all K hK c hc
+/-- The form with the hypothesis 5 ≤ K (the kill column bound named in the statement). -/
+theorem kill_column_max_thirteen : ∀ K c, 5 ≤ K → K < 3 ^ 13 → R4A.killColumn K = some c → c ≤ 36 :=
+  fun K c _ hK hc => kill_column_max_thirteen_all K hK c hc
 
-/-- THE MAXIMISER OF THE KILL COLUMN BELOW 3 ^ 13: K = 124984 has kill column 36 (`R7C.kill_124984`), it lies below 3 ^ 13, and it is the only exponent below 3 ^ 13 with this kill column. -/
+/-- THE MAXIMISER OF THE KILL COLUMN BELOW 3 ^ 13: K = 124984 has kill column 36 (`R7C.kill_124984`) and it lies below 3 ^ 13. -/
 theorem maximiser_thirteen : R4A.killColumn 124984 = some 36 ∧ 124984 < 3 ^ 13 :=
   ⟨R7C.kill_124984, by decide⟩
 
@@ -2348,6 +2347,11 @@ theorem no_adjacent_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 →
 /-! ### Audit: axioms of the main theorems -/
 
 
+#print axioms kills_twelve
+#print axioms kills_twelve_cap
+#print axioms kills_twelve_bound
+#print axioms kills_twelve_max
+#print axioms kills_twelve_maximiser
 #print axioms quiet_twelve_mod
 #print axioms quiet_below_three_pow_twelve_table
 #print axioms quiet_below_three_pow_twelve
@@ -2359,11 +2363,6 @@ theorem no_adjacent_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 →
 #print axioms cantorian_below_three_pow_twelve
 #print axioms erdos_receipt_twelve
 #print axioms erdos_receipt_twelve_literal
-#print axioms kills_twelve
-#print axioms kills_twelve_cap
-#print axioms kills_twelve_bound
-#print axioms kills_twelve_max
-#print axioms kills_twelve_maximiser
 #print axioms kill_column_max_twelve_all
 #print axioms kill_column_max_twelve
 #print axioms maximiser_twelve
@@ -2372,10 +2371,11 @@ theorem no_adjacent_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 →
 #print axioms kill_bound_3D2_below_three_pow_twelve_refuted
 #print axioms no_adjacent_below_three_pow_twelve
 
-#print axioms pairs_below_thirteen_count
-#print axioms pairs_below_thirteen
-#print axioms pair_kills_below_thirteen
-#print axioms pairs_below_thirteen_die
+#print axioms kills_thirteen
+#print axioms kills_thirteen_cap
+#print axioms kills_thirteen_bound
+#print axioms kills_thirteen_max
+#print axioms kills_thirteen_maximiser
 #print axioms quiet_below_three_pow_thirteen
 #print axioms quiet_tree_below_three_pow_thirteen
 #print axioms surv_below_three_pow_thirteen
@@ -2385,18 +2385,31 @@ theorem no_adjacent_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 →
 #print axioms cantorian_below_three_pow_thirteen
 #print axioms erdos_receipt_thirteen
 #print axioms erdos_receipt_thirteen_literal
-#print axioms kills_thirteen
-#print axioms kills_thirteen_cap
-#print axioms kills_thirteen_bound
-#print axioms kills_thirteen_max
-#print axioms kills_thirteen_maximiser
 #print axioms kill_column_max_thirteen_all
 #print axioms kill_column_max_thirteen
 #print axioms maximiser_thirteen
 #print axioms maximiser_thirteen_unique
 #print axioms kill_bound5_below_three_pow_thirteen
 #print axioms kill_bound_3D2_below_three_pow_thirteen_refuted
+#print axioms pairs_below_thirteen_count
+#print axioms pairs_below_thirteen
+#print axioms pair_kills_below_thirteen
+#print axioms pairs_below_thirteen_die
 #print axioms no_adjacent_below_three_pow_thirteen
 
+#print axioms killFrom_le
+#print axioms mem_classesOf
+#print axioms eq_zero_one_four_of_mem
+#print axioms quiet_of_mod_filter
+#print axioms quiet_of_kill_table
+#print axioms not_killColumn_of_paid
+#print axioms entry_hit
+#print axioms kill_le_entry
+#print axioms kill_max_of_table
+#print axioms maximiser_of_table
+#print axioms D_501
+#print axioms kill_bound_of_table
+#print axioms mem_pairsOf
+#print axioms no_adjacent_of_pairs
 
 end R18B
