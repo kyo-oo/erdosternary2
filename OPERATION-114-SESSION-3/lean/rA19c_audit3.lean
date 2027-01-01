@@ -832,7 +832,7 @@ theorem rat_level_unique (n p q p' q' : Nat) (hn : 1 ≤ n) (h : RatLevel n p q)
     · left
       have e2 : (q' * R16C.ustar n * q) % 3 ^ n = (p' * q) % 3 ^ n := key _ _ _ h1'
       rw [e1, e2] at hcross
-      exact hcross.symm
+      exact hcross
     · right
       have e2 : (q' * R16C.ustar n * q + p' * q) % 3 ^ n = 0 := by
         have hz := key0 (q' * R16C.ustar n + p') q h2'
