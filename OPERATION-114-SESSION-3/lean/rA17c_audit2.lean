@@ -5,9 +5,9 @@ THE LANE AFTER ROUND 12, THEIR CLASS, AND THE RELATIONS BETWEEN THEM (Operation 
 Lean 4.33.0-rc2 core only.  This file imports the lane modules that define the hypotheses audited
 here (every imported module sorts before this file).  No placeholders, no new axioms, no
 kernel-bypass tactics, no `exponentiation.threshold` option: the kernel evaluations below are the
-level-3 table of `SurvivorCount` (a closed list), the four staircase receipts of Part 5 (one
-modular digit per row, through `R7B.digitMod`) and the two rider-core receipts of Part 6 (through
-`R8C.cutModB`); the kernel never forms a power 4 ^ K.
+level-3 table of `SurvivorCount` (a closed list), the four pin congruences of Part 5 (through
+`R8C.cutModB`) and the four digit receipts of Part 5 (one modular digit per row, through
+`R7B.digitMod`); the kernel never forms a power 4 ^ K.
 
 THE METHOD (as in rA12b_audit.lean).  For every hypothesis H of the list, exactly one class:
   (a) REFUTED — a theorem `refuted_H : ¬ H` with the smallest counterexample;
@@ -20,7 +20,9 @@ Every relation marked "proved" is a theorem of this file or of the lane.
 THE AUDIT TABLE (hypothesis | module | class | theorem).
   1  NoAdjacentShadows          | R15D | (b) | `R15D.no_adjacent_of_gate` (lane); the converse
      `NoAdjacentShadows → Gate` is open (the statement forbids pairs only; a lone quiet power is
-     not excluded); it holds on the whole tested range (no quiet exponent K ≥ 1 below 3 ^ 16).
+     not excluded).  Exact arithmetic: the only adjacent pair of quiet powers below 3 ^ 8 is
+     (0, 1); of the 233 adjacent pairs of classes of level 13, every pair other than the paid pair
+     has a member with a digit 2 by column 23.
   2  StaircaseLaw               | R16B | (e) | consequences: `R16B.final_statement` (lane) and
      `staircase_law_gives_head_hypotheses` (new: the law implies the four firing hypotheses of
      R16A); `erdos_of_staircase_and_rgc` (new: with `ResidualGhostCompression` it is the gate);
@@ -87,16 +89,19 @@ gate or receipts already audited in rA12b and rA14c, rA14c is the final ledger a
 bound through D = 24 (`R7C.KillBound5`, audited in rA12b).
 
 Exact arithmetic (`../scripts/r17c_check.py`, `python3 -I`; all MATCH, 0 MISMATCH):
-  A. `PositionThird` for k = 2 .. 12 and `SurvivorCount` for s = 1 .. 8 (the two counts);
-     the staircase law on all lifts of the two pinned classes for s = 3 .. 9; the two firing
-     hypotheses and the rider window on the level-(2σ + 4) cores of the two pins for σ ≤ 8;
-     no natural thin pin below 3 ^ 12 at either pin (the rider cores do not stabilise through
-     level 60); the row primitive on all three-free cores below 3 ^ 12 congruent to 1 or 4
-     modulo 9; the dodge does not cover the sheet row (the counts of dodging cores whose first
-     digit 2 sits at the sheet row); `NoAdjacentShadows` for K < 3 ^ 16.
-  B. the negations of the class-(b) hypotheses on the same range: `NoAdjacentShadows` and
-     `ResidualGhostCompression` have no instance (no quiet exponent K ≥ 1 below 3 ^ 16), the row
-     primitive and its mod-243 form hold on their whole range.
+  A. the two counting theorems: `PositionThird` for k = 2 .. 12 and `SurvivorCount` for s = 1 .. 7,
+     with the box bijections behind them; the staircase law on all lifts of the two pinned classes
+     for s = 3 .. 9 (the receipts of Part 5 are s = 7, 8); the four firing hypotheses and the rider
+     window on the level-(2σ + 4) cores of the two pins for σ ≤ 8; the rider window under the six
+     ghost rays below 3 ^ 9; no natural thin pin below 3 ^ 12 at either pin (the rider cores do not
+     stabilise through level 60); the two rider-core receipts of Part 6; the row primitive on the
+     three-free cores 500 < core < 3 ^ 10 congruent to 1 or 4 modulo 9; the dodge hypothesis of the
+     tower primitive does not cover the sheet row (s = 1 .. 5).
+  B. the negations of the class-(b) hypotheses on the same range: `NoAdjacentShadows` through the
+     233 pairs of classes of level 13 below 3 ^ 12 (one member of every pair other than the paid
+     pair has a digit 2 by column 23) and the only adjacent pair of quiet powers below 3 ^ 8;
+     `ResidualGhostCompression` has no instance below 3 ^ 12 (every class of level 13 other than
+     0, 1, 4 has a digit 2 by column 40); the row primitive holds on its whole tested range.
 -/
 
 import spine
@@ -177,14 +182,12 @@ theorem box_digits (k w t : Nat) (hk : 2 ≤ k) (hw : w < 3 ^ (k - 2)) (ht : t <
     (1 + 3 * w + 3 ^ (k - 1) * t) % 3 = 1 ∧
     d (k - 1) (1 + 3 * w + 3 ^ (k - 1) * t) = t ∧
     1 + 3 * w + 3 ^ (k - 1) * t < 3 ^ k := by
-  have hp : 3 ^ (k - 1) = 3 * 3 ^ (k - 2) := by
-    rw [show k - 1 = (k - 2) + 1 from by omega]
-    exact Nat.pow_succ 3 (k - 2)
-  have hq : 3 ^ k = 3 * 3 ^ (k - 1) := by
-    rw [show k = (k - 1) + 1 from by omega]
-    exact Nat.pow_succ 3 (k - 1)
+  have hp : 3 ^ (k - 1) = 3 ^ (k - 2) * 3 := by
+    rw [show k - 1 = (k - 2) + 1 from by omega, Nat.pow_add, Nat.pow_one]
+  have hq : 3 ^ k = 3 ^ (k - 1) * 3 := by
+    rw [show k = (k - 1) + 1 from by omega, Nat.pow_add, Nat.pow_one]
   have hlow : 1 + 3 * w < 3 ^ (k - 1) := by omega
-  have hd : 3 ∣ 3 ^ (k - 1) * t := Nat.dvd_mul_of_dvd_right (three_dvd_three_pow (k - 1) (by omega)) _
+  have hd : 3 ∣ 3 ^ (k - 1) * t := Nat.dvd_mul_left_of_dvd (three_dvd_three_pow (k - 1) (by omega)) _
   refine ⟨?_, ?_, ?_⟩
   · have hm : (1 + 3 * w + 3 ^ (k - 1) * t) % 3 = (1 + 3 * w) % 3 := by
       rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.add_zero]
@@ -201,14 +204,13 @@ digit 2 in column k − 1 is the box of its middle digits. -/
 theorem box_decomp (k y : Nat) (hk : 2 ≤ k) (hlt : y < 3 ^ k) (h1 : y % 3 = 1)
     (ht : d (k - 1) y = 2) : ∃ w, w < 3 ^ (k - 2) ∧ y = 1 + 3 * w + 3 ^ (k - 1) * 2 := by
   have hs := R1B.mod_split y (k - 1)
-  rw [Nat.mod_eq_of_lt hlt, ht] at hs
+  rw [show k - 1 + 1 = k from by omega, Nat.mod_eq_of_lt hlt, ht] at hs
   have hr : y % 3 ^ (k - 1) < 3 ^ (k - 1) := Nat.mod_lt _ (three_pow_pos _)
   have hr3 : y % 3 ^ (k - 1) % 3 = 1 := by
     rw [Nat.mod_mod_of_dvd y (three_dvd_three_pow (k - 1) (by omega))]
     exact h1
-  have hp : 3 ^ (k - 1) = 3 * 3 ^ (k - 2) := by
-    rw [show k - 1 = (k - 2) + 1 from by omega]
-    exact Nat.pow_succ 3 (k - 2)
+  have hp : 3 ^ (k - 1) = 3 ^ (k - 2) * 3 := by
+    rw [show k - 1 = (k - 2) + 1 from by omega, Nat.pow_add, Nat.pow_one]
   obtain ⟨w, hw⟩ : ∃ w, y % 3 ^ (k - 1) = 1 + 3 * w := ⟨(y % 3 ^ (k - 1) - 1) / 3, by omega⟩
   refine ⟨w, ?_, ?_⟩
   · omega
@@ -241,7 +243,7 @@ theorem fireBox_unit (k w : Nat) (hk : 2 ≤ k) : fireBox k w % 3 = 1 := by
   have hm := Nat.mod_mod_of_dvd (R11A.ustarInv k * (1 + 3 * w + 3 ^ (k - 1) * 2))
     (three_dvd_three_pow k hk1)
   unfold fireBox
-  rw [Nat.mul_mod, ustarInv_mod_three k hk1] at hm
+  rw [Nat.mul_mod _ _ 3, ustarInv_mod_three k hk1, Nat.one_mul, Nat.mod_mod] at hm
   have hbd : (1 + 3 * w + 3 ^ (k - 1) * 2) % 3 = 1 := (box_digits k w 2 hk (by omega) (by decide)).1
   omega
 
@@ -289,7 +291,7 @@ theorem position_third (k : Nat) (hk : 2 ≤ k) :
         (digit_eq_of_mod (k := k) (p := k - 1) (by omega) (Nat.mod_mod _ _)).trans hd2
       have hy3 : (R11A.ustar k * c) % 3 ^ k % 3 = 1 := by
         have hm := Nat.mod_mod_of_dvd (R11A.ustar k * c) (three_dvd_three_pow k hk1)
-        rw [Nat.mul_mod, R11A.ustar_mod_three k hk1] at hm
+        rw [Nat.mul_mod _ _ 3, R11A.ustar_mod_three k hk1, Nat.one_mul, Nat.mod_mod] at hm
         have hc3 : c % 3 < 3 := Nat.mod_lt c (by decide)
         omega
       obtain ⟨w, hw, hyeq⟩ := box_decomp k ((R11A.ustar k * c) % 3 ^ k) hk hylt hy3 hdy
@@ -298,7 +300,7 @@ theorem position_third (k : Nat) (hk : 2 ≤ k) :
         refine R16B.ustar_mul_cancel k hk1 c (fireBox k w) ?_
         rw [ustar_mul_fireBox k w hk1, ← hyeq]
         exact (Nat.mod_mod _ _).symm
-      exact (Nat.mod_eq_of_lt hlt).symm.trans (hcmod.trans (Nat.mod_eq_of_lt (fireBox_lt k w)))
+      exact (hcmod.trans (Nat.mod_eq_of_lt (fireBox_lt k w))).symm.trans (Nat.mod_eq_of_lt hlt)
     · intro h
       obtain ⟨w, hw, hwc⟩ := h
       have hwlt : w < 3 ^ (k - 2) := List.mem_range.mp hw
@@ -362,15 +364,16 @@ theorem box01_spec : ∀ (n x : Nat), x ∈ box01 n → x < 3 ^ n ∧ ∀ i, i <
       rw [box01_succ, List.mem_flatMap] at hx
       obtain ⟨a, ha, hxa⟩ := hx
       obtain ⟨halt, hdig⟩ := ih a ha
-      have hp : 3 ^ (n + 1) = 3 * 3 ^ n := Nat.pow_succ 3 n
+      have hp : 3 ^ (n + 1) = 3 ^ n * 3 := by rw [Nat.pow_add, Nat.pow_one]
       rcases List.mem_cons.mp hxa with h | h
       · subst h
         refine ⟨by omega, fun i hi => ?_⟩
         by_cases hin : i < n
         · exact hdig i hin
         · have hin' : i = n := by omega
-          subst hin'
-          exact Nat.le_of_eq (R1A.digit_zero_of_lt halt)
+          rw [hin']
+          have h0 := R1A.digit_zero_of_lt (p := n) (x := a) halt
+          omega
       · have h' : x = a + 3 ^ n := List.mem_singleton.mp h
         subst h'
         refine ⟨by omega, fun i hi => ?_⟩
@@ -378,9 +381,9 @@ theorem box01_spec : ∀ (n x : Nat), x ∈ box01 n → x < 3 ^ n ∧ ∀ i, i <
         · rw [digit_add_pow a n i hin]
           exact hdig i hin
         · have hin' : i = n := by omega
-          subst hin'
+          rw [hin']
           rw [show a + 3 ^ n = a + 3 ^ n * 1 from (Nat.mul_one (3 ^ n)).symm, digit_add_shift,
-            R1A.digit_zero_of_lt halt]
+            R1A.digit_zero_of_lt halt, Nat.zero_add]
           omega
 
 /-- EVERY number below `3 ^ n` with the digits 0 or 1 below column n is in the digit box. -/
@@ -393,14 +396,15 @@ theorem mem_box01 : ∀ (n x : Nat), x < 3 ^ n → (∀ i, i < n → d i x ≤ 1
   | succ n ih =>
       intro x hx hdig
       rw [box01_succ, List.mem_flatMap]
-      have hp : 3 ^ (n + 1) = 3 * 3 ^ n := Nat.pow_succ 3 n
+      have hp : 3 ^ (n + 1) = 3 ^ n * 3 := by rw [Nat.pow_add, Nat.pow_one]
       have hmod : x % 3 ^ n < 3 ^ n := Nat.mod_lt _ (three_pow_pos n)
       have hdigmod : ∀ i, i < n → d i (x % 3 ^ n) ≤ 1 := by
         intro i hi
-        rw [digit_eq_of_mod (k := n) (p := i) (by omega) (Nat.mod_mod x (3 ^ n))]
+        have hmk : x % 3 ^ n % 3 ^ n = x % 3 ^ n := Nat.mod_mod x (3 ^ n)
+        rw [digit_eq_of_mod (k := n) (p := i) (by omega) hmk]
         exact hdig i hi
       refine ⟨x % 3 ^ n, ih (x % 3 ^ n) hmod hdigmod, ?_⟩
-      have hdm : x % 3 ^ n + 3 ^ n * (x / 3 ^ n) = x := (Nat.div_add_mod x (3 ^ n)).symm
+      have hdm : 3 ^ n * (x / 3 ^ n) + x % 3 ^ n = x := Nat.div_add_mod x (3 ^ n)
       have hdivlt : x / 3 ^ n < 3 := by
         rw [Nat.div_lt_iff_lt_mul (three_pow_pos n)]
         omega
@@ -414,17 +418,21 @@ theorem mem_box01 : ∀ (n x : Nat), x < 3 ^ n → (∀ i, i < n → d i x ≤ 1
       · exact List.mem_cons.mpr (Or.inl (by omega))
       · exact List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr (by omega)))
 
+/-- A one-element list has no repetition. -/
+theorem nodup_one {α : Type} (a : α) : [a].Nodup :=
+  List.nodup_cons.mpr ⟨List.not_mem_nil _, List.nodup_nil⟩
+
 /-- The digit box has no repetition. -/
 theorem box01_nodup : ∀ n : Nat, (box01 n).Nodup := by
   intro n
   induction n with
-  | zero => exact List.nodup_singleton 0
+  | zero => exact nodup_one 0
   | succ n ih =>
       rw [box01_succ]
       refine nodup_flatMap _ ih
         (fun a _ => List.nodup_cons.mpr
           ⟨fun h => absurd (List.mem_singleton.mp h) (by have := three_pow_pos n; omega),
-            List.nodup_singleton _⟩) ?_
+            nodup_one _⟩) ?_
       intro a ha b hb hab x hx y hy
       have halt : a < 3 ^ n := (box01_spec n a ha).1
       have hlt : b < 3 ^ n := (box01_spec n b hb).1
@@ -446,8 +454,9 @@ theorem box_top_digits (s x t : Nat) (hx : x < 3 ^ s) (ht : t < 3) :
     (∀ i, 1 ≤ i → i ≤ s → d i ((1 + 3 * x) + 3 ^ (s + 1) * t) = d (i - 1) x) ∧
     d (s + 1) ((1 + 3 * x) + 3 ^ (s + 1) * t) = t ∧
     (1 + 3 * x) + 3 ^ (s + 1) * t < 3 ^ (s + 2) := by
-  have hp : 3 ^ (s + 1) = 3 * 3 ^ s := Nat.pow_succ 3 s
-  have hq : 3 ^ (s + 2) = 3 * 3 ^ (s + 1) := Nat.pow_succ 3 (s + 1)
+  have hp : 3 ^ (s + 1) = 3 ^ s * 3 := by rw [Nat.pow_add, Nat.pow_one]
+  have hq : 3 ^ (s + 2) = 3 ^ (s + 1) * 3 := by rw [show s + 2 = (s + 1) + 1 from by omega,
+    Nat.pow_add, Nat.pow_one]
   have hlow : 1 + 3 * x < 3 ^ (s + 1) := by omega
   have hlowd : ∀ i, i + 1 ≤ s + 1 → d i ((1 + 3 * x) + 3 ^ (s + 1) * t) = d i (1 + 3 * x) :=
     fun i hi => digit_add_multiple (1 + 3 * x) t s i hi
@@ -495,9 +504,7 @@ theorem survBox_inj (s x t y u : Nat) (hx : x < 3 ^ s) (hy : y < 3 ^ s) (ht : t 
     rw [(box_top_digits s x t hx ht).2.1 (j + 1) (by omega) (by omega),
       (box_top_digits s y u hy hu).2.1 (j + 1) (by omega) (by omega), Nat.add_sub_cancel] at hdi
     exact hdi
-  have hmod : x % 3 ^ s = y % 3 ^ s := by
-    have h := R5B.mod_eq_of_digits (s - 1) x y (fun p hp => hdig p (by omega))
-    rwa [Nat.sub_add_cancel (show 1 ≤ s by omega)] at h
+  have hmod : x % 3 ^ s = y % 3 ^ s := R16A.mod_eq_of_digits s hdig
   exact ⟨(Nat.mod_eq_of_lt hx).symm.trans (hmod.trans (Nat.mod_eq_of_lt hy)), hdtop⟩
 
 /-- KERNEL RECEIPT: the sixteen generation-3 survivors below 243 (the level-3 instance of
@@ -562,30 +569,31 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
         rw [hyd 0 (by omega), R11A.uStarMulDigit_head]
         exact hc1
       have hmod : R11A.ustar (s + 2) * c % 3 ^ (s + 2) % 3 ^ (s + 2) =
-          ((1 + 3 * (R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) +
-            3 ^ (s + 1) * t) % 3 ^ (s + 2) := by
-        refine R5B.mod_eq_of_digits (s + 1) _ _ ?_
+          ((1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t) % 3 ^ (s + 2) := by
+        refine R16A.mod_eq_of_digits (s + 2) ?_
         intro p hp
         rcases Nat.lt_or_ge p 1 with hp0 | hp1
         · have hp0' : p = 0 := by omega
           subst hp0'
-          rw [hy0, (box_top_digits s _ t hxlt (by omega)).1]
+          exact hy0.trans (box_top_digits s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t
+            hxlt (by omega)).1.symm
         · rcases Nat.lt_or_ge p (s + 1) with hps | hps
           · have hx' := hxdig (p - 1) (by omega)
             rw [Nat.sub_add_cancel hp1] at hx'
-            rw [← hyd p (by omega), ← hx', (box_top_digits s _ t hxlt (by omega)).2.1 p hp1 (by omega)]
+            exact hx'.symm.trans (box_top_digits s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t
+              hxlt (by omega)).2.1 p hp1 (by omega)
           · have hpE : p = s + 1 := by omega
             subst hpE
-            rw [htdef, (box_top_digits s _ t hxlt (by omega)).2.2.1]
+            exact htdef.trans (box_top_digits s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t
+              hxlt (by omega)).2.2.1.symm
       have hylt : R11A.ustar (s + 2) * c % 3 ^ (s + 2) < 3 ^ (s + 2) := Nat.mod_lt _ (three_pow_pos _)
-      have hyB : R11A.ustar (s + 2) * c % 3 ^ (s + 2) =
-          (1 + 3 * (R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) + 3 ^ (s + 1) * t :=
+      have hyB : R11A.ustar (s + 2) * c % 3 ^ (s + 2) = (1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t :=
         ((Nat.mod_eq_of_lt hylt).symm.trans hmod).trans
-          (Nat.mod_eq_of_lt (box_top_digits s _ t hxlt (by omega)).2.2.2)
-      have hcmod : c % 3 ^ (s + 2) = survBox s _ t % 3 ^ (s + 2) := by
-        refine R16B.ustar_mul_cancel (s + 2) (by omega) c (survBox s _ t) ?_
+          (Nat.mod_eq_of_lt (box_top_digits s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t hxlt (by omega)).2.2.2)
+      have hcmod : c % 3 ^ (s + 2) = survBox s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t % 3 ^ (s + 2) := by
+        refine R16B.ustar_mul_cancel (s + 2) (by omega) c (survBox s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t) ?_
         rw [ustar_mul_survBox, ← hyB, Nat.mod_mod]
-      refine ⟨_, mem_box01 s _ hxlt hxle, ?_⟩
+      refine ⟨_, mem_box01 s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) hxlt hxle, ?_⟩
       rw [(Nat.mod_eq_of_lt hlt).symm.trans (hcmod.trans (Nat.mod_eq_of_lt (survBox_lt s _ t)))]
       rcases ht12 with rfl | rfl
       · exact List.mem_cons.mpr (Or.inl rfl)
@@ -607,7 +615,7 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
           rw [← R6C.digit_zero]
           exact hbd.1
         unfold survBox
-        rw [Nat.mul_mod, ustarInv_mod_three (s + 2) (by omega), hb] at hm
+        rw [Nat.mul_mod _ _ 3, ustarInv_mod_three (s + 2) (by omega), Nat.one_mul, Nat.mod_mod, hb] at hm
         omega
       have hdig : ∀ i, i < s + 2 →
           d i (R11A.ustar (s + 2) * survBox s x t) = d i ((1 + 3 * x) + 3 ^ (s + 1) * t) := by
@@ -635,17 +643,17 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
   have hnodup : ((box01 s).flatMap (fun x => [survBox s x 1, survBox s x 2])).Nodup := by
     refine nodup_flatMap _ (box01_nodup s)
       (fun x hx => List.nodup_cons.mpr
-        ⟨fun h => absurd (survBox_inj s x 2 x 1 (box01_spec s x hx).1 (box01_spec s x hx).1
-          (by decide) (by decide) h).2 (by decide), List.nodup_singleton _⟩) ?_
+        ⟨fun h => absurd (survBox_inj s x 1 x 2 (box01_spec s x hx).1 (box01_spec s x hx).1
+          (by decide) (by decide) (List.mem_singleton.mp h)).2 (by decide), nodup_one _⟩) ?_
     intro a ha b hb hab x hx y hy
     have hxa : ∃ ta, (ta = 1 ∨ ta = 2) ∧ survBox s a ta = x := by
       rcases List.mem_cons.mp hx with h | h
-      · exact ⟨1, Or.inl rfl, h⟩
-      · exact ⟨2, Or.inr rfl, List.mem_singleton.mp h⟩
+      · exact ⟨1, Or.inl rfl, h.symm⟩
+      · exact ⟨2, Or.inr rfl, (List.mem_singleton.mp h).symm⟩
     have hya : ∃ tb, (tb = 1 ∨ tb = 2) ∧ survBox s b tb = y := by
       rcases List.mem_cons.mp hy with h | h
-      · exact ⟨1, Or.inl rfl, h⟩
-      · exact ⟨2, Or.inr rfl, List.mem_singleton.mp h⟩
+      · exact ⟨1, Or.inl rfl, h.symm⟩
+      · exact ⟨2, Or.inr rfl, (List.mem_singleton.mp h).symm⟩
     obtain ⟨ta, hta, rfl⟩ := hxa
     obtain ⟨tb, htb, rfl⟩ := hya
     intro hc
@@ -686,7 +694,7 @@ theorem staircase_law_gives_head_hypotheses (H : R16B.StaircaseLaw) :
   · rw [head1Row_eq_stairRow σ (by omega)]
     exact (H σ u (by omega) (Or.inl (R16B.thin_pin h (by omega)))).2
   · intro hq
-    rw [head1Row_eq_stairRow σ (by omega)] at hq
+    rw [head1Row_eq_stairRow σ (by omega)] at hp
     exact (H σ u (by omega) (Or.inl (R16B.thin_pin h (by omega)))).1 p hp hq
 
 /-- `Head4FirstTwo` IS THE CLEANLINESS OF THE ZONE: the rows up to `2σ + 2` of the member of a
@@ -742,10 +750,10 @@ theorem no_natural_pin_vacates (H : R16B.NoNaturalPin) :
   have h7 : ∀ u, ¬ R6A.Thin 1 7 u := fun u hu => H ⟨u, 7, Or.inl rfl, hu⟩
   exact ⟨fun a ha u hu σ => by
       rcases ha with rfl | rfl
-      · exact absurd hu h1
-      · exact absurd hu h7,
-    fun u hu _ => absurd hu h1, fun u hu _ _ _ => absurd hu h1,
-    fun u hu _ => absurd hu h7, fun u hu _ _ _ => absurd hu h7⟩
+      · exact absurd hu (h1 u)
+      · exact absurd hu (h7 u),
+    fun u hu _ => absurd hu (h1 u), fun u hu _ _ _ => absurd hu (h1 u),
+    fun u hu _ => absurd hu (h7 u), fun u hu _ _ _ => absurd hu (h7 u)⟩
 
 /-- `R12B.NoThinCore` (no natural thin core for any of the six riders) implies `NoNaturalPin`. -/
 theorem no_natural_pin_of_no_thin_core (H : R12B.NoThinCore) : R16B.NoNaturalPin := by
@@ -772,11 +780,14 @@ theorem thin_pin_of_shadow (HC : R16A.ResidualGhostCompression) (K : Nat) (hK : 
   have hray := HC K (v3 K) (K / 3 ^ v3 K) hK hspec hu hs
   obtain ⟨s, m', hrider, hthin⟩ := R16A.ghost_lock_thin (K / 3 ^ v3 K) hray hu
   rcases hrider with hsix | hpin
-  · have hthin' : R6A.Thin s m' ((K / 3 ^ v3 K) * 4 ^ 0) := by
-      rw [Nat.pow_zero, Nat.mul_one]
-      exact hthin
-    exact absurd (R16A.six_exclusion_lane K 0 (v3 K) (K / 3 ^ v3 K)
-      (R6A.anchor_c0_universal K (by omega)) s m' hsix hthin') hs
+  · have hnot : ¬ R4D.Shadow K :=
+      R16A.six_exclusion_lane K 0 (v3 K) (K / 3 ^ v3 K)
+        (R6A.anchor_c0_universal K (by omega)) s m' hsix
+        (show R6A.Thin s m' (K / 3 ^ v3 K * 4 ^ 0) by
+          have h1 : (4 : Nat) ^ 0 = 1 := Nat.pow_zero 4
+          rw [h1, Nat.mul_one]
+          exact hthin)
+    exact hnot hs
   · rcases hpin with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ⟨7, Or.inr rfl, hthin⟩
     · exact ⟨1, Or.inl rfl, hthin⟩
@@ -791,8 +802,8 @@ theorem gate_of_rgc_and_no_natural_pin (HC : R16A.ResidualGhostCompression) (H :
   · exact R8C.base_500 K hK h500 hsh
   · obtain ⟨a, ha, hthin⟩ := thin_pin_of_shadow HC K (by omega) hsh
     rcases ha with rfl | rfl
-    · exact absurd ⟨_, 7, Or.inl rfl, hthin⟩ H
-    · exact absurd ⟨_, 1, Or.inr rfl, hthin⟩ H
+    · exact (H ⟨K / 3 ^ v3 K, 1, Or.inr rfl, hthin⟩).elim
+    · exact (H ⟨K / 3 ^ v3 K, 7, Or.inl rfl, hthin⟩).elim
 
 /-- THE GATE FROM THE RESIDUAL GHOST COMPRESSION AND `NoThinCore`. -/
 theorem gate_of_rgc_and_no_thin_core (HC : R16A.ResidualGhostCompression) (H : R12B.NoThinCore) :
@@ -856,7 +867,8 @@ theorem digit_receipt_8_171530341 : (∀ q, q < 26 → R7B.digitMod (3 ^ 8 * 171
     R7B.digitMod (3 ^ 8 * 171530341) 26 = 2 := by decide
 
 /-- **THE STAIRCASE LAW FOR s = 7 AND s = 8** (kernel receipts): a core in one of the two pinned
-classes modulo `3 ^ (2 s + 3)` has a member firing first at `stairRow s`. -/
+classes modulo `3 ^ (2 s + 3)` has a member firing first at `stairRow s`.  At `s = 8` the receipt
+is read at level 18 (`18 + 8 = 26`): the level-19 pin congruence descends (`R16B.pin_descend`). -/
 theorem staircase_receipts_eight (s core : Nat) (hs7 : 7 ≤ s) (hs8 : s ≤ 8)
     (h : (2 * R16B.Lam (2 * s + 3) * core + 7) % 3 ^ (2 * s + 3) = 0 ∨
          (2 * R16B.Lam (2 * s + 3) * core + 1) % 3 ^ (2 * s + 3) = 0) :
@@ -873,10 +885,14 @@ theorem staircase_receipts_eight (s core : Nat) (hs7 : 7 ≤ s) (hs8 : s ≤ 8)
   · have h19 : 2 * 8 + 3 = 19 := by decide
     rw [h19] at h
     rcases h with h | h
-    · exact R16B.fire_receipt 8 19 38450920 7 26 (by decide) (by decide) (by decide) r8a
-        digit_receipt_8_38450920.1 digit_receipt_8_38450920.2 h
-    · exact R16B.fire_receipt 8 19 171530341 1 26 (by decide) (by decide) (by decide) r8b
-        digit_receipt_8_171530341.1 digit_receipt_8_171530341.2 h
+    · exact R16B.fire_receipt 8 18 38450920 7 26 (by decide) (by decide) (by decide)
+        (R16B.pin_descend 19 18 38450920 7 (by decide) (by decide) (by decide) r8a)
+        digit_receipt_8_38450920.1 digit_receipt_8_38450920.2
+        (R16B.pin_descend 19 18 core 7 (by decide) (by decide) (by decide) h)
+    · exact R16B.fire_receipt 8 18 171530341 1 26 (by decide) (by decide) (by decide)
+        (R16B.pin_descend 19 18 171530341 1 (by decide) (by decide) (by decide) r8b)
+        digit_receipt_8_171530341.1 digit_receipt_8_171530341.2
+        (R16B.pin_descend 19 18 core 1 (by decide) (by decide) (by decide) h)
 
 /-! ### Part 6 — the natural pins: kernel receipts -/
 
@@ -969,6 +985,7 @@ theorem row_primitive_status : (R1D.Gate → R15A.tailF_row_primitive) ∧
 #print axioms box01_length
 #print axioms box01_spec
 #print axioms mem_box01
+#print axioms nodup_one
 #print axioms box01_nodup
 #print axioms box_top_digits
 #print axioms ustar_mul_survBox
