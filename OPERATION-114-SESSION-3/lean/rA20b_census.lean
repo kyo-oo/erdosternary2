@@ -78,6 +78,30 @@ set_option autoImplicit false
 
 namespace R20B
 
+/-! ### Boolean helpers (the lane's core states `Bool.and_eq_true` as an equality of propositions) -/
+
+/-- A conjunction of Booleans that is true has both factors true. -/
+theorem and_true_mp {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
+  rw [← Bool.and_eq_true]
+  exact h
+
+/-- Two Booleans that are true have a true conjunction. -/
+theorem and_true_mpr {a b : Bool} (h : a = true ∧ b = true) : (a && b) = true := by
+  rw [Bool.and_eq_true]
+  exact h
+
+/-- A Boolean that is not true is false. -/
+theorem eq_false_of_ne_true {a : Bool} (h : ¬ a = true) : a = false := by
+  cases ha : a with
+  | true => exact absurd ha h
+  | false => rfl
+
+/-- `a ^ n = a ^ (n - 1) * a` for n ≥ 1, without rewriting the exponent `n - 1 + 1`. -/
+theorem pow_succ_sub_one (a n : Nat) (hn : 1 ≤ n) : a ^ n = a ^ (n - 1) * a := by
+  have h := Nat.pow_add a (n - 1) 1
+  rw [Nat.pow_one] at h
+  exact (congrArg (fun k => a ^ k) (show n = n - 1 + 1 from by omega)).symm.trans h
+
 /-! ### Part 0 — the digits 0, 1, 2 of a power of 4 and the split of the survivors -/
 
 /-- The residue of `4 ^ c` modulo 9 is 7 for every class `c ≡ 2 (mod 3)`. -/
@@ -90,12 +114,12 @@ theorem pow4_mod9_of_mod3_two (c : Nat) (h : c % 3 = 2) : 4 ^ c % 9 = 7 := by
 theorem d1_of_mod3_two (c : Nat) (h : c % 3 = 2) : d 1 (4 ^ c) = 2 :=
   R1D.d1_of_mod9 (pow4_mod9_of_mod3_two c h)
 
-/-- A class `c ≡ 6 (mod 9)` dies at digit 2 (the digits of `4 ^ 6 = 4096` are 1, 0, 2, 1, 2, 1, 1). -/
+/-- A class `c ≡ 6 (mod 9)` dies at digit 2 (the first three digits of `4 ^ 6 = 4096` are 1, 0, 2). -/
 theorem d2_of_mod9_six (c : Nat) (h : c % 9 = 6) : d 2 (4 ^ c) = 2 := by
   rw [R4A.digits_below_mod' 2 c 2 (by decide), show (3 : Nat) ^ 2 = 9 from rfl, h]
   decide
 
-/-- A class `c ≡ 7 (mod 9)` dies at digit 2 (the digits of `4 ^ 7 = 16384` are 1, 1, 2, 0, 1, 2, 1, 0, 2). -/
+/-- A class `c ≡ 7 (mod 9)` dies at digit 2 (the first three digits of `4 ^ 7 = 16384` are 1, 1, 2). -/
 theorem d2_of_mod9_seven (c : Nat) (h : c % 9 = 7) : d 2 (4 ^ c) = 2 := by
   rw [R4A.digits_below_mod' 2 c 2 (by decide), show (3 : Nat) ^ 2 = 9 from rfl, h]
   decide
@@ -119,11 +143,9 @@ theorem d1_of_mod3_one (c : Nat) (h : c % 3 = 1) : d 1 (4 ^ c) = 1 := by
   have hc : c = 3 * (c / 3) + 1 := by omega
   have hp : 4 ^ (3 * (c / 3) + 1) = 64 ^ (c / 3) * 4 := by
     rw [Nat.pow_add, Nat.pow_mul]
-    rfl
   have hm := R1D.pow64_mod9 (c / 3)
   have hm4 : 64 ^ (c / 3) * 4 % 9 = 4 := by
     rw [Nat.mul_mod, hm]
-    decide
   rw [hc, hp]
   unfold d
   rw [Nat.pow_one]
@@ -159,8 +181,7 @@ that survive; equivalently, every survivor is hard or a multiple of 3. -/
 theorem survivor_split (n : Nat) (hn : 2 ≤ n) (c : Nat) (_hc : c < 3 ^ n) :
     ((R17B.hard c ∧ quietN (n + 1) c) ∨ (3 ∣ c ∧ quietN (n + 1) c)) ↔ quietN (n + 1) c := by
   constructor
-  · rintro (⟨_, h⟩ | ⟨_, h⟩)
-    exact h
+  · rintro (⟨_, h⟩ | ⟨_, h⟩) <;> exact h
   · intro h
     rcases hard_or_three_of_digits c (h 1 (by omega)) (h 2 (by omega)) with hhard | hdvd
     · exact Or.inl ⟨hhard, h⟩
@@ -184,23 +205,23 @@ theorem length_filter_disj {α : Type} (p q r : α → Bool) :
     by_cases hp : p a = true
     · have hq : ¬ q a = true := fun hq => hd a List.mem_cons_self ⟨hp, hq⟩
       have hor : (p a || q a) = true := by rw [hp, Bool.true_or]
-      rw [if_pos hp, if_neg hq, if_pos hor, List.length_cons, List.length_cons, List.length_cons]
+      rw [if_pos hp, if_neg hq, if_pos hor, List.length_cons, List.length_cons]
       have hih := ih (fun b hb => hr b (List.mem_cons_of_mem a hb)) hd'
       omega
-    · have hp' : p a = false := Bool.not_eq_true.mp hp
+    · have hp' : p a = false := eq_false_of_ne_true hp
       by_cases hq : q a = true
       · have hor : (p a || q a) = true := by rw [hq, Bool.or_true]
         rw [if_neg hp, if_pos hq, if_pos hor, List.length_cons, List.length_cons]
         have hih := ih (fun b hb => hr b (List.mem_cons_of_mem a hb)) hd'
         omega
-      · have hq' : q a = false := Bool.not_eq_true.mp hq
+      · have hq' : q a = false := eq_false_of_ne_true hq
         have hor : ¬ (p a || q a) = true := by rw [hp', hq']; decide
         rw [if_neg hp, if_neg hq, if_neg hor]
         exact ih (fun b hb => hr b (List.mem_cons_of_mem a hb)) hd'
 
+open Classical in
 /-- The total census in the digit test of the lane: `R16C.surv_census` (through `R16C.survL_iff`
 and `surv_mem`) says that exactly `2 ^ L` classes below `3 ^ L` pass the digit test `quietB (L + 1)`. -/
-open Classical in
 theorem surv_census_quietB (L : Nat) :
     ((List.range (3 ^ L)).filter (fun r => quietB (L + 1) r)).length = 2 ^ L := by
   have hcongr : (List.range (3 ^ L)).filter (fun r => decide (R16C.SurvL L r)) =
@@ -210,11 +231,11 @@ theorem surv_census_quietB (L : Nat) :
     have hlt : r < 3 ^ L := List.mem_range.mp hr
     by_cases hs : R16C.SurvL L r
     · rw [decide_eq_true hs]
-      exact (quietB_iff (L + 1) r).mpr (((surv_mem L r).mp ((R16C.survL_iff L r).mp hs)).2)
+      exact ((quietB_iff (L + 1) r).mpr (((surv_mem L r).mp ((R16C.survL_iff L r).mp hs)).2)).symm
     · rw [decide_eq_false hs]
       have hb : ¬ quietB (L + 1) r = true := fun h =>
         hs ((R16C.survL_iff L r).mpr ((surv_mem L r).mpr ⟨hlt, (quietB_iff (L + 1) r).mp h⟩))
-      exact Bool.not_eq_true.mp hb
+      exact (eq_false_of_ne_true hb).symm
   exact (congrArg List.length hcongr).symm.trans (R16C.surv_census L)
 
 /-- The lift step of the row lattice is duplicate-free. -/
@@ -259,17 +280,17 @@ theorem hard_half_census (n : Nat) (hn : 5 ≤ n) :
   constructor
   · intro h
     obtain ⟨hlt, hc⟩ := h
-    obtain ⟨h1, h2⟩ := Bool.and_eq_true.mp hc
+    obtain ⟨h1, h2⟩ := and_true_mp hc
     exact ⟨hlt, of_decide_eq_true h1, (quietB_iff (n + 1) c).mpr h2⟩
   · intro h
     obtain ⟨hlt, hhard, hq⟩ := h
-    exact ⟨hlt, Bool.and_eq_true.mpr
+    exact ⟨hlt, and_true_mpr
       ⟨decide_eq_true hhard, (quietB_iff (n + 1) c).mp hq⟩⟩
 
+open Classical in
 /-- THE PARTITION OF EVERY LEVEL n ≥ 2 INTO THE TWO FAMILIES. The hard survivors and the
 multiples of 3 that survive are disjoint, and together they are all the survivors: their counts
 add up to `2 ^ n`. -/
-open Classical in
 theorem halves_partition (n : Nat) (hn : 2 ≤ n) :
     ((List.range (3 ^ n)).filter (fun c => decide (R17B.hard c) && quietB (n + 1) c)).length +
       ((List.range (3 ^ n)).filter (fun c => decide (3 ∣ c) && quietB (n + 1) c)).length
@@ -279,8 +300,8 @@ theorem halves_partition (n : Nat) (hn : 2 ≤ n) :
         (decide (3 ∣ c) && quietB (n + 1) c) = true) := by
     intro c _ h
     obtain ⟨hh, hm⟩ := h
-    have hhard : R17B.hard c := of_decide_eq_true (Bool.and_eq_true.mp hh).1
-    have hdvd : 3 ∣ c := of_decide_eq_true (Bool.and_eq_true.mp hm).1
+    have hhard : R17B.hard c := of_decide_eq_true (and_true_mp hh).1
+    have hdvd : 3 ∣ c := of_decide_eq_true (and_true_mp hm).1
     have hm3 : c % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hdvd
     rcases (show c % 9 = 1 ∨ c % 9 = 4 from hhard) with h | h
     · omega
@@ -297,23 +318,20 @@ theorem halves_partition (n : Nat) (hn : 2 ≤ n) :
     have hlt : c < 3 ^ n := List.mem_range.mp hc
     by_cases hq : quietB (n + 1) c = true
     · have hqn : quietN (n + 1) c := (quietB_iff (n + 1) c).mp hq
-      rcases (survivor_split n hn c hlt).mp hqn with ⟨hhard, _⟩ | ⟨hdvd, _⟩
+      rcases (survivor_split n hn c hlt).mpr hqn with ⟨hhard, _⟩ | ⟨hdvd, _⟩
       · simp [decide_eq_true hhard, hq]
       · simp [decide_eq_true hdvd, hq]
-    · simp [Bool.not_eq_true.mp hq]
+    · simp [eq_false_of_ne_true hq]
   exact hlen.trans ((congrArg List.length hcongr).trans (surv_census_quietB n))
 
+open Classical in
 /-- THE HALF CENSUS AT LEVELS n ≥ 5, derived from the total census and the row lattice. Exactly
 `2 ^ (n - 1)` multiples of 3 below `3 ^ n` have a power quiet below column n + 1. -/
-open Classical in
 theorem half_census (n : Nat) (hn : 5 ≤ n) :
     ((List.range (3 ^ n)).filter (fun c => decide (3 ∣ c) && quietB (n + 1) c)).length = 2 ^ (n - 1) := by
   have hpart := halves_partition n (by omega)
   rw [hard_half_census n hn] at hpart
-  have hpow : 2 ^ n = 2 ^ (n - 1) * 2 := by
-    have h := Nat.pow_succ 2 (n - 1)
-    rw [show n - 1 + 1 = n from by omega] at h
-    exact h
+  have hpow : 2 ^ n = 2 ^ (n - 1) * 2 := pow_succ_sub_one 2 n (by omega)
   omega
 
 /-- KERNEL RECEIPTS (the modular arithmetic of the lane): the multiples-of-3 half and the hard
@@ -333,30 +351,41 @@ theorem half_census_receipts :
         = 2 ^ (4 - 1) := by
   decide
 
-/-- The modular receipt of one level, in the digit test of the lane. -/
 open Classical in
+/-- The modular receipt of level 4, in the digit test of the lane. -/
 theorem half_census_four : ((List.range (3 ^ 4)).filter (fun c => decide (3 ∣ c) && quietB 5 c)).length
     = 2 ^ (4 - 1) := by
   refine Eq.trans (congrArg List.length ?_) half_census_receipts.2.2.1
   apply List.filter_congr
   intro c _
-  rw [R7B.quietMod_eq_quietB, decide_eq_decide.mpr (show c % 3 = 0 ↔ 3 ∣ c from (Nat.dvd_iff_mod_eq_zero).symm)]
+  rw [R7B.quietMod_eq_quietB]
+  by_cases hm : c % 3 = 0
+  · rw [decide_eq_true hm, decide_eq_true (Nat.dvd_iff_mod_eq_zero.mpr hm)]
+  · rw [decide_eq_false hm, decide_eq_false (fun h => hm (Nat.dvd_iff_mod_eq_zero.mp h))]
 
 open Classical in
+/-- The modular receipt of level 3, in the digit test of the lane. -/
 theorem half_census_three : ((List.range (3 ^ 3)).filter (fun c => decide (3 ∣ c) && quietB 4 c)).length
     = 2 ^ (3 - 1) := by
-  refine Eq.trans (congrArg List.length ?_) half_census_receipts.1.2
+  refine Eq.trans (congrArg List.length ?_) half_census_receipts.2.1
   apply List.filter_congr
   intro c _
-  rw [R7B.quietMod_eq_quietB, decide_eq_decide.mpr (show c % 3 = 0 ↔ 3 ∣ c from (Nat.dvd_iff_mod_eq_zero).symm)]
+  rw [R7B.quietMod_eq_quietB]
+  by_cases hm : c % 3 = 0
+  · rw [decide_eq_true hm, decide_eq_true (Nat.dvd_iff_mod_eq_zero.mpr hm)]
+  · rw [decide_eq_false hm, decide_eq_false (fun h => hm (Nat.dvd_iff_mod_eq_zero.mp h))]
 
 open Classical in
+/-- The modular receipt of level 2, in the digit test of the lane. -/
 theorem half_census_two : ((List.range (3 ^ 2)).filter (fun c => decide (3 ∣ c) && quietB 3 c)).length
     = 2 ^ (2 - 1) := by
-  refine Eq.trans (congrArg List.length ?_) half_census_receipts.1.1
+  refine Eq.trans (congrArg List.length ?_) half_census_receipts.1
   apply List.filter_congr
   intro c _
-  rw [R7B.quietMod_eq_quietB, decide_eq_decide.mpr (show c % 3 = 0 ↔ 3 ∣ c from (Nat.dvd_iff_mod_eq_zero).symm)]
+  rw [R7B.quietMod_eq_quietB]
+  by_cases hm : c % 3 = 0
+  · rw [decide_eq_true hm, decide_eq_true (Nat.dvd_iff_mod_eq_zero.mpr hm)]
+  · rw [decide_eq_false hm, decide_eq_false (fun h => hm (Nat.dvd_iff_mod_eq_zero.mp h))]
 
 theorem hard_census_four : ((List.range (3 ^ 4)).filter (fun c => decide (R17B.hard c) && quietB 5 c)).length
     = 2 ^ (4 - 1) := by
@@ -379,9 +408,9 @@ theorem hard_census_two : ((List.range (3 ^ 2)).filter (fun c => decide (R17B.ha
   intro c _
   rw [R7B.quietMod_eq_quietB]
 
+open Classical in
 /-- THE HALF CENSUS AT EVERY LEVEL n ≥ 2 (the sheet-one half): exactly `2 ^ (n - 1)` multiples
 of 3 below `3 ^ n` have a power quiet below column n + 1. -/
-open Classical in
 theorem half_census_all (n : Nat) (hn : 2 ≤ n) :
     ((List.range (3 ^ n)).filter (fun c => decide (3 ∣ c) && quietB (n + 1) c)).length = 2 ^ (n - 1) := by
   rcases Nat.lt_or_ge n 5 with h | h
@@ -450,7 +479,7 @@ theorem sheetB_iff (n u : Nat) :
   · intro h i hi
     exact bne_iff_ne.mp (h i (List.mem_range.mpr (by omega)))
   · intro h i hi
-    exact bne_iff_ne.mpr (h i (by omega))
+    exact bne_iff_ne.mpr (h i (List.mem_range.mpr (by omega)))
 
 /-- A transport of lengths: if the members of a duplicate-free list `l₂` are exactly the images
 `f a` of the members of a duplicate-free list `l`, and `f` is injective on `l`, the lengths agree. -/
@@ -458,39 +487,36 @@ theorem length_eq_of_map {α β : Type} (l : List α) (f : α → β) (l₂ : Li
     (h2 : l₂.Nodup) (hinj : ∀ a ∈ l, ∀ b ∈ l, f a = f b → a = b)
     (h : ∀ y, y ∈ l₂ ↔ ∃ a, a ∈ l ∧ f a = y) : l₂.length = l.length := by
   refine Eq.trans (length_eq_of_mem l₂ (l.map f) h2 (nodup_map_of_inj f l hl hinj) ?_)
-    (List.length_map f l)
+    (by rw [List.length_map] : (l.map f).length = l.length)
   intro y
   rw [List.mem_map]
   exact h y
 
+open Classical in
 /-- THE SHEET-ONE CENSUS. For every level n ≥ 2 exactly `2 ^ (n - 1)` classes u below
 `3 ^ (n - 1)` have a sheet-one cut word without digit 2 in the columns 0..n-2: the sheet-one
 half of level n is `3 * u` for these u. -/
-open Classical in
 theorem sheet_one_census (n : Nat) (hn : 2 ≤ n) :
     ((List.range (3 ^ (n - 1))).filter (fun u => sheetB n u)).length = 2 ^ (n - 1) := by
-  have hpow : 3 ^ n = 3 * 3 ^ (n - 1) := by
-    have h := Nat.pow_succ 3 (n - 1)
-    rw [show n - 1 + 1 = n from by omega, Nat.mul_comm] at h
-    exact h
+  have hpow : 3 ^ n = 3 ^ (n - 1) * 3 := pow_succ_sub_one 3 n hn
   have hmem : ∀ c, c ∈ (List.range (3 ^ n)).filter (fun c => decide (3 ∣ c) && quietB (n + 1) c) ↔
       ∃ u, u ∈ (List.range (3 ^ (n - 1))).filter (fun u => sheetB n u) ∧ 3 * u = c := by
     intro c
     constructor
     · intro hcl
       obtain ⟨hlt, hc⟩ := List.mem_filter.mp hcl
-      have hdvd : 3 ∣ c := of_decide_eq_true (Bool.and_eq_true.mp hc).1
+      have hdvd : 3 ∣ c := of_decide_eq_true (and_true_mp hc).1
       have hmod : c % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hdvd
       obtain ⟨u, rfl⟩ : ∃ u, c = 3 * u := ⟨c / 3, by omega⟩
       refine ⟨u, ?_, rfl⟩
       rw [List.mem_filter, List.mem_range]
-      have hq : quietN (n + 1) (3 * u) := (quietB_iff (n + 1) (3 * u)).mp (Bool.and_eq_true.mp hc).2
+      have hq : quietN (n + 1) (3 * u) := (quietB_iff (n + 1) (3 * u)).mp (and_true_mp hc).2
       exact ⟨by omega, (sheetB_iff n u).mpr fun i hi => (sheet_one_iff n u).mp hq i hi⟩
     · rintro ⟨u, hu, rfl⟩
       rw [List.mem_filter, List.mem_range]
       obtain ⟨hult, hb⟩ := List.mem_filter.mp hu
       have hult' : u < 3 ^ (n - 1) := List.mem_range.mp hult
-      refine ⟨by omega, Bool.and_eq_true.mpr
+      refine ⟨by omega, and_true_mpr
         ⟨decide_eq_true (Nat.dvd_iff_mod_eq_zero.mpr (by omega)),
           (quietB_iff (n + 1) (3 * u)).mpr ((sheet_one_iff n u).mpr fun i hi => (sheetB_iff n u).mp hb i hi)⟩⟩
   exact (length_eq_of_map ((List.range (3 ^ (n - 1))).filter (fun u => sheetB n u)) (fun u => 3 * u)
@@ -501,8 +527,7 @@ theorem sheet_one_census (n : Nat) (hn : 2 ≤ n) :
 /-- The sheet-one condition at level n for the lift `u + t * 3 ^ (n - 1)` of u is the condition
 of level n + 1: `3 * (u + t * 3 ^ (n - 1)) = lift n (3 * u) t`. -/
 theorem sheet_lift_eq (n u t : Nat) (hn : 1 ≤ n) : lift n (3 * u) t = 3 * (u + t * 3 ^ (n - 1)) := by
-  have h := Nat.pow_succ 3 (n - 1)
-  rw [show n - 1 + 1 = n from by omega] at h
+  have h : 3 ^ n = 3 ^ (n - 1) * 3 := pow_succ_sub_one 3 n hn
   unfold lift
   rw [h]
   nring
@@ -544,7 +569,7 @@ theorem sheetTest_iff (k u : Nat) : sheetTest k u ↔ d k (R8C.omegaCutWord 1 u)
 sheet-one cut word (`R17D.dust_level_iff_digit`). -/
 theorem sheetTest_dust (k u : Nat) (hk : k = 0 ∨ k = 1) : sheetTest k u ↔ R17D.dustTest (k + 1) u := by
   have h := R17D.dust_level_iff_digit 1 (k + 1) u (by omega) (by omega)
-  have hc : R8C.cut_digits 1 u k := R8C.cut_digits 1 u k
+  have hc := R8C.cut_digits 1 u k
   rw [Nat.pow_one] at hc
   have hcong : d (1 + (k + 1)) (4 ^ (3 * u)) = d k (R8C.omegaCutWord 1 u) := by
     rw [show 1 + (k + 1) = 1 + 1 + k from by omega]
@@ -568,19 +593,22 @@ theorem tower_sheet_one_window (n u : Nat) (hn : n ≤ 2) :
 /-- REFUTED FORM: "for u ≡ 1 (mod 3), `3 * u` survives level n iff u is a tower survivor at level
 n - 1" beyond the window n ≤ 3.  Smallest counterexample of the direction "tower survivor but
 dead": (n, u) = (4, 7): `TowerSurv 3 7` holds and column 4 of `4 ^ 21` is the digit 2. -/
-theorem refuted_tower_sheet_one : R17D.TowerSurv 3 7 ∧ d 4 (4 ^ (3 * 7)) = 2 :=
-  ⟨(R17D.towerSurvB_iff 3 7).mp (by decide), (R7B.digitMod_eq 21 4).symm.trans (by decide)⟩
+theorem refuted_tower_sheet_one : R17D.TowerSurv 3 7 ∧ d 4 (4 ^ (3 * 7)) = 2 := by
+  refine ⟨(R17D.towerSurvB_iff 3 7).mp (by decide), ?_⟩
+  exact (R7B.digitMod_eq 21 4).symm.trans (by decide)
 
 /-- REFUTED FORM (other direction): smallest counterexample of the direction "survivor but no
 tower survivor": (n, u) = (4, 13): `3 * 13 = 39` survives level 4 and `TowerSurv 3 13` fails. -/
-theorem refuted_tower_sheet_one' : quietN 5 (3 * 13) ∧ ¬ R17D.TowerSurv 3 13 :=
-  ⟨(R7B.quietMod_iff 5 39).mp (by decide),
-    fun h => (by decide : R17D.towerSurvB 3 13 = false) ((R17D.towerSurvB_iff 3 13).mpr h)⟩
+theorem refuted_tower_sheet_one' : quietN 5 (3 * 13) ∧ ¬ R17D.TowerSurv 3 13 := by
+  refine ⟨(R7B.quietMod_iff 5 39).mp (by decide), ?_⟩
+  intro h
+  exact absurd ((R17D.towerSurvB_iff 3 13).mpr h) (by decide)
 
 /-- REFUTED FORM: "the sheet-one half of level n is three times the survivor set of level n - 1".
 Smallest counterexample: the class 1 survives level 3 and column 3 of `4 ^ 3` is the digit 2. -/
-theorem refuted_scaled_level : quietN 4 1 ∧ d 3 (4 ^ (3 * 1)) = 2 :=
-  ((R7B.quietMod_iff 4 1).mp (by decide), by decide)
+theorem refuted_scaled_level : quietN 4 1 ∧ d 3 (4 ^ (3 * 1)) = 2 := by
+  refine ⟨(R7B.quietMod_iff 4 1).mp (by decide), ?_⟩
+  decide
 
 /-! ### Part 4 — the two-family form of the gate -/
 
@@ -717,17 +745,14 @@ theorem quiet_below_count_two_pow (n : Nat) (hn : 2 ≤ n) :
         = 2 ^ (n - 1) ∧
     ((List.range (3 ^ n)).filter (fun x => R19A.quietBn n x && decide (x % 3 = 0))).length
         = 2 ^ (n - 1) := by
-  have hpow : 3 ^ n = 3 * 3 ^ (n - 1) := by
-    have h := Nat.pow_succ 3 (n - 1)
-    rw [show n - 1 + 1 = n from by omega, Nat.mul_comm] at h
-    exact h
+  have hpow : 3 ^ n = 3 ^ (n - 1) * 3 := pow_succ_sub_one 3 n (by omega)
   have hmem1 : ∀ x, x ∈ (List.range (3 ^ n)).filter (fun x => R19A.quietBn n x && decide (x % 3 = 1)) ↔
       ∃ y, y ∈ (List.range (3 ^ (n - 1))).filter (fun y => R19A.quietBn (n - 1) y) ∧ 3 * y + 1 = x := by
     intro x
     constructor
     · intro hx
       obtain ⟨hlt, hxq⟩ := List.mem_filter.mp hx
-      obtain ⟨hb, hr⟩ := Bool.and_eq_true.mp hxq
+      obtain ⟨hb, hr⟩ := and_true_mp hxq
       have h1 : x % 3 = 1 := of_decide_eq_true hr
       obtain ⟨y, rfl⟩ : ∃ y, x = 3 * y + 1 := ⟨x / 3, by omega⟩
       refine ⟨y, ?_, rfl⟩
@@ -737,7 +762,7 @@ theorem quiet_below_count_two_pow (n : Nat) (hn : 2 ≤ n) :
       rw [List.mem_filter, List.mem_range]
       obtain ⟨hylt, hb⟩ := List.mem_filter.mp hy
       have hylt' : y < 3 ^ (n - 1) := List.mem_range.mp hylt
-      exact ⟨by omega, Bool.and_eq_true.mpr
+      exact ⟨by omega, and_true_mpr
         ⟨(quietBn_three_add_one n y (by omega)).mpr hb, decide_eq_true (by omega)⟩⟩
   have hmem0 : ∀ x, x ∈ (List.range (3 ^ n)).filter (fun x => R19A.quietBn n x && decide (x % 3 = 0)) ↔
       ∃ y, y ∈ (List.range (3 ^ (n - 1))).filter (fun y => R19A.quietBn (n - 1) y) ∧ 3 * y = x := by
@@ -745,7 +770,7 @@ theorem quiet_below_count_two_pow (n : Nat) (hn : 2 ≤ n) :
     constructor
     · intro hx
       obtain ⟨hlt, hxq⟩ := List.mem_filter.mp hx
-      obtain ⟨hb, hr⟩ := Bool.and_eq_true.mp hxq
+      obtain ⟨hb, hr⟩ := and_true_mp hxq
       have h1 : x % 3 = 0 := of_decide_eq_true hr
       obtain ⟨y, rfl⟩ : ∃ y, x = 3 * y := ⟨x / 3, by omega⟩
       refine ⟨y, ?_, rfl⟩
@@ -755,7 +780,7 @@ theorem quiet_below_count_two_pow (n : Nat) (hn : 2 ≤ n) :
       rw [List.mem_filter, List.mem_range]
       obtain ⟨hylt, hb⟩ := List.mem_filter.mp hy
       have hylt' : y < 3 ^ (n - 1) := List.mem_range.mp hylt
-      exact ⟨by omega, Bool.and_eq_true.mpr
+      exact ⟨by omega, and_true_mpr
         ⟨(quietBn_three n y (by omega)).mpr hb, decide_eq_true (by omega)⟩⟩
   have hlen1 := length_eq_of_map ((List.range (3 ^ (n - 1))).filter (fun y => R19A.quietBn (n - 1) y))
     (fun y => 3 * y + 1) ((List.range (3 ^ n)).filter (fun x => R19A.quietBn n x && decide (x % 3 = 1)))
@@ -844,6 +869,10 @@ theorem three_phi_bval (n : Nat) (hn : 1 ≤ n) (s : List Bool) (hs : s.length =
 
 /-! ### Audit: axioms of the main theorems -/
 
+#print axioms and_true_mp
+#print axioms and_true_mpr
+#print axioms eq_false_of_ne_true
+#print axioms pow_succ_sub_one
 #print axioms survivor_split
 #print axioms length_filter_disj
 #print axioms surv_census_quietB
