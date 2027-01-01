@@ -286,6 +286,7 @@ Infrastructure: since round 16 the lane workflow builds with `OPERATION-114-SESS
 | `rA17c_audit2.lean` | `R17C` | the second vacuity audit: sixteen hypotheses classified; `PositionThird` and `SurvivorCount` are theorems (`position_third`, `survivor_count`), `NoAdjacentShadows`, `ResidualGhostCompression` and the row primitives are consequences of the gate, `StaircaseLaw`, `NoNaturalPin`, the four firing hypotheses, `RiderWindow`, the tower primitive and `NoThinCore` are open with their strongest proved relations (`staircase_law_gives_head_hypotheses`, `erdos_of_staircase_and_rgc`, `no_natural_pin_vacates`, `gate_of_rgc_and_no_natural_pin`, `thin_pin_of_shadow`, `head4_first_two_iff_zone`); `scripts/run_all_checks.py` runs every check script |
 | `rA17d_dust.lean` | `R17D` | `GSTTailFInfiniteRead.lean` ported (`DustAt`, `dust_child_anatomy`, `dust_firing_child`, `dust_child_inherits`, `dust_surviving_child`, `dust_base_three`, `dust_immortal`, `dust_blade_eats_one_of_three`, `the_infinite_read`), the dictionary `dust_at_iff_digits` (inside the window `m ≤ s + 1`), `floor_identity : R1D.Gate ↔ ∀ K, 8 ≤ K → noTernaryTwo (4 ^ K) = false`, the tower survivor tree (`TowerSurv`, `tower_classes_count : 2 ^ (n - 1)` classes, `tower_two_children`), the one-lane dichotomy `one_lane` and `gate_of_one_lane` (the gate as: no exponent above the kernel base rides the dust) |
 | `rA19a_quietarith.lean` | `R19A` | the arithmetic of quiet numbers: `quiet_two_mul` (`quiet (2 * x) ↔ x = 0`), `add_digit` (the sum of two quiet numbers never carries), `quiet_add_iff`, `quiet_square_iff` (`quiet (x * x) ↔ x = 0 ∨ x = 3 ^ a`), `odd_even_exponents`, `quiet_square_root`, `erdos_iff_not_quiet`, `no_two_consecutive_quiet_powers`, the exact product digit law `mul_digit`, `quiet_mul_of_distinct_sums`, `two_pairs_kill`, `least_double_digit`, `quiet_four_mul_iff`, `quiet_shift_add_iff`, `quiet_below_count`, `quiet_iff_cantorSet`, `quiet_iff_bval`; the cube law refuted (`refuted_cube_law`, x = 10) |
+| `rA18d_mahler.lean` | `R18D` | `GSTWorldtraceMahlerRelativePrecision.lean` ported (the two named slots `MahlerSharp`, `ScaledCompression`; `worldtraceWitness_factor`, `worldtraceWitness_baseline`, `ghost_implies_relative_lock`, `scaled_compression_of_residual_ghost`, `worldtraceHead_admissible`, `mahler_excludes_relative_lock`, `worldtrace_mahler_fracture_ge_two`, `worldtrace_mahler_no_cantorian`, `gate_of_mahler_and_compression`, the structure `MahlerCrown` with `mahler_crown`), the new rigidity law `lock_rigid` (two cores with a relative lock and the same head are equal; `lock_unique_per_head`, `no_three_free_lock`), and the pair-read laws of `GSTWorldtraceArithmetic.lean` (`pair_read_formula`, `pair_residue_mod27`, `pair_read_fire_general`, `pair_read_fire`, `top_split`, `window_congr`, `window_row_two`, the receipts) |
 
 ```lean
 -- R15D
@@ -359,6 +360,18 @@ theorem two_pairs_kill (x y : Nat) (hx : quiet x) (hy : quiet y) (p : Nat) (h : 
     (hp : pairs x y p = 2) : d p (x * y) = 2
 theorem quiet_four_mul_iff (x : Nat) (hx : quiet x) : quiet (4 * x) ↔ ∀ p, ¬ (d p x = 1 ∧ d (p + 1) x = 1)
 theorem quiet_iff_bval (x : Nat) : quiet x ↔ ∃ s, x = R4B.bval s
+-- R18D
+def RelativeLock (u : Nat) : Prop := ∀ q, ∃ S, ∀ s, S ≤ s → (3 : Int) ^ (s + q) ∣ worldtraceWitness u s
+def MahlerSharp : Prop :=
+  ¬ ∃ a u, a < 9 ∧ ¬ 3 ∣ a ∧ ¬ 3 ∣ u ∧
+    (∀ q, ∃ S, ∀ s, S ≤ s → (3 : Int) ^ (s + q) ∣ (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1) - (6 * (a : Int) - 27) * (3 : Int) ^ s))
+def ScaledCompression : Prop :=
+  ∀ K σ u, 500 < K → K = 3 ^ σ * u → ¬ 3 ∣ u → R4D.Shadow K → RelativeLock u
+theorem gate_of_mahler_and_compression (H : MahlerSharp) (HC : ScaledCompression) : R1D.Gate
+theorem lock_rigid (u v : Nat) (hu : RelativeLock u) (hv : RelativeLock v) (h : worldtraceHead u = worldtraceHead v) :
+    u = v
+theorem pair_read_fire_general (T u j : Nat) (hj : 4 ≤ j) (hT : 4 ^ T < 3 ^ (j + 2))
+    (hkill : 18 ≤ (4 ^ T * u * 16) % 27) : d (j + 4) (4 ^ (T + 3 ^ (j + 1) * u)) = 2
 -- R16B
 theorem collapse_level5_slice :
     2 * Lam 5 % 243 = 113 ∧
