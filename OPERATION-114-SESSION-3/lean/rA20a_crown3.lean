@@ -1028,7 +1028,15 @@ THE MODULES OF THE MERGED LANE HEAD (`f41456ea`; Part 6):
   REFUTED (`ledger_refuted_audit3`): the banked walls without the bound (K = 0, 1, 4), the u* socket
   without the bound (j = 0) and with the death levels 17 (j = 567) and 60 (j = 68728276381), the
   exp-window law without the depth bound ((w, s, m) = (2, 0, 1)), the empty negative lane without the
-  bound (m = 0).
+  bound (m = 0); in Lean (`ledger_refuted_audit3`):
+    `¬ (∀ K : Nat, R14B.CantorianPower K → 3 ^ 997 < K)`
+    `¬ (∀ K : Nat, 1 ≤ K → R14B.CantorianPower K → 3 ^ 997 < K)`
+    `¬ (∀ K : Nat, 4 ≤ K → R14B.CantorianPower K → 3 ^ 997 < K)`
+    `¬ (∀ j : Nat, ∃ w : Nat, R16C.udigit j w = 2)`
+    `¬ (∀ j : Nat, 1 ≤ j → ∃ w : Nat, w ≤ 17 ∧ R16C.udigit j w = 2)`
+    `¬ (∀ j : Nat, 1 ≤ j → ∃ w : Nat, w ≤ 60 ∧ R16C.udigit j w = 2)`
+    `¬ (∀ w s : Nat, 1 ≤ w → ∀ m : Nat, d w (4 ^ m) = R16C.PhiExp w ((R16C.ustarL s * m) % 3 ^ (w + 1)))`
+    `¬ (∀ m : Nat, ∃ p : Nat, R17A.digit3Inv m p = 2)`.
 
 THE KERNEL BASE.  `3 ^ 13 = 1594323`: the shadows below 3 ^ 13 are exactly 0, 1 and 4
 (`R18B.shadow_below_three_pow_thirteen`; `kernel_base_thirteen`), so a shadow from 5 on is at least
@@ -1036,9 +1044,25 @@ THE KERNEL BASE.  `3 ^ 13 = 1594323`: the shadows below 3 ^ 13 are exactly 0, 1 
 (`kill_receipts_thirteen`); the tower half holds below 3 ^ 12 (`tower_half_kernel_base`);
 REFUTED below the base: the kill bound sharpened to 3 · D K + 2 (K = 567); the adjacent pairs of
 the classes below the base number 377 = fib 14 and every pair other than (0, 1) has a member whose
-first digit 2 is at a column at most 23 (`refuted_and_pairs_kernel`).  The exact-arithmetic check
-`../scripts/r20a_check.py` evaluates every statement of this ledger on all `K < 3 ^ 12` and the
-kernel base on all `K < 3 ^ 13`.
+first digit 2 is at a column at most 23 (`refuted_and_pairs_kernel`).  The exact statements:
+  `kernel_base_thirteen : ∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p : Nat, d p (4 ^ K) = 2`
+  `shadow_ge_three_pow_thirteen (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) : 3 ^ 13 ≤ m`
+  `kill_receipts_thirteen :
+     (∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p, p ≤ 3 * R4A.D K + 3 ∧ d p (4 ^ K) = 2) ∧
+     (∀ K c, 5 ≤ K → K < 3 ^ 13 → R4A.killColumn K = some c → c ≤ 36) ∧
+     (∀ K, K < 3 ^ 13 → R4A.killColumn K = some 36 → K = 124984)`
+  `no_adjacent_shadows_below_base :
+     ∀ K : Nat, 1 ≤ K → K < 3 ^ 13 → ¬ (R1D.quiet (4 ^ K) ∧ R1D.quiet (4 ^ (K + 1)))`
+  `tower_half_kernel_base :
+     ∀ s u : Nat, 1 ≤ s → 3 ^ s * u < 3 ^ 12 → ¬ 3 ∣ u → (u % 9 = 4 ∨ u % 9 = 7) →
+       ∃ p : Nat, d p (4 ^ (3 ^ s * u)) = 2`
+  `refuted_and_pairs_kernel :
+     ¬ (∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p, p ≤ 3 * R4A.D K + 2 ∧ d p (4 ^ K) = 2) ∧
+     R18B.pairsBelowThirteen.length = R5A.fib 14 ∧
+     ((R18B.pairsBelowThirteen.filter (fun r => decide (0 < r))).all
+       (fun r => decide (R18B.pairDiesFrom r 14 10 23))) = true`.
+The exact-arithmetic check `../scripts/r20a_check.py` evaluates every statement of this ledger on all
+`K < 3 ^ 12` and the kernel base on all `K < 3 ^ 13`.
 -/
 
 /-! ### Audit: axioms of the main theorems of this file -/
