@@ -253,10 +253,11 @@ theorem negExp_mirror_two (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
 every `m` and `p` (the exponent `negExp m p + m` is a multiple of `3 ^ p`, and `4 ^ (3 ^ p * k) ≡ 1`
 modulo `3 ^ (p + 1)`). -/
 theorem negExp_inverse_receipt' (m p : Nat) : (4 ^ negExp m p * 4 ^ m) % 3 ^ (p + 1) = 1 := by
-  obtain ⟨k, hk⟩ : ∃ k, negExp m p + m = 3 ^ p * k := by
-    have hd := Nat.div_add_mod (negExp m p + m) (3 ^ p)
-    rw [negExp_add_mod] at hd
-    exact ⟨_, by omega⟩
+  obtain ⟨k, hk⟩ : ∃ k, negExp m p + m = 3 ^ p * k :=
+    ⟨(negExp m p + m) / 3 ^ p, by
+      have hd := Nat.div_add_mod (negExp m p + m) (3 ^ p)
+      rw [negExp_add_mod] at hd
+      omega⟩
   calc (4 ^ negExp m p * 4 ^ m) % 3 ^ (p + 1) = 4 ^ (negExp m p + m) % 3 ^ (p + 1) := by
         rw [← Nat.pow_add]
     _ = 4 ^ (0 + 3 ^ p * k) % 3 ^ (p + 1) := by rw [hk, Nat.zero_add]
