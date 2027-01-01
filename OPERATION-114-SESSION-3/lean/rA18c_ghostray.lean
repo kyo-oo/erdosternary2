@@ -416,8 +416,8 @@ theorem ghost_witness (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ s) 
   obtain ⟨P, hP⟩ : ∃ P : Int, P = ((3 ^ s : Nat) : Int) := ⟨_, rfl⟩
   have hring : (6 * a - 27) * P = (2 * a - 9) * (P * (3 : Int)) := by
     rw [Int.sub_mul (6 * a) 27 P, Int.sub_mul (2 * a) 9 (P * (3 : Int)),
-      Int.mul_comm P (3 : Int), ← Int.mul_assoc (2 * a) 3 P, ← Int.mul_assoc 2 a 3,
-      Int.mul_comm a 3, Int.mul_assoc 2 3 a, ← Int.mul_assoc 9 3 P,
+      Int.mul_comm P (3 : Int), ← Int.mul_assoc (2 * a) 3 P, Int.mul_assoc 2 a 3,
+      Int.mul_comm a 3, ← Int.mul_assoc 2 3 a, ← Int.mul_assoc 9 3 P,
       show (2 : Int) * 3 = 6 from by decide, show (9 : Int) * 3 = 27 from by decide]
   have hWL : (2 * (u : Int) * ((4 : Int) ^ (3 ^ s) - 1)
       - (6 * (((e 1 * u) % 9 : Nat) : Int) - 27) * ((3 ^ s : Nat) : Int))
@@ -600,13 +600,13 @@ theorem window_fire_level3 (v : Nat) (hv : 3 ≤ v) (u : Nat)
       (u * e v) % 3 ^ (3 + 1) = 55 ∨ (u * e v) % 3 ^ (3 + 1) = 67 := by
     have h81 : e v % 3 ^ (3 + 1) = 16 := lteCoeff_mod81 v hv
     rcases hu with h4 | h34 | h49 | h70
-    · left; left; left
+    · left
       rw [mul_mod_class u v (3 + 1) 4 16 h4 h81] <;> decide
-    · left; left; right
+    · right; left
       rw [mul_mod_class u v (3 + 1) 34 16 h34 h81] <;> decide
-    · left; right
+    · right; right; left
       rw [mul_mod_class u v (3 + 1) 49 16 h49 h81] <;> decide
-    · right
+    · right; right; right
       rw [mul_mod_class u v (3 + 1) 70 16 h70 h81] <;> decide
   have hd : d 3 (u * e v) = 2 := by
     rcases hprod with h | h | h | h
@@ -897,8 +897,8 @@ theorem ghost_sheet_digit (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 1 ≤
   have hA : (e s * e s * u) % 3 = u % 3 := by
     have h1 : (e s * e s * u) % 3 = ((e s * e s) % 3 * (u % 3)) % 3 := Nat.mul_mod _ _ _
     have h2 : (e s * e s) % 3 = (e s % 3 * (e s % 3)) % 3 := Nat.mul_mod _ _ _
-    rw [e_mod_three] at h2
-    omega
+    rw [e_mod_three, Nat.mul_one, Nat.mod_eq_of_lt (by decide : (1 : Nat) < 3)] at h2
+    rw [h1, h2, Nat.one_mul, Nat.mod_mod]
   have hB : (3 ^ s * (e s * e s * e s * u)) % 3 = 0 := by
     rw [Nat.mul_mod, h3, Nat.zero_mul, Nat.zero_mod]
   have hC : (e s * e s * u + 3 ^ s * (e s * e s * e s * u)) % 3 = u % 3 := by
@@ -950,13 +950,9 @@ theorem ghost_iff_dust_and_dodge (u : Nat) (hfree : u % 3 = 1 ∨ u % 3 = 2) :
     exact (hg k hk).2
   · rintro ⟨hdust, hdodge⟩
     intro k hk
-    constructor
-    · have hlow := R15A.omega_dust_shape_middle_third u hfree hdodge hdust k hk
-      rw [R15A.tower_word] at hlow
-      exact hlow
-    · have hup := hdust k hk
-      rw [R15A.tower_word] at hup
-      exact hup
+    have h := R15A.omega_dust_shape_middle_third u hfree hdodge hdust k hk
+    rw [R15A.tower_word] at h
+    exact h
 
 /-! ### Part 6 — the valuation structure of the ghost rays -/
 
@@ -965,10 +961,10 @@ theorem ghost_mod_27 {u : Nat} (hg : R16A.GhostRay u) : u % 27 ≠ 0 := by
   intro h0
   obtain ⟨hlo, -⟩ := hg 3 (by omega)
   have hd : 27 ∣ u := Nat.dvd_of_mod_eq_zero h0
-  have hprod : (e 2 * u) % 27 = 0 :=
-    Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_of_dvd_left hd (e 2))
-  rw [show (3 : Nat) ^ (3 - 1) = 27 from by decide, show e (3 - 1) = e 2 from rfl,
-    show (3 : Nat) ^ 3 = 27 from by decide] at hlo
+  have hprod : (u * e 2) % 27 = 0 :=
+    Nat.mod_eq_zero_of_dvd (Nat.dvd_trans hd (Nat.dvd_mul_right u (e 2)))
+  rw [show (3 : Nat) ^ (3 - 1) = 9 from by decide, show e (3 - 1) = e 2 from rfl,
+    show (3 : Nat) ^ 3 = 27 from by decide, Nat.mul_comm (e 2) u] at hlo
   omega
 
 /-- THE DIVISIBLE GHOST RAYS.  A ghost ray divisible by 3 is `6`, `9` or `21` modulo 27: divisible
@@ -1148,7 +1144,7 @@ theorem ghost_of_thin_levels {u s m' a : Nat} (hs : s = 0 ∨ s = 1) (hm : m' �
         congrArg (fun x : Nat => x % 3 ^ i) (by omega)
       _ = ((2 * u * e (i - 1) + m') % 3 ^ i + (9 - m') % 3 ^ i) % 3 ^ i := Nat.add_mod _ _ _
       _ = (0 + (9 - m') % 3 ^ i) % 3 ^ i := by rw [h]
-      _ = (2 * a) % 3 ^ i := by rw [Nat.zero_add, ← ha]
+      _ = (2 * a) % 3 ^ i := by rw [Nat.zero_add, ← ha, Nat.mod_mod]
 
 /-- THE CONVERSE OF THE GHOST LOCK, CORE STEP: a core thin for a rider with head `a` rides the
 ghost ray and has head `a`. -/
@@ -1371,7 +1367,7 @@ theorem dust_child_position (m c : Nat) :
         (3 * ((r / 3 ^ m + j) / 3) + (r / 3 ^ m + j) % 3) * 3 ^ m :=
       (congrArg (fun t : Nat => t * 3 ^ m) hdm2).symm
     have hsplit2 : (r / 3 ^ m + j) * 3 ^ m + r % 3 ^ m
-        = ((r / 3 ^ m + j) / 3) * 3 ^ (m + 1) + (r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m := by
+        = 3 ^ (m + 1) * ((r / 3 ^ m + j) / 3) + (r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m := by
       rw [h1, hp]
       nring
     rw [hsplit2, ← Nat.add_assoc, Nat.mul_add_mod_self_left (3 ^ (m + 1)) ((r / 3 ^ m + j) / 3)
