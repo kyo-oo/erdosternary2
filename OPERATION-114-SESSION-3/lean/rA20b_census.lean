@@ -499,7 +499,7 @@ open Classical in
 half of level n is `3 * u` for these u. -/
 theorem sheet_one_census (n : Nat) (hn : 2 ≤ n) :
     ((List.range (3 ^ (n - 1))).filter (fun u => sheetB n u)).length = 2 ^ (n - 1) := by
-  have hpow : 3 ^ n = 3 ^ (n - 1) * 3 := pow_succ_sub_one 3 n hn
+  have hpow : 3 ^ n = 3 ^ (n - 1) * 3 := pow_succ_sub_one 3 n (by omega)
   have hmem : ∀ c, c ∈ (List.range (3 ^ n)).filter (fun c => decide (3 ∣ c) && quietB (n + 1) c) ↔
       ∃ u, u ∈ (List.range (3 ^ (n - 1))).filter (fun u => sheetB n u) ∧ 3 * u = c := by
     intro c
