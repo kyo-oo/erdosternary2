@@ -14,9 +14,9 @@ Contents.
      below `3 ^ 9` the ghost ray through level 10 is equivalent to the finite lock (every
      precision q <= 11 from some depth <= 10 on, through depth 10); the congruence of a lock at
      every level for the level cores; the rational shape of a lock.
-  C. `UstarIrrational`: no rational `p / q` of height below 20 through seven digits (the
-     lane's receipt), below 50 through eight, below 100 through ten, below 150 through eleven
-     digits; every rider core locks its head through its own level (levels 1 .. 12);
+  C. `UstarIrrational`: the smallest height of a rational `p / q` (three-free `q`) matching
+     `u*` through L digits is 37 (L = 7, 8), 145 (L = 9), 214 (L = 10), 274 (L = 11, 12); no
+     rational of smaller height matches (the lane's receipt is height 20 through seven digits); every rider core locks its head through its own level (levels 1 .. 12);
      every level-n lock of a positive core is a level-n rational; the candidate `(ustar n, 1)`
      is a level-n rational; all level-n rationals agree up to sign; the level-8 receipts
      (443 locks head 5 through level 8; the pin witnesses at level 8 are 3460 and 6118); the
@@ -174,14 +174,29 @@ for n in range(1, 13):
         check(ok and rho >= 1, ('lock is a rational witness', s, m, n))
 
 # ---------------------------------------------------------------- C. UstarIrrational
-# the receipt of the lane (height 20 through seven digits) and extensions: with B * 2B < 3 ^ L
-# there is no pigeonhole match; we check that none exists
-for (B, Lr) in ((20, 7), (50, 8), (100, 10), (150, 11)):
-    for q in range(1, B):
+# the receipt of the lane (height 20 through seven digits) and its exact form: the smallest
+# height of a rational p / q (three-free q) matching u* through L digits is H (L); no rational
+# of height below H (L) matches through L digits, and the recorded one does
+HMIN = {7: 37, 8: 37, 9: 145, 10: 214, 11: 274, 12: 274}
+for (Lr, H) in HMIN.items():
+    U = ustar(Lr)
+    Mr = 3 ** Lr
+    match = None
+    match_at_H = None
+    for q in range(1, H + 1):
         if q % 3 == 0:
             continue
-        r = (q * ustar(Lr)) % 3 ** Lr
-        check(not (r < B or r > 3 ** Lr - B), ('no small rational', B, Lr, q))
+        r = (q * U) % Mr
+        for p in (r, Mr - r):
+            if max(p, q) < H:
+                match = (p, q)
+            if max(p, q) == H:
+                match_at_H = (p, q)
+    check(match is None, ('no rational below the recorded height', Lr, H))
+    check(match_at_H is not None and all(((match_at_H[1] * ustar(i) - match_at_H[0]) % 3 ** i == 0) or
+                                         ((match_at_H[1] * ustar(i) + match_at_H[0]) % 3 ** i == 0)
+                                         for i in range(1, Lr + 1)), ('recorded rational matches', Lr, H))
+check(HMIN[7] > 20, 'the lane receipt: no rational of height <= 20 through seven digits')
 # the rider cores lock their heads (B) and the level candidates
 for n in range(1, 13):
     check(all((1 * ustar(s)) % 3 ** s == ustar(n) % 3 ** s for s in range(1, n + 1)), ('unit rational', n))

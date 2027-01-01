@@ -167,12 +167,12 @@ theorem ustar_eq_mod (n : Nat) : R16C.ustar n = e (n - 1) % 3 ^ n := by
 
 /-- Multiplying by a fixed factor respects the exchange of `e (n − 1)` for `ustar n`. -/
 theorem mod_mul_ustar (c n : Nat) : c * e (n - 1) % 3 ^ n = c * R16C.ustar n % 3 ^ n :=
-  (R16C.mod_mul_congr (3 ^ n) c (e (n - 1)) (R16C.ustar n)
-    (by rw [ustar_eq_mod]; exact (Nat.mod_mod _ _).symm)).symm
+  R16C.mod_mul_congr (3 ^ n) c (e (n - 1)) (R16C.ustar n)
+    (by rw [ustar_eq_mod]; exact (Nat.mod_mod _ _).symm)
 
-/-- A congruence `(x + b) % M = (y + b) % M` is a congruence of the summands. -/
-theorem add_congr_left' (x y b M : Nat) (h : x % M = y % M) : (x + b) % M = (y + b) % M :=
-  R13A.add_congr_right M x y b h
+/-- A congruence `x ≡ y` modulo `M` is a congruence `(x + b) ≡ (y + b)`. -/
+theorem add_congr_left' (M x y b : Nat) (h : x % M = y % M) : (x + b) % M = (y + b) % M :=
+  R13A.add_congr_right x y b M h
 
 /-- From an integer divisibility `3 ^ n ∣ ↑A − ↑B` of two natural numbers, the congruence of
 the two numbers modulo `3 ^ n`. -/
@@ -322,7 +322,7 @@ theorem refuted_banked_walls :
     ¬ (∀ K : Nat, R14B.CantorianPower K → 3 ^ 997 < K) := by
   intro h
   have h0 := h 0 R14B.cantorian_zero
-  have hpos : 0 < 3 ^ 997 := three_pow_pos 997
+  have h997 : 500 < 3 ^ 997 := three_pow_997_bounds.1
   omega
 
 /-- REFUTED VARIANT: the bound `1 ≤ K` is false; its smallest counterexample is K = 1. -/
@@ -330,7 +330,7 @@ theorem refuted_banked_walls_from_one :
     ¬ (∀ K : Nat, 1 ≤ K → R14B.CantorianPower K → 3 ^ 997 < K) := by
   intro h
   have h1 := h 1 (by decide) R14B.cantorian_one
-  have hpos : 0 < 3 ^ 997 := three_pow_pos 997
+  have h997 : 500 < 3 ^ 997 := three_pow_997_bounds.1
   omega
 
 /-- REFUTED VARIANT: the bound `4 ≤ K` is false; its smallest counterexample is K = 4 (the
@@ -339,7 +339,7 @@ theorem refuted_banked_walls_from_four :
     ¬ (∀ K : Nat, 4 ≤ K → R14B.CantorianPower K → 3 ^ 997 < K) := by
   intro h
   have h4 := h 4 (by decide) R14B.cantorian_four
-  have hpos : 0 < 3 ^ 997 := three_pow_pos 997
+  have h997 : 500 < 3 ^ 997 := three_pow_997_bounds.1
   omega
 
 /-! ### Part 2 — the lock, the ghost ray and the rational shape -/
@@ -399,7 +399,7 @@ theorem lock_congr (a u : Nat)
   have hcancel : (3 : Int) ^ n ∣
       (((2 * u * e (max S n) + 9 : Nat) : Int) - ((2 * a : Nat) : Int)) :=
     Int.dvd_of_mul_dvd_mul_left (Int.pow_ne_zero (by decide : (3 : Int) ≠ 0)) hdvd
-  have hcoh : e (max S n) % 3 ^ n = e (n - 1) % 3 ^ n := R11A.e_congr_ge n (max S n) hn hs₁n
+  have hcoh : e (max S n) % 3 ^ n = e (n - 1) % 3 ^ n := R11A.e_congr_ge n (max S n) hn (by omega)
   have hdiff : (3 : Int) ^ n ∣
       (((2 * u * e (max S n) + 9 : Nat) : Int) - ((2 * u * e (n - 1) + 9 : Nat) : Int)) := by
     have h1 := R18D.int_dvd_of_mod_eq (A := e (max S n)) (B := e (n - 1)) (N := 3 ^ n) hcoh
@@ -519,7 +519,7 @@ theorem raw_rational_of_thin_zero (m' u : Nat) (ht : R6A.Thin 0 m' u) :
   intro i hi
   rcases ht i hi with ⟨hs1, _⟩ | ⟨hs0, h⟩
   · exact absurd hs1 (by decide)
-  · rw [mod_mul_ustar (2 * u) i]
+  · rw [← mod_mul_ustar (2 * u) i]
     exact h
 
 /-- A THIN CORE IS A RATIONAL WITNESS, SIGN 1: a core thin for an added rider `−m'` gives
