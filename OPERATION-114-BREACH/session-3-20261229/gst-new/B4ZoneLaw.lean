@@ -164,7 +164,6 @@ theorem op114_b4_Z_eq_T (u j : Nat) : op114_bx1_Z (u * 3 ^ j) = op114_b4_T u j u
       omega
     have h9 : (3 : Nat) ^ 2 = 9 := by
       rw [Nat.pow_two]
-      rfl
     have hpow : (3 ^ (j + 2) * op114_b2_E j) ^ i = 9 * (3 ^ ((j + 2) * i - 2) * op114_b2_E j ^ i) := by
       rw [Nat.mul_pow, ← Nat.pow_mul, hp1, h9]
       simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
@@ -221,7 +220,7 @@ theorem op114_b4_row_law (u j k : Nat) :
       op114_a2_sum_extend_zero _ u k huk (fun i hi hi' => by
         unfold op114_b4_term
         rw [op114_a2_choose_zero_of_lt u i (by omega)]
-        exact Nat.mul_zero _)
+        simp only [Nat.zero_mul])
     rw [hext]
 
 /-- THE ZONE ROWS: for `r < (k+1)·(j+2) − 2`, row `r` of `Z_(u·3^j)` is row `r` of the partial chart sum
@@ -280,7 +279,6 @@ theorem op114_b4_row_two_j_two (u j : Nat) :
   have hE : op114_b2_E j % 3 = 1 := op114_b2_E_mod_three j
   have hE2 : op114_b2_E j ^ 2 % 3 = 1 := by
     rw [Nat.pow_two, Nat.mul_mod, hE]
-    decide
   rw [Nat.add_mod, Nat.mul_mod, hE2, Nat.mul_one, Nat.mod_mod, ← Nat.add_mod]
 
 /-- The step of the quadratic coefficient: `C(u+3, 2) = C(u, 2) + 3·u + 3`. -/
