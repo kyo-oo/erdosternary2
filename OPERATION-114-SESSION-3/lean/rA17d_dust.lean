@@ -264,15 +264,15 @@ theorem dust_unique_firing_child (m c : Nat) :
       omega
   have hq : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
   rcases hq with h0 | h1 | h2
-  · refine ⟨2, ⟨by decide, (hfire 2).mpr (by omega)⟩, ?_⟩
+  · refine ⟨2, by decide, (hfire 2).mpr (by omega), ?_⟩
     intro j' hj' hfire'
     have h := (hfire j').mp hfire'
     omega
-  · refine ⟨1, ⟨by decide, (hfire 1).mpr (by omega)⟩, ?_⟩
+  · refine ⟨1, by decide, (hfire 1).mpr (by omega), ?_⟩
     intro j' hj' hfire'
     have h := (hfire j').mp hfire'
     omega
-  · refine ⟨0, ⟨by decide, (hfire 0).mpr (by omega)⟩, ?_⟩
+  · refine ⟨0, by decide, (hfire 0).mpr (by omega), ?_⟩
     intro j' hj' hfire'
     have h := (hfire j').mp hfire'
     omega
@@ -476,7 +476,6 @@ theorem dust_two_children (n c : Nat) (hn : 2 ≤ n) (hc : DustAt n c) :
       DustAt (n + 1) (c + a * 3 ^ n) ∧ DustAt (n + 1) (c + b * 3 ^ n) ∧
       ∀ j : Nat, j < 3 → j ≠ a → j ≠ b → ¬ DustAt (n + 1) (c + j * 3 ^ n) := by
   obtain ⟨j, hj, hfire, huniq⟩ := dust_unique_firing_child n c
-  have hj3 : j < 3 := hj.1
   unfold dustTest at hfire
   have htest : ∀ j' : Nat, j' < 3 → j' ≠ j → dustTest (n + 1) (c + j' * 3 ^ n) := by
     intro j' hj' hne
@@ -522,9 +521,9 @@ theorem two_children_digits (s n c : Nat) (hns : n ≤ s) :
       apply Classical.byContradiction
       intro hne
       exact hnt (hobs.mpr hne)
-  refine ⟨j, ⟨hj.1, (hkey j).mpr hfire⟩, ?_⟩
-  intro j' hj'
-  exact huniq j' hj'.1 ((hkey j').mp hj'.2)
+  refine ⟨j, hj, (hkey j).mpr hfire, ?_⟩
+  intro j' hj' hd'
+  exact huniq j' hj' ((hkey j').mp hd')
 
 /-- The child `j` of a class `c` at level `n`, kept when it passes the level-`(n + 1)` test. -/
 def dustChild (n c j : Nat) : List Nat :=
@@ -547,10 +546,10 @@ theorem dustChild_mem (n c j x : Nat) :
       exact hpair.2
   · rw [if_neg h]
     constructor
+    · intro hx
+      cases hx
     · intro hpair
       exact absurd hpair.1 h
-    · intro hx
-      exact absurd hx (List.not_mem_nil x)
 
 /-- The members of a lift list are the children that pass the next test. -/
 theorem dustLift_mem (n c x : Nat) :
@@ -763,8 +762,9 @@ theorem dustLift_nodup (n c : Nat) : (dustLift n c).Nodup := by
   rw [List.nodup_append]
   refine ⟨?_, dustChild_nodup n c 2, ?_⟩
   · rw [List.nodup_append]
-    exact ⟨dustChild_nodup n c 0, dustChild_nodup n c 1,
-      dustChild_disjoint n c 0 1 (by decide)⟩
+    refine ⟨dustChild_nodup n c 0, dustChild_nodup n c 1, ?_⟩
+    intro a ha b hb
+    exact dustChild_disjoint n c 0 1 (by decide) a b ha hb
   · intro x hx y hy
     rw [List.mem_append] at hx
     rcases hx with hx | hx
@@ -820,9 +820,9 @@ theorem tower_two_children (n c : Nat) (hn : 1 ≤ n) (hc : TowerSurv n c) :
     ∃ j : Nat, j < 3 ∧ ¬ TowerSurv (n + 1) (c + j * 3 ^ n) ∧
       ∀ j' : Nat, j' < 3 → ¬ TowerSurv (n + 1) (c + j' * 3 ^ n) → j' = j := by
   obtain ⟨j, hj, hfire, huniq⟩ := dust_unique_firing_child n c
-  refine ⟨j, ⟨hj.1, fun h => hfire ((tower_lift_iff n c j hn hc hj.1).mp h)⟩, ?_⟩
-  intro j' hj'
-  exact huniq j' hj'.1 (fun h => hj'.2 ((tower_lift_iff n c j' hn hc hj'.1).mpr h))
+  refine ⟨j, hj, fun h => hfire ((tower_lift_iff n c j hn hc hj).mp h), ?_⟩
+  intro j' hj' hT
+  exact huniq j' hj' (fun h => hT ((tower_lift_iff n c j' hn hc hj').mpr h))
 
 /-- The digits `0..s` of a sheet-`s` power of a core of the family are those of `4 ^ (3 ^ s)`. -/
 theorem sheet_low_digits (s c p : Nat) (_hc1 : c % 3 = 1) (hp : p ≤ s) :
