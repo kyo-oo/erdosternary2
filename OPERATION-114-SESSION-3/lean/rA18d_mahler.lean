@@ -777,10 +777,9 @@ theorem window_row_two (K H : Nat) (hH : 1 ≤ H) (hK : K < 3 ^ (H + 1)) :
     have h2 : 3 ^ (H + 1) = 3 ^ H * 3 := Nat.pow_succ 3 H
     have h3 : (3 : Nat) ^ 2 = 9 := by decide
     rw [h1, h2, h3, Nat.mul_assoc]
-    rfl
   have hA2 : 4 ^ (K % 3 ^ H)
       = 3 ^ (H + 2) * (4 ^ (K % 3 ^ H) / 3 ^ (H + 2)) + 4 ^ (K % 3 ^ H) % 3 ^ (H + 2) :=
-    Nat.div_add_mod _ _
+    (Nat.div_add_mod _ _).symm
   have hA1 : 4 ^ (K % 3 ^ H) % 3 ^ (H + 2)
       = 3 ^ (H + 1) * (4 ^ (K % 3 ^ H) % 3 ^ (H + 2) / 3 ^ (H + 1))
         + 4 ^ (K % 3 ^ H) % 3 ^ (H + 1) := by
@@ -788,7 +787,7 @@ theorem window_row_two (K H : Nat) (hH : 1 ≤ H) (hK : K < 3 ^ (H + 1)) :
     have h2 : (4 ^ (K % 3 ^ H) % 3 ^ (H + 2)) % 3 ^ (H + 1) = 4 ^ (K % 3 ^ H) % 3 ^ (H + 1) :=
       Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 3 (by omega : H + 1 ≤ H + 2))
     rw [h2] at h
-    exact h
+    exact h.symm
   have hd1 : 4 ^ (K % 3 ^ H) % 3 ^ (H + 2) / 3 ^ (H + 1)
       = 4 ^ (K % 3 ^ H) / 3 ^ (H + 1) % 3 := by
     have h := R15A.window_digit (4 ^ (K % 3 ^ H)) (H + 1)
@@ -800,11 +799,11 @@ theorem window_row_two (K H : Nat) (hH : 1 ≤ H) (hK : K < 3 ^ (H + 1)) :
       = 3 * ((K / 3 ^ H * e H * 4 ^ (K % 3 ^ H)) / 3) + K / 3 ^ H := by
     have h := Nat.div_add_mod (K / 3 ^ H * e H * 4 ^ (K % 3 ^ H)) 3
     rw [hx3] at h
-    exact h
+    exact h.symm
   have hq : 4 ^ (K % 3 ^ H) / 3 ^ (H + 1) % 3 + K / 3 ^ H
       = 3 * ((4 ^ (K % 3 ^ H) / 3 ^ (H + 1) % 3 + K / 3 ^ H) / 3)
         + (4 ^ (K % 3 ^ H) / 3 ^ (H + 1) % 3 + K / 3 ^ H) % 3 :=
-    Nat.div_add_mod _ _
+    (Nat.div_add_mod _ _).symm
   have hRlt : 3 ^ (H + 1) * ((4 ^ (K % 3 ^ H) / 3 ^ (H + 1) % 3 + K / 3 ^ H) % 3)
       + 4 ^ (K % 3 ^ H) % 3 ^ (H + 1) < 3 ^ (H + 2) := by
     have h1 : (4 ^ (K % 3 ^ H) / 3 ^ (H + 1) % 3 + K / 3 ^ H) % 3 < 3 := Nat.mod_lt _ (by decide)
