@@ -819,6 +819,13 @@ theorem extinction_receipt_501 : ∀ j : Nat, j < 501 → 1 ≤ j → ∃ w : Na
   rw [← udigitMod_eq]
   exact hval
 
+/-- THE EXTINCTION RECEIPT ON THE MONOLITH'S RANGE (the monolith's `extinction_receipt_1e11`): the
+range `j < 10 ^ 11` with death levels `≤ 61` is beyond the kernel range of the lane (the kernel
+receipt `extinction_receipt_501` covers `j < 501` with levels `≤ 17`); on the full range the
+statement is the named clause `UstarSocket`. -/
+theorem extinction_receipt_1e11 (Hsocket : UstarSocket) (j : Nat) (h1 : 1 ≤ j) (hj : j < 10 ^ 11) :
+    ∃ w : Nat, udigit j w = 2 := Hsocket j h1
+
 /-! ### §4 The irrationality — the Q-exit -/
 
 /-- `u* ∈ ℚ` (the monolith's `UstarRational`, without ℤ): a rational `p / q` with `q > 0`, `3 ∤ q`,
@@ -1684,5 +1691,6 @@ theorem gate_of_socket_of_bridge (Hride : ShadowCoreRides) (Hsocket : UstarSocke
 #print axioms R16C.add_cancel_mod_self
 #print axioms R16C.rational_cancel
 #print axioms R16C.kappa_irrational
+#print axioms R16C.extinction_receipt_1e11
 
 end R16C
