@@ -1024,17 +1024,17 @@ theorem two_children_unique (n c : Nat) (hq : quietN (n + 1) c) :
   have ha := digit_lt (n + 1) (4 ^ c)
   rcases (show d (n + 1) (4 ^ c) = 0 ∨ d (n + 1) (4 ^ c) = 1 ∨ d (n + 1) (4 ^ c) = 2 by omega) with
     h0 | h1 | h2
-  · refine ⟨2, ⟨by decide, (key 2).mpr (by simp [h0])⟩, ?_⟩
+  · refine ⟨2, by decide, (key 2).mpr (by simp [h0]), ?_⟩
     intro t ht3 hfail
     have h := (key t).mp hfail
     rw [h0] at h
     omega
-  · refine ⟨1, ⟨by decide, (key 1).mpr (by simp [h1])⟩, ?_⟩
+  · refine ⟨1, by decide, (key 1).mpr (by simp [h1]), ?_⟩
     intro t ht3 hfail
     have h := (key t).mp hfail
     rw [h1] at h
     omega
-  · refine ⟨0, ⟨by decide, (key 0).mpr (by simp [h2])⟩, ?_⟩
+  · refine ⟨0, by decide, (key 0).mpr (by simp [h2]), ?_⟩
     intro t ht3 hfail
     have h := (key t).mp hfail
     rw [h2] at h
