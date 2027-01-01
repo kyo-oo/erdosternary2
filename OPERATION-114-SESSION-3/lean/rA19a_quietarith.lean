@@ -143,7 +143,8 @@ theorem even_ne_pow_three (m a : Nat) (hm : m % 2 = 0) : m ≠ 3 ^ a := by
 theorem two_pow_ne_pow_three (n a : Nat) (hn : 1 ≤ n) : 2 ^ n ≠ 3 ^ a := by
   apply even_ne_pow_three (2 ^ n) a
   obtain ⟨k, hk⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  rw [hk, Nat.pow_succ, Nat.mul_mod_right]
+  rw [hk, Nat.pow_succ]
+  omega
 
 /-! ### 2. Law 1: multiplication by 2 -/
 
@@ -159,7 +160,7 @@ theorem two_mul_digit (x a : Nat) (ha : d a x = 1) (hlow : ∀ q < a, d q x = 0)
   obtain ⟨k, hk⟩ : ∃ k, x / 3 ^ (a + 1) = k := ⟨_, rfl⟩
   rw [hk] at hdm
   have hsplit : 2 * x = 3 ^ a * 2 + 3 ^ a * (6 * k) := by
-    rw [hk, ← hdm, Nat.pow_succ]
+    rw [← hdm, Nat.pow_succ]
     nring
   rw [hsplit, R6C.digit_add_shift, R6C.digit_pow_mul]
   omega
@@ -208,8 +209,10 @@ theorem add_digit (x y : Nat) (hx : quiet x) (hy : quiet y) (p : Nat) : d p (x +
     rw [h1, hsum]
   rw [hsplit, digit_add_multiple]
   exact R6C.digit_sumTo (fun i => d i x + d i y) (p + 1) (fun i _ => by
-    have := R6C.digit_lt i x
-    have := R6C.digit_lt i y
+    have h1 := R6C.digit_lt i x
+    have h2 := R6C.digit_lt i y
+    have h3 := hx i
+    have h4 := hy i
     omega) p (by omega)
 
 /-- LAW 2.  For quiet x and y the sum x + y is quiet exactly when no column carries the digit 1
@@ -258,7 +261,7 @@ theorem square_digit_two (x : Nat) (a₀ a₁ : Nat) (h₀ : d a₀ x = 1) (h₁
     rw [hm]
     simp only [Nat.pow_add]
     nring
-  have hid : x * x = 3 ^ a₀ * 3 ^ a₀ + 3 ^ (a₀ + a₁) * (2 * t + 3 ^ (m + 1) * (t * t)) := by
+  have hid : x * x = 3 ^ a₀ * 3 ^ a₀ + 3 ^ (a₀ + a₁) * (t + t + 3 ^ (m + 1) * (t * t)) := by
     have hxt : x = 3 ^ a₀ + 3 ^ a₀ * 3 ^ (m + 1) * t := by
       rw [← hdm']
       nring
@@ -311,7 +314,7 @@ theorem quiet_square_iff (x : Nat) (hx : quiet x) : quiet (x * x) ↔ (x = 0 ∨
           omega
         obtain ⟨a₁, ha₁, hmin⟩ := R1A.nat_least_witness
           (p := fun a => a₀ + 1 ≤ a ∧ d a x = 1) ⟨a₀ + 1 + j, by omega, hdj1⟩
-        refine hq (square_digit_two x a₀ a₁ ha₀ ha₁.2 (by omega) ?_)
+        refine hq _ (square_digit_two x a₀ a₁ ha₀ ha₁.2 (by omega) ?_)
         intro q hq hne
         rcases Nat.lt_or_ge q a₀ with h' | h'
         · exact hlow₀ q h'
@@ -346,7 +349,7 @@ theorem odd_even_exponents : ∀ n, 1 ≤ n → quiet (2 ^ n) → ¬ quiet (4 ^ 
     have e : 2 ^ n * 2 ^ n = 4 ^ n := by
       calc 2 ^ n * 2 ^ n = 2 ^ (n + n) := (Nat.pow_add 2 n n).symm
         _ = 2 ^ (2 * n) := by rw [Nat.two_mul]
-        _ = (2 ^ 2) ^ n := (Nat.pow_mul 2 2 n).symm
+        _ = (2 ^ 2) ^ n := Nat.pow_mul 2 2 n
         _ = 4 ^ n := rfl
     rw [← e]
     exact h4
@@ -369,7 +372,7 @@ theorem not_quiet_iff_no_two_false (x : Nat) : ¬ quiet x ↔ R1D.noTernaryTwo x
   · intro h
     exact (R1D.noTernaryTwo_false_iff x).mpr (R1D.exists_digit_of_not_quiet x h)
   · intro h hq
-    have ht : R1D.noTernaryTwo x = true := (R1D.quiet_iff_no_two x).mpr hq
+    have ht : R1D.noTernaryTwo x = true := (R1D.quiet_iff_no_two x).mp hq
     rw [h] at ht
     exact Bool.noConfusion ht
 
@@ -446,7 +449,7 @@ theorem dbl_extend (f : Nat → Nat → Nat) (L K : Nat) (hLK : L ≤ K)
     R6C.sumTo (fun i => R6C.sumTo (fun j => f i j) K) K
       = R6C.sumTo (fun i => R6C.sumTo (fun j => f i j) L) L := by
   rw [R6C.sumTo_extend (fun i => R6C.sumTo (fun j => f i j) K) L K hLK
-    (fun i hi hiK => R6C.sumTo_eq_zero (fun j => f i j) K (fun j _ => hi i hi hiK j))]
+    (fun i hli hiK => R6C.sumTo_eq_zero (fun j => f i j) K (fun j _ => hi i hli hiK j))]
   apply R6C.sumTo_congr
   intro i _
   exact R6C.sumTo_extend (fun j => f i j) L K hLK (fun j hj _ => hj i j hj)
@@ -566,32 +569,65 @@ theorem prod_columns (x y N : Nat) (hx : x < 3 ^ N) (hy : y < 3 ^ N) :
   exact R6C.sumTo_congr _ _ (2 * N) hface
 
 /-- The bounded raw column sum does not depend on the bound once the bound exceeds n + 1. -/
-theorem rawB_eq_raw (x y N n : Nat) (hN : n + 1 ≤ N) : rawB x y N n = raw x y n := by
-  have hz1 : ∀ i, n + 1 ≤ i → i < N → ∀ j, ind2 x y n i j = 0 := by
+theorem rawB_eq_raw (x y N n : Nat) (hx : x < 3 ^ N) (hy : y < 3 ^ N) : rawB x y N n = raw x y n := by
+  have hx0 : ∀ i, N ≤ i → d i x = 0 := fun i hi =>
+    R6C.digit_small x i (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hi))
+  have hy0 : ∀ j, N ≤ j → d j y = 0 := fun j hj =>
+    R6C.digit_small y j (Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide) hj))
+  have hzN1 : ∀ i, N ≤ i → i < N + n + 1 → ∀ j, ind2 x y n i j = 0 := by
+    intro i hi _ j
+    unfold ind2
+    by_cases h : i + j = n
+    · rw [if_pos h, hx0 i hi]
+      omega
+    · rw [if_neg h]
+  have hzN2 : ∀ i j, N ≤ j → j < N + n + 1 → ind2 x y n i j = 0 := by
+    intro i j hj _
+    unfold ind2
+    by_cases h : i + j = n
+    · rw [if_pos h, hy0 j hj]
+      omega
+    · rw [if_neg h]
+  have e1 : rawB x y N n
+      = R6C.sumTo (fun i => R6C.sumTo (fun j => ind2 x y n i j) (N + n + 1)) (N + n + 1) :=
+    (dbl_extend (ind2 x y n) N (N + n + 1) (by omega) hzN1 hzN2).symm
+  have hzn1 : ∀ i, n + 1 ≤ i → i < N + n + 1 → ∀ j, ind2 x y n i j = 0 := by
     intro i hi _ j
     unfold ind2
     rw [if_neg (by omega)]
-  have hz2 : ∀ i j, n + 1 ≤ j → j < N → ind2 x y n i j = 0 := by
+  have hzn2 : ∀ i j, n + 1 ≤ j → j < N + n + 1 → ind2 x y n i j = 0 := by
     intro i j hj _
     unfold ind2
     rw [if_neg (by omega)]
-  exact dbl_extend (ind2 x y n) (n + 1) N hN hz1 hz2
+  have e2 : raw x y n
+      = R6C.sumTo (fun i => R6C.sumTo (fun j => ind2 x y n i j) (N + n + 1)) (N + n + 1) :=
+    (dbl_extend (ind2 x y n) (n + 1) (N + n + 1) (by omega) hzn1 hzn2).symm
+  rw [e1, e2]
+
+/-- The raw column sums above x + y vanish. -/
+theorem raw_zero (x y m : Nat) (hm : x + y < m) : raw x y m = 0 := by
+  have hx0 : ∀ i, x ≤ i → d i x = 0 := fun i hi =>
+    R6C.digit_small x i (Nat.lt_of_lt_of_le (R6C.lt_pow3 x) (Nat.pow_le_pow_right (by decide) hi))
+  have hy0 : ∀ j, y ≤ j → d j y = 0 := fun j hj =>
+    R6C.digit_small y j (Nat.lt_of_lt_of_le (R6C.lt_pow3 y) (Nat.pow_le_pow_right (by decide) hj))
+  rw [raw_single]
+  apply R6C.sumTo_eq_zero
+  intro i _
+  by_cases hix : x < i
+  · rw [hx0 i (by omega), Nat.zero_mul]
+  · rw [hy0 (m - i) (by omega), Nat.mul_zero]
 
 /-- The raw column sum as a single sum: column j is determined by j = p - i. -/
 theorem raw_single (x y p : Nat) : raw x y p = R6C.sumTo (fun i => d i x * d (p - i) y) (p + 1) := by
   unfold raw rawB
   apply R6C.sumTo_congr
-  intro i _
-  by_cases hip : i ≤ p
-  · rw [sumTo_single (fun j => ind2 x y p i j) (p - i) (p + 1) (by omega)
-      (fun j _ hj => by unfold ind2; rw [if_neg (by omega)])]
-    show ind2 x y p i (p - i) = d i x * d (p - i) y
-    unfold ind2
-    rw [if_pos (show i + (p - i) = p by omega)]
-  · apply R6C.sumTo_eq_zero
-    intro j _
-    unfold ind2
-    rw [if_neg (by omega)]
+  intro i hi
+  have hip : i ≤ p := by omega
+  rw [sumTo_single (fun j => ind2 x y p i j) (p - i) (p + 1) (by omega)
+    (fun j _ hj => by unfold ind2; rw [if_neg (by omega)])]
+  show ind2 x y p i (p - i) = d i x * d (p - i) y
+  unfold ind2
+  rw [if_pos (show i + (p - i) = p by omega)]
 
 /-- THE CARRY IDENTITY.  The weighted raw column sums below N equal the carried digits below N
 plus the carry leaving column N - 1 (times 3 ^ N). -/
@@ -627,27 +663,31 @@ theorem mul_digit (x y n : Nat) : d n (x * y) = (raw x y n + car x y n) % 3 := b
   have hscale0 := prod_columns x y (x + y + n + 2) hx hy
   have hscale : x * y = R6C.sumTo (fun m => raw x y m * 3 ^ m) (2 * (x + y + n + 2)) := by
     rw [hscale0]
-    exact R6C.sumTo_congr _ _ _ (fun m _ => by rw [rawB_eq_raw x y (x + y + n + 2) m (by omega)])
-  have hsplit : R6C.sumTo (fun m => raw x y m * 3 ^ m) (2 * (x + y + n + 2))
+    exact R6C.sumTo_congr _ _ _ (fun m _ => by rw [rawB_eq_raw x y (x + y + n + 2) m hx hy])
+  have hbig : R6C.sumTo (fun m => raw x y m * 3 ^ m) ((n + 1) + 2 * (x + y + n + 2))
+      = R6C.sumTo (fun m => raw x y m * 3 ^ m) (2 * (x + y + n + 2)) := by
+    apply R6C.sumTo_extend
+    · omega
+    · intro m hm _
+      rw [raw_zero x y m (by omega), Nat.zero_mul]
+  have hsplit : R6C.sumTo (fun m => raw x y m * 3 ^ m) ((n + 1) + 2 * (x + y + n + 2))
       = R6C.sumTo (fun m => raw x y m * 3 ^ m) (n + 1)
-        + R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ m) (2 * (x + y + n + 2) - (n + 1)) := by
-    have hs := R6C.sumTo_shift (fun m => raw x y m * 3 ^ m) (n + 1) (2 * (x + y + n + 2) - (n + 1))
-    rw [show n + 1 + (2 * (x + y + n + 2) - (n + 1)) = 2 * (x + y + n + 2) from by omega] at hs
-    exact hs
-  have htail : R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ (n + 1 + m)) (2 * (x + y + n + 2) - (n + 1))
-      = 3 ^ (n + 1) * R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ m) (2 * (x + y + n + 2) - (n + 1)) := by
-    have e1 : R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ (n + 1 + m)) (2 * (x + y + n + 2) - (n + 1))
-        = R6C.sumTo (fun m => 3 ^ (n + 1) * (raw x y (n + 1 + m) * 3 ^ m)) (2 * (x + y + n + 2) - (n + 1)) := by
+        + R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ (n + 1 + m)) (2 * (x + y + n + 2)) :=
+    R6C.sumTo_shift (fun m => raw x y m * 3 ^ m) (n + 1) (2 * (x + y + n + 2))
+  have htail : R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ (n + 1 + m)) (2 * (x + y + n + 2))
+      = 3 ^ (n + 1) * R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ m) (2 * (x + y + n + 2)) := by
+    have e1 : R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ (n + 1 + m)) (2 * (x + y + n + 2))
+        = R6C.sumTo (fun m => 3 ^ (n + 1) * (raw x y (n + 1 + m) * 3 ^ m)) (2 * (x + y + n + 2)) := by
       apply R6C.sumTo_congr
       intro m _
       show raw x y (n + 1 + m) * 3 ^ (n + 1 + m) = 3 ^ (n + 1) * (raw x y (n + 1 + m) * 3 ^ m)
       rw [Nat.pow_add]
       nring
     rw [e1, R6C.sumTo_mul_const (fun m => raw x y (n + 1 + m) * 3 ^ m) (3 ^ (n + 1))
-      (2 * (x + y + n + 2) - (n + 1))]
+      (2 * (x + y + n + 2))]
   have hci := carry_identity x y (n + 1)
-  rw [hscale, hsplit, htail, hci]
-  generalize hW : R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ m) (2 * (x + y + n + 2) - (n + 1)) = W
+  rw [hscale, ← hbig, hsplit, htail, hci]
+  generalize hW : R6C.sumTo (fun m => raw x y (n + 1 + m) * 3 ^ m) (2 * (x + y + n + 2)) = W
   have hp : 3 ^ (n + 1) = 3 ^ n * 3 := Nat.pow_succ 3 n
   have hA : car x y (n + 1) * (3 ^ n * 3) + 3 ^ n * 3 * W = 3 ^ n * (3 * (car x y (n + 1) + W)) := by
     nring
@@ -768,7 +808,8 @@ theorem exists_of_sumTo_pos (f : Nat → Nat) : ∀ N : Nat, 0 < R6C.sumTo f N �
     rw [R6C.sumTo_succ] at h
     by_cases hf : f N = 0
     · rw [hf, Nat.add_zero] at h
-      exact ih h
+      obtain ⟨a, ha, hne⟩ := ih h
+      exact ⟨a, by omega, hne⟩
     · exact ⟨N, by omega, hf⟩
 
 /-- A range sum of terms at most 1 that reaches 2 has two distinct terms equal to 1. -/
@@ -784,10 +825,11 @@ theorem two_of_sumTo_ge_two (f : Nat → Nat) : ∀ N : Nat, (∀ i, f i ≤ 1) 
     · have hpos : 0 < R6C.sumTo f N := by omega
       obtain ⟨a, ha, hne⟩ := exists_of_sumTo_pos f N hpos
       have ha1 : f a = 1 := by have := hf a; omega
-      exact ⟨a, N, ha, by omega, by omega, ha1, hN⟩
+      exact ⟨a, N, by omega, by omega, by omega, ha1, hN⟩
     · have hN0 : f N = 0 := by have := hf N; omega
       rw [hN0, Nat.add_zero] at h
-      exact ih hf h
+      obtain ⟨a, b, ha, hb, hab, hfa, hfb⟩ := ih hf h
+      exact ⟨a, b, by omega, by omega, hab, hfa, hfb⟩
 
 /-- An indicator equal to 1 certifies its pair. -/
 theorem ind1_eq_one {x y p i : Nat} (h : ind1 x y p i = 1) : d i x = 1 ∧ d (p - i) y = 1 := by
@@ -875,7 +917,7 @@ theorem two_pairs_kill (x y : Nat) (hx : quiet x) (hy : quiet y) (p : Nat)
   have hr : raw x y p = pairs x y p := (pairs_eq_raw x y p hx hy).symm
   calc d p (x * y) = (raw x y p + car x y p) % 3 := mul_digit x y p
     _ = (pairs x y p + 0) % 3 := by rw [hc, hr]
-    _ = 2 := by rw [hp]; omega
+    _ = 2 := by rw [hp]
 
 /-- THE EXACT FORM AT THE LEAST COLUMN RECEIVING TWO PAIRS OR MORE: no carry reaches it, and its
 digit is the number of pairs modulo 3 (three pairs give the digit 0 and a carry). -/
@@ -930,7 +972,7 @@ theorem quiet_shift_add_iff (x y : Nat) (hx : quiet x) (hy : quiet y) (a : Nat) 
   constructor
   · intro h p hp
     apply h (p + a)
-    rw [R6C.digit_mul_pow_ge a (p + a) x (by omega), Nat.add_sub_cancel_left]
+    rw [R6C.digit_mul_pow_ge a (p + a) x (by omega), Nat.add_sub_cancel]
     exact hp
   · intro h p hp
     by_cases hpa : a ≤ p
