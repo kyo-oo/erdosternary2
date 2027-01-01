@@ -5,9 +5,10 @@ LANE IN ROUNDS 16c TO 19, THEIR CLASS, AND THE RELATIONS BETWEEN THEM (Operation
 Lean 4.33.0-rc2 core only.  This file imports the lane modules that define the hypotheses audited
 here (every imported module sorts before this file).  No placeholders, no new axioms, no
 kernel-bypass tactics, no `exponentiation.threshold` option.  The kernel evaluations below are
-closed constants: one modular digit of `4 ^ 2187`, the eight level-`u*` digits of the socket at
-`j = 567`, one level-8 rider core through the modular arithmetic of the lane (`R8C.cutModB`),
-eight level digits of a level-8 lock, and the refuted exp-window instance `(w, s, m) = (2, 0, 1)`.
+closed constants: one modular digit of `4 ^ 2187`, the eighteen level digits `0 .. 17` of the
+socket at `j = 567`, one level-8 rider core through the modular arithmetic of the lane
+(`R8C.cutModB`), the eight level digits of a level-8 lock, and the refuted exp-window instance
+`(w, s, m) = (2, 0, 1)`.
 The kernel never forms `3 ^ 997`: every statement about that wall is proved by monotonicity of
 the power (`Nat.pow_le_pow_right`) from `3 ^ 6 = 729` and `3 ^ 7 = 2187`.
 
@@ -24,8 +25,9 @@ THE AUDIT TABLE (hypothesis | module | class | theorem).
    1  BankedWalls            | R16C | (b) | `banked_walls_of_gate` (vacuous: under the gate no
       exponent above 500 is Cantorian).  Unconditionally the lane proves the wall 2187
       (`R16C.cantorian_wall_lane`); the wall 2187 is STRICT (`cantorian_wall_lane_strict`, new:
-      `4 ^ 2187` has the digit 2 in column 9, `kill_2187`), so `wall_2187` is a theorem and
-      `BankedWalls` follows from it for every wall below 2187 (`banked_walls_mono`).  The wall
+      `4 ^ 2187` has the digit 2 in column 9, `kill_2187`), so `wall_2187` is a theorem and the
+      statement of `BankedWalls` with any wall `W' ≤ 2187` in place of `3 ^ 997` is a theorem
+      (`banked_walls_mono`).  The wall
       `3 ^ 997` is above every wall the lane can prove and above the kernel base
       (`three_pow_997_bounds`), and `BankedWalls → Gate` is OPEN (a Cantorian exponent above
       `3 ^ 997` is not excluded by it).  Refuted variants: without the bound (`refuted_banked_walls`,
