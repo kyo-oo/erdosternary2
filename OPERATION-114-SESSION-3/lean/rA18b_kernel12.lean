@@ -31,11 +31,11 @@ column of the candidate kill bound `R7C.KillBound5` at that level) the kernel ev
     class (`kills_<level>_bound`, D the fuelled digit count `R4A.Dfuel L`, which is `R4A.D` below
     3 ^ L), at a column at most the maximum of the level (`kills_<level>_max`), and that the
     maximiser is unique (`kills_<level>_maximiser`);
-  * at level 12 also the modular filter `R4C2.quietMod 40` of the classes below 3 ^ 12, which
-    keeps the paid classes 0, 1 and 4 only (`quiet_twelve_mod`; the quiet set of level 12 is proved
-    from this filter and, as a consistency receipt, from the kill table: `quiet_below_three_pow_
-    twelve_table`); at the deeper levels the kill table alone certifies the quiet set, at a fraction
-    of the kernel work of the filter;
+  * the quiet set itself is read from the kill table (`quiet_of_kill_table`): a class whose entry
+    sits at the cap has no digit 2 up to the bound column, and the entries at the cap are the paid
+    classes only.  (The modular filter `R4C2.quietMod (3 · L + 4)` of every class would certify
+    the same set; it re-evaluates the L + 1 columns that the table has already certified quiet, so
+    the kill table is used instead.)
   * for the levels 13 and 14 the adjacent pairs of the classes below 3 ^ L as the children of
     the pairs of the level below (`pairChildren`: the pair tree of R15D, one lift step read from
     two modular digits per pair; `pairs_below_<level>` lists them in ascending order) and the
@@ -485,10 +485,6 @@ theorem mem_msort_pairChildren (n : Nat) (hn : 1 ≤ n) (pairs : List Nat)
   exact mem_flatMap_pairChildren n hn pairs hp hp' x
 
 /-! ### Level 12: the exponents below 3 ^ 12 = 531441 -/
-
-/-- KERNEL RECEIPT (LEVEL 12, THE QUIET CLASSES): of the 4096 classes below 3 ^ 12 whose powers are quiet through column 12 (the table `R11B.levelUp 12`), exactly the three paid classes 0, 1 and 4 pass the modular test of the lane through column 39 = 3 · 12 + 3, the bound column of the candidate kill bound at this level (the kernel evaluates one modular test of 40 columns per class, cut at the first digit 2). -/
-theorem quiet_twelve_mod : (classesOf 12).filter (fun r => R4C2.quietMod 40 r) = [0, 1, 4] := by
-  decide
 
 /-- The kill column table of the classes below 3 ^ 12: for every class r of the table the entry (r, c), where c is the first column at or after 13 (the first column the table leaves open) at which the power 4 ^ r carries the digit 2, searched through column 39; the cap 40 marks a class without a digit 2 in the columns 13..39.  The literal is produced by `../scripts/r18b_check.py --gen`. -/
 def killsTwelve : List (Nat × Nat) :=
@@ -1031,12 +1027,8 @@ theorem kills_twelve_maximiser :
     (killsTwelve.all (fun rc => decide (rc.1 = 124984 ∨ rc.2 < 36 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4))) = true := by
   decide
 
-/-- THE QUIET EXPONENTS BELOW 3 ^ 12: the exponents K < 3 ^ 12 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 12 is a member of level 13 of the survivor tree (`R1C.quiet_surv_mod`: its residue modulo 3 ^ 12, which is K itself), hence a class of the table, and it passes every modular test; the receipt leaves 0, 1 and 4 only. -/
+/-- THE QUIET EXPONENTS BELOW 3 ^ 12: the exponents K < 3 ^ 12 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 12 is a member of level 13 of the survivor tree (`R1C.quiet_surv_mod`: its residue modulo 3 ^ 12, which is K itself), hence a class of the table, so its pair is an entry of the kill table; a hit of the search below the cap would be a digit 2 of a quiet power, so the entry sits at the cap 40, and the entries at the cap are the paid classes (`kills_twelve_cap`).  (The modular filter `R4C2.quietMod 40` of every class would certify the same set; it re-evaluates the thirteen columns that the table of level 12 has already certified quiet, so the kill table is used instead.) -/
 theorem quiet_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  quiet_of_mod_filter 12 40 R11B.mem_twelve quiet_twelve_mod
-
-/-- CONSISTENCY RECEIPT: the kill table of level 12 gives the same quiet set (`quiet_of_kill_table` with `kills_twelve_cap`). -/
-theorem quiet_below_three_pow_twelve_table : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
   quiet_of_kill_table 12 27 R11B.mem_twelve killsTwelve kills_twelve
     (R15D.all_decide_imp (fun rc => rc.2 < 40 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsTwelve kills_twelve_cap)
 
@@ -4576,8 +4568,6 @@ theorem no_adjacent_below_three_pow_fourteen : ∀ K, 1 ≤ K → K < 3 ^ 14 →
 #print axioms kills_twelve_bound
 #print axioms kills_twelve_max
 #print axioms kills_twelve_maximiser
-#print axioms quiet_twelve_mod
-#print axioms quiet_below_three_pow_twelve_table
 #print axioms quiet_below_three_pow_twelve
 #print axioms quiet_tree_below_three_pow_twelve
 #print axioms surv_below_three_pow_twelve

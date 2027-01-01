@@ -188,11 +188,10 @@ def check_level(T, L, text):
     # ---- the receipts of the level
     qname = f'quiet_{low}_mod'
     qm = re.search(r'theorem ' + qname + r' : \(classesOf ' + str(L) + r'\)\.filter \(fun r => R4C2\.quietMod (\d+) r\) = \[0, 1, 4\] := by\s*decide', text)
-    if L == 12:
-        T.check(f'{qname}: the receipt is stated with the cap {cap}', qm is not None and int(qm.group(1)) == cap)
-        if qm:
-            N = int(qm.group(1))
-            T.check(f'{qname}: the classes passing quietMod {N} are 0, 1, 4', [r for r in S if quiet_mod(N, r)] == list(PAID))
+    if qm is not None:
+        N = int(qm.group(1))
+        T.check(f'{qname}: the receipt is stated with the cap {cap}', N == cap)
+        T.check(f'{qname}: the classes passing quietMod {N} are 0, 1, 4', [r for r in S if quiet_mod(N, r)] == list(PAID))
     else:
         T.check(f'the quiet set below 3 ^ {L} from the kill table: the classes without a digit 2 in the columns {L + 1}..{cap - 1} are 0, 1, 4',
                 [r for r in S if kill_from(r, L + 1, n) == cap] == list(PAID))
