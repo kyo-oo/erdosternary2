@@ -137,10 +137,12 @@ theorem int_cast_mul_pos {An : Nat} (hAn : 0 < An) {z : Int} (hz : 0 < z) :
     0 < ((An : Nat) : Int) * z := by
   obtain ⟨w, hw0, hwz⟩ : ∃ w : Nat, 0 < w ∧ (w : Int) = z := by
     refine ⟨Int.toNat z, ?_, Int.toNat_of_nonneg (by omega)⟩
-    intro h0
-    have h1 : ((Int.toNat z : Nat) : Int) = z := Int.toNat_of_nonneg (by omega)
-    rw [h0] at h1
-    omega
+    rcases Nat.eq_zero_or_pos (Int.toNat z) with h0 | hpos
+    · exfalso
+      have h1 : ((Int.toNat z : Nat) : Int) = z := Int.toNat_of_nonneg (by omega)
+      rw [h0] at h1
+      omega
+    · exact hpos
   rw [← hwz, ← Int.natCast_mul]
   exact Int.ofNat_lt.mpr (Nat.mul_pos hAn hw0)
 
@@ -410,7 +412,7 @@ theorem ghost_witness (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ s) 
     rw [int_cast_pow_three (s + 1), Nat.pow_succ, Int.natCast_mul,
       show ((3 : Nat) : Int) = (3 : Int) from by decide]
   have hcast : (3 : Int) ^ s = ((3 ^ s : Nat) : Int) := int_cast_pow_three s
-  obtain ⟨a, ha⟩ : ∃ a : Int, a = ((e 1 * u) % 9 : Nat) : Int := ⟨_, rfl⟩
+  obtain ⟨a, ha⟩ : ∃ a : Int, a = (((e 1 * u) % 9 : Nat) : Int) := ⟨_, rfl⟩
   obtain ⟨P, hP⟩ : ∃ P : Int, P = ((3 ^ s : Nat) : Int) := ⟨_, rfl⟩
   have hring : (6 * a - 27) * P = (2 * a - 9) * (P * (3 : Int)) := by
     rw [Int.sub_mul (6 * a) 27 P, Int.sub_mul (2 * a) 9 (P * (3 : Int)),
@@ -596,15 +598,16 @@ theorem window_fire_level3 (v : Nat) (hv : 3 ≤ v) (u : Nat)
     d (v + 4) (4 ^ (3 ^ v * u)) = 2 := by
   have hprod : (u * e v) % 3 ^ (3 + 1) = 64 ∨ (u * e v) % 3 ^ (3 + 1) = 58 ∨
       (u * e v) % 3 ^ (3 + 1) = 55 ∨ (u * e v) % 3 ^ (3 + 1) = 67 := by
+    have h81 : e v % 3 ^ (3 + 1) = 16 := lteCoeff_mod81 v hv
     rcases hu with h4 | h34 | h49 | h70
-    · exact Or.inl (Or.inl (Or.inl ((mul_mod_class u v (3 + 1) 4 16 h4 (lteCoeff_mod81 v hv)).trans
-        (show (4 * 16) % 3 ^ (3 + 1) = 64 from by decide))))
-    · exact Or.inl (Or.inl (Or.inr ((mul_mod_class u v (3 + 1) 34 16 h34 (lteCoeff_mod81 v hv)).trans
-        (show (34 * 16) % 3 ^ (3 + 1) = 58 from by decide))))
-    · exact Or.inl (Or.inr ((mul_mod_class u v (3 + 1) 49 16 h49 (lteCoeff_mod81 v hv)).trans
-        (show (49 * 16) % 3 ^ (3 + 1) = 55 from by decide))))
-    · exact Or.inr ((mul_mod_class u v (3 + 1) 70 16 h70 (lteCoeff_mod81 v hv)).trans
-        (show (70 * 16) % 3 ^ (3 + 1) = 67 from by decide))
+    · left; left; left
+      rw [mul_mod_class u v (3 + 1) 4 16 h4 h81] <;> decide
+    · left; left; right
+      rw [mul_mod_class u v (3 + 1) 34 16 h34 h81] <;> decide
+    · left; right
+      rw [mul_mod_class u v (3 + 1) 49 16 h49 h81] <;> decide
+    · right
+      rw [mul_mod_class u v (3 + 1) 70 16 h70 h81] <;> decide
   have hd : d 3 (u * e v) = 2 := by
     rcases hprod with h | h | h | h
     · exact digit_of_window 3 (u * e v) 64 h (by decide)
@@ -663,8 +666,9 @@ theorem every_exponent_fires (K : Nat) (hK : 0 < K) :
       exact ⟨v3 K, K / 3 ^ v3 K, hspec, hu1, fun j hjv h => hfire ⟨j, hjv, h⟩⟩
   · left
     refine ⟨v3 K + 1 + 0, ?_⟩
-    rw [congrArg (fun n : Nat => 4 ^ n) hspec, R8C.cut_digits (v3 K) _ 0, Nat.zero_add,
-      R1B.digit_zero, R15A.omega_cut_word_mod3]
+    rw [congrArg (fun n : Nat => 4 ^ n) hspec,
+      diagonal_window_law (v3 K) (K / 3 ^ v3 K) 0 (Nat.zero_le _), R1B.digit_zero,
+      Nat.mul_mod (K / 3 ^ v3 K) (e (v3 K)) 3, e_mod_three, Nat.mul_one, Nat.mod_mod]
     exact hu2
 
 /-- The monolith's bounded form of the triage. -/
@@ -770,7 +774,7 @@ theorem ghost_iff_congr (u : Nat) :
     have hcongr : 2 * (e (n - 1) * u) + 9 = 2 * ((e 1 * u) % 9) + 3 ^ n * q := by omega
     calc (2 * (e (n - 1) * u) + 9) % 3 ^ n = (2 * ((e 1 * u) % 9) + 3 ^ n * q) % 3 ^ n := by
           rw [hcongr]
-      _ = (2 * ((e 1 * u) % 9)) % 3 ^ n := by rw [Nat.add_mul_mod_self_right]
+      _ = (2 * ((e 1 * u) % 9)) % 3 ^ n := Nat.add_mul_mod_self_left _ _ _
 
 /-- The implication form of the integer characterization: under the side condition `3 ∤ u` on both
 sides.  (Without it on the left the equivalence fails at `u = 0`, see the header.) -/
@@ -832,11 +836,7 @@ theorem ghost_rigid_mod {u v : Nat} (hu : R16A.GhostRay u) (hv : R16A.GhostRay v
     (h : u % 9 = v % 9) : u = v := by
   refine ghost_rigid hu hv ?_
   have hE : e 1 % 9 = 7 := R5B.e_mod_nine 1 (by decide)
-  calc (e 1 * u) % 9 = (e 1 % 9 * (u % 9)) % 9 := by rw [Nat.mul_mod]
-    _ = (7 * (u % 9)) % 9 := by rw [hE]
-    _ = (7 * (v % 9)) % 9 := by rw [h]
-    _ = (e 1 % 9 * (v % 9)) % 9 := by rw [hE]
-    _ = (e 1 * v) % 9 := by rw [Nat.mul_mod]
+  rw [Nat.mul_mod (e 1) u 9, Nat.mul_mod (e 1) v 9, hE, h]
 
 /-- A ghost ray is unique in its own residue class modulo 9: no other number congruent to it
 modulo 9 rides a ghost ray. -/
@@ -895,7 +895,10 @@ theorem ghost_sheet_digit (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 1 ≤
     obtain ⟨t, rfl⟩ : ∃ t, s = t + 1 := ⟨s - 1, by omega⟩
     exact pow3_succ_mod t
   have hA : (e s * e s * u) % 3 = u % 3 := by
-    simp only [Nat.mul_mod, e_mod_three, Nat.mod_mod, Nat.mul_one, Nat.one_mul]
+    have h1 : (e s * e s * u) % 3 = ((e s * e s) % 3 * (u % 3)) % 3 := Nat.mul_mod _ _ _
+    have h2 : (e s * e s) % 3 = (e s % 3 * (e s % 3)) % 3 := Nat.mul_mod _ _ _
+    rw [e_mod_three] at h2
+    omega
   have hB : (3 ^ s * (e s * e s * e s * u)) % 3 = 0 := by
     rw [Nat.mul_mod, h3, Nat.zero_mul, Nat.zero_mod]
   have hC : (e s * e s * u + 3 ^ s * (e s * e s * e s * u)) % 3 = u % 3 := by
@@ -947,10 +950,13 @@ theorem ghost_iff_dust_and_dodge (u : Nat) (hfree : u % 3 = 1 ∨ u % 3 = 2) :
     exact (hg k hk).2
   · rintro ⟨hdust, hdodge⟩
     intro k hk
-    have hlow := R15A.omega_dust_shape_middle_third u hfree hdodge hdust k hk
-    have hup := hdust k hk
-    rw [R15A.tower_word] at hlow hup
-    exact ⟨hlow, hup⟩
+    constructor
+    · have hlow := R15A.omega_dust_shape_middle_third u hfree hdodge hdust k hk
+      rw [R15A.tower_word] at hlow
+      exact hlow
+    · have hup := hdust k hk
+      rw [R15A.tower_word] at hup
+      exact hup
 
 /-! ### Part 6 — the valuation structure of the ghost rays -/
 
@@ -960,7 +966,7 @@ theorem ghost_mod_27 {u : Nat} (hg : R16A.GhostRay u) : u % 27 ≠ 0 := by
   obtain ⟨hlo, -⟩ := hg 3 (by omega)
   have hd : 27 ∣ u := Nat.dvd_of_mod_eq_zero h0
   have hprod : (e 2 * u) % 27 = 0 :=
-    Nat.mod_eq_zero_of_dvd (Nat.mul_dvd_mul_right (e 2) hd)
+    Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_of_dvd_left hd (e 2))
   rw [show (3 : Nat) ^ (3 - 1) = 27 from by decide, show e (3 - 1) = e 2 from rfl,
     show (3 : Nat) ^ 3 = 27 from by decide] at hlo
   omega
@@ -1042,10 +1048,9 @@ theorem ghost_three_shift (u k : Nat) (hk : 4 ≤ k) :
   have hcongr := R11A.e_congr_mod (k - 1 - 1) (k - 1) (by omega)
   rw [show k - 1 - 1 + 1 = k - 1 from by omega] at hcongr
   have hstab : (e (k - 1) * u) % 3 ^ (k - 1) = (e (k - 1 - 1) * u) % 3 ^ (k - 1) := by
-    rw [Nat.mul_mod, Nat.mul_mod, hcongr]
+    rw [Nat.mul_mod (e (k - 1)) u (3 ^ (k - 1)), Nat.mul_mod (e (k - 1 - 1)) u (3 ^ (k - 1)), hcongr]
   have hp2 : 3 ^ (k - 1) = 3 * 3 ^ (k - 1 - 1) := by
-    obtain ⟨t, rfl⟩ : ∃ t, k - 1 = t + 1 := ⟨k - 2, by omega⟩
-    rw [Nat.add_sub_cancel, Nat.pow_succ]
+    rw [show k - 1 = k - 2 + 1 from by omega, Nat.add_sub_cancel, Nat.pow_succ]
     nring
   rw [hres, hstab, hp2]
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by omega, by omega⟩
@@ -1139,7 +1144,8 @@ theorem ghost_of_thin_levels {u s m' a : Nat} (hs : s = 0 ∨ s = 1) (hm : m' �
     have h := (R10B.level_one_iff m' i u).mp hlev
     rw [h1, if_pos rfl] at ha
     calc (2 * (e (i - 1) * u) + 9) % 3 ^ i = (2 * u * e (i - 1) + 9) % 3 ^ i := by rw [hprod]
-      _ = ((2 * u * e (i - 1) + m') + (9 - m')) % 3 ^ i := by omega
+      _ = ((2 * u * e (i - 1) + m') + (9 - m')) % 3 ^ i :=
+        congrArg (fun x : Nat => x % 3 ^ i) (by omega)
       _ = ((2 * u * e (i - 1) + m') % 3 ^ i + (9 - m') % 3 ^ i) % 3 ^ i := Nat.add_mod _ _ _
       _ = (0 + (9 - m') % 3 ^ i) % 3 ^ i := by rw [h]
       _ = (2 * a) % 3 ^ i := by rw [Nat.zero_add, ← ha]
@@ -1252,13 +1258,13 @@ theorem gate_of_no_natural_ghost (HC : R16A.ResidualGhostCompression)
     · obtain ⟨h1, h2, h4⟩ := no_small_ghost
       rcases R10B.mod_three_cases u with h0 | h1' | h2'
       · exact absurd (Nat.dvd_of_mod_eq_zero h0) hu
-      · have hu1 : u = 1 := by omega
-        rw [hu1] at hg
-        exact h1 hg
-      · have hu24 : u = 2 ∨ u = 4 := by omega
+      · have hu24 : u = 1 ∨ u = 4 := by omega
         rcases hu24 with rfl | rfl
-        · exact h2 hg
+        · exact h1 hg
         · exact h4 hg
+      · have hu2 : u = 2 := by omega
+        rw [hu2] at hg
+        exact h2 hg
     · exact H u hu h5 hg (ghost_window_dodge u hg)
 
 /-- THE RECEIPT THROUGH THE PINS.  If no natural core is thin for a pin (`R16B.NoNaturalPin`),
@@ -1365,10 +1371,11 @@ theorem dust_child_position (m c : Nat) :
         (3 * ((r / 3 ^ m + j) / 3) + (r / 3 ^ m + j) % 3) * 3 ^ m :=
       (congrArg (fun t : Nat => t * 3 ^ m) hdm2).symm
     have hsplit2 : (r / 3 ^ m + j) * 3 ^ m + r % 3 ^ m
-        = 3 ^ (m + 1) * ((r / 3 ^ m + j) / 3) + (r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m := by
+        = ((r / 3 ^ m + j) / 3) * 3 ^ (m + 1) + (r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m := by
       rw [h1, hp]
       nring
-    rw [hsplit2, ← Nat.add_assoc, Nat.add_mul_mod_self_left]
+    rw [hsplit2, ← Nat.add_assoc, Nat.mul_add_mod_self_left (3 ^ (m + 1)) ((r / 3 ^ m + j) / 3)
+      ((r / 3 ^ m + j) % 3 * 3 ^ m + r % 3 ^ m)]
     have hle : (r / 3 ^ m + j) % 3 * 3 ^ m ≤ 2 * 3 ^ m :=
       Nat.mul_le_mul_right _ (Nat.le_of_lt_succ (Nat.mod_lt _ (by decide)))
     exact Nat.mod_eq_of_lt (by omega)
