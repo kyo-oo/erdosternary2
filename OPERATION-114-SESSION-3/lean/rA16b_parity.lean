@@ -50,6 +50,10 @@ Contents.
       positions `1 .. L + 1`; the monolith's lifts `c + 3 ^ L * t` are REFUTED at (L, c) = (1, 7)).
   Part 8 — the module's final statement: the named hypotheses `PositionThird`, `SurvivorCount`,
       `NoThirdClass`, `NoNaturalPin`; `final_statement`, `lane_of_no_natural_pin`.
+  Part 9 — the census of the all-generation survivors: `survivorY`, `survivorC`, `pow_succ_two`,
+      `survivorY_lt`, `digits_survivorY`, `survivorC_mul`, `survivorC_lt`, `survivorC_digit`,
+      `survivorC_unit`, `survivorC_survives`, `ustar_mul_cancel`, `survivorC_inj`,
+      `survivor_eq_core`, `no_third_class` (the monolith's `no_third_class`, PROVED).
 
 THE NAMED HYPOTHESES OF THIS FILE (each `def … : Prop`; none is proved here).
   * `StaircaseLaw`: for every s ≥ 3 and every core in one of the two pinned classes modulo
@@ -60,10 +64,11 @@ THE NAMED HYPOTHESES OF THIS FILE (each `def … : Prop`; none is proved here).
     the lane's spine window reads the member's rows 0 .. 2 s + 2 only (`window_read`,
     `sheet_read`), so the rows 2 s + 3 .. 3 s + 3 of a general generation need the zone gate
     that the monolith names as its sole non-bookkeeping input.
-  * `PositionThird`, `SurvivorCount`, `NoThirdClass`: the three counting statements of the
-    monolith (`omega_position_third`, `omega_survivor_count`, `no_third_class`), verified by
-    exact arithmetic (`../scripts/r16b_check.py`); their proofs are the digit-box count under the
-    bijection `c ↦ c · u*` and are not carried out in this file.
+  * `PositionThird`, `SurvivorCount`: two of the three counting statements of the monolith
+    (`omega_position_third`, `omega_survivor_count`), verified by exact arithmetic
+    (`../scripts/r16b_check.py`); their proofs are the digit-box count under the bijection
+    `c ↦ c · u*` and are not carried out in this file.  The third one, `no_third_class`, is
+    PROVED (`no_third_class`, Part 9: the four survivor patterns and their classes).
   * `NoNaturalPin`: no natural number is thin for a pinned rider (the socket `Λ ∉ ℚ` of the
     monolith); from it the lane `R6A.ParityStaircaseLane` follows (`lane_of_no_natural_pin`).
 
@@ -1152,6 +1157,239 @@ def NoThirdClass : Prop := ∀ s : Nat, 1 ≤ s →
     ((List.range (3^(s+2))).filter
         (fun c => c % 3 == 1 && allGenSurvivor s c)).length = 4
 
+/-! ### Part 9 — the census of the all-generation survivors (the proof of `NoThirdClass`) -/
+
+/-- A survivor pattern at generation `s`: digit 0 is 1, digit 1 is `t1`, digits `2 .. s` are 1
+and digit `s + 1` is `t2` (`digits_survivorY`). -/
+def survivorY (s t1 t2 : Nat) : Nat := (1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2) + 3 ^ (s + 1) * t2
+
+/-- The class of a survivor pattern: the inverse image of `survivorY s t1 t2` under the unit
+`u*` modulo `3 ^ (s + 2)`. -/
+def survivorC (s t1 t2 : Nat) : Nat := (R11A.ustarInv (s + 2) * survivorY s t1 t2) % 3 ^ (s + 2)
+
+/-- `9 · 3 ^ (s − 1) = 3 ^ (s + 1)`. -/
+theorem pow_succ_two (s : Nat) : 3 ^ (s + 1) = 9 * 3 ^ (s + 1 - 2) := by
+  rw [show (9 : Nat) = 3 ^ 2 from rfl, ← Nat.pow_add]
+  congr 1
+  omega
+
+/-- The survivor patterns lie below `3 ^ (s + 2)`. -/
+theorem survivorY_lt (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) :
+    survivorY s t1 t2 < 3 ^ (s + 2) := by
+  have hrep := R6C.rep_lt (s + 1 - 2)
+  have h9 := pow_succ_two s
+  have hpow : 3 ^ (s + 2) = 3 ^ (s + 1) * 3 := Nat.pow_succ 3 (s + 1)
+  have hZ : (1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2) < 3 ^ (s + 1) := by omega
+  rcases (show t2 = 0 ∨ t2 = 1 ∨ t2 = 2 by omega) with rfl | rfl | rfl
+  · unfold survivorY
+    rw [Nat.mul_zero, Nat.add_zero]
+    exact hZ
+  · unfold survivorY
+    rw [Nat.mul_one]
+    omega
+  · unfold survivorY
+    omega
+
+/-- THE DIGITS OF A SURVIVOR PATTERN. -/
+theorem digits_survivorY (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) :
+    d 0 (survivorY s t1 t2) = 1 ∧ d 1 (survivorY s t1 t2) = t1 ∧
+      (∀ i : Nat, 2 ≤ i → i ≤ s → d i (survivorY s t1 t2) = 1) ∧
+      d (s + 1) (survivorY s t1 t2) = t2 := by
+  have ha : (1 + 3 * t1) % 3 = 1 := by omega
+  have halt : 1 + 3 * t1 < 7 := by omega
+  have hlb := digits_low_block (s + 1) (1 + 3 * t1) ha halt
+  have hdigit : ∀ i : Nat, i ≤ s →
+      d i (survivorY s t1 t2) = d i ((1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2)) := by
+    intro i hi
+    exact digit_add_multiple (1 + 3 * t1 + 9 * R6C.rep (s + 1 - 2)) t2 s i (by omega)
+  have htop : d (s + 1) (survivorY s t1 t2) = t2 := by
+    unfold survivorY
+    rw [digit_add_shift (s + 1) ((1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2)) t2]
+    have h0 : d (s + 1) ((1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2)) = 0 := by
+      have hX := hlb.2.2 (s - 1)
+      rw [show 2 + (s - 1) = s + 1 from by omega, show s + 1 - 2 = s - 1 from by omega] at hX
+      rw [hX, R6C.rep_digit, if_neg (show ¬ s - 1 < s - 1 from by omega)]
+    rw [h0, Nat.zero_add, Nat.mod_eq_of_lt ht2]
+  refine ⟨(hdigit 0 (by omega)).trans hlb.1, ?_, ?_, htop⟩
+  · rw [hdigit 1 (by omega), hlb.2.1]
+    omega
+  · intro i hi2 his
+    have hX := hlb.2.2 (i - 2)
+    rw [show 2 + (i - 2) = i from by omega] at hX
+    rw [hdigit i his, hX, R6C.rep_digit, if_pos (show i - 2 < s + 1 - 2 by omega)]
+
+/-- THE CLASS OF A PATTERN READS THE PATTERN: `u* · survivorC ≡ survivorY [MOD 3 ^ (s + 2)]`. -/
+theorem survivorC_mul (s t1 t2 : Nat) :
+    R11A.ustar (s + 2) * survivorC s t1 t2 % 3 ^ (s + 2) = survivorY s t1 t2 % 3 ^ (s + 2) := by
+  have hinv := (R11A.ustarInv_spec (s + 2) (by omega)).2
+  unfold survivorC
+  rw [R11A.mul_mod_right_cancel, R11A.mul_inv_cancel _ _ _ _ hinv]
+
+/-- The classes lie below `3 ^ (s + 2)`. -/
+theorem survivorC_lt (s t1 t2 : Nat) : survivorC s t1 t2 < 3 ^ (s + 2) :=
+  Nat.mod_lt _ (three_pow_pos _)
+
+/-- DIGITS OF THE CLASS ARE DIGITS OF THE PATTERN. -/
+theorem survivorC_digit (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) (i : Nat) (hi : i < s + 2) :
+    R11A.uStarMulDigit (survivorC s t1 t2) i = d i (survivorY s t1 t2) := by
+  rw [← R11A.digit_mul_ustar (s + 2) i (survivorC s t1 t2) (by omega) hi]
+  exact digit_eq_of_mod (k := s + 2) (p := i) (by omega) (survivorC_mul s t1 t2)
+
+/-- The class of a survivor pattern is a unit class. -/
+theorem survivorC_unit (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) : survivorC s t1 t2 % 3 = 1 := by
+  rw [← R11A.uStarMulDigit_head, survivorC_digit s t1 t2 ht1 ht2 0 (by omega),
+    (digits_survivorY s t1 t2 ht1 ht2).1]
+
+/-- THE FOUR CLASSES SURVIVE EVERY GENERATION `1 .. s`. -/
+theorem survivorC_survives (s t1 t2 : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : 1 ≤ t2) (ht2' : t2 < 3) :
+    allGenSurvivor s (survivorC s t1 t2) = true := by
+  have hd := digits_survivorY s t1 t2 ht1 ht2'
+  have hu := survivorC_digit s t1 t2 ht1 ht2'
+  have hc := survivorC_unit s t1 t2 ht1 ht2'
+  refine (allGenSurvivor_iff s (survivorC s t1 t2) hc).mpr (fun g hg1 hgs => ?_)
+  refine (generationClean_iff g (survivorC s t1 t2) hg1 hc).mpr ⟨fun i _hi => ?_, ?_⟩
+  · rw [hu i (by omega)]
+    rcases Nat.lt_or_ge i 2 with hi2 | hi2
+    · rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+      · rw [hd.1]; decide
+      · rw [hd.2.1]; omega
+    · rw [hd.2.2.1 i hi2 (by omega)]; decide
+  · rw [hu (g + 1) (by omega)]
+    rcases Nat.lt_or_ge (g + 1) (s + 1) with hlt | hge
+    · rw [hd.2.2.1 (g + 1) (by omega) (by omega)]; decide
+    · rw [show g + 1 = s + 1 from by omega, hd.2.2.2]
+      omega
+
+/-- MULTIPLICATION BY THE UNIT `u*` CANCELS MODULO `3 ^ n`. -/
+theorem ustar_mul_cancel (n : Nat) (hn : 1 ≤ n) (x z : Nat)
+    (h : R11A.ustar n * x % 3 ^ n = R11A.ustar n * z % 3 ^ n) : x % 3 ^ n = z % 3 ^ n := by
+  have hinv := (R11A.ustarInv_spec n hn).2
+  have key : ∀ w : Nat, R11A.ustar n * (R11A.ustarInv n * w) % 3 ^ n = w % 3 ^ n :=
+    fun w => R11A.mul_inv_cancel _ _ _ _ hinv
+  have hstep : R11A.ustar n * (R11A.ustarInv n * x) % 3 ^ n
+      = R11A.ustar n * (R11A.ustarInv n * z) % 3 ^ n := by
+    rw [show R11A.ustar n * (R11A.ustarInv n * x) = R11A.ustar n * x * R11A.ustarInv n from by nring,
+      show R11A.ustar n * (R11A.ustarInv n * z) = R11A.ustar n * z * R11A.ustarInv n from by nring,
+      R14B.mul_congr_mod (R11A.ustar n * x) (R11A.ustar n * z) (R11A.ustarInv n) (3 ^ n) h]
+  exact (key x).symm.trans (hstep.trans (key z))
+
+/-- THE FOUR CLASSES ARE DISTINCT: a class determines its pattern digits. -/
+theorem survivorC_inj (s t1 t2 t1' t2' : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) (ht1' : t1' < 2)
+    (ht2' : t2' < 3) (h : survivorC s t1 t2 = survivorC s t1' t2') : t1 = t1' ∧ t2 = t2' := by
+  have hy : survivorY s t1 t2 = survivorY s t1' t2' := by
+    have h1 := survivorC_mul s t1 t2
+    have h2 := survivorC_mul s t1' t2'
+    rw [h] at h1
+    have hmod := ustar_mul_cancel (s + 2) (by omega) (survivorY s t1 t2) (survivorY s t1' t2')
+      (h1.symm.trans h2)
+    exact (Nat.mod_eq_of_lt (survivorY_lt s t1 t2 ht1 ht2)).symm.trans
+      (hmod.trans (Nat.mod_eq_of_lt (survivorY_lt s t1' t2' ht1' ht2')))
+  have hd := digits_survivorY s t1 t2 ht1 ht2
+  have hd' := digits_survivorY s t1' t2' ht1' ht2'
+  have e1 : d 1 (survivorY s t1 t2) = d 1 (survivorY s t1' t2') := by rw [hy]
+  have e2 : d (s + 1) (survivorY s t1 t2) = d (s + 1) (survivorY s t1' t2') := by rw [hy]
+  rw [hd.2.1, hd'.2.1] at e1
+  rw [hd.2.2.2, hd'.2.2.2] at e2
+  exact ⟨e1, e2⟩
+
+/-- EVERY ALL-GENERATION SURVIVOR BELOW `3 ^ (s + 2)` IS ONE OF THE FOUR CLASSES. -/
+theorem survivor_eq_core (s c : Nat) (hs : 1 ≤ s) (hlt : c < 3 ^ (s + 2)) (hc : c % 3 = 1)
+    (hall : allGenSurvivor s c = true) :
+    ∃ t1 t2 : Nat, t1 < 2 ∧ 1 ≤ t2 ∧ t2 < 3 ∧ c = survivorC s t1 t2 := by
+  have hn : 1 ≤ s + 2 := by omega
+  have hcl : ∀ g : Nat, 1 ≤ g → g ≤ s → GenerationClean g c := (allGenSurvivor_iff s c hc).mp hall
+  have hu : ∀ i : Nat, i < s + 2 →
+      d i (R11A.ustar (s + 2) * c % 3 ^ (s + 2)) = R11A.uStarMulDigit c i := by
+    intro i hi
+    rw [← R11A.digit_mul_ustar (s + 2) i c hn hi]
+    exact digit_eq_of_mod (k := s + 2) (p := i) (by omega) (Nat.mod_mod _ _)
+  have hu0 : R11A.uStarMulDigit c 0 = 1 := by rw [R11A.uStarMulDigit_head]; exact hc
+  have hu1 : R11A.uStarMulDigit c 1 < 2 := by
+    have hne := ((generationClean_iff 1 c (by omega) hc).mp (hcl 1 (by omega) (by omega))).1 1
+      (Nat.le_refl 1)
+    have hlt := R11A.uStarMulDigit_lt c 1
+    omega
+  have humid : ∀ i : Nat, 2 ≤ i → i ≤ s → R11A.uStarMulDigit c i = 1 := by
+    intro i hi2 his
+    have hne2 := ((generationClean_iff i c (by omega) hc).mp (hcl i (by omega) (by omega))).1 i
+      (Nat.le_refl i)
+    have hne0 := ((generationClean_iff (i - 1) c (by omega) hc).mp (hcl (i - 1) (by omega) (by omega))).2
+    rw [Nat.sub_add_cancel (show 1 ≤ i by omega)] at hne0
+    have hlt := R11A.uStarMulDigit_lt c i
+    omega
+  have hutop : R11A.uStarMulDigit c (s + 1) ≠ 0 :=
+    ((generationClean_iff s c hs hc).mp (hcl s hs (Nat.le_refl s))).2
+  obtain ⟨t1, ht1def⟩ : ∃ t1, R11A.uStarMulDigit c 1 = t1 := ⟨_, rfl⟩
+  obtain ⟨t2, ht2def⟩ : ∃ t2, R11A.uStarMulDigit c (s + 1) = t2 := ⟨_, rfl⟩
+  have ht1 : t1 < 2 := by omega
+  have ht2 : t2 < 3 := by
+    have hlt := R11A.uStarMulDigit_lt c (s + 1)
+    omega
+  have hd := digits_survivorY s t1 t2 ht1 ht2
+  have hyd : ∀ p : Nat, p ≤ s + 1 →
+      d p (R11A.ustar (s + 2) * c % 3 ^ (s + 2)) = d p (survivorY s t1 t2) := by
+    intro p hp
+    rcases Nat.lt_or_ge p 2 with hp2 | hp2
+    · rcases Nat.lt_or_ge p 1 with hp1 | hp1
+      · have hp0 : p = 0 := by omega
+        rw [hp0, hu 0 (by omega), hu0, hd.1]
+      · have hp1' : p = 1 := by omega
+        rw [hp1', hu 1 (by omega), ht1def, hd.2.1]
+    · rcases Nat.lt_or_ge p (s + 1) with hps | hps
+      · rw [hu p (by omega), humid p hp2 (by omega), hd.2.2.1 p hp2 (by omega)]
+      · have hpE : p = s + 1 := by omega
+        rw [hpE, hu (s + 1) (by omega), ht2def, hd.2.2.2]
+  have hmod : R11A.ustar (s + 2) * c % 3 ^ (s + 2) % 3 ^ (s + 2)
+      = survivorY s t1 t2 % 3 ^ (s + 2) := R5B.mod_eq_of_digits (s + 1) _ _ hyd
+  have hyy : R11A.ustar (s + 2) * c % 3 ^ (s + 2) = survivorY s t1 t2 :=
+    (Nat.mod_eq_of_lt (Nat.mod_lt _ (three_pow_pos _))).symm.trans
+      (hmod.trans (Nat.mod_eq_of_lt (survivorY_lt s t1 t2 ht1 ht2)))
+  have hcore : R11A.ustar (s + 2) * c % 3 ^ (s + 2)
+      = R11A.ustar (s + 2) * survivorC s t1 t2 % 3 ^ (s + 2) := by
+    rw [survivorC_mul, Nat.mod_eq_of_lt (survivorY_lt s t1 t2 ht1 ht2)]
+    exact hyy
+  have hcmod : c % 3 ^ (s + 2) = survivorC s t1 t2 % 3 ^ (s + 2) :=
+    ustar_mul_cancel (s + 2) (by omega) c (survivorC s t1 t2) hcore
+  refine ⟨t1, t2, ht1, ?_, ht2, ?_⟩
+  · omega
+  · exact (Nat.mod_eq_of_lt hlt).symm.trans (hcmod.trans (Nat.mod_eq_of_lt (survivorC_lt s t1 t2)))
+
+/-- **NO THIRD CLASS** (the monolith's `no_third_class`): for `s ≥ 1` exactly four unit classes
+below `3 ^ (s + 2)` survive all generations `1 .. s`: the classes of the four survivor patterns
+`(t1, t2) ∈ {0, 1} × {1, 2}`. -/
+theorem no_third_class : NoThirdClass := by
+  intro s hs
+  have hmem : ∀ c : Nat,
+      (c ∈ (List.range (3^(s+2))).filter (fun c => c % 3 == 1 && allGenSurvivor s c)) ↔
+        c ∈ (List.range 4).map (fun i => survivorC s (i / 2) (i % 2 + 1)) := by
+    intro c
+    rw [List.mem_filter, List.mem_range, List.mem_map]
+    constructor
+    · rintro ⟨hlt, hpred⟩
+      obtain ⟨hbe, hall⟩ := Bool.and_eq_true _ _ |>.mp hpred
+      have hc : c % 3 = 1 := beq_iff_eq.mp hbe
+      obtain ⟨t1, t2, ht1, ht2a, ht2b, hce⟩ := survivor_eq_core s c hs hlt hc hall
+      refine ⟨2 * t1 + (t2 - 1), by omega, ?_⟩
+      show survivorC s ((2 * t1 + (t2 - 1)) / 2) ((2 * t1 + (t2 - 1)) % 2 + 1) = c
+      rw [show (2 * t1 + (t2 - 1)) / 2 = t1 from by omega,
+        show (2 * t1 + (t2 - 1)) % 2 + 1 = t2 from by omega]
+      exact hce.symm
+    · rintro ⟨i, hi, rfl⟩
+      have hi4 : i < 4 := List.mem_range.mp hi
+      refine ⟨survivorC_lt s (i / 2) (i % 2 + 1), ?_⟩
+      show (survivorC s (i / 2) (i % 2 + 1) % 3 == 1 && allGenSurvivor s (survivorC s (i / 2) (i % 2 + 1))) = true
+      rw [survivorC_unit s (i / 2) (i % 2 + 1) (by omega) (by omega),
+        survivorC_survives s (i / 2) (i % 2 + 1) hs (by omega) (by omega) (by omega)]
+  have hnodup : ((List.range 4).map (fun i => survivorC s (i / 2) (i % 2 + 1))).Nodup :=
+    nodup_map_of_inj _ (List.range 4) List.nodup_range (fun a ha b hb hab => by
+      have ha4 : a < 4 := List.mem_range.mp ha
+      have hb4 : b < 4 := List.mem_range.mp hb
+      obtain ⟨e1, e2⟩ := survivorC_inj s (a / 2) (a % 2 + 1) (b / 2) (b % 2 + 1) (by omega) (by omega)
+        (by omega) (by omega) hab
+      omega)
+  exact (length_eq_of_mem _ ((List.range 4).map (fun i => survivorC s (i / 2) (i % 2 + 1)))
+    (nodup_filter _ _ List.nodup_range) hnodup hmem).trans (by rw [List.length_map, List.length_range])
+
 /-- NAMED HYPOTHESIS (the socket `Λ ∉ ℚ` of the monolith): no natural number is thin for a pinned
 rider.  Not proved here; it makes the lane `R6A.ParityStaircaseLane` hold. -/
 def NoNaturalPin : Prop := ¬ ∃ u m' : Nat, (m' = 7 ∨ m' = 1) ∧ R6A.Thin 1 m' u
@@ -1277,3 +1515,14 @@ end R16B
 #print axioms R16B.omega_survivor_two_children
 #print axioms R16B.final_statement
 #print axioms R16B.lane_of_no_natural_pin
+#print axioms R16B.survivorY_lt
+#print axioms R16B.digits_survivorY
+#print axioms R16B.survivorC_mul
+#print axioms R16B.survivorC_lt
+#print axioms R16B.survivorC_digit
+#print axioms R16B.survivorC_unit
+#print axioms R16B.survivorC_survives
+#print axioms R16B.ustar_mul_cancel
+#print axioms R16B.survivorC_inj
+#print axioms R16B.survivor_eq_core
+#print axioms R16B.no_third_class
