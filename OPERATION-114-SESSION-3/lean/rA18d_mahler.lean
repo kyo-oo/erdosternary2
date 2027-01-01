@@ -3,7 +3,7 @@ rA18d_mahler.lean — SELECTOR ROUND r18d — THE WORLDTRACE–MAHLER RELATIVE-P
 RIGIDITY OF THE LOCK AND THE PAIR-READ LAWS IN CORE LEAN (Operation 114, session 3).
 
 Lean 4.33.0-rc2 core only (imports `spine`, `quiet_tree`, `r1a_roof`, `r1b_runs`, `r1d_statement`,
-`r4d_element`, `r5b_order`, `r7b_modpow`, `r8c_omegatail`, `r9a_crown`, `r10a_climb`,
+`r4d_element`, `r5b_order`, `r7b_modpow`, `r8c_omegatail`, `r9a_crown`, `rA10a_climb`,
 `rA11a_ustar`, `rA13a_stream`, `rA14b_climbfamily`, `rA15a_tower`, `rA16a_sixexclusions`, all of
 them earlier lane modules).  No placeholders, no new axioms, no kernel-bypass tactics, no
 `exponentiation.threshold` option.  Kernel evaluation (`decide`) only on closed constants with small
@@ -66,7 +66,7 @@ import r5b_order
 import r7b_modpow
 import r8c_omegatail
 import r9a_crown
-import r10a_climb
+import rA10a_climb
 import rA11a_ustar
 import rA13a_stream
 import rA14b_climbfamily
