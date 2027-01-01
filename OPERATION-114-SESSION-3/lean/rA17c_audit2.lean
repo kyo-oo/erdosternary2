@@ -544,10 +544,10 @@ theorem pinned_classes_survive_three (core : Nat)
   rcases h with h | h
   · have hc : core % 243 = 58 := by rw [← hpow]; exact (R16B.pinned_class_iff core).mp h
     rw [hc] at hmod
-    exact ⟨by rw [hmod]; exact h58.1, by rw [hc]; exact h58.2⟩
+    exact ⟨hmod.trans h58.1, by simpa only [hc] using h58.2⟩
   · have hc : core % 243 = 43 := by rw [← hpow]; exact (R16B.pinned_class_iff' core).mp h
     rw [hc] at hmod
-    exact ⟨by rw [hmod]; exact h43.1, by rw [hc]; exact h43.2⟩
+    exact ⟨hmod.trans h43.1, by simpa only [hc] using h43.2⟩
 
 /-- **SURVIVOR COUNT IS A THEOREM** (the monolith's `omega_survivor_count`): for `s ≥ 1` exactly
 `2 ^ (s + 1)` unit classes below `3 ^ (s + 2)` survive generation s.  Under the bijection
@@ -604,14 +604,6 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
           ((1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t) % 3 ^ (s + 2) := by
         refine R16A.mod_eq_of_digits (s + 2) ?_
         intro p hp
-        -- the digits of the residues are the digits of the numbers (`Nat.mod_mod`)
-        have hA : d p (R11A.ustar (s + 2) * c % 3 ^ (s + 2) % 3 ^ (s + 2)) =
-            d p (R11A.ustar (s + 2) * c % 3 ^ (s + 2)) :=
-          digit_eq_of_mod (k := s + 2) (p := p) (by omega) (Nat.mod_mod _ _)
-        have hB : d p (((1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t) % 3 ^ (s + 2)) =
-            d p ((1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t) :=
-          digit_eq_of_mod (k := s + 2) (p := p) (by omega) (Nat.mod_mod _ _)
-        rw [hA, hB]
         rcases Nat.lt_or_ge p 1 with hp0 | hp1
         · have hp0' : p = 0 := by omega
           subst hp0'
@@ -620,8 +612,8 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
         · rcases Nat.lt_or_ge p (s + 1) with hps | hps
           · have hx' := hxdig (p - 1) (by omega)
             rw [Nat.sub_add_cancel hp1] at hx'
-            exact hx'.symm.trans (box_top_digits s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t
-              hxlt (by omega)).2.1 p hp1 (by omega)
+            exact hx'.symm.trans ((box_top_digits s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t
+              hxlt (by omega)).2.1 p hp1 (by omega)).symm
           · have hpE : p = s + 1 := by omega
             subst hpE
             exact htdef.trans (box_top_digits s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t
@@ -636,10 +628,9 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
       refine ⟨_, mem_box01 s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) hxlt hxle, ?_⟩
       have hceq : c = survBox s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t :=
         (Nat.mod_eq_of_lt hlt).symm.trans (hcmod.trans (Nat.mod_eq_of_lt (survBox_lt s _ t)))
-      rw [hceq]
       rcases ht12 with rfl | rfl
-      · simp
-      · simp
+      · exact List.mem_cons.mpr (Or.inl hceq)
+      · exact List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr hceq))
     · intro h
       obtain ⟨x, hx, hxc⟩ := h
       have hxlt : x < 3 ^ s := (box01_spec s x hx).1
@@ -1070,5 +1061,19 @@ theorem row_primitive_status : (R1D.Gate → R15A.tailF_row_primitive) ∧
 #print axioms row_mod243_of_gate
 #print axioms no_adjacent_of_gate
 #print axioms row_primitive_status
+
+/-! PROBES (temporary; removed before the merge) -/
+theorem probe_mem (s X : Nat) : survBox s X 1 ∈ (fun x => [survBox s x 1, survBox s x 2]) X :=
+  List.mem_cons.mpr (Or.inl rfl)
+
+theorem probe_simp (s X : Nat) : survBox s X 1 ∈ (fun x => [survBox s x 1, survBox s x 2]) X := by simp
+
+theorem probe_simp_only (s X : Nat) : survBox s X 1 ∈ (fun x => [survBox s x 1, survBox s x 2]) X := by
+  simp only [List.mem_cons, List.mem_singleton]
+
+theorem probe_simpa (s X c : Nat) (h : c ∈ (fun x => [survBox s x 1, survBox s x 2]) X) :
+    c = survBox s X 1 ∨ c = survBox s X 2 := by simpa using h
+
+theorem probe_not_mem {α : Type} (a : α) : a ∉ [] := List.not_mem_nil a
 
 end R17C
