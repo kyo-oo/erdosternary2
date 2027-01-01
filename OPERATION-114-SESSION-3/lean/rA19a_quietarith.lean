@@ -159,7 +159,7 @@ theorem two_mul_digit (x a : Nat) (ha : d a x = 1) (hlow : ∀ q < a, d q x = 0)
     exact h
   obtain ⟨k, hk⟩ : ∃ k, x / 3 ^ (a + 1) = k := ⟨_, rfl⟩
   rw [hk] at hdm
-  have hsplit : 2 * x = 3 ^ a * 2 + 3 ^ a * (6 * k) := by
+  have hsplit : 2 * x = 3 ^ a * 2 + 3 ^ a * (3 * (2 * k)) := by
     rw [← hdm, Nat.pow_succ]
     nring
   rw [hsplit, R6C.digit_add_shift, R6C.digit_pow_mul]
@@ -207,7 +207,7 @@ theorem add_digit (x y : Nat) (hx : quiet x) (hy : quiet y) (p : Nat) : d p (x +
             + (3 ^ (p + 1) * (y / 3 ^ (p + 1)) + y % 3 ^ (p + 1)) := by nring
       omega
     rw [h1, hsum]
-  rw [hsplit, digit_add_multiple]
+  rw [hsplit, digit_add_multiple _ _ p p (Nat.le_refl (p + 1))]
   exact R6C.digit_sumTo (fun i => d i x + d i y) (p + 1) (fun i _ => by
     have h1 := R6C.digit_lt i x
     have h2 := R6C.digit_lt i y
@@ -351,7 +351,7 @@ theorem odd_even_exponents : ∀ n, 1 ≤ n → quiet (2 ^ n) → ¬ quiet (4 ^ 
         _ = 2 ^ (2 * n) := by rw [Nat.two_mul]
         _ = (2 ^ 2) ^ n := Nat.pow_mul 2 2 n
         _ = 4 ^ n := rfl
-    rw [← e]
+    rw [e]
     exact h4
   rcases (quiet_square_iff (2 ^ n) hq).mp hsq with h0 | ⟨a, ha⟩
   · have hpos : 0 < 2 ^ n := Nat.pow_pos (by decide)
@@ -452,7 +452,7 @@ theorem dbl_extend (f : Nat → Nat → Nat) (L K : Nat) (hLK : L ≤ K)
     (fun i hli hiK => R6C.sumTo_eq_zero (fun j => f i j) K (fun j _ => hi i hli hiK j))]
   apply R6C.sumTo_congr
   intro i _
-  exact R6C.sumTo_extend (fun j => f i j) L K hLK (fun j hj _ => hj i j hj)
+  exact R6C.sumTo_extend (fun j => f i j) L K hLK (fun j hlj _ => hj i j hlj)
 
 /-- Grouping a double range sum by the value of i + j below N. -/
 theorem sumTo_group2 (g : Nat → Nat → Nat) (L : Nat) : ∀ N : Nat,
@@ -604,6 +604,18 @@ theorem rawB_eq_raw (x y N n : Nat) (hx : x < 3 ^ N) (hy : y < 3 ^ N) : rawB x y
     (dbl_extend (ind2 x y n) (n + 1) (N + n + 1) (by omega) hzn1 hzn2).symm
   rw [e1, e2]
 
+/-- The raw column sum as a single sum: column j is determined by j = p - i. -/
+theorem raw_single (x y p : Nat) : raw x y p = R6C.sumTo (fun i => d i x * d (p - i) y) (p + 1) := by
+  unfold raw rawB
+  apply R6C.sumTo_congr
+  intro i hi
+  have hip : i ≤ p := by omega
+  rw [sumTo_single (fun j => ind2 x y p i j) (p - i) (p + 1) (by omega)
+    (fun j _ hj => by unfold ind2; rw [if_neg (by omega)])]
+  show ind2 x y p i (p - i) = d i x * d (p - i) y
+  unfold ind2
+  rw [if_pos (show i + (p - i) = p by omega)]
+
 /-- The raw column sums above x + y vanish. -/
 theorem raw_zero (x y m : Nat) (hm : x + y < m) : raw x y m = 0 := by
   have hx0 : ∀ i, x ≤ i → d i x = 0 := fun i hi =>
@@ -616,18 +628,6 @@ theorem raw_zero (x y m : Nat) (hm : x + y < m) : raw x y m = 0 := by
   by_cases hix : x < i
   · rw [hx0 i (by omega), Nat.zero_mul]
   · rw [hy0 (m - i) (by omega), Nat.mul_zero]
-
-/-- The raw column sum as a single sum: column j is determined by j = p - i. -/
-theorem raw_single (x y p : Nat) : raw x y p = R6C.sumTo (fun i => d i x * d (p - i) y) (p + 1) := by
-  unfold raw rawB
-  apply R6C.sumTo_congr
-  intro i hi
-  have hip : i ≤ p := by omega
-  rw [sumTo_single (fun j => ind2 x y p i j) (p - i) (p + 1) (by omega)
-    (fun j _ hj => by unfold ind2; rw [if_neg (by omega)])]
-  show ind2 x y p i (p - i) = d i x * d (p - i) y
-  unfold ind2
-  rw [if_pos (show i + (p - i) = p by omega)]
 
 /-- THE CARRY IDENTITY.  The weighted raw column sums below N equal the carried digits below N
 plus the carry leaving column N - 1 (times 3 ^ N). -/
