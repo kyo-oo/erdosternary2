@@ -595,9 +595,9 @@ theorem op114_c3_res16_res64_eq (K : Nat) (hK : K < 16777216) :
     intro M; rw [show (65536 : Nat) = 256 * 256 by decide, Nat.pow_mul, Nat.pow_mod]
   constructor
   · rw [op114_c3_res16, ← op114_c3_pow16]
-    rw [hgen _ (K / 65536) (K / 256 % 256) (K % 256) hKdec ha hb', h65536, hb.1, hb.2.1]
+    rw [hgen _ (K / 65536) (K / 256 % 256) (K % 256) hKdec ha hb', h65536, hb.1, hb.2.1] <;> rw [← op114_c3_pow16]
   · rw [op114_c3_res64, ← op114_c3_pow64]
-    rw [hgen _ (K / 65536) (K / 256 % 256) (K % 256) hKdec ha hb', h65536, hb.2.2.1, hb.2.2.2]
+    rw [hgen _ (K / 65536) (K / 256 % 256) (K % 256) hKdec ha hb', h65536, hb.2.2.1, hb.2.2.2] <;> rw [← op114_c3_pow64]
 
 /-- Rows `0..15` of `4 ^ K` from the residue modulo `3 ^ 16`.  LABEL: NEW -/
 theorem op114_c3_row_res16 (K p : Nat) (hK : K < 16777216) (hp : p ≤ 15) :
