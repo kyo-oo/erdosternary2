@@ -792,8 +792,8 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
 
 /-! ### Part 6 — the modules of the lane head merged before the last compile run -/
 
-(The kernel base `kernel_base_thirteen` and the lowest bound `shadow_ge_three_pow_thirteen` stand at
-the end of Part 5, before the portrait that uses them.)
+/- The kernel base `kernel_base_thirteen` and the lowest bound `shadow_ge_three_pow_thirteen` stand at
+the end of Part 5, before the portrait that uses them. -/
 
 /-- THE KILL RECEIPTS BELOW THE BASE (round 18b).  Every exponent 5 ≤ K < 3 ^ 13 has its digit 2
 in a column at most 3 · D K + 3 (the candidate kill bound below the base); no kill column below
