@@ -758,7 +758,7 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
     intro D E hDE
     obtain ⟨r', hmem, hres, hkill⟩ := R15B.kill_descendants D E hDE (m % 3 ^ D) (hlev D)
     refine ⟨r', hmem, ?_, hkill⟩
-    rw [Nat.mod_mod_of_dvd m (Nat.dvd_refl (3 ^ D))]
+    rw [Nat.mod_mod_of_dvd m (Nat.dvd_refl (3 ^ D))] at hres
     exact hres
   have c12 : 2187 ≤ m := R9A.shadow_ge_2187 m hm h
   exact ⟨R14C.shadow_portrait_full m hm h,
