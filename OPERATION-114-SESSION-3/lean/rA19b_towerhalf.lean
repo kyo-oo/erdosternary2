@@ -607,7 +607,10 @@ theorem depth_law (hT : TowerHalf) (s core : Nat) (hs : 1 ≤ s) (hfree : ¬ 3 �
     have hfire : 2 * 3 ^ (j + 1 - 1) ≤ (omegaCutWord (j + 1 - 1) 1 * core) % 3 ^ (j + 1) := by
       unfold R17D.dustTest at hno
       omega
-    refine Or.inl ⟨by omega, hno, ?_, fun hdust => hdust (j + 1) (by omega) hno⟩
+    have hdustno : ¬ R15A.omega_diagonal_survivor_dust core := by
+      intro hdust
+      exact hdust (j + 1) (by omega) hno
+    refine Or.inl ⟨by omega, hno, ?_, hdustno⟩
     intro S hS
     exact R15A.omega_tower_kill_of_diagonal_two core (j + 1) S (by omega) (by omega)
       (R15A.omega_diagonal_two_universal (j + 1) core (by omega) hfire)
