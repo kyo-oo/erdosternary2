@@ -271,11 +271,13 @@ theorem ghost_implies_relative_lock (u : Nat) (hg : R16A.GhostRay u) : RelativeL
       have h1 : (3 : Int) ^ (s + 1 + (q - 1)) = (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1) :=
         Int.pow_add _ _ _
       rw [hidx, h1]
+      exact Int.dvd_refl _
   have hd : (3 : Int) ^ (q - 1) ∣ ((3 ^ (s + 1) : Nat) : Int) := by
     show (3 : Int) ^ (q - 1) ∣ (3 : Int) ^ (s + 1)
     exact int_pow_dvd_pow 3 (by omega : q - 1 ≤ s + 1)
   have hX : ((2 * u * e s + 9 : Nat) : Int) - ((2 * worldtraceHead u : Nat) : Int)
       = 2 * (u : Int) * (e s : Int) - 2 * (worldtraceHead u : Int) + 9 := by
+    rw [← Int.mul_assoc, ← Int.natCast_mul, ← Nat.mul_assoc]
     simp only [Int.natCast_add, Int.natCast_mul, Nat.ToInt.natCast_ofNat]
     omega
   have hstep : (3 : Int) ^ (s + 1) * (3 : Int) ^ (q - 1)
@@ -771,9 +773,9 @@ theorem window_row_two (K H : Nat) (hH : 1 ≤ H) (hK : K < 3 ^ (H + 1)) :
   rw [window_congr K H (H + 2) (by omega)]
   unfold d
   have hpow : (3 : Nat) ^ (H + 2) = 3 ^ (H + 1) * 3 := by
-    have h := Nat.pow_succ 3 (H + 1)
-    rw [Nat.succ_eq_add_one] at h
-    exact h
+    have hidx : H + 1 + 1 = H + 2 := rfl
+    rw [← hidx]
+    exact Nat.pow_succ 3 (H + 1)
   have hA2 : 4 ^ (K % 3 ^ H)
       = 3 ^ (H + 2) * (4 ^ (K % 3 ^ H) / 3 ^ (H + 2)) + 4 ^ (K % 3 ^ H) % 3 ^ (H + 2) :=
     Nat.div_add_mod _ _
