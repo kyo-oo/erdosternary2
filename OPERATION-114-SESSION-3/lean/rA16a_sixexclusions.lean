@@ -237,7 +237,8 @@ theorem window_digit_head_seven_zero (u : Nat) (h : R10B.ThinLevel 0 5 1 u) :
 (The rider `−0` has target 0 at every level, not `3 ^ n`.) -/
 theorem target_pin (a n : Nat) (ha : 0 < a) (h : a < 3 ^ n) : R10B.target 1 a n = 3 ^ n - a := by
   rw [R10B.target_one, Nat.mod_eq_of_lt h]
-  exact Nat.mod_eq_of_lt (Nat.sub_lt_self h)
+  have hlt : 3 ^ n - a < 3 ^ n := by omega
+  exact Nat.mod_eq_of_lt hlt
 
 /-- THE PIN `−1`: `target · H = rep (2n)`, the repunit of length `2n` (n ≥ 1). -/
 theorem pin_one_product (n : Nat) (hn : 1 ≤ n) : R10B.target 1 1 n * half n = R6C.rep (2 * n) := by
@@ -1100,9 +1101,7 @@ theorem ghost_congr (u : Nat) (hd : ∀ i : Nat, 2 ≤ i → R11A.uStarMulDigit 
             R6C.digit_zero, show R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1 =
               R11A.uStarMulDigit u 0 + R11A.uStarMulDigit u 1 * 3 from by nring,
             Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hD0lt]
-        · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 1 (by decide),
-            show R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1 =
-              R11A.uStarMulDigit u 0 + R11A.uStarMulDigit u 1 * 3 from by nring]
+        · rw [R6C.digit_add_block_lt (R11A.uStarMulDigit u 0 + 3 * R11A.uStarMulDigit u 1) (R6C.rep n') 2 1 (by decide)]
           unfold d
           rw [Nat.pow_one,
             Nat.add_mul_div_left (R11A.uStarMulDigit u 0) (R11A.uStarMulDigit u 1) (show 0 < 3 from by decide),
