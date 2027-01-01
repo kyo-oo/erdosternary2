@@ -194,7 +194,7 @@ theorem box_digits (k w t : Nat) (hk : 2 ≤ k) (hw : w < 3 ^ (k - 2)) (ht : t <
   have hd : 3 ∣ 3 ^ (k - 1) * t := Nat.dvd_mul_right_of_dvd (three_dvd_three_pow (k - 1) (by omega)) _
   refine ⟨?_, ?_, ?_⟩
   · have hm : (1 + 3 * w + 3 ^ (k - 1) * t) % 3 = (1 + 3 * w) % 3 := by
-      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.add_zero]
+      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.add_zero, Nat.mod_mod]
     rw [hm]
     omega
   · rw [digit_add_shift (k - 1) (1 + 3 * w) t, R1A.digit_zero_of_lt hlow, Nat.zero_add,
@@ -424,12 +424,15 @@ theorem mem_box01 : ∀ (n x : Nat), x < 3 ^ n → (∀ i, i < n → d i x ≤ 1
         rw [← hn]
         exact hdig n (by omega)
       rcases Nat.lt_or_ge (x / 3 ^ n) 1 with h0 | h1
-      · exact List.mem_cons.mpr (Or.inl (by omega))
-      · exact List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr (by omega)))
+      · have hz : x / 3 ^ n = 0 := by omega
+        rw [hz, Nat.mul_zero, Nat.zero_add] at hdm
+        exact List.mem_cons.mpr (Or.inl hdm.symm)
+      · have ho : x / 3 ^ n = 1 := by omega
+        rw [ho, Nat.mul_one] at hdm
+        exact List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr (by omega)))
 
 /-- A one-element list has no repetition. -/
-theorem nodup_one {α : Type} (a : α) : [a].Nodup :=
-  List.nodup_cons.mpr ⟨List.not_mem_nil _, List.nodup_nil⟩
+theorem nodup_one {α : Type} (a : α) : [a].Nodup := by simp
 
 /-- The digit box has no repetition. -/
 theorem box01_nodup : ∀ n : Nat, (box01 n).Nodup := by
@@ -438,7 +441,7 @@ theorem box01_nodup : ∀ n : Nat, (box01 n).Nodup := by
   | zero => exact nodup_one 0
   | succ n ih =>
       rw [box01_succ]
-      refine nodup_flatMap _ ih
+      refine nodup_flatMap (fun x : Nat => [x, x + 3 ^ n]) (box01 n) ih
         (fun a _ => List.nodup_cons.mpr
           ⟨fun h => absurd (List.mem_singleton.mp h) (by have := three_pow_pos n; omega),
             nodup_one _⟩) ?_
@@ -533,16 +536,18 @@ statement about two of the survivors of the counting theorem. -/
 theorem pinned_classes_survive_three (core : Nat)
     (h : (2 * R16B.Lam 5 * core + 7) % 3 ^ 5 = 0 ∨ (2 * R16B.Lam 5 * core + 1) % 3 ^ 5 = 0) :
     core % 3 = 1 ∧ R16B.wssSurvivor 3 (core % 243) = true := by
-  have h58 : R16B.wssSurvivor 3 58 = true := by decide
-  have h43 : R16B.wssSurvivor 3 43 = true := by decide
+  have h58 : (58 : Nat) % 3 = 1 ∧ R16B.wssSurvivor 3 58 = true := by decide
+  have h43 : (43 : Nat) % 3 = 1 ∧ R16B.wssSurvivor 3 43 = true := by decide
+  have hdvd : (3 : Nat) ∣ 243 := by decide
   have hpow : (3 : Nat) ^ 5 = 243 := by decide
+  have hmod : core % 3 = (core % 243) % 3 := (Nat.mod_mod_of_dvd core hdvd).symm
   rcases h with h | h
   · have hc : core % 243 = 58 := by rw [← hpow]; exact (R16B.pinned_class_iff core).mp h
-    rw [hc, h58]
-    decide
+    rw [hc] at hmod
+    exact ⟨by rw [hmod]; exact h58.1, by rw [hc]; exact h58.2⟩
   · have hc : core % 243 = 43 := by rw [← hpow]; exact (R16B.pinned_class_iff' core).mp h
-    rw [hc, h43]
-    decide
+    rw [hc] at hmod
+    exact ⟨by rw [hmod]; exact h43.1, by rw [hc]; exact h43.2⟩
 
 /-- **SURVIVOR COUNT IS A THEOREM** (the monolith's `omega_survivor_count`): for `s ≥ 1` exactly
 `2 ^ (s + 1)` unit classes below `3 ^ (s + 2)` survive generation s.  Under the bijection
@@ -599,6 +604,14 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
           ((1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t) % 3 ^ (s + 2) := by
         refine R16A.mod_eq_of_digits (s + 2) ?_
         intro p hp
+        -- the digits of the residues are the digits of the numbers (`Nat.mod_mod`)
+        have hA : d p (R11A.ustar (s + 2) * c % 3 ^ (s + 2) % 3 ^ (s + 2)) =
+            d p (R11A.ustar (s + 2) * c % 3 ^ (s + 2)) :=
+          digit_eq_of_mod (k := s + 2) (p := p) (by omega) (Nat.mod_mod _ _)
+        have hB : d p (((1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t) % 3 ^ (s + 2)) =
+            d p ((1 + 3 * ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s)) + 3 ^ (s + 1) * t) :=
+          digit_eq_of_mod (k := s + 2) (p := p) (by omega) (Nat.mod_mod _ _)
+        rw [hA, hB]
         rcases Nat.lt_or_ge p 1 with hp0 | hp1
         · have hp0' : p = 0 := by omega
           subst hp0'
@@ -621,18 +634,21 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
         refine R16B.ustar_mul_cancel (s + 2) (by omega) c (survBox s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t) ?_
         rw [ustar_mul_survBox, ← hyB, Nat.mod_mod]
       refine ⟨_, mem_box01 s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) hxlt hxle, ?_⟩
-      rw [(Nat.mod_eq_of_lt hlt).symm.trans (hcmod.trans (Nat.mod_eq_of_lt (survBox_lt s _ t)))]
+      have hceq : c = survBox s ((R11A.ustar (s + 2) * c % 3 ^ (s + 2)) / 3 % 3 ^ s) t :=
+        (Nat.mod_eq_of_lt hlt).symm.trans (hcmod.trans (Nat.mod_eq_of_lt (survBox_lt s _ t)))
+      rw [hceq]
       rcases ht12 with rfl | rfl
-      · exact List.mem_cons.mpr (Or.inl rfl)
-      · exact List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr rfl))
+      · simp
+      · simp
     · intro h
-      obtain ⟨x, hx, hxc⟩ := List.mem_flatMap.mp h
+      obtain ⟨x, hx, hxc⟩ := h
       have hxlt : x < 3 ^ s := (box01_spec s x hx).1
       have hxle : ∀ i, i < s → d i x ≤ 1 := (box01_spec s x hx).2
+      have hxc' : c = survBox s x 1 ∨ c = survBox s x 2 := by simpa using hxc
       obtain ⟨t, ht, hct⟩ : ∃ t, (t = 1 ∨ t = 2) ∧ survBox s x t = c := by
-        rcases List.mem_cons.mp hxc with hc1 | hc2
+        rcases hxc' with hc1 | hc2
         · exact ⟨1, Or.inl rfl, hc1.symm⟩
-        · exact ⟨2, Or.inr rfl, (List.mem_singleton.mp hc2).symm⟩
+        · exact ⟨2, Or.inr rfl, hc2.symm⟩
       subst hct
       have hbd := box_top_digits s x t hxlt (by omega)
       have hc3 : survBox s x t % 3 = 1 := by
@@ -668,19 +684,21 @@ theorem survivor_count (s : Nat) (hs : 1 ≤ s) :
       exact ⟨survBox_lt s x t,
         Bool.and_eq_true _ _ |>.mpr ⟨beq_iff_eq.mpr hc3, (R16B.wssSurvivor_iff s _ hs hc3).mpr hgc⟩⟩
   have hnodup : ((box01 s).flatMap (fun x => [survBox s x 1, survBox s x 2])).Nodup := by
-    refine nodup_flatMap _ (box01_nodup s)
+    refine nodup_flatMap (fun x : Nat => [survBox s x 1, survBox s x 2]) (box01 s) (box01_nodup s)
       (fun x hx => List.nodup_cons.mpr
         ⟨fun h => absurd (survBox_inj s x 1 x 2 (box01_spec s x hx).1 (box01_spec s x hx).1
           (by decide) (by decide) (List.mem_singleton.mp h)).2 (by decide), nodup_one _⟩) ?_
     intro a ha b hb hab x hx y hy
+    have hx' : x = survBox s a 1 ∨ x = survBox s a 2 := by simpa using hx
+    have hy' : y = survBox s b 1 ∨ y = survBox s b 2 := by simpa using hy
     have hxa : ∃ ta, (ta = 1 ∨ ta = 2) ∧ survBox s a ta = x := by
-      rcases List.mem_cons.mp hx with h | h
+      rcases hx' with h | h
       · exact ⟨1, Or.inl rfl, h.symm⟩
-      · exact ⟨2, Or.inr rfl, (List.mem_singleton.mp h).symm⟩
+      · exact ⟨2, Or.inr rfl, h.symm⟩
     have hya : ∃ tb, (tb = 1 ∨ tb = 2) ∧ survBox s b tb = y := by
-      rcases List.mem_cons.mp hy with h | h
+      rcases hy' with h | h
       · exact ⟨1, Or.inl rfl, h.symm⟩
-      · exact ⟨2, Or.inr rfl, (List.mem_singleton.mp h).symm⟩
+      · exact ⟨2, Or.inr rfl, h.symm⟩
     obtain ⟨ta, hta, rfl⟩ := hxa
     obtain ⟨tb, htb, rfl⟩ := hya
     intro hc
@@ -814,7 +832,7 @@ theorem thin_pin_of_shadow (HC : R16A.ResidualGhostCompression) (K : Nat) (hK : 
           have h1 : (4 : Nat) ^ 0 = 1 := Nat.pow_zero 4
           rw [h1, Nat.mul_one]
           exact hthin)
-    exact hnot hs
+    exact (hnot hs).elim
   · rcases hpin with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ⟨7, Or.inr rfl, hthin⟩
     · exact ⟨1, Or.inl rfl, hthin⟩
