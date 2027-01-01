@@ -155,8 +155,9 @@ theorem op114_b1_three_pow_dvd_right (N : Nat) (a b : Nat) (ha : a % 3 = 2) (h :
     3 ^ (N + 1) ∣ b := by
   induction N with
   | zero =>
-      have h3 : 3 ∣ a * b := by simpa only [Nat.pow_one] using h
-      simpa only [Nat.pow_one] using op114_b1_three_dvd_right a b ha h3
+      -- REPAIR (lane run 53088487022): under Mathlib `3 ^ (0 + 1)` needs `Nat.zero_add` before `Nat.pow_one`.
+      have h3 : 3 ∣ a * b := by simpa only [Nat.zero_add, Nat.pow_one] using h
+      simpa only [Nat.zero_add, Nat.pow_one] using op114_b1_three_dvd_right a b ha h3
   | succ N ih =>
       have hN : 3 ^ (N + 1) ∣ a * b := by
         obtain ⟨k, hk⟩ := h
