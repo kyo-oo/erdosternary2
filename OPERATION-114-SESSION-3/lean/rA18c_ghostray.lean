@@ -81,7 +81,9 @@ import rA15a_tower
 import rA16a_sixexclusions
 import rA16b_parity
 
-set_option maxHeartbeats 8000000
+-- The default-sized heartbeat budget: every proof here is a short computation; a proof that
+-- needed more would be a sign of a runaway tactic, not of a deep argument.
+set_option maxHeartbeats 1000000
 set_option maxRecDepth 65536
 
 namespace R18C
@@ -117,7 +119,9 @@ theorem two_head_lt {u k : Nat} (hk : 3 ≤ k) : 2 * ((e 1 * u) % 9) < 3 ^ k := 
 theorem int_cast_pow (b n : Nat) : ((b ^ n : Nat) : ℤ) = (b : ℤ) ^ n := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [Nat.pow_succ, Int.natCast_mul, ih, Int.pow_succ]
+  | succ n ih =>
+      rw [Nat.pow_succ, Int.natCast_mul, ih, Int.pow_succ] <;>
+        simp only [Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
 
 /-- A positive natural, cast to the integers and multiplied by a positive integer, stays positive. -/
 theorem int_cast_mul_pos {An : Nat} (hAn : 0 < An) {z : ℤ} (hz : 0 < z) :
@@ -135,7 +139,8 @@ theorem int_cast_mul_pos {An : Nat} (hAn : 0 < An) {z : ℤ} (hz : 0 < z) :
 /-- Cancellation of a positive natural cast in the integers. -/
 theorem int_cast_mul_cancel {An : Nat} (hAn : 0 < An) {x y : ℤ}
     (h : ((An : Nat) : ℤ) * x = ((An : Nat) : ℤ) * y) : x = y := by
-  by_contra hne
+  by_cases hne : x = y
+  · exact hne
   have h1 : ((An : Nat) : ℤ) * (x - y) = 0 := by rw [Int.mul_sub, h, Int.sub_self]
   have h2 : ((An : Nat) : ℤ) * (y - x) = 0 := by rw [Int.mul_sub, h, Int.sub_self]
   have hxy : x - y ≠ 0 := by
@@ -273,9 +278,10 @@ theorem shape_of_congr (X a k : Nat) (hk : 3 ≤ k) (ha : a < 9)
     ⟨(2 * (X % 3 ^ k) + 9) / 3 ^ k, by omega⟩
   have hr : X % 3 ^ k < 3 ^ k := Nat.mod_lt _ (three_pow_pos k)
   have htle : t ≤ 2 := by
-    by_contra hgt
-    have h3 : 3 * 3 ^ k ≤ 3 ^ k * t := Nat.mul_le_mul_left _ (by omega)
-    omega
+    rcases Nat.lt_or_ge t 3 with hlt | hge
+    · omega
+    · have h3 : 3 * 3 ^ k ≤ 3 ^ k * t := Nat.mul_le_mul_left _ (by omega)
+      omega
   have ht0 : t ≠ 0 := by
     intro h0
     rw [h0, Nat.mul_zero, Nat.zero_add] at ht
@@ -373,17 +379,20 @@ theorem ghost_witness (u : Nat) (hg : R16A.GhostRay u) (s : Nat) (hs : 2 ≤ s) 
       = (3 : ℤ) ^ (2 * s + 2) * m := by
   obtain ⟨m, hm⟩ := ghost_tower_lock u hg s hs
   refine ⟨m, ?_⟩
-  have h6 : (6 * (((e 1 * u) % 9 : Nat) : ℤ) - 27) = 3 * (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) := by
+  -- `(6 a − 27) · 3 ^ s = (2 a − 9) · 3 ^ (s + 1)` over the integers
+  have hps : (3 : ℤ) ^ (s + 1) = ((3 ^ s : Nat) : ℤ) * ((3 : Nat) : ℤ) := by
+    rw [← int_cast_pow 3 (s + 1), Nat.pow_succ, Int.natCast_mul]
+  have hcast : (3 : ℤ) ^ s = ((3 ^ s : Nat) : ℤ) := (int_cast_pow 3 s).symm
+  have h6 : (6 : ℤ) = (2 : ℤ) * (3 : ℤ) := by decide
+  have h27 : (27 : ℤ) = (9 : ℤ) * (3 : ℤ) := by decide
+  have hWL : (2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
+      - (6 * (((e 1 * u) % 9 : Nat) : ℤ) - 27) * (3 : ℤ) ^ s)
+      = 2 * (u : ℤ) * ((4 : ℤ) ^ (3 ^ s) - 1)
+        - (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 : ℤ) ^ (s + 1) := by
+    rw [hps, hcast, h6, h27]
+    simp only [Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
     omega
-  have hring : (6 * (((e 1 * u) % 9 : Nat) : ℤ) - 27) * (3 : ℤ) ^ s
-      = (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 : ℤ) ^ (s + 1) := by
-    calc (6 * (((e 1 * u) % 9 : Nat) : ℤ) - 27) * (3 : ℤ) ^ s
-        = (3 * (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9)) * (3 : ℤ) ^ s := by rw [h6]
-      _ = (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 * (3 : ℤ) ^ s) := by
-          rw [Int.mul_assoc, Int.mul_left_comm]
-      _ = (2 * (((e 1 * u) % 9 : Nat) : ℤ) - 9) * (3 : ℤ) ^ (s + 1) := by
-          rw [Int.pow_succ, Int.mul_comm 3 ((3 : ℤ) ^ s)]
-  rw [hring]
+  rw [hWL]
   exact hm
 
 /-- THE WITNESS CONVERGENCE (the monolith's `ghost_convergence`).  For every precision `k` there is
@@ -395,8 +404,12 @@ theorem ghost_convergence (u : Nat) (hg : R16A.GhostRay u) : ∀ k : Nat, ∃ S 
   refine ⟨max 2 k, ?_⟩
   intro s hs
   obtain ⟨m, hm⟩ := ghost_witness u hg s (by omega)
+  have hN : 3 ^ (2 * s + 2) = 3 ^ k * 3 ^ (2 * s + 2 - k) :=
+    (congrArg (fun t : Nat => 3 ^ t) (show 2 * s + 2 = k + (2 * s + 2 - k) by omega)).trans
+      (Nat.pow_add 3 k (2 * s + 2 - k))
   have hpow : (3 : ℤ) ^ (2 * s + 2) = (3 : ℤ) ^ k * (3 : ℤ) ^ (2 * s + 2 - k) := by
-    rw [show 2 * s + 2 = k + (2 * s + 2 - k) from by omega, Int.pow_add]
+    rw [← int_cast_pow 3 (2 * s + 2), hN, Int.natCast_mul, int_cast_pow 3 k,
+      int_cast_pow 3 (2 * s + 2 - k)]
   refine ⟨(3 : ℤ) ^ (2 * s + 2 - k) * m, ?_⟩
   rw [hm, hpow, Int.mul_assoc]
 
@@ -901,7 +914,11 @@ theorem ghost_iff_dust_and_dodge (u : Nat) (hfree : u % 3 = 1 ∨ u % 3 = 2) :
     rw [R15A.tower_word]
     exact (hg k hk).2
   · rintro ⟨hdust, hdodge⟩
-    exact R15A.omega_dust_shape_middle_third u hfree hdodge hdust
+    intro k hk
+    have hlow := R15A.omega_dust_shape_middle_third u hfree hdodge hdust k hk
+    have hup := hdust k hk
+    rw [R15A.tower_word] at hlow hup
+    exact ⟨hlow, hup⟩
 
 /-! ### Part 6 — the valuation structure of the ghost rays -/
 
@@ -1007,7 +1024,9 @@ theorem ghost_three_mul_iff (u : Nat) :
     R16A.GhostRay (3 * u) ↔ R16A.GhostRay u ∧ (u % 9 = 2 ∨ u % 9 = 3 ∨ u % 9 = 7) := by
   constructor
   · intro h3u
-    refine ⟨⟨fun k hk => ?_⟩, (ghost_three_level3 u).mp (h3u 3 (by omega))⟩
+    have hv := (ghost_three_level3 u).mp (h3u 3 (by omega))
+    refine ⟨?_, hv⟩
+    intro k hk
     rcases Nat.lt_or_ge k 4 with hk4 | hk4
     · have hk3 : k = 3 := by omega
       subst hk3
@@ -1091,7 +1110,7 @@ theorem ghost_of_thin_levels {u s m' a : Nat} (hs : s = 0 ∨ s = 1) (hm : m' �
       _ = ((2 * u * e (i - 1) + m') + (9 - m')) % 3 ^ i := by omega
       _ = ((2 * u * e (i - 1) + m') % 3 ^ i + (9 - m') % 3 ^ i) % 3 ^ i := Nat.add_mod _ _ _
       _ = (0 + (9 - m') % 3 ^ i) % 3 ^ i := by rw [h]
-      _ = (2 * a) % 3 ^ i := by rw [Nat.zero_add, ← ha, Nat.mod_mod]
+      _ = (2 * a) % 3 ^ i := by rw [Nat.zero_add, ← ha]
 
 /-- THE CONVERSE OF THE GHOST LOCK, CORE STEP: a core thin for a rider with head `a` rides the
 ghost ray and has head `a`. -/
@@ -1100,15 +1119,12 @@ theorem ghost_of_thin_core {u s m' a : Nat} (hs : s = 0 ∨ s = 1) (hm : m' ≤ 
     R16A.GhostRay u ∧ (e 1 * u) % 9 = a := by
   have hcongr := ghost_of_thin_levels hs hm ha ht
   have hX : (e 1 * u) % 9 < 9 := head_lt u
-  have h2 : (2 * (e 1 * u)) % 9 = (2 * a) % 9 := by
+  have h2 : (2 * ((e 1 * u) % 9)) % 9 = (2 * a) % 9 := by
     have h := hcongr 2 (by decide)
-    rw [show (2 : Nat) - 1 = 1 from rfl, show (3 : Nat) ^ 2 = 9 from by decide, Nat.add_mod,
-      Nat.mod_self, Nat.add_zero] at h
-    exact h
-  have h9 : (3 : Nat) ^ 2 = 9 := by decide
-  rw [← h9] at h2
+    rw [show (2 : Nat) - 1 = 1 from rfl, show (3 : Nat) ^ 2 = 9 from by decide] at h
+    omega
   have hunit := R10B.unit_congr 2 2 ((e 1 * u) % 9) a (by decide) h2
-  rw [h9] at hunit
+  rw [show (3 : Nat) ^ 2 = 9 from by decide] at hunit
   have hhead : (e 1 * u) % 9 = a := by omega
   refine ⟨?_, hhead⟩
   refine (ghost_iff_linear u).mpr ?_
@@ -1226,20 +1242,20 @@ theorem gate_of_no_natural_pin (HC : R16A.ResidualGhostCompression) (H : R16B.No
     have hu : ¬ 3 ∣ K / 3 ^ v3 K := fun hc => hunit (Nat.mod_eq_zero_of_dvd hc)
     have hray := HC K (v3 K) (K / 3 ^ v3 K) (by omega) hspec hu hsh
     obtain ⟨s, m', hrider, hthin⟩ := R16A.ghost_lock_thin _ hray hu
-    have hfire : ∀ u' σ p : Nat, d p (4 ^ (3 ^ σ * u')) = 2 → False := by
-      intro u' σ p hp
+    have hfire : ∀ p : Nat, d p (4 ^ (3 ^ v3 K * (K / 3 ^ v3 K))) = 2 → False := by
+      intro p hp
       apply hsh p
       rw [congrArg (fun n : Nat => 4 ^ n) hspec]
       exact hp
     rcases hrider with hsix | hpin
     · rcases hsix with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact hfire _ _ (v3 K + 1) (R16A.fires_m1_head5 _ hthin _)
-      · exact hfire _ _ (v3 K + 1) (R16A.fires_m7_head8 _ hthin _)
-      · exact hfire _ _ (v3 K + 1) (R16A.fires_mm5_head2 _ hthin _)
-      · exact hfire _ _ (R16A.head7Row (v3 K)) (R16A.fires_m5_head7 _ hthin _)
-    · rcases hpin with ⟨rfl, h7⟩ | ⟨rfl, h1⟩
-      · exact absurd ⟨K / 3 ^ v3 K, 7, Or.inl h7, hthin⟩ H
-      · exact absurd ⟨K / 3 ^ v3 K, 1, Or.inr h1, hthin⟩ H
+      · exact hfire _ (R16A.fires_m1_head5 _ hthin _)
+      · exact hfire _ (R16A.fires_m7_head8 _ hthin _)
+      · exact hfire _ (R16A.fires_mm5_head2 _ hthin _)
+      · exact hfire _ (R16A.fires_m5_head7 _ hthin _)
+    · rcases hpin with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact absurd ⟨K / 3 ^ v3 K, 7, Or.inl rfl, hthin⟩ H
+      · exact absurd ⟨K / 3 ^ v3 K, 1, Or.inr rfl, hthin⟩ H
 
 /-- Erdős ternary-2 from the two receipts above (the monolith's assembly 2 without the pin
 hypotheses). -/
@@ -1272,7 +1288,7 @@ core shifts the level-`(m + 1)` residue of `omegaCutWord m 1 · c` by `j · 3 ^ 
 theorem dust_child_residue (m c j : Nat) :
     (omegaCutWord m 1 * (c + j * 3 ^ m)) % 3 ^ (m + 1)
       = ((omegaCutWord m 1 * c) % 3 ^ (m + 1) + j * 3 ^ m) % 3 ^ (m + 1) := by
-  have h1 : omegaCutWord m 1 % 3 = 1 := R15A.omega_cut_word_mod3 m 1
+  have h1 : omegaCutWord m 1 % 3 = 1 % 3 := R15A.omega_cut_word_mod3 m 1
   obtain ⟨w, hw⟩ : ∃ w, omegaCutWord m 1 = 3 * w + 1 := by
     refine ⟨(omegaCutWord m 1 - 1) / 3, ?_⟩
     have hdm := Nat.div_add_mod (omegaCutWord m 1) 3
@@ -1283,7 +1299,7 @@ theorem dust_child_residue (m c j : Nat) :
     calc omegaCutWord m 1 * (c + j * 3 ^ m) = (3 * w + 1) * (c + j * 3 ^ m) := by rw [hw]
       _ = ((3 * w + 1) * c + j * 3 ^ m) + 3 * 3 ^ m * (j * w) := by nring
       _ = (omegaCutWord m 1 * c + j * 3 ^ m) + 3 ^ (m + 1) * (j * w) := by rw [← hw, ← hp]
-  rw [hexp, Nat.add_mul_mod_self_left]
+  rw [hexp, Nat.add_mul_mod_self_left, Nat.mod_add_mod]
 
 /-- THE CHILD ANATOMY (the monolith's `dust_child_anatomy`).  The parent's level-`(m + 1)`
 residue splits as `q · 3 ^ m + ρ` with `q < 3` and `ρ < 3 ^ m`, and the child `c + j · 3 ^ m` sits
@@ -1292,14 +1308,17 @@ theorem dust_child_position (m c : Nat) :
     ∃ q ρ : Nat, ρ < 3 ^ m ∧ q < 3 ∧ (omegaCutWord m 1 * c) % 3 ^ (m + 1) = q * 3 ^ m + ρ ∧
       ∀ j : Nat, (omegaCutWord m 1 * (c + j * 3 ^ m)) % 3 ^ (m + 1) = ((q + j) % 3) * 3 ^ m + ρ := by
   obtain ⟨r, hr⟩ : ∃ r, (omegaCutWord m 1 * c) % 3 ^ (m + 1) = r := ⟨_, rfl⟩
-  have hrlt : r < 3 ^ (m + 1) := by rw [hr]; exact Nat.mod_lt _ (three_pow_pos _)
+  have hrlt : r < 3 ^ (m + 1) := by
+    rw [← hr]
+    exact Nat.mod_lt _ (three_pow_pos _)
   have hdm := Nat.div_add_mod r (3 ^ m)
   have hρ : r % 3 ^ m < 3 ^ m := Nat.mod_lt _ (three_pow_pos _)
   have hp : (3 : Nat) ^ (m + 1) = 3 * 3 ^ m := by rw [Nat.pow_succ]; nring
   have hq : r / 3 ^ m < 3 := by
-    by_contra hge
-    have h3 : 3 ^ m * 3 ≤ 3 ^ m * (r / 3 ^ m) := Nat.mul_le_mul_left _ (by omega)
-    omega
+    rcases Nat.lt_or_ge (r / 3 ^ m) 3 with hlt | hge
+    · exact hlt
+    · have h3 : 3 ^ m * 3 ≤ 3 ^ m * (r / 3 ^ m) := Nat.mul_le_mul_left _ (by omega)
+      omega
   refine ⟨r / 3 ^ m, r % 3 ^ m, hρ, hq, ?_, ?_⟩
   · rw [hr, Nat.mul_comm (r / 3 ^ m) (3 ^ m)]
     omega
@@ -1319,7 +1338,7 @@ theorem dust_child_position (m c : Nat) :
       nring
     rw [hsplit2, ← Nat.add_assoc, Nat.add_mul_mod_self_left]
     have hle : (r / 3 ^ m + j) % 3 * 3 ^ m ≤ 2 * 3 ^ m :=
-      Nat.mul_le_mul_left _ (Nat.le_of_lt_succ (Nat.mod_lt _ (by decide)))
+      Nat.mul_le_mul_right _ (Nat.le_of_lt_succ (Nat.mod_lt _ (by decide)))
     exact Nat.mod_eq_of_lt (by omega)
 
 /-- THE INHERITANCE (the monolith's `dust_child_inherits`): a child inherits every level `k ≤ m`

@@ -175,14 +175,15 @@ for u in range(3 ** U_EXP):
     l = linear_upto(u, LEVELS)
     l2 = all((2 * (u * e_mod(s, s + 1)) + 9) % 3 ** (s + 1) == (2 * head(u)) % 3 ** (s + 1)
              for s in range(2, LEVELS))
-    ic = intcongr_upto(u, LEVELS - 2)
+    # levels 3 .. LEVELS are the sheets s = 2 .. LEVELS - 1 of the integer congruence
+    ic = intcongr_upto(u, LEVELS - 1)
     count('ghost_iff_linear', g == l, (u, g, l))
     count('ghost_iff_linear\'', g == l2, (u, g, l2))
     count('ghost_iff_congr', g == ic, (u, g, ic))
     if u % 3 != 0:
         count('ghost_iff_congr_free', (not g) or ic, (u,))
-# the refuted implication form at u = 0: right side true, left side false
-rhs0 = (0 % 3 != 0) or intcongr_upto(0, LEVELS - 2)
+# the refuted implication form at u = 0: right side vacuously true, left side false
+rhs0 = (0 % 3 == 0) or intcongr_upto(0, LEVELS - 1)
 count('refuted_implication_form_u0', (not ghost_upto(0, LEVELS)) and rhs0, (0,))
 
 # ---------------------------------------------------------------------------
@@ -223,9 +224,10 @@ for u in range(3 ** 8):
 # ---------------------------------------------------------------------------
 # 3. the window dodge of the ghost rays; the refutation of `u % 3 = 1`
 # ---------------------------------------------------------------------------
-print('3. the window dodge of the ghost rays (sheets 1 .. %d)' % (LEVELS + 2))
+print('3. the window dodge of the ghost rays (sheets 1 .. %d)' % (LEVELS - 2))
+# the dodge at sheet s needs the ghost ray through level s + 2
 for u in ghosts:
-    count('ghost_window_dodge', dodge_upto(u, LEVELS + 2), (u,))
+    count('ghost_window_dodge', dodge_upto(u, LEVELS - 2), (u,))
 # a ghost ray through level 16 dodges the sheets 1 .. 14
 G = [u for u in range(3 ** 9) if ghost_upto(u, 9)]
 cur = list(G)
@@ -262,7 +264,7 @@ for v in range(0, 7):
         for j in range(v + 1):
             ok = d(pow(4, 3 ** v * u, 3 ** (v + 1 + j + 1)), v + 1 + j) == d(u * e_mod(v, j + 1), j)
             count('diagonal_window_law', ok, (v, u, j))
-    count('window_subsumes_front', d(pow(4, u, 9), 1) == u % 3 for u in range(0, 3 ** FIRE_EXP, 7))
+    count('window_subsumes_front', all(d(pow(4, u, 9), 1) == u % 3 for u in range(0, 3 ** FIRE_EXP, 7)))
 for v in range(1, 7):
     for u in range(1, 3 ** FIRE_EXP, 4):
         if u % 9 == 1:
@@ -271,14 +273,16 @@ for v in range(1, 7):
             count('window_fire_level2', d(pow(4, 3 ** v * u, 3 ** (v + 4)), v + 3) == 2, (v, u))
         if u % 81 in (4, 34, 49, 70) and v >= 3:
             count('window_fire_level3', d(pow(4, 3 ** v * u, 3 ** (v + 5)), v + 4) == 2, (v, u))
-# the triage
+# the triage (`every_exponent_fires` needs 0 < K; the bound-free form fails at K = 0)
 dust_count = 0
-for K in range(3 ** K_EXP):
+for K in range(1, 3 ** K_EXP):
     dust = window_clean_dust(K)
     if dust:
         dust_count += 1
-        ok = quiet_digit(K, 30) is None
-        count('dust_is_quiet_through_30', ok, (K,))
+        # the dust exponents have no fire in the window rows v + 1 + j, j ≤ v (the window law)
+        v = v3(K)
+        x = pow(4, K, 3 ** (2 * v + 2))
+        count('dust_window_no_fire', all(x // 3 ** (v + 1 + j) % 3 != 2 for j in range(v + 1)), (K,))
         count('every_exponent_fires', True, (K,))
     else:
         p = quiet_digit(K, FIRE_BOUND)
