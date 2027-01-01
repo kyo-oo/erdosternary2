@@ -32,6 +32,8 @@ Contents.
   G. `RowExact 5, 6, 7` and the monolith's shrunk row inputs on the hard exponents below 3 ^ 12.
   H. the class-(b) hypotheses have no instance below 3 ^ 12: the quiet exponents below 3 ^ 12
      are 0, 1, 4; the row primitive and the ghost compression are vacuous there.
+  I. `TowerHalf` (r19b): every tower-family exponent below 3 ^ 12 owns a digit 2 within 40 columns
+     and its first digit 2 lies beyond the family window (depth at least s + 3).
 """
 import sys
 
@@ -372,6 +374,25 @@ for c in range(5, 3 ** 12):
             check(kc is not None and kc > n, ('RowExact', c, n))
             break
 check(len(rowSurv[5]) == 16 and len(rowSurv[6]) == 32 and len(rowSurv[7]) == 64, 'rowSurv sizes')
+
+# ---------------------------------------------------------------- I. TowerHalf (r19b)
+# every tower-family exponent below 3 ^ 12 (s >= 1, core = 4 or 7 modulo 9, three-free) owns a
+# digit 2 within 40 columns and its first digit 2 lies beyond the family window 0 .. s + 2, so the
+# finite-level content of the two halves of the gate (`RowExact 5`, `TowerHalf`) holds below 3 ^ 12
+min_first = {}
+for s in range(1, 8):
+    for core in range(1, 3 ** 12):
+        K = 3 ** s * core
+        if K >= 3 ** 12:
+            break
+        if core % 3 == 0 or core % 9 not in (4, 7):
+            continue
+        f = first_fire(K, 40)
+        check(f is not None and f >= s + 3, ('tower half below 3^12', s, core, f))
+        if f is not None:
+            min_first[s] = min(min_first.get(s, f), f)
+check(all(min_first[s] >= s + 3 for s in min_first), 'first fire beyond the family window')
+check(len(min_first) == 7, 'every sheet 1 .. 7 has family exponents below 3^12')
 
 # ---------------------------------------------------------------- H. the class-(b) hypotheses are vacuous below 3^12
 check(all(K in (0, 1, 4) for K in quiet), 'quiet exponents are the paid ones')
