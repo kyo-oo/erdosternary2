@@ -64,6 +64,29 @@ Refuted forms (exact arithmetic, `../scripts/r18b_check.py`; smallest counterexa
     21 = 3 · 6 + 3) for every level (`kill_bound_3D2_below_three_pow_<level>_refuted`).
 -/
 
+import spine
+import quiet_tree
+import r1c_tree_gate
+import r1d_statement
+import r3a_descent
+import r4a_kill
+import r4c2_modpow
+import r4d_element
+import r7b_modpow
+import r7c_records
+import rA11b_tables
+import rA14b_climbfamily
+import rA15d_adjacent
+
+-- The kernel receipts of this file evaluate one modular test per class of the levels 12 and 13
+-- (exponents below 3 ^ 13, moduli below 3 ^ 44) and walk lists of up to 8192 entries; the heartbeat
+-- budget and the recursion depth of the elaborator are raised for them (the kernel has no such
+-- limits).  No `exponentiation.threshold` is set anywhere in this file.
+set_option maxHeartbeats 100000000
+set_option maxRecDepth 100000
+
+namespace R18B
+
 
 /-! ### 1. Tools: the kill search from a start column, the class list of a level -/
 
