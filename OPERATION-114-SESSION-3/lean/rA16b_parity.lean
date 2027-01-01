@@ -1150,9 +1150,9 @@ def SurvivorCount : Prop := ∀ s : Nat, 1 ≤ s →
     ((List.range (3^(s+2))).filter
         (fun c => c % 3 == 1 && wssSurvivor s c)).length = 2^(s+1)
 
-/-- NAMED HYPOTHESIS (the monolith's `no_third_class`): for `s ≥ 1`, exactly four unit classes
-below `3 ^ (s + 2)` survive all generations `1 .. s`.  Verified by exact arithmetic; not proved
-here. -/
+/-- THE CENSUS OF THE SURVIVORS (the monolith's `no_third_class`): for `s ≥ 1`, exactly four
+unit classes below `3 ^ (s + 2)` survive all generations `1 .. s`.  PROVED in Part 9
+(`no_third_class`). -/
 def NoThirdClass : Prop := ∀ s : Nat, 1 ≤ s →
     ((List.range (3^(s+2))).filter
         (fun c => c % 3 == 1 && allGenSurvivor s c)).length = 4
