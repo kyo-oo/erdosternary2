@@ -7,8 +7,9 @@ counts are printed.  The digits of 4 ^ K are read through its residue modulo 3 ^
 
 Contents.
   A. the two counting theorems: `PositionThird` for k = 2 .. 12, `SurvivorCount` for s = 1 .. 7,
-     the level-3 table and the two pinned classes among the survivors, the box bijections
-     (every box class is a unit class whose u*-multiple is the box) and the digit box;
+     the level-3 table and the two pinned classes among the survivors (the pins of the level-5
+     slice are unit classes and survive generation 3), the box bijections (every box class is a
+     unit class whose u*-multiple is the box) and the digit box;
   B. the staircase law on all lifts of the two pinned classes for s = 3 .. 9 (the receipts of
      the file are s = 7, 8), the two firing hypotheses on the level-(2σ + 4) cores of the pins
      for σ ≤ 8 (first fire at the law row), the rider window at σ ≤ 8, and the rider window
@@ -148,6 +149,10 @@ def check_counts():
     allg = [c for c in range(243) if c % 3 == 1 and all(wss(g, c) for g in range(1, 4))]
     record('pins_are_survivors: 58 and 43 are the all-generation survivors with top digit 1',
            sorted(allg) == [43, 58, 124, 139] and pin(58, 7, 5) and pin(43, 1, 5))
+    # the pins of the level-5 slice survive generation 3 (pinned_classes_survive_three)
+    pinned = [c for c in range(243) if pin(c, 7, 5) or pin(c, 1, 5)]
+    record('pinned_classes_survive_three: the level-5 pins are unit classes and generation-3 survivors',
+           sorted(pinned) == [43, 58] and all(c % 3 == 1 and wss(3, c) for c in pinned))
     # the digit box: members below 3^n with digits 0/1, count 2^n (s <= 8)
     for n in range(0, 9):
         box = [x for x in range(3 ** n) if all(d(i, x) <= 1 for i in range(n))]

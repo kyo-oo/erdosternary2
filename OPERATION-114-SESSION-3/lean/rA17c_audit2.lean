@@ -35,7 +35,9 @@ THE AUDIT TABLE (hypothesis | module | class | theorem).
      count is the digit-box count 2 ^ (s + 1) under the same bijection.  Its level-3 instance is
      the kernel table `survivors_three`; the two pinned classes of `R16B.collapse_level5_slice`
      (58 and 43 modulo 243) are the two all-generation survivors of level 3 whose top digit is 1
-     (`pins_are_survivors`).  `SurvivorCount` is removed from the hypothesis list.
+     (`pins_are_survivors`), and every class pinned at level 5 is one of the sixteen generation-3
+     survivors (`pinned_classes_survive_three`): the level-5 slice of the collapse speaks about two
+     survivors of the counting theorem.  `SurvivorCount` is removed from the hypothesis list.
   5  NoThirdClass               | R16B | THEOREM (`R16B.no_third_class`, lane).
   6  NoNaturalPin               | R16B | (e) | `R16B.lane_of_no_natural_pin` (lane);
      `no_natural_pin_vacates` (new: the five thin-core hypotheses of R16A hold vacuously under
@@ -185,9 +187,11 @@ theorem box_digits (k w t : Nat) (hk : 2 ≤ k) (hw : w < 3 ^ (k - 2)) (ht : t <
   have hp : 3 ^ (k - 1) = 3 ^ (k - 2) * 3 := by
     rw [show k - 1 = (k - 2) + 1 from by omega, Nat.pow_add, Nat.pow_one]
   have hq : 3 ^ k = 3 ^ (k - 1) * 3 := by
-    rw [show k = (k - 1) + 1 from by omega, Nat.pow_add, Nat.pow_one]
+    have h1 : 3 ^ (k - 1 + 1) = 3 ^ (k - 1) * 3 := by rw [Nat.pow_add, Nat.pow_one]
+    rw [show k - 1 + 1 = k from by omega] at h1
+    exact h1
   have hlow : 1 + 3 * w < 3 ^ (k - 1) := by omega
-  have hd : 3 ∣ 3 ^ (k - 1) * t := Nat.dvd_mul_left_of_dvd (three_dvd_three_pow (k - 1) (by omega)) _
+  have hd : 3 ∣ 3 ^ (k - 1) * t := Nat.dvd_mul_right_of_dvd (three_dvd_three_pow (k - 1) (by omega)) _
   refine ⟨?_, ?_, ?_⟩
   · have hm : (1 + 3 * w + 3 ^ (k - 1) * t) % 3 = (1 + 3 * w) % 3 := by
       rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.add_zero]
@@ -244,7 +248,12 @@ theorem fireBox_unit (k w : Nat) (hk : 2 ≤ k) : fireBox k w % 3 = 1 := by
     (three_dvd_three_pow k hk1)
   unfold fireBox
   rw [Nat.mul_mod _ _ 3, ustarInv_mod_three k hk1, Nat.one_mul, Nat.mod_mod] at hm
-  have hbd : (1 + 3 * w + 3 ^ (k - 1) * 2) % 3 = 1 := (box_digits k w 2 hk (by omega) (by decide)).1
+  have hbd : (1 + 3 * w + 3 ^ (k - 1) * 2) % 3 = 1 := by
+    have hpow : 3 ^ (k - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd (three_dvd_three_pow (k - 1) (by omega))
+    have h1 : 3 ^ (k - 1) * 2 % 3 = 0 := by
+      rw [Nat.mul_mod _ _ 3, hpow, Nat.zero_mul, Nat.zero_mod]
+    rw [Nat.add_mod, h1, Nat.add_zero]
+    omega
   omega
 
 /-- The u*-multiple of a box class carries the digit 2 in column k − 1. -/
@@ -372,7 +381,7 @@ theorem box01_spec : ∀ (n x : Nat), x ∈ box01 n → x < 3 ^ n ∧ ∀ i, i <
         · exact hdig i hin
         · have hin' : i = n := by omega
           rw [hin']
-          have h0 := R1A.digit_zero_of_lt (p := n) (x := a) halt
+          have h0 := R1A.digit_zero_of_lt halt
           omega
       · have h' : x = a + 3 ^ n := List.mem_singleton.mp h
         subst h'
@@ -382,8 +391,8 @@ theorem box01_spec : ∀ (n x : Nat), x ∈ box01 n → x < 3 ^ n ∧ ∀ i, i <
           exact hdig i hin
         · have hin' : i = n := by omega
           rw [hin']
-          rw [show a + 3 ^ n = a + 3 ^ n * 1 from (Nat.mul_one (3 ^ n)).symm, digit_add_shift,
-            R1A.digit_zero_of_lt halt, Nat.zero_add]
+          have h2 : a + 3 ^ n = a + 3 ^ n * 1 := by rw [Nat.mul_one]
+          rw [h2, digit_add_shift, R1A.digit_zero_of_lt halt, Nat.zero_add]
           omega
 
 /-- EVERY number below `3 ^ n` with the digits 0 or 1 below column n is in the digit box. -/
@@ -402,7 +411,7 @@ theorem mem_box01 : ∀ (n x : Nat), x < 3 ^ n → (∀ i, i < n → d i x ≤ 1
         intro i hi
         have hmk : x % 3 ^ n % 3 ^ n = x % 3 ^ n := Nat.mod_mod x (3 ^ n)
         rw [digit_eq_of_mod (k := n) (p := i) (by omega) hmk]
-        exact hdig i hi
+        exact hdig i (by omega)
       refine ⟨x % 3 ^ n, ih (x % 3 ^ n) hmod hdigmod, ?_⟩
       have hdm : 3 ^ n * (x / 3 ^ n) + x % 3 ^ n = x := Nat.div_add_mod x (3 ^ n)
       have hdivlt : x / 3 ^ n < 3 := by
@@ -516,6 +525,24 @@ theorem survivors_three :
 /-- KERNEL RECEIPT: the two pinned classes of `R16B.collapse_level5_slice` (58 and 43 modulo
 243) are the two all-generation survivors of level 3 whose top digit is 1. -/
 theorem pins_are_survivors : R16B.survivorC 3 0 1 = 58 ∧ R16B.survivorC 3 1 1 = 43 := by decide
+
+/-- THE PINS OF THE LEVEL-5 SLICE SURVIVE GENERATION 3: every class pinned at level 5 (the two
+classes of `R16B.collapse_level5_slice`, 58 and 43 modulo 243) is a unit class and one of the
+sixteen generation-3 survivors of `SurvivorCount`.  So the level-5 slice of the collapse is a
+statement about two of the survivors of the counting theorem. -/
+theorem pinned_classes_survive_three (core : Nat)
+    (h : (2 * R16B.Lam 5 * core + 7) % 3 ^ 5 = 0 ∨ (2 * R16B.Lam 5 * core + 1) % 3 ^ 5 = 0) :
+    core % 3 = 1 ∧ R16B.wssSurvivor 3 (core % 243) = true := by
+  have h58 : R16B.wssSurvivor 3 58 = true := by decide
+  have h43 : R16B.wssSurvivor 3 43 = true := by decide
+  have hpow : (3 : Nat) ^ 5 = 243 := by decide
+  rcases h with h | h
+  · have hc : core % 243 = 58 := by rw [← hpow]; exact (R16B.pinned_class_iff core).mp h
+    rw [hc, h58]
+    decide
+  · have hc : core % 243 = 43 := by rw [← hpow]; exact (R16B.pinned_class_iff' core).mp h
+    rw [hc, h43]
+    decide
 
 /-- **SURVIVOR COUNT IS A THEOREM** (the monolith's `omega_survivor_count`): for `s ≥ 1` exactly
 `2 ^ (s + 1)` unit classes below `3 ^ (s + 2)` survive generation s.  Under the bijection
@@ -992,6 +1019,7 @@ theorem row_primitive_status : (R1D.Gate → R15A.tailF_row_primitive) ∧
 #print axioms survBox_inj
 #print axioms survivors_three
 #print axioms pins_are_survivors
+#print axioms pinned_classes_survive_three
 #print axioms survivor_count
 #print axioms survivor_count_holds
 #print axioms head4Row_eq_stairRow
