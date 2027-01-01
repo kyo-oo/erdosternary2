@@ -329,12 +329,12 @@ theorem refuted_certificate_imp_dust_form :
     have hs1 : 1 ≤ s := by omega
     have hd : 3 ∣ 3 ^ s * core :=
       Nat.dvd_trans (R17C.three_dvd_three_pow s hs1) (Nat.dvd_mul_right (3 ^ s) core)
-    have h4 : 3 ∣ 4 := by rw [← hK]; exact hd
+    have h4 : 3 ∣ 4 := by rw [hK]; exact hd
     exact absurd (Nat.dvd_iff_mod_eq_zero.mp h4) (by decide)
   subst hs
   have hc : core = 4 := by
     rw [Nat.pow_zero, Nat.one_mul] at hK
-    exact hK
+    exact hK.symm
   subst hc
   exact R17D.refuted_certificate_imp_dust.2 (h 0 4 (by decide) (Or.inl (by decide)) hnever)
 
@@ -748,7 +748,7 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
     (R19A.quiet_square_root m h).resolve_left (fun h0 => absurd h0 (by omega))
   have c8 : R18C.WindowCleanDust m :=
     (R18C.every_exponent_fires m (by omega)).resolve_left (fun hex => Exists.elim hex (fun p hp => h p hp))
-  obtain ⟨hcore, -⟩ := R17A.lane_gates_antisymmetric m (by omega) (fun p _ => h p)
+  obtain ⟨hcore, -⟩ := R17A.lane_gates_antisymmetric m (by omega)
   have c9 : ∃ a t : Nat, m = 3 ^ a * t ∧ t % 3 = 1 := hcore (fun p _ => h p)
   have c10 : ¬ R17A.NegShadowed m := R17A.shadow_not_negShadowed m (by omega) h
   have c11 : ∀ D E : Nat, D ≤ E →
