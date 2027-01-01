@@ -797,6 +797,7 @@ theorem rat_level_unit (n : Nat) (hn : 1 ≤ n) : RatLevel n (R16C.ustar n) 1 :=
   have hcongr : R16C.ustar n % 3 ^ s = R16C.ustar s := R16C.ustar_mod_congr n s hsn hs
   refine Or.inl ?_
   calc (1 * R16C.ustar s) % 3 ^ s = R16C.ustar s % 3 ^ s := by rw [Nat.one_mul]
+    _ = R16C.ustar s := Nat.mod_eq_of_lt (R16C.ustar_lt s)
     _ = R16C.ustar n % 3 ^ s := hcongr.symm
 
 /-- ALL LEVEL-n RATIONAL WITNESSES AGREE UP TO SIGN: two candidates that match `u*` through
