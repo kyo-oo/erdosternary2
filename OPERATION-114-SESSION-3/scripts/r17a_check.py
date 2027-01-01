@@ -73,7 +73,7 @@ LR = 6 if FAST else 8             # rider scales
 LO = 6 if FAST else 8             # other mirror scales
 KU = 6 if FAST else 7             # unit statements below 3 ** KU
 
-P3 = [3 ** p for p in range(64)]
+P3 = [3 ** p for p in range(PROW + 3)]
 
 
 def nsub(a, b):
