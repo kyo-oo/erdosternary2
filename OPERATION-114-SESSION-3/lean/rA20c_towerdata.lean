@@ -367,10 +367,9 @@ theorem familySearch_of_witness : ∀ (f s K : Nat), s < f → 0 < s →
         rfl
       · have hs' : s = f := by omega
         rw [hs'] at h0 hdvd h
-        cases hf : familySearch f K with
-        | true => rw [hf]; rfl
+        cases familySearch f K with
+        | true => rfl
         | false =>
-            rw [hf]
             exact decide_eq_true_iff.mpr
               (⟨h0, hdvd, h⟩ : 0 < f ∧ K % 3 ^ f = 0 ∧ (K / 3 ^ f % 9 = 4 ∨ K / 3 ^ f % 9 = 7))
 
