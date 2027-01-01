@@ -24,8 +24,6 @@ THE METHOD.  The kernel base of the lane was 3 ^ 7 (`R4D.shadow_below_three_pow`
 below 2187 are exactly 0, 1, 4; `R4A.kill_bound_501`: the kill bound below 501).  This module
 raises it to the tables of levels 12 and 13.  For a level L with the cap 3 · L + 3 (the bound
 column of the candidate kill bound `R7C.KillBound5` at that level) the kernel evaluates
-  * the modular filter `R4C2.quietMod (3 · L + 4)` of the classes below 3 ^ L, which keeps the
-    paid classes 0, 1 and 4 only (`quiet_<level>_mod`), and
   * the kill table `kills<Level>`: for every class r below 3 ^ L the first column at or after
     L + 1 at which 4 ^ r carries the digit 2, searched through column 3 · L + 3 by `R15D.killFrom`
     (`kills_<level>`), with the kernel receipts that the entries at the cap are the paid classes
@@ -33,6 +31,11 @@ column of the candidate kill bound `R7C.KillBound5` at that level) the kernel ev
     class (`kills_<level>_bound`, D the fuelled digit count `R4A.Dfuel L`, which is `R4A.D` below
     3 ^ L), at a column at most the maximum of the level (`kills_<level>_max`), and that the
     maximiser is unique (`kills_<level>_maximiser`);
+  * at level 12 also the modular filter `R4C2.quietMod 40` of the classes below 3 ^ 12, which
+    keeps the paid classes 0, 1 and 4 only (`quiet_twelve_mod`; the quiet set of level 12 is proved
+    from this filter and, as a consistency receipt, from the kill table: `quiet_below_three_pow_
+    twelve_table`); at the deeper levels the kill table alone certifies the quiet set, at a sixth
+    of the kernel work of the filter;
   * for level 13 the adjacent pairs of the classes below 3 ^ L (`pairs_below_<level>`), the kill
     columns of both members of every pair (`pair_kills_below_<level>`) and the dying column of
     every pair other than the paid pair (`pairs_below_<level>_die`); for level 12 the pairs are
@@ -156,6 +159,34 @@ theorem quiet_of_mod_filter (L N : Nat) (hmem : ∀ x, x ∈ R11B.levelUp L ↔ 
       List.mem_filter.mpr ⟨h1, (R4C2.quietMod_iff N K).mpr fun q _ => hq q⟩
     rw [hfilter] at h2
     exact eq_zero_one_four_of_mem h2
+  · rintro (rfl | rfl | rfl)
+    · exact R4D.shadow_zero
+    · exact R4D.shadow_one
+    · exact R4D.shadow_four
+
+/-- THE QUIET EXPONENTS BELOW 3 ^ L FROM THE KILL TABLE.  Under the hypotheses of `entry_hit` (the
+entries at the cap L + 1 + n are the paid classes): the exponents K < 3 ^ L whose power 4 ^ K is
+quiet are exactly 0, 1 and 4.  A quiet exponent is a class of the level, so its pair is an entry
+of the table; a hit below the cap would be a digit 2 of a quiet power, so the entry sits at the
+cap and the class is paid. -/
+theorem quiet_of_kill_table (L n : Nat) (hmem : ∀ x, x ∈ R11B.levelUp L ↔ x ∈ surv (L + 1))
+    (kills : List (Nat × Nat))
+    (htab : (classesOf L).map (fun r => (r, R15D.killFrom r (L + 1) n)) = kills)
+    (hcap : ∀ rc ∈ kills, rc.2 < L + 1 + n ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) :
+    ∀ K, K < 3 ^ L → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) := by
+  intro K hK
+  constructor
+  · intro hq
+    have hs : K ∈ surv (L + 1) := (surv_mem L K).mpr ⟨hK, fun q _ => hq q⟩
+    have h1 : K ∈ classesOf L := (mem_classesOf L hmem K).mpr ⟨hK, hs⟩
+    have h2 : (K, R15D.killFrom K (L + 1) n) ∈ kills := by
+      rw [← htab]
+      exact List.mem_map_of_mem h1
+    rcases hcap _ h2 with h | h | h | h
+    · exact absurd (R15D.killFrom_lt K (L + 1) n h) (hq _)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr h)
   · rintro (rfl | rfl | rfl)
     · exact R4D.shadow_zero
     · exact R4D.shadow_one
@@ -369,6 +400,12 @@ theorem quiet_twelve_mod : (classesOf 12).filter (fun r => R4C2.quietMod 40 r) =
 /-- THE QUIET EXPONENTS BELOW 3 ^ 12: the exponents K < 3 ^ 12 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 12 is a member of level 13 of the survivor tree (`R1C.quiet_surv_mod`: its residue modulo 3 ^ 12, which is K itself), hence a class of the table, and it passes every modular test; the receipt leaves 0, 1 and 4 only. -/
 theorem quiet_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
   quiet_of_mod_filter 12 40 R11B.mem_twelve quiet_twelve_mod
+
+/-- CONSISTENCY RECEIPT: the kill table of level 12 gives the same quiet set (`quiet_of_kill_table` with `kills_twelve_cap`). -/
+theorem quiet_below_three_pow_twelve_table : ∀ K, K < 3 ^ 12 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
+  quiet_of_kill_table 12 27 R11B.mem_twelve killsTwelve kills_twelve
+    (R15D.all_decide_imp (fun rc => rc.2 < 40 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsTwelve kills_twelve_cap)
+
 
 /-- The same statement in the vocabulary of the quiet tree (`R1C.quiet` of r1c_tree_gate.lean is the same predicate as `R1D.quiet`). -/
 theorem quiet_tree_below_three_pow_twelve : ∀ K, K < 3 ^ 12 → (R1C.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
@@ -1026,13 +1063,11 @@ theorem no_adjacent_below_three_pow_twelve : ∀ K, 1 ≤ K → K < 3 ^ 12 →
 
 /-! ### Level 13: the exponents below 3 ^ 13 = 1594323 -/
 
-/-- KERNEL RECEIPT (LEVEL 13, THE QUIET CLASSES): of the 8192 classes below 3 ^ 13 whose powers are quiet through column 13 (the table `R11B.levelUp 13`), exactly the three paid classes 0, 1 and 4 pass the modular test of the lane through column 42 = 3 · 13 + 3, the bound column of the candidate kill bound at this level (the kernel evaluates one modular test of 43 columns per class, cut at the first digit 2). -/
-theorem quiet_thirteen_mod : (classesOf 13).filter (fun r => R4C2.quietMod 43 r) = [0, 1, 4] := by
-  decide
-
-/-- THE QUIET EXPONENTS BELOW 3 ^ 13: the exponents K < 3 ^ 13 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 13 is a member of level 14 of the survivor tree (`R1C.quiet_surv_mod`: its residue modulo 3 ^ 13, which is K itself), hence a class of the table, and it passes every modular test; the receipt leaves 0, 1 and 4 only. -/
+/-- THE QUIET EXPONENTS BELOW 3 ^ 13: the exponents K < 3 ^ 13 whose power 4 ^ K has no ternary digit 2 are exactly 0, 1 and 4 (the paid exponents).  A quiet exponent K < 3 ^ 13 is a member of level {L + 1} of the survivor tree, hence a class of the table, so its pair is an entry of the kill table; a hit of the search below the cap would be a digit 2 of a quiet power, so the entry sits at the cap 43, and the entries at the cap are the paid classes (`kills_thirteen_cap`).  (The modular filter through column 39 of every class, the receipt of level 12, is not repeated at this level: the kill table certifies the same set at a sixth of the kernel work.) -/
 theorem quiet_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R1D.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
-  quiet_of_mod_filter 13 43 R11B.mem_thirteen quiet_thirteen_mod
+  quiet_of_kill_table 13 29 R11B.mem_thirteen killsThirteen kills_thirteen
+    (R15D.all_decide_imp (fun rc => rc.2 < 43 ∨ rc.1 = 0 ∨ rc.1 = 1 ∨ rc.1 = 4) killsThirteen kills_thirteen_cap)
+
 
 /-- The same statement in the vocabulary of the quiet tree (`R1C.quiet` of r1c_tree_gate.lean is the same predicate as `R1D.quiet`). -/
 theorem quiet_tree_below_three_pow_thirteen : ∀ K, K < 3 ^ 13 → (R1C.quiet (4 ^ K) ↔ K = 0 ∨ K = 1 ∨ K = 4) :=
@@ -2314,6 +2349,7 @@ theorem no_adjacent_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 →
 
 
 #print axioms quiet_twelve_mod
+#print axioms quiet_below_three_pow_twelve_table
 #print axioms quiet_below_three_pow_twelve
 #print axioms quiet_tree_below_three_pow_twelve
 #print axioms surv_below_three_pow_twelve
@@ -2340,7 +2376,6 @@ theorem no_adjacent_below_three_pow_thirteen : ∀ K, 1 ≤ K → K < 3 ^ 13 →
 #print axioms pairs_below_thirteen
 #print axioms pair_kills_below_thirteen
 #print axioms pairs_below_thirteen_die
-#print axioms quiet_thirteen_mod
 #print axioms quiet_below_three_pow_thirteen
 #print axioms quiet_tree_below_three_pow_thirteen
 #print axioms surv_below_three_pow_thirteen

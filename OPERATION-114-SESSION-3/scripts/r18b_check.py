@@ -116,9 +116,8 @@ for _ in range(40):
 # ---------------------------------------------------------------- the Lean source
 
 def levels_of(text):
-    """The levels with a section in the Lean file (the quiet_<level>_mod receipts)."""
-    found = re.findall(r'^theorem quiet_(twelve|thirteen|fourteen)_mod', text, re.M)
-    return sorted({'twelve': 12, 'thirteen': 13, 'fourteen': 14}[f] for f in found)
+    """The levels with a section in the Lean file (the section headers)."""
+    return sorted(int(m) for m in re.findall(r'^/-! ### Level (\d+): the exponents below 3 \^', text, re.M))
 
 
 def parse_nat_list(text, name):
@@ -188,10 +187,15 @@ def check_level(T, L, text):
     # ---- the receipts of the level
     qname = f'quiet_{low}_mod'
     qm = re.search(r'theorem ' + qname + r' : \(classesOf ' + str(L) + r'\)\.filter \(fun r => R4C2\.quietMod (\d+) r\) = \[0, 1, 4\] := by\s*decide', text)
-    T.check(f'{qname}: the receipt is stated with the cap {cap}', qm is not None and int(qm.group(1)) == cap)
-    if qm:
-        N = int(qm.group(1))
-        T.check(f'{qname}: the classes passing quietMod {N} are 0, 1, 4', [r for r in S if quiet_mod(N, r)] == list(PAID))
+    if L == 12:
+        T.check(f'{qname}: the receipt is stated with the cap {cap}', qm is not None and int(qm.group(1)) == cap)
+        if qm:
+            N = int(qm.group(1))
+            T.check(f'{qname}: the classes passing quietMod {N} are 0, 1, 4', [r for r in S if quiet_mod(N, r)] == list(PAID))
+    else:
+        T.check(f'the quiet set below 3 ^ {L} from the kill table: the classes without a digit 2 in the columns {L + 1}..{cap - 1} are 0, 1, 4',
+                [r for r in S if kill_from(r, L + 1, n) == cap] == list(PAID))
+        T.check(f'(data) the classes passing quietMod {cap} are 0, 1, 4', [r for r in S if quiet_mod(cap, r)] == list(PAID))
     kills = parse_pair_list(text, f'kills{Up}')
     kname = f'kills_{low}'
     km = re.search(r'theorem ' + kname + r' : \(classesOf ' + str(L) + r'\)\.map \(fun r => \(r, R15D\.killFrom r (\d+) (\d+)\)\) = kills' + Up + r' := by\s*decide', text)
