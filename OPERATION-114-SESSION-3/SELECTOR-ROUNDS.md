@@ -285,6 +285,7 @@ Infrastructure: since round 16 the lane workflow builds with `OPERATION-114-SESS
 | `rA17b_rowlattice.lean` | `R17B` | the exact row lattice: `dead118 : c % 243 = 118 → d 5 (4 ^ c) = 2` and `dead_extra` (118, 361, 604, 1819, 2062), `rowSurv n` with `mem_rowSurv` (`c ∈ rowSurv n ↔ hard c ∧ quietN (n + 1) c` for every n ≥ 5) and `length_rowSurv : (rowSurv n).length = 2 ^ (n - 1)`, `fire243`, the comparison with the monolith's lists (`monoSurv243_iff`, `monoSurv729_iff`, `monoSurv2187_iff`: each is the exact list plus the dead classes), `mono_118_facts`, `row_two_children`, the hypotheses `RowExact n` with `rowExact_of_gate`, `rowExact_succ`, `mono243_of_exact5`, `mono729_of_exact6`, `mono2187_of_exact7`, `exact_row_tower` |
 | `rA17c_audit2.lean` | `R17C` | the second vacuity audit: sixteen hypotheses classified; `PositionThird` and `SurvivorCount` are theorems (`position_third`, `survivor_count`), `NoAdjacentShadows`, `ResidualGhostCompression` and the row primitives are consequences of the gate, `StaircaseLaw`, `NoNaturalPin`, the four firing hypotheses, `RiderWindow`, the tower primitive and `NoThinCore` are open with their strongest proved relations (`staircase_law_gives_head_hypotheses`, `erdos_of_staircase_and_rgc`, `no_natural_pin_vacates`, `gate_of_rgc_and_no_natural_pin`, `thin_pin_of_shadow`, `head4_first_two_iff_zone`); `scripts/run_all_checks.py` runs every check script |
 | `rA17d_dust.lean` | `R17D` | `GSTTailFInfiniteRead.lean` ported (`DustAt`, `dust_child_anatomy`, `dust_firing_child`, `dust_child_inherits`, `dust_surviving_child`, `dust_base_three`, `dust_immortal`, `dust_blade_eats_one_of_three`, `the_infinite_read`), the dictionary `dust_at_iff_digits` (inside the window `m ≤ s + 1`), `floor_identity : R1D.Gate ↔ ∀ K, 8 ≤ K → noTernaryTwo (4 ^ K) = false`, the tower survivor tree (`TowerSurv`, `tower_classes_count : 2 ^ (n - 1)` classes, `tower_two_children`), the one-lane dichotomy `one_lane` and `gate_of_one_lane` (the gate as: no exponent above the kernel base rides the dust) |
+| `rA19a_quietarith.lean` | `R19A` | the arithmetic of quiet numbers: `quiet_two_mul` (`quiet (2 * x) ↔ x = 0`), `add_digit` (the sum of two quiet numbers never carries), `quiet_add_iff`, `quiet_square_iff` (`quiet (x * x) ↔ x = 0 ∨ x = 3 ^ a`), `odd_even_exponents`, `quiet_square_root`, `erdos_iff_not_quiet`, `no_two_consecutive_quiet_powers`, the exact product digit law `mul_digit`, `quiet_mul_of_distinct_sums`, `two_pairs_kill`, `least_double_digit`, `quiet_four_mul_iff`, `quiet_shift_add_iff`, `quiet_below_count`, `quiet_iff_cantorSet`, `quiet_iff_bval`; the cube law refuted (`refuted_cube_law`, x = 10) |
 
 ```lean
 -- R15D
@@ -345,6 +346,19 @@ theorem dust_certificate_iff (K : Nat) : DustCertificate K ↔ 1 ≤ K ∧ R1D.q
 theorem gate_of_one_lane : R1D.Gate ↔ ¬ ∃ K : Nat, 5 ≤ K ∧ DustCertificate K
 theorem floor_identity : R1D.Gate ↔ ∀ K : Nat, 8 ≤ K → R1D.noTernaryTwo (4 ^ K) = false
 theorem dust_immortal : ∀ m : Nat, 3 ≤ m → ∃ c : Nat, 0 < c ∧ DustAt m c
+-- R19A
+theorem quiet_two_mul (x : Nat) (hx : quiet x) : quiet (2 * x) ↔ x = 0
+theorem quiet_add_iff (x y : Nat) (hx : quiet x) (hy : quiet y) :
+    quiet (x + y) ↔ ∀ p, ¬ (d p x = 1 ∧ d p y = 1)
+theorem quiet_square_iff (x : Nat) (hx : quiet x) : quiet (x * x) ↔ (x = 0 ∨ ∃ a, x = 3 ^ a)
+theorem odd_even_exponents : ∀ n, 1 ≤ n → quiet (2 ^ n) → ¬ quiet (4 ^ n)
+theorem quiet_square_root : ∀ K, quiet (4 ^ K) → K = 0 ∨ ¬ quiet (2 ^ K)
+theorem erdos_iff_not_quiet : R1D.ErdosTernary2 ↔ ∀ n, 9 ≤ n → ¬ quiet (2 ^ n)
+theorem no_two_consecutive_quiet_powers : ∀ n, 1 ≤ n → ¬ (quiet (2 ^ n) ∧ quiet (2 ^ (n + 1)))
+theorem two_pairs_kill (x y : Nat) (hx : quiet x) (hy : quiet y) (p : Nat) (h : ∀ q < p, pairs x y q ≤ 1)
+    (hp : pairs x y p = 2) : d p (x * y) = 2
+theorem quiet_four_mul_iff (x : Nat) (hx : quiet x) : quiet (4 * x) ↔ ∀ p, ¬ (d p x = 1 ∧ d (p + 1) x = 1)
+theorem quiet_iff_bval (x : Nat) : quiet x ↔ ∃ s, x = R4B.bval s
 -- R16B
 theorem collapse_level5_slice :
     2 * Lam 5 % 243 = 113 ∧
