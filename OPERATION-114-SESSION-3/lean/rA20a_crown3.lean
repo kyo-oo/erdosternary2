@@ -654,6 +654,21 @@ theorem shadow_succ_iff_no_adjacent_ones (m : Nat) (h : R4D.Shadow m) :
 theorem shadow_hard_or_three (m : Nat) (h : R4D.Shadow m) : R17B.hard m ∨ 3 ∣ m :=
   R20B.hard_or_three_of_digits m (h 1) (h 2)
 
+/-! ### The kernel base 3 ^ 13 (round 18b): the lowest bound of a shadow -/
+
+/-- THE KERNEL BASE 3 ^ 13.  Every exponent 5 ≤ K < 3 ^ 13 = 1594323 owns a digit 2
+(`R18B.gate_below_three_pow_thirteen`); the shadows below 3 ^ 13 are exactly 0, 1 and 4
+(`R18B.shadow_below_three_pow_thirteen`). -/
+theorem kernel_base_thirteen : ∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p : Nat, d p (4 ^ K) = 2 :=
+  R18B.gate_below_three_pow_thirteen
+
+/-- THE LOWEST BOUND OF A SHADOW AT THE KERNEL BASE.  A shadow from 5 on is at least
+3 ^ 13 = 1594323. -/
+theorem shadow_ge_three_pow_thirteen (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) : 3 ^ 13 ≤ m := by
+  by_cases hlt : m < 3 ^ 13
+  · rcases (R18B.shadow_below_three_pow_thirteen m hlt).mp h with h0 | h1 | h4 <;> omega
+  · omega
+
 /-- THE PORTRAIT OF A SHADOW, ROUND 20.  If m ≥ 5 is a shadow, then:
   * every condition of the full portrait of round 14 (`R14C.shadow_portrait_full`: the bounds 6,
     501 and 2187; the residue modulo 3; the survivor levels and the level-8 table; the dead
@@ -777,18 +792,8 @@ theorem shadow_portrait_3 (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) :
 
 /-! ### Part 6 — the modules of the lane head merged before the last compile run -/
 
-/-- THE KERNEL BASE 3 ^ 13.  Every exponent 5 ≤ K < 3 ^ 13 = 1594323 owns a digit 2
-(`R18B.gate_below_three_pow_thirteen`); the shadows below 3 ^ 13 are exactly 0, 1 and 4
-(`R18B.shadow_below_three_pow_thirteen`). -/
-theorem kernel_base_thirteen : ∀ K : Nat, 5 ≤ K → K < 3 ^ 13 → ∃ p : Nat, d p (4 ^ K) = 2 :=
-  R18B.gate_below_three_pow_thirteen
-
-/-- THE LOWEST BOUND OF A SHADOW AT THE KERNEL BASE.  A shadow from 5 on is at least
-3 ^ 13 = 1594323. -/
-theorem shadow_ge_three_pow_thirteen (m : Nat) (hm : 5 ≤ m) (h : R4D.Shadow m) : 3 ^ 13 ≤ m := by
-  by_cases hlt : m < 3 ^ 13
-  · rcases (R18B.shadow_below_three_pow_thirteen m hlt).mp h with h0 | h1 | h4 <;> omega
-  · omega
+(The kernel base `kernel_base_thirteen` and the lowest bound `shadow_ge_three_pow_thirteen` stand at
+the end of Part 5, before the portrait that uses them.)
 
 /-- THE KILL RECEIPTS BELOW THE BASE (round 18b).  Every exponent 5 ≤ K < 3 ^ 13 has its digit 2
 in a column at most 3 · D K + 3 (the candidate kill bound below the base); no kill column below
