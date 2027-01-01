@@ -28,6 +28,7 @@ import MY49QuietTilingLaw
 import BX1RepunitReductionLaw
 import A2BinomialLaw
 import B2SpineLaw
+import SZ2QuietPassLaw
 
 open GSTCanonicalSevenAxisBridge (digit3)
 
@@ -45,7 +46,7 @@ theorem op114_b4_sum_mul (x : Nat) (f : Nat → Nat) :
   induction j with
   | zero => rfl
   | succ j ih =>
-      rw [op114_a2_sum_succ f j, op114_a2_sum_succ (fun i => x * f i) j, ih, Nat.mul_add]
+      rw [op114_a2_sum_succ f j, op114_a2_sum_succ (fun i => x * f i) j, Nat.mul_add, ih]
 
 /-- THE FULL BINOMIAL LAW: `(1 + x) ^ u = 1 + Σ_{i=1..u} C(u,i) · x^i`.
 LABEL: NEW (op114_a2_choose_pascal + op114_a2_sum_add + op114_a2_sum_shift + op114_a2_sum_extend_zero). -/
@@ -55,7 +56,7 @@ theorem op114_b4_binomial (x : Nat) : ∀ u : Nat, (1 + x) ^ u = 1 + op114_b4_S 
   induction u with
   | zero => rfl
   | succ u ih =>
-      have hp : (1 + x) ^ (u + 1) = (1 + x) * (1 + x) ^ u := Nat.pow_succ (1 + x) u
+      have hp : (1 + x) ^ (u + 1) = (1 + x) ^ u * (1 + x) := Nat.pow_succ (1 + x) u
       have hS : op114_b4_S (u + 1) x = op114_b4_S u x + x * (1 + op114_b4_S u x) := by
         have hcongr : op114_b4_S (u + 1) x =
             op114_a2_sum (fun i => op114_a2_choose u i * x ^ i + op114_a2_choose u (i - 1) * x ^ i) (u + 1) := by
@@ -84,14 +85,17 @@ theorem op114_b4_binomial (x : Nat) : ∀ u : Nat, (1 + x) ^ u = 1 + op114_b4_S 
             intro i hi hi'
             have hps : x ^ i = x ^ (i - 1) * x := by
               have h := Nat.pow_succ x (i - 1)
-              rw [show (i - 1) + 1 = i from by omega] at h
+              rw [show (i - 1).succ = i from by omega] at h
               exact h
             rw [hps]
             simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
           rw [hcongr2, ← op114_b4_sum_mul x (fun i => op114_a2_choose u (i - 1) * x ^ (i - 1)) (u + 1),
             op114_a2_sum_shift (fun i => op114_a2_choose u i * x ^ i) u]
           unfold op114_b4_S
-          have hc0 : op114_a2_choose u 0 = 1 := rfl
+          have hc0 : op114_a2_choose u 0 = 1 := by
+            cases u with
+            | zero => rfl
+            | succ u => rfl
           rw [hc0, Nat.pow_zero, Nat.mul_one]
         rw [h1, h2]
       rw [hp, ih, hS]
@@ -100,11 +104,16 @@ theorem op114_b4_binomial (x : Nat) : ∀ u : Nat, (1 + x) ^ u = 1 + op114_b4_S 
 
 /-- The repository's sum of one term. -/
 -- LABEL: NEW (op114_a2_sum_succ)
-theorem op114_b4_sum_one (f : Nat → Nat) : op114_a2_sum f 1 = f 1 := rfl
+theorem op114_b4_sum_one (f : Nat → Nat) : op114_a2_sum f 1 = f 1 := by
+  have h := op114_a2_sum_succ f 0
+  rw [show (0 : Nat) + 1 = 1 from rfl] at h
+  exact h
 
 /-- The repository's sum of two terms. -/
 -- LABEL: NEW (op114_a2_sum_succ)
-theorem op114_b4_sum_two (f : Nat → Nat) : op114_a2_sum f 2 = f 1 + f 2 := rfl
+theorem op114_b4_sum_two (f : Nat → Nat) : op114_a2_sum f 2 = f 1 + f 2 := by
+  have h1 := op114_a2_sum_succ f 1
+  rw [show (2 : Nat) = 1 + 1 from rfl, h1, op114_b4_sum_one]
 
 /-! ## 2. The zone law: the row law of the chart j at every row -/
 
@@ -138,7 +147,7 @@ theorem op114_b4_Z_eq_T (u j : Nat) : op114_bx1_Z (u * 3 ^ j) = op114_b4_T u j u
     op114_b4_binomial (3 ^ (j + 2) * op114_b2_E j) u
   have h4 : op114_b4_S u (3 ^ (j + 2) * op114_b2_E j) = 9 * op114_b4_T u j u (op114_b2_E j) := by
     unfold op114_b4_S op114_b4_T op114_b4_term
-    rw [← op114_b4_sum_mul 9
+    rw [op114_b4_sum_mul 9
       (fun i => op114_a2_choose u i * 3 ^ ((j + 2) * i - 2) * op114_b2_E j ^ i) u]
     apply op114_a2_sum_congr
     intro i hi hi'
@@ -151,7 +160,11 @@ theorem op114_b4_Z_eq_T (u j : Nat) : op114_bx1_Z (u * 3 ^ j) = op114_b4_T u j u
       congr 1
       omega
     have hpow : (3 ^ (j + 2) * op114_b2_E j) ^ i = 9 * (3 ^ ((j + 2) * i - 2) * op114_b2_E j ^ i) := by
-      rw [Nat.mul_pow, Nat.pow_mul, hp1, show 3 ^ 2 = 9 from rfl]
+      have h9 : (3 : Nat) ^ 2 = 9 := by
+        have h := Nat.pow_succ 3 1
+        rw [show (1 : Nat) + 1 = 2 from rfl, Nat.pow_one] at h
+        exact h
+      rw [Nat.mul_pow, Nat.pow_mul, hp1, h9]
       simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
     rw [hpow]
     simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
@@ -170,12 +183,10 @@ theorem op114_b4_sum_mod_tail (f : Nat → Nat) (n : Nat) : ∀ m k : Nat, k ≤
       intro k hk _
       have hk0 : k = 0 := by omega
       rw [hk0]
-      rfl
   | succ m ih =>
       intro k hk h
       by_cases hk' : k = m + 1
       · rw [hk']
-        rfl
       · have hle : k ≤ m := by omega
         rw [op114_a2_sum_succ]
         obtain ⟨c, hc⟩ := h (m + 1) (by omega) (by omega)
@@ -191,17 +202,25 @@ theorem op114_b4_row_law (u j k : Nat) :
       op114_b4_T u j k (op114_b2_E j) % 3 ^ ((k + 1) * (j + 2) - 2) := by
   rw [op114_b4_Z_eq_T u j]
   unfold op114_b4_T
-  apply op114_b4_sum_mod_tail _ _ u k (by omega)
-  intro i hi hi'
-  have h2 : (j + 2) * (k + 1) ≤ (j + 2) * i := Nat.mul_le_mul_left (j + 2) (by omega)
-  have hle : (k + 1) * (j + 2) - 2 ≤ (j + 2) * i - 2 := by
-    have hm : (k + 1) * (j + 2) = (j + 2) * (k + 1) := Nat.mul_comm _ _
-    omega
-  obtain ⟨c, hc⟩ := Nat.pow_dvd_pow 3 hle
-  refine ⟨op114_a2_choose u i * c * op114_b2_E j ^ i, ?_⟩
-  unfold op114_b4_term
-  rw [hc]
-  simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
+  rcases Nat.le_total k u with hku | huk
+  · apply op114_b4_sum_mod_tail _ _ u k hku
+    intro i hi hi'
+    have h2 : (j + 2) * (k + 1) ≤ (j + 2) * i := Nat.mul_le_mul_left (j + 2) (by omega)
+    have hle : (k + 1) * (j + 2) - 2 ≤ (j + 2) * i - 2 := by
+      have hm : (k + 1) * (j + 2) = (j + 2) * (k + 1) := Nat.mul_comm _ _
+      omega
+    obtain ⟨c, hc⟩ := Nat.pow_dvd_pow 3 hle
+    refine ⟨op114_a2_choose u i * c * op114_b2_E j ^ i, ?_⟩
+    unfold op114_b4_term
+    rw [hc]
+    simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
+  · have hext : op114_a2_sum (op114_b4_term u j (op114_b2_E j)) k =
+        op114_a2_sum (op114_b4_term u j (op114_b2_E j)) u :=
+      op114_a2_sum_extend_zero _ u k huk (fun i hi hi' => by
+        unfold op114_b4_term
+        rw [op114_a2_choose_zero_of_lt u i (by omega)]
+        exact Nat.zero_mul _)
+    rw [hext]
 
 /-- THE ZONE ROWS: for `r < (k+1)·(j+2) − 2`, row `r` of `Z_(u·3^j)` is row `r` of the partial chart sum
 `T(u, j, k, E_j)`.  The zone of order one (`r < 2j+2`) is the spine of B2.
@@ -219,9 +238,11 @@ theorem op114_b4_choose_one (u : Nat) : op114_a2_choose u 1 = u := by
   | succ u ih =>
       have h := op114_a2_choose_pascal u 0
       rw [show (0 : Nat) + 1 = 1 from rfl] at h
-      have h0 : op114_a2_choose u 0 = 1 := rfl
+      have h0 : op114_a2_choose u 0 = 1 := by
+        cases u with
+        | zero => rfl
+        | succ u => rfl
       rw [h, ih, h0]
-      omega
 
 /-- The chart sum of order two: `T(u, j, 2, E) = u · 3^j · E + C(u,2) · 3^(2j+2) · E^2`. -/
 -- LABEL: NEW (op114_b4_sum_two + op114_b4_choose_one)
@@ -248,23 +269,21 @@ theorem op114_b4_row_two_j_two (u j : Nat) :
       (digit3 (u * op114_b2_E j) (j + 2) + op114_a2_choose u 2) % 3 := by
   have hrow := op114_b4_zone_rows u j 2 (2 * j + 2) (by omega)
   rw [hrow, op114_b4_T_two]
-  unfold digit3
-  have hE : op114_b2_E j % 3 = 1 := op114_b2_E_mod_three j
-  have hE2 : op114_b2_E j ^ 2 % 3 = 1 := by
-    rw [show op114_b2_E j ^ 2 = op114_b2_E j * op114_b2_E j from rfl, Nat.mul_mod, hE]
-    decide
-  have hp : (0 : Nat) < 3 ^ (2 * j + 2) := Nat.pow_pos (by decide)
   have hB : op114_a2_choose u 2 * 3 ^ (2 * j + 2) * op114_b2_E j ^ 2 =
       op114_a2_choose u 2 * op114_b2_E j ^ 2 * 3 ^ (2 * j + 2) := by
     simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
   have hA : u * 3 ^ j * op114_b2_E j = 3 ^ j * (u * op114_b2_E j) := by
     simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
-  have hdiv := Nat.add_mul_div_left (3 ^ j * (u * op114_b2_E j))
-    (op114_a2_choose u 2 * op114_b2_E j ^ 2) hp
-  have hA' : 3 ^ j * (u * op114_b2_E j) / 3 ^ (2 * j + 2) = u * op114_b2_E j / 3 ^ (j + 2) := by
-    rw [show 2 * j + 2 = (j + 2) + j by omega, Nat.pow_add, Nat.mul_comm (3 ^ (j + 2)) (3 ^ j),
-      ← Nat.div_div_eq_div_mul, Nat.mul_div_cancel_left _ (Nat.pow_pos (by decide))]
-  rw [hB, hA, hdiv, hA', Nat.add_mod, Nat.mul_mod, hE2, Nat.mul_one, Nat.mod_mod, ← Nat.add_mod]
+  rw [hB, hA, show 2 * j + 2 = j + (j + 2) by omega, sz2_digit_add_pow, op114_b2_digit_shift]
+  have hE : op114_b2_E j % 3 = 1 := op114_b2_E_mod_three j
+  have hsq : op114_b2_E j ^ 2 = op114_b2_E j * op114_b2_E j := by
+    have h := Nat.pow_succ (op114_b2_E j) 1
+    rw [show (1 : Nat) + 1 = 2 from rfl, Nat.pow_one] at h
+    exact h
+  have hE2 : op114_b2_E j ^ 2 % 3 = 1 := by
+    rw [hsq, Nat.mul_mod, hE]
+    decide
+  rw [Nat.add_mod, Nat.mul_mod, hE2, Nat.mul_one, Nat.mod_mod, ← Nat.add_mod]
 
 /-- The step of the quadratic coefficient: `C(u+3, 2) = C(u, 2) + 3·u + 3`. -/
 -- LABEL: NEW (op114_a2_choose_pascal + op114_b4_choose_one)
@@ -314,7 +333,9 @@ LABEL: NEW (op114_b4_row_two_j_two + op114_b4_choose_two_mod_three). -/
 theorem op114_b4_row_two_j_two_linear (u j : Nat) (h : u % 3 = 0 ∨ u % 3 = 1) :
     digit3 (op114_bx1_Z (u * 3 ^ j)) (2 * j + 2) = digit3 (u * op114_b2_E j) (j + 2) := by
   rw [op114_b4_row_two_j_two u j]
-  rw [Nat.add_mod, op114_b4_choose_two_mod_three u h, Nat.add_zero, Nat.mod_mod]
+  rw [Nat.add_mod, op114_b4_choose_two_mod_three u h, Nat.add_zero]
+  unfold digit3
+  exact Nat.mod_mod _ _
 
 /-- THE DEATH-ROW THEOREM AT THE FIRST NONLINEAR ROW: if the trits `0 .. j+1` of `u·E_j` are not 2 and
 `(trit (j+2) + C(u,2)) % 3 = 2`, then `Z_(u·3^j)` has no digit 2 below row `2j+2` and has digit 2 AT
