@@ -50,6 +50,17 @@ Contents.
       paid pair has its first digit 2 at a column at most 23; the table of both kill columns),
       `no_adjacent_below_three_pow_twelve`.
 
+Research summary (exact arithmetic, `../scripts/r15d_research.py`).  At level 16 (the classes below
+3 ^ 16) there are 1597 = fib 17 adjacent pairs, the paid pair and 1596 others; the deepest is
+K = 10905609 (kill columns 28 and 36, the pair survives through column 27); every pair has
+K ≡ 0 (mod 3) and K ≡ 0 or 3 (mod 9); both members die at the same column in 43 % of the pairs.
+The strings of the pairs (column 1 zero, no two adjacent 1s) show no feature that separates the
+deepest pairs (the mean depth is about 18 for every weight; the fifty deepest are slightly sparser).
+The pair tree has fib (n + 1) pairs at level n + 1, two children for a pair whose string ends with 0
+and one child for a pair whose string ends with 1, and it does not die out at any finite depth; every
+law of the lane holds on the deepest pairs, so the additional law that would kill all pairs is the
+open statement itself (or any sufficient condition for the gate).
+
 Refuted forms (exact arithmetic, `../scripts/r15d_check.py`; smallest counterexamples).
   (a) `count_pairs_level` without the hypothesis 1 ≤ n is false at n = 0: level 1 holds the class 0
       only, and 1 is not below 3 ^ 0.
