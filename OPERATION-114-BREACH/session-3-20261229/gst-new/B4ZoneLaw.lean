@@ -1,6 +1,6 @@
 -- Operation 114, seat B4 (wave 20, session 3): THE ZONE LAW OF THE Z-CHART — THE ROW LAW AT EVERY ROW.
 -- Repository mathematics only (GST framework): the repunit state `Z_m` of BX1RepunitReductionLaw
--- (`Z_0 = 0`, `Z_(m+1) = 64 Z_m + 7`, `9 Z_m + 1 = 64^m`, `op114_bx1_has_two_zero_iff`), the Pascal
+-- (`Z_0 = 0`, `Z_(m+1) = 64 Z_m + 7`, `9 Z_m + 1 = 64^m`, `op114_bx1_has_two_zero_iff`), the coefficient
 -- coefficient and the finite sum of A2BinomialLaw (`op114_a2_choose`, `op114_a2_sum` and their sum laws),
 -- the unit `E_j = Z_(3^j) / 3^j` and the spine rows of B2SpineLaw (`op114_b2_E`, `op114_b2_E_mul`,
 -- `op114_b2_E_mod_three`, `op114_b2_rows_zero`, `op114_b2_spine_rows`), the digit congruence
@@ -9,7 +9,7 @@
 -- omega, decide on closed numerals.  No sorry / admit / axiom / native_decide / set_option.
 -- Every theorem is preceded by a `-- LABEL:` line (NEW, or RESTATEMENT of the repository theorem it combines).
 -- CONTENTS:
---   §1 THE FULL BINOMIAL LAW `(1 + x)^u = 1 + Σ_{i=1..u} C(u,i) · x^i` on the repository's Pascal
+--   §1 THE FULL BINOMIAL LAW `(1 + x)^u = 1 + Σ_{i=1..u} C(u,i) · x^i` on the repository's coefficient
 --      coefficient and sum (the order-free form of B2's quadratic law `op114_b2_binom_quad`)
 --   §2 THE ZONE LAW: `Z_(u·3^j) = T(u, j, u, E_j)` with `T(u, j, k, E) = Σ_{i=1..k} C(u,i)·3^((j+2)·i−2)·E^i`
 --      (exact), hence for every order k the row law
@@ -49,8 +49,8 @@ theorem op114_b4_sum_mul (x : Nat) (f : Nat → Nat) :
       rw [op114_a2_sum_succ f j, op114_a2_sum_succ (fun i => x * f i) j, Nat.mul_add, ih]
 
 /-- THE FULL BINOMIAL LAW: `(1 + x) ^ u = 1 + Σ_{i=1..u} C(u,i) · x^i`.
-LABEL: NEW (op114_a2_choose_pascal + op114_a2_sum_add + op114_a2_sum_shift + op114_a2_sum_extend_zero). -/
--- LABEL: NEW (op114_a2_choose_pascal + op114_a2_sum_add + op114_a2_sum_shift + op114_a2_sum_extend_zero)
+LABEL: NEW (op114_a2_choose_step + op114_a2_sum_add + op114_a2_sum_shift + op114_a2_sum_extend_zero). -/
+-- LABEL: NEW (op114_a2_choose_step + op114_a2_sum_add + op114_a2_sum_shift + op114_a2_sum_extend_zero)
 theorem op114_b4_binomial (x : Nat) : ∀ u : Nat, (1 + x) ^ u = 1 + op114_b4_S u x := by
   intro u
   induction u with
@@ -63,7 +63,7 @@ theorem op114_b4_binomial (x : Nat) : ∀ u : Nat, (1 + x) ^ u = 1 + op114_b4_S 
           unfold op114_b4_S
           apply op114_a2_sum_congr
           intro i hi hi'
-          have h := op114_a2_choose_pascal u (i - 1)
+          have h := op114_a2_choose_step u (i - 1)
           have hi' : i - 1 + 1 = i := by omega
           rw [hi'] at h
           rw [h, Nat.add_mul]
@@ -232,12 +232,12 @@ theorem op114_b4_zone_rows (u j k r : Nat) (h : r < (k + 1) * (j + 2) - 2) :
   my49_digit3_congr _ _ ((k + 1) * (j + 2) - 2) r (op114_b4_row_law u j k) h
 
 /-- `C(u,1) = u`. -/
--- LABEL: NEW (op114_a2_choose_pascal)
+-- LABEL: NEW (op114_a2_choose_step)
 theorem op114_b4_choose_one (u : Nat) : op114_a2_choose u 1 = u := by
   induction u with
   | zero => rfl
   | succ u ih =>
-      have h := op114_a2_choose_pascal u 0
+      have h := op114_a2_choose_step u 0
       rw [show (0 : Nat) + 1 = 1 from rfl] at h
       have h0 : op114_a2_choose u 0 = 1 := by
         cases u with
@@ -282,15 +282,17 @@ theorem op114_b4_row_two_j_two (u j : Nat) :
   rw [Nat.add_mod, Nat.mul_mod, hE2, Nat.mul_one, Nat.mod_mod, ← Nat.add_mod]
 
 /-- The step of the quadratic coefficient: `C(u+3, 2) = C(u, 2) + 3·u + 3`. -/
--- LABEL: NEW (op114_a2_choose_pascal + op114_b4_choose_one)
+-- LABEL: NEW (op114_a2_choose_step + op114_b4_choose_one)
 theorem op114_b4_choose_two_step (u : Nat) :
     op114_a2_choose (u + 3) 2 = op114_a2_choose u 2 + 3 * u + 3 := by
-  have h21 : (1 : Nat) + 1 = 2 := rfl
-  have h3 := op114_a2_choose_pascal (u + 2) 1
-  rw [h21, show u + 2 + 1 = u + 3 by omega] at h3
-  have h2 := op114_a2_choose_pascal (u + 1) 1
-  rw [h21, show u + 1 + 1 = u + 2 by omega] at h2
-  have h1 := op114_a2_choose_pascal u 1
+  have h21 : (1 : Nat) + 1 = 2 := by decide
+  have e3 : u + 2 + 1 = u + 3 := by omega
+  have e2 : u + 1 + 1 = u + 2 := by omega
+  have h3 := op114_a2_choose_step (u + 2) 1
+  rw [h21, e3] at h3
+  have h2 := op114_a2_choose_step (u + 1) 1
+  rw [h21, e2] at h2
+  have h1 := op114_a2_choose_step u 1
   rw [h21] at h1
   rw [h3, h2, h1, op114_b4_choose_one, op114_b4_choose_one, op114_b4_choose_one]
   omega
