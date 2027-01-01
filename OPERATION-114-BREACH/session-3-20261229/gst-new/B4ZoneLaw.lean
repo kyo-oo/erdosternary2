@@ -285,11 +285,13 @@ theorem op114_b4_row_two_j_two (u j : Nat) :
 -- LABEL: NEW (op114_a2_choose_pascal + op114_b4_choose_one)
 theorem op114_b4_choose_two_step (u : Nat) :
     op114_a2_choose (u + 3) 2 = op114_a2_choose u 2 + 3 * u + 3 := by
-  have h21 : (1 : Nat) + 1 = 2 := rfl
+  have h21 : (1 : Nat) + 1 = 2 := by decide
+  have e3 : u + 2 + 1 = u + 3 := by omega
+  have e2 : u + 1 + 1 = u + 2 := by omega
   have h3 := op114_a2_choose_pascal (u + 2) 1
-  rw [h21, show u + 2 + 1 = u + 3 by omega] at h3
+  rw [h21, e3] at h3
   have h2 := op114_a2_choose_pascal (u + 1) 1
-  rw [h21, show u + 1 + 1 = u + 2 by omega] at h2
+  rw [h21, e2] at h2
   have h1 := op114_a2_choose_pascal u 1
   rw [h21] at h1
   rw [h3, h2, h1, op114_b4_choose_one, op114_b4_choose_one, op114_b4_choose_one]
