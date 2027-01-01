@@ -1078,7 +1078,8 @@ theorem op114_c4_path_rows_A (r j : Nat) (hj : j < 5) :
     digit3 (op114_bx1_Z (op114_c4_mr r)) (r + j) =
       digit3 ((op114_c4_c r * 152 + op114_c4_S (r + 3) / 3 ^ r) % 243) j := by
   rw [op114_c4_digit_shift, my49_digit3_congr _ _ 5 j (op114_c4_div_shift_mod _ _ r (op114_c4_path_rep_A r)) hj,
-    op114_c4_rep_div, op114_c4_digit_mod _ j hj]
+    op114_c4_rep_div, op114_c4_digit_mod _ j hj] <;>
+    rw [show (3 : Nat) ^ 5 = 243 by decide]  -- REPAIR (lane run 53181431467): Mathlib keeps `3 ^ 5`
 
 /-- **THE ROWS `r..r+4` OF THE B-PATH**: for `j < 5`,
 `digit_(r+j) (4 Z_(mr r)) = digit_j ((4 c_r · 152 + mr (2 (r+3)) / 3^r) % 243)`.
@@ -1088,7 +1089,8 @@ theorem op114_c4_path_rows_B (r j : Nat) (hj : j < 5) :
     digit3 (4 * op114_bx1_Z (op114_c4_mr r)) (r + j) =
       digit3 ((4 * op114_c4_c r * 152 + op114_c4_mr (2 * (r + 3)) / 3 ^ r) % 243) j := by
   rw [op114_c4_digit_shift, my49_digit3_congr _ _ 5 j (op114_c4_div_shift_mod _ _ r (op114_c4_path_rep_B r)) hj,
-    op114_c4_rep_div, op114_c4_digit_mod _ j hj]
+    op114_c4_rep_div, op114_c4_digit_mod _ j hj] <;>
+    rw [show (3 : Nat) ^ 5 = 243 by decide]  -- REPAIR (lane run 53181431467): Mathlib keeps `3 ^ 5`
 
 /-- The residue of the A-path rows: `(c_r·152 + S_(r+3)/3^r) % 243` is `171` for even `r ≥ 3` and `110` for odd `r ≥ 3`.
 LABEL: NEW (op114_c4_c152_mod + op114_c4_S_div_even_mod / op114_c4_S_div_odd_mod). -/
