@@ -284,6 +284,7 @@ Infrastructure: since round 16 the lane workflow builds with `OPERATION-114-SESS
 | `rA17a_neglane.lean` | `R17A` | `GSTNegativeLane.lean` ported (16 of 17 bodies proved): `negExp` as `(3 ^ L − n) % 3 ^ L` (valid for n ≤ 3 ^ L, `negExp_mirror_mod`), `clean_unit_kill_row`, `gate_kill_pos`, `gate_kill_neg`, `lane_gates_antisymmetric`, `offset_one_law`, `shadow_mirror_prefix`, `shared_death_law`, `lambda_L_rider`, `mirror_quota_trichotomy`, `all_integer_lane_classification` (from the gate and `NegativeLaneEmpty`); the hypothesis `NegativeLaneEmpty : ∀ m, 0 < m → ∃ p, digit3Inv m p = 2` (independent of the gate by anything the lane proves) |
 | `rA17b_rowlattice.lean` | `R17B` | the exact row lattice: `dead118 : c % 243 = 118 → d 5 (4 ^ c) = 2` and `dead_extra` (118, 361, 604, 1819, 2062), `rowSurv n` with `mem_rowSurv` (`c ∈ rowSurv n ↔ hard c ∧ quietN (n + 1) c` for every n ≥ 5) and `length_rowSurv : (rowSurv n).length = 2 ^ (n - 1)`, `fire243`, the comparison with the monolith's lists (`monoSurv243_iff`, `monoSurv729_iff`, `monoSurv2187_iff`: each is the exact list plus the dead classes), `mono_118_facts`, `row_two_children`, the hypotheses `RowExact n` with `rowExact_of_gate`, `rowExact_succ`, `mono243_of_exact5`, `mono729_of_exact6`, `mono2187_of_exact7`, `exact_row_tower` |
 | `rA17c_audit2.lean` | `R17C` | the second vacuity audit: sixteen hypotheses classified; `PositionThird` and `SurvivorCount` are theorems (`position_third`, `survivor_count`), `NoAdjacentShadows`, `ResidualGhostCompression` and the row primitives are consequences of the gate, `StaircaseLaw`, `NoNaturalPin`, the four firing hypotheses, `RiderWindow`, the tower primitive and `NoThinCore` are open with their strongest proved relations (`staircase_law_gives_head_hypotheses`, `erdos_of_staircase_and_rgc`, `no_natural_pin_vacates`, `gate_of_rgc_and_no_natural_pin`, `thin_pin_of_shadow`, `head4_first_two_iff_zone`); `scripts/run_all_checks.py` runs every check script |
+| `rA17d_dust.lean` | `R17D` | `GSTTailFInfiniteRead.lean` ported (`DustAt`, `dust_child_anatomy`, `dust_firing_child`, `dust_child_inherits`, `dust_surviving_child`, `dust_base_three`, `dust_immortal`, `dust_blade_eats_one_of_three`, `the_infinite_read`), the dictionary `dust_at_iff_digits` (inside the window `m ≤ s + 1`), `floor_identity : R1D.Gate ↔ ∀ K, 8 ≤ K → noTernaryTwo (4 ^ K) = false`, the tower survivor tree (`TowerSurv`, `tower_classes_count : 2 ^ (n - 1)` classes, `tower_two_children`), the one-lane dichotomy `one_lane` and `gate_of_one_lane` (the gate as: no exponent above the kernel base rides the dust) |
 
 ```lean
 -- R15D
@@ -335,6 +336,15 @@ theorem erdos_of_staircase_and_rgc (HS : R16B.StaircaseLaw) (HC : R16A.ResidualG
     R1D.ErdosTernary2
 theorem gate_of_rgc_and_no_natural_pin (HC : R16A.ResidualGhostCompression) (H : R16B.NoNaturalPin) :
     R1D.Gate
+-- R17D
+def DustCertificate (K : Nat) : Prop :=
+  ∃ s core : Nat, K = 3 ^ s * core ∧ ¬ 3 ∣ core ∧
+    (core % 9 = 4 ∨ (s = 0 ∧ core % 9 = 1) ∨ (1 ≤ s ∧ core % 9 = 7)) ∧ …
+theorem one_lane (K : Nat) (hK : 1 ≤ K) : (∃ p : Nat, d p (4 ^ K) = 2) ∨ DustCertificate K
+theorem dust_certificate_iff (K : Nat) : DustCertificate K ↔ 1 ≤ K ∧ R1D.quiet (4 ^ K)
+theorem gate_of_one_lane : R1D.Gate ↔ ¬ ∃ K : Nat, 5 ≤ K ∧ DustCertificate K
+theorem floor_identity : R1D.Gate ↔ ∀ K : Nat, 8 ≤ K → R1D.noTernaryTwo (4 ^ K) = false
+theorem dust_immortal : ∀ m : Nat, 3 ≤ m → ∃ c : Nat, 0 < c ∧ DustAt m c
 -- R16B
 theorem collapse_level5_slice :
     2 * Lam 5 % 243 = 113 ∧
