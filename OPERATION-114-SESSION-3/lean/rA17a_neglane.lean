@@ -138,7 +138,7 @@ def lambdaL (L : Nat) : Nat := (4 ^ (3 ^ L) - 1) / 3 ^ (L + 1)
 
 /-- A multiple of the modulus is 0 modulo the modulus (`a · n ≡ 0` modulo `n`). -/
 theorem mul_mod_right_self (a n : Nat) : a * n % n = 0 :=
-  Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_right a n)
+  Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_left n a)
 
 /-- REFLECTION OF AN OFFSET IN A WINDOW (variable modulus): if `x < n`, `y < n` and `x + y ≡ a`
 modulo `n`, then `x ≡ a + n − y` modulo `n`.  The case `x + y < n` gives `x + y = a`, the case
@@ -205,20 +205,22 @@ theorem negExp_mod (n L : Nat) : (3 ^ L - n % 3 ^ L) % 3 ^ L = negExp n L := by
 /-- THE MIRROR EXPONENT AT SCALE p ≤ L: for `m < 3 ^ L` the mirror `3 ^ L − m` reads `m % 3 ^ p`. -/
 theorem negExp_mirror (m L p : Nat) (hml : m < 3 ^ L) (hp : p ≤ L) :
     negExp (3 ^ L - m) p = m % 3 ^ p := by
-  apply negExp_of_add
+  refine (negExp_of_add (X := m) (m := 3 ^ L - m) ?_).symm
   have hd : 3 ^ p ∣ 3 ^ L := Nat.pow_dvd_pow 3 hp
   have h : (m + (3 ^ L - m)) % 3 ^ p = 3 ^ L % 3 ^ p := by congr 1; omega
   rw [h, Nat.mod_eq_zero_of_dvd hd]
 
 /-- For `n ≤ 3 ^ L` the exponent of `n` at scale `L` is `(3 ^ L − n) % 3 ^ L`. -/
 theorem negExp_mirror_mod (n L : Nat) (hn : n ≤ 3 ^ L) : negExp n L = (3 ^ L - n) % 3 ^ L := by
-  rw [negExp_mod]
-  omega
+  refine (negExp_of_add (X := 3 ^ L - n) ?_).symm
+  have h : 3 ^ L - n + n = 3 ^ L := by omega
+  rw [h, Nat.mod_self]
 
 /-- THE MIRROR EXPONENT AT SCALE L + 1: for `0 < m < 3 ^ L` it is `2 · 3 ^ L + m`, the representative
 of the integer `m − 3 ^ L`. -/
 theorem negExp_mirror_succ (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
     negExp (3 ^ L - m) (L + 1) = 2 * 3 ^ L + m := by
+  symm
   apply negExp_unique
   · have h : 2 * 3 ^ L + m + (3 ^ L - m) = 3 * 3 ^ L := by omega
     rw [h, ← Nat.pow_succ, Nat.mod_self]
@@ -232,16 +234,18 @@ theorem negExp_mirror_two (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
   have h2 : m + (3 ^ L - m) = 3 ^ L := by omega
   have h3 : 3 ^ (L + 1) - 1 + 1 = 3 ^ (L + 1) := by have := three_pow_pos (L + 1); omega
   have hp : 3 ^ (2 * L + 1) = 3 ^ L * 3 ^ (L + 1) := by rw [← Nat.pow_add]; congr 1; omega
+  have hstep : 3 ^ L * (3 ^ (L + 1) - 1) + 3 ^ L = 3 ^ L * 3 ^ (L + 1) := by
+    have h1 : 3 ^ L * 3 ^ (L + 1) = 3 ^ L * (3 ^ (L + 1) - 1 + 1) := by rw [h3]
+    rw [h1, Nat.mul_add, Nat.mul_one]
   have h1 : 3 ^ L * (3 ^ (L + 1) - 1) + m + (3 ^ L - m) = 3 ^ L * 3 ^ (L + 1) := by
     calc 3 ^ L * (3 ^ (L + 1) - 1) + m + (3 ^ L - m) = 3 ^ L * (3 ^ (L + 1) - 1) + 3 ^ L := by omega
-      _ = 3 ^ L * (3 ^ (L + 1) - 1 + 1) := by rw [h3]; nring
-      _ = 3 ^ L * 3 ^ (L + 1) := by rw [h3]
+      _ = 3 ^ L * 3 ^ (L + 1) := hstep
+  symm
   apply negExp_unique
   · rw [h1, hp, Nat.mod_self]
   · rw [hp]
     calc 3 ^ L * (3 ^ (L + 1) - 1) + m < 3 ^ L * (3 ^ (L + 1) - 1) + 3 ^ L := by omega
-      _ = 3 ^ L * (3 ^ (L + 1) - 1 + 1) := by rw [h3]; nring
-      _ = 3 ^ L * 3 ^ (L + 1) := by rw [h3]
+      _ = 3 ^ L * 3 ^ (L + 1) := hstep
 
 /-! ### Section 2 — the inverse receipt and the coherence of the negative-lane digits -/
 
@@ -255,7 +259,7 @@ theorem negExp_inverse_receipt' (m p : Nat) : (4 ^ negExp m p * 4 ^ m) % 3 ^ (p 
     omega
   calc (4 ^ negExp m p * 4 ^ m) % 3 ^ (p + 1) = 4 ^ (negExp m p + m) % 3 ^ (p + 1) := by
         rw [← Nat.pow_add]
-    _ = 4 ^ (0 + 3 ^ p * ((negExp m p + m) / 3 ^ p)) % 3 ^ (p + 1) := by rw [h0]
+    _ = 4 ^ (0 + 3 ^ p * ((negExp m p + m) / 3 ^ p)) % 3 ^ (p + 1) := by rw [h0, Nat.zero_add]
     _ = 4 ^ 0 % 3 ^ (p + 1) := R5B.four_pow_mod_period_mul 0 p _
     _ = 1 := by rw [Nat.pow_zero, R5B.one_mod_three_pow]
 
@@ -273,7 +277,8 @@ theorem digit3Inv_stable (m : Nat) : ∀ (q p : Nat), q ≤ p → d q (4 ^ negEx
   intro q p hq
   unfold digit3Inv
   apply digit_eq_of_mod (k := q + 1) (p := q) (Nat.le_refl _)
-  exact (R5B.four_pow_congr_iff q (negExp m p) (negExp m q)).mpr (negExp_mod_of_le m q p hq)
+  exact (R5B.four_pow_congr_iff q (negExp m p) (negExp m q)).mpr
+    ((negExp_mod_of_le m q p hq).trans (Nat.mod_eq_of_lt (negExp_lt m q)).symm)
 
 /-- `negExp 0 p = 0`: the exponent of `−0` is `0`. -/
 theorem negExp_zero (p : Nat) : negExp 0 p = 0 := by
@@ -298,7 +303,7 @@ theorem gate_digit_pos (a t : Nat) : d (a + 1) (4 ^ (3 ^ a * t)) = t % 3 := by
   rw [Nat.zero_add, Nat.pow_zero, Nat.one_mul, Nat.add_zero] at h
   rw [h]
   unfold d
-  simp only [Nat.pow_zero, Nat.div_one, Nat.mul_mod, e_mod_three]
+  rw [Nat.pow_zero, Nat.div_one, Nat.mul_mod, e_mod_three]
   have ht : t % 3 < 3 := Nat.mod_lt _ (by decide)
   omega
 
@@ -309,6 +314,7 @@ theorem gate_kill_pos (a t : Nat) (ht : t % 3 = 2) : d (a + 1) (4 ^ (3 ^ a * t))
 /-- The exponent of `−(3 ^ a · t)` at scale `a + 1`: `3 ^ a · (3 − t % 3)` when `3 ∤ t`. -/
 theorem negExp_pow_mul (a t : Nat) (ht : t % 3 ≠ 0) :
     negExp (3 ^ a * t) (a + 1) = 3 ^ a * (3 - t % 3) := by
+  symm
   apply negExp_unique
   · have hdm : 3 * (t / 3) + t % 3 = t := Nat.div_add_mod t 3
     have hte : 3 ^ a * t = 3 ^ a * (3 * (t / 3) + t % 3) := by
@@ -339,7 +345,6 @@ theorem gate_digit_neg (a t : Nat) (ht : t % 3 ≠ 0) :
 row `a + 1` (the mirror exponent at window `a + 1` is `2 · 3 ^ a`). -/
 theorem gate_kill_neg (a t : Nat) (ht : t % 3 = 1) : digit3Inv (3 ^ a * t) (a + 1) = 2 := by
   rw [gate_digit_neg a t (by rw [ht]; decide), ht]
-  decide
 
 /-- **THE GATE KILLS EXACTLY ONE OF EACH PAIR ±m** (the monolith's `lane_gates_antisymmetric`): for
 `m ≠ 0` a positive survivor `m` is `3 ^ a · t` with `t ≡ 1` modulo 3, and a negative survivor is
@@ -358,13 +363,13 @@ theorem lane_gates_antisymmetric (m : Nat) (hm : m ≠ 0) :
     · exact ⟨v3 m, m / 3 ^ v3 m, hspec, h1⟩
     · exfalso
       have hk := gate_kill_pos (v3 m) (m / 3 ^ v3 m) h2
-      rw [hspec] at hk
+      rw [← hspec] at hk
       exact hq (v3 m + 1) hk
   · intro hn
     rcases hmod3 with h1 | h2
     · exfalso
       have hk := gate_kill_neg (v3 m) (m / 3 ^ v3 m) h1
-      rw [hspec] at hk
+      rw [← hspec] at hk
       exact hn (v3 m + 1) hk
     · exact ⟨v3 m, m / 3 ^ v3 m, hspec, h2⟩
 
@@ -396,7 +401,6 @@ theorem clean_unit_kill_row (K u w j y : Nat)
     rw [Nat.pow_zero, Nat.one_mul] at hjy
     have hu3 : u % 3 = 2 := by
       rw [hjy, Nat.add_mod, hy]
-      decide
     have h3 : u * w % 3 = 1 := by
       have h := Nat.mod_mod_of_dvd (u * w) (Nat.pow_dvd_pow 3 (show 1 ≤ K by omega))
       rw [hinv, Nat.pow_one] at h
@@ -431,7 +435,7 @@ theorem clean_unit_kill_row (K u w j y : Nat)
     have hexp : u * w = 1 + 3 ^ (j' + 1) * (y + c + 3 ^ (j' + 1) * (y * c)) := by
       rw [hjy, hw]; nring
     rw [hexp] at hQ
-    have hps : 3 ^ (j' + 2) = 3 ^ (j' + 1) * 3 := by rw [Nat.pow_succ]; nring
+    have hps : 3 ^ (j' + 2) = 3 ^ (j' + 1) * 3 := by rw [Nat.pow_succ]
     rw [hps] at hQ
     have hc3 : Q * 3 = y + c + 3 ^ (j' + 1) * (y * c) := by
       apply Nat.eq_of_mul_eq_mul_left (three_pow_pos (j' + 1))
@@ -465,7 +469,7 @@ theorem inverse_receipt_triviality (K u w : Nat)
   have hK : 1 ≤ K := by
     cases K with
     | zero => rw [Nat.pow_zero] at hu; omega
-    | succ K' => exact Nat.le_succ _
+    | succ K' => omega
   have hsub1 : 1 ≤ u - 1 := by omega
   have hdvd : 3 ^ 1 ∣ u - 1 := by
     refine ⟨u / 3, ?_⟩
@@ -483,7 +487,7 @@ theorem inverse_receipt_triviality (K u w : Nat)
         rw [Nat.pow_zero, Nat.pow_one] at h3
         have := Nat.le_of_dvd (show 0 < 1 by decide) h3
         omega
-    | succ j' => exact Nat.le_succ j'
+    | succ j' => omega
   have hjK : j < K := by
     refine Classical.byContradiction fun h => ?_
     have hp : 3 ^ K ∣ 3 ^ j := Nat.pow_dvd_pow 3 (by omega)
@@ -512,8 +516,9 @@ theorem clean_four_power_unit (m : Nat) (hpos : ∀ p : Nat, d p (4 ^ m) ≠ 2) 
   have hu : 4 ^ m % 3 ^ (K' + 1) < 3 ^ (K' + 1) := Nat.mod_lt _ (three_pow_pos _)
   have hunit : (4 ^ m % 3 ^ (K' + 1)) % 3 = 1 := by
     have h := Nat.mod_mod_of_dvd (4 ^ m) (Nat.pow_dvd_pow 3 (show 1 ≤ K' + 1 by omega))
+    rw [Nat.pow_one] at h
     rw [pow4_mod_three] at h
-    exact h.symm
+    exact h
   have hinv : (4 ^ m % 3 ^ (K' + 1)) * 4 ^ negExp m K' % 3 ^ (K' + 1) = 1 := by
     have h := negExp_inverse_receipt' m K'
     calc (4 ^ m % 3 ^ (K' + 1)) * 4 ^ negExp m K' % 3 ^ (K' + 1)
@@ -582,8 +587,8 @@ theorem shared_death_law (L m r : Nat) (hm : 0 < m) (hml : m < 3 ^ L) (hr : r �
 /-- Pure algebra of the offset-1 law: `f · (1 + u e)² + u = f + u · (2 f e + 1) + v · (w f e²)`
 when `u · u · e² = v · (w · e²)`. -/
 theorem offset_algebra (f u v w e : Nat) (h2 : u * (u * (e * e)) = v * (w * (e * e))) :
-    f * (1 + u * e) * (1 + u * e) + u = f + u * (2 * f * e + 1) + v * (w * f * e * e) := by
-  have hexp : f * (1 + u * e) * (1 + u * e) = f + u * (2 * f * e) + u * (u * (e * e)) * f := by
+    f * (1 + u * e) * (1 + u * e) + u = f + u * (f * e + f * e + 1) + v * (w * f * e * e) := by
+  have hexp : f * (1 + u * e) * (1 + u * e) = f + u * (f * e + f * e) + u * (u * (e * e)) * f := by
     nring
   rw [hexp, h2]
   nring
@@ -605,7 +610,7 @@ theorem offset_one_law (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
       nring]
     rw [← Nat.pow_add, show L + 2 + L = 2 * L + 2 from by omega]
   have hexp := offset_algebra (4 ^ m) (3 ^ (L + 1)) (3 ^ (L + 2)) (3 ^ L) (e L) hu2
-  obtain ⟨c, hc⟩ : ∃ c, 2 * 4 ^ m * e L + 1 = 3 * c := by
+  obtain ⟨c, hc⟩ : ∃ c, 4 ^ m * e L + 4 ^ m * e L + 1 = 3 * c := by
     obtain ⟨x, hx⟩ : ∃ x, 4 ^ m = 3 * x + 1 := ⟨4 ^ m / 3, by have := pow4_mod_three m; omega⟩
     obtain ⟨y, hy⟩ : ∃ y, e L = 3 * y + 1 := ⟨e L / 3, by have := e_mod_three L; omega⟩
     exact ⟨2 * 4 ^ m * y + 2 * x + 1, by rw [hx, hy]; nring⟩
@@ -721,8 +726,7 @@ theorem rider_core (L m : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
 
 /-- `b · (a % n) ≡ a · b` modulo `n`. -/
 theorem mul_mod_comm' (a b n : Nat) : b * (a % n) % n = a * b % n := by
-  rw [Nat.mul_mod b (a % n) n, Nat.mod_mod, Nat.mod_mod, Nat.mul_comm (b % n) (a % n),
-    ← Nat.mul_mod]
+  rw [Nat.mul_mod b (a % n) n, Nat.mod_mod, Nat.mul_comm (b % n) (a % n), ← Nat.mul_mod]
 
 /-- **THE λ_L RIDER** (the monolith's `lambda_L_rider`).  For `0 < m < 3 ^ L`, with `n = 3 ^ L − m`:
 (1) `λ_L ≡ 1` modulo 3; (2) rows `0 .. L` of the mirror `4 ^ (−n)` are those of `4 ^ m`;
@@ -754,16 +758,20 @@ theorem lambda_L_rider (L m : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
   -- the additive congruence of the rider core, read modulo u²
   have hcong : (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1)))
       % 3 ^ (2 * L + 2) = 4 ^ m % 3 ^ (2 * L + 2) := by
-    rw [hu2, hE]
-    rw [show 3 ^ (L + 1) * 3 ^ (L + 1) * E = E * (3 ^ (L + 1) * 3 ^ (L + 1)) from by nring,
-      Nat.add_mul_mod_self_right]
+    rw [hu2]
+    calc (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1)))
+          % (3 ^ (L + 1) * 3 ^ (L + 1))
+        = (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1))
+            + ((4 ^ m * e L) / 3 ^ (L + 1)) * (3 ^ (L + 1) * 3 ^ (L + 1)))
+          % (3 ^ (L + 1) * 3 ^ (L + 1)) := (Nat.add_mul_mod_self_right _ _ _).symm
+      _ = (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1))
+            + 3 ^ (L + 1) * 3 ^ (L + 1) * ((4 ^ m * e L) / 3 ^ (L + 1)))
+          % (3 ^ (L + 1) * 3 ^ (L + 1)) := by rw [show ((4 ^ m * e L) / 3 ^ (L + 1)) * (3 ^ (L + 1) * 3 ^ (L + 1)) = 3 ^ (L + 1) * 3 ^ (L + 1) * ((4 ^ m * e L) / 3 ^ (L + 1)) from by nring]
+      _ = 4 ^ m % (3 ^ (L + 1) * 3 ^ (L + 1)) := by rw [show 3 ^ (L + 1) * 3 ^ (L + 1) * E = E * (3 ^ (L + 1) * 3 ^ (L + 1)) from by nring, Nat.add_mul_mod_self_right]
   -- (2): rows 0 .. L
   have hX : (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1)))
-      % 3 ^ (L + 1) = 4 ^ negExp (3 ^ L - m) (2 * L + 1) % 3 ^ (L + 1) := by
-    have hcomm : 4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1))
-        = 4 ^ negExp (3 ^ L - m) (2 * L + 1) + ((4 ^ m * e L) % 3 ^ (L + 1)) * 3 ^ (L + 1) := by
-      nring
-    rw [hcomm, Nat.add_mul_mod_self_left]
+      % 3 ^ (L + 1) = 4 ^ negExp (3 ^ L - m) (2 * L + 1) % 3 ^ (L + 1) :=
+    Nat.add_mul_mod_self_left _ _ _
   have h2 : mirrorVal (3 ^ L - m) (2 * L + 1) % 3 ^ (L + 1) = 4 ^ m % 3 ^ (L + 1) := by
     have h := Nat.mod_mod_of_dvd
       (4 ^ negExp (3 ^ L - m) (2 * L + 1) + 3 ^ (L + 1) * ((4 ^ m * e L) % 3 ^ (L + 1))) hdvd
@@ -816,7 +824,8 @@ theorem lambda_L_rider (L m : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
   have h3 : ((mirrorVal (3 ^ L - m) (2 * L + 1) / 3 ^ (L + 1) % 3 ^ (L + 1)
         + lambdaL L * (4 ^ m % 3 ^ (L + 1))) % 3 ^ (L + 1)
       = (4 ^ m / 3 ^ (L + 1) % 3 ^ (L + 1)) % 3 ^ (L + 1)) := by
-    rw [hm1, hm2, ← Nat.add_mod, Nat.mod_mod, Nat.mod_mod, hrest, Nat.add_mul_mod_self_left]
+    rw [hm1, Nat.add_mod, hm2, Nat.mod_mod, ← Nat.add_mod, hrest, Nat.add_mul_mod_self_left,
+      Nat.mod_mod]
   -- (4): the multiplicative form
   have h4 : mirrorVal (3 ^ L - m) (2 * L + 1) * 4 ^ (3 ^ L) % 3 ^ (2 * L + 2) = 4 ^ m % 3 ^ (2 * L + 2) := by
     rw [hMV, Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod, ← Nat.pow_add, ← hpow]
@@ -891,6 +900,7 @@ theorem negExp_mirror_three (m L : Nat) (hm : 0 < m) (hml : m < 3 ^ L) :
     rw [h1, Nat.mul_add, Nat.mul_one]
   have hp : 3 ^ (3 * L + 2) = 3 ^ L * 3 ^ (2 * L + 2) := by rw [← Nat.pow_add]; congr 1; omega
   have h2 : m + (3 ^ L - m) = 3 ^ L := by omega
+  symm
   apply negExp_unique
   · have h1 : 3 ^ L * (3 ^ (2 * L + 2) - 1) + m + (3 ^ L - m) = 3 ^ L * 3 ^ (2 * L + 2) := by
       calc 3 ^ L * (3 ^ (2 * L + 2) - 1) + m + (3 ^ L - m)
@@ -1053,8 +1063,8 @@ theorem all_integer_lane_classification
   · intro h
     rcases h with ⟨hs, hm0⟩ | ⟨hs0, hm14⟩
     · rcases hs with hs0 | hs1
-      · subst hm0; exact Or.inl ⟨rfl, R4D.shadow_zero⟩
-      · exact absurd hs1 (by decide)
+      · subst hs0; subst hm0; exact Or.inl ⟨rfl, R4D.shadow_zero⟩
+      · subst hs1; subst hm0; exact Or.inr ⟨rfl, negShadowed_zero⟩
     · subst hs0
       rcases hm14 with rfl | rfl
       · exact Or.inl ⟨rfl, R4D.shadow_one⟩
