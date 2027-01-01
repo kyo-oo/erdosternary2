@@ -750,7 +750,7 @@ theorem correctedFire243_rep (c : Nat) : correctedFire243 (c % 243) ↔ correcte
   unfold correctedFire243 monoFire243
   have h27 : c % 243 % 27 = c % 27 := Nat.mod_mod_of_dvd c ⟨9, rfl⟩
   have h81 : c % 243 % 81 = c % 81 := Nat.mod_mod_of_dvd c ⟨3, rfl⟩
-  have h243 : c % 243 % 243 = c % 243 := Nat.mod_mod_of_self c 243
+  have h243 : c % 243 % 243 = c % 243 := Nat.mod_mod_of_dvd c ⟨1, rfl⟩
   simp only [h27, h81, h243]
 
 /-- KERNEL RECEIPT. The hard classes below 243 in the corrected fire list are the 38 fired
@@ -1004,12 +1004,13 @@ theorem refuted_row_exact_one :
 
 /-! ### Part 6 — the two-children law at the row level -/
 
-/-- THE TWO-CHILDREN LAW. For every class c that is quiet below column n + 1 exactly one of its
-three lifts fails to be quiet below column n + 2: the failing lift is the one whose column n + 1
-is (a + t) % 3 = 2, where a is column n + 1 of 4 ^ c.  (The law needs neither the hard family
-nor a bound on n.) -/
+/-- THE TWO-CHILDREN LAW. For every class c that is quiet below column n + 1 there is exactly one
+lift among `lift n c 0`, `lift n c 1`, `lift n c 2` that fails to be quiet below column n + 2:
+the failing lift is the one whose column n + 1 is (a + t) % 3 = 2, where a is column n + 1 of
+4 ^ c (and it is the only one).  (The law needs neither the hard family nor a bound on n.) -/
 theorem two_children_unique (n c : Nat) (hq : quietN (n + 1) c) :
-    ExistsUnique (fun t : Nat => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) := by
+    ∃ u, u < 3 ∧ ¬ quietN (n + 2) (lift n c u) ∧
+      ∀ t, t < 3 → ¬ quietN (n + 2) (lift n c t) → t = u := by
   have key : ∀ t : Nat, (¬ quietN (n + 2) (lift n c t) ↔ (d (n + 1) (4 ^ c) + t) % 3 = 2) := by
     intro t
     rw [quiet_lift_iff, odometer]
@@ -1024,17 +1025,17 @@ theorem two_children_unique (n c : Nat) (hq : quietN (n + 1) c) :
   rcases (show d (n + 1) (4 ^ c) = 0 ∨ d (n + 1) (4 ^ c) = 1 ∨ d (n + 1) (4 ^ c) = 2 by omega) with
     h0 | h1 | h2
   · refine ⟨2, ⟨by decide, (key 2).mpr (by simp [h0])⟩, ?_⟩
-    intro t ⟨ht3, hfail⟩
+    intro t ht3 hfail
     have h := (key t).mp hfail
     rw [h0] at h
     omega
   · refine ⟨1, ⟨by decide, (key 1).mpr (by simp [h1])⟩, ?_⟩
-    intro t ⟨ht3, hfail⟩
+    intro t ht3 hfail
     have h := (key t).mp hfail
     rw [h1] at h
     omega
   · refine ⟨0, ⟨by decide, (key 0).mpr (by simp [h2])⟩, ?_⟩
-    intro t ⟨ht3, hfail⟩
+    intro t ht3 hfail
     have h := (key t).mp hfail
     rw [h2] at h
     omega
@@ -1045,7 +1046,8 @@ level n (c < 3 ^ n, hard, quiet below column n + 1) exactly one of the three lif
 are exact survivors of level n + 1 (`mem_lifts`, `hard_lift`). -/
 theorem row_two_children (n c : Nat) (_hn : 2 ≤ n) (_hc : c < 3 ^ n) (_hhard : hard c)
     (hq : quietN (n + 1) c) :
-    ExistsUnique (fun t : Nat => t < 3 ∧ ¬ quietN (n + 2) (lift n c t)) :=
+    ∃ u, u < 3 ∧ ¬ quietN (n + 2) (lift n c u) ∧
+      ∀ t, t < 3 → ¬ quietN (n + 2) (lift n c t) → t = u :=
   two_children_unique n c hq
 
 /-! ### Audit: axioms of the main theorems -/
