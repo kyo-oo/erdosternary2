@@ -1167,23 +1167,23 @@ def survivorY (s t1 t2 : Nat) : Nat := (1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2) + 
 `u*` modulo `3 ^ (s + 2)`. -/
 def survivorC (s t1 t2 : Nat) : Nat := (R11A.ustarInv (s + 2) * survivorY s t1 t2) % 3 ^ (s + 2)
 
-/-- `9 · 3 ^ (s − 1) = 3 ^ (s + 1)`. -/
-theorem pow_succ_two (s : Nat) : 3 ^ (s + 1) = 9 * 3 ^ (s + 1 - 2) := by
+/-- `9 · 3 ^ (s − 1) = 3 ^ (s + 1)` for `s ≥ 1`. -/
+theorem pow_succ_two (s : Nat) (hs : 1 ≤ s) : 3 ^ (s + 1) = 9 * 3 ^ (s + 1 - 2) := by
   rw [show (9 : Nat) = 3 ^ 2 from rfl, ← Nat.pow_add]
   congr 1
   omega
 
 /-- The survivor patterns lie below `3 ^ (s + 2)`. -/
-theorem survivorY_lt (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) :
+theorem survivorY_lt (s t1 t2 : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : t2 < 3) :
     survivorY s t1 t2 < 3 ^ (s + 2) := by
   have hrep := R6C.rep_lt (s + 1 - 2)
-  have h9 := pow_succ_two s
+  have h9 := pow_succ_two s hs
   have hpow : 3 ^ (s + 2) = 3 ^ (s + 1) * 3 := Nat.pow_succ 3 (s + 1)
   have hZ : (1 + 3 * t1) + 9 * R6C.rep (s + 1 - 2) < 3 ^ (s + 1) := by omega
   rcases (show t2 = 0 ∨ t2 = 1 ∨ t2 = 2 by omega) with rfl | rfl | rfl
   · unfold survivorY
     rw [Nat.mul_zero, Nat.add_zero]
-    exact hZ
+    omega
   · unfold survivorY
     rw [Nat.mul_one]
     omega
@@ -1191,7 +1191,7 @@ theorem survivorY_lt (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) :
     omega
 
 /-- THE DIGITS OF A SURVIVOR PATTERN. -/
-theorem digits_survivorY (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) :
+theorem digits_survivorY (s t1 t2 : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : t2 < 3) :
     d 0 (survivorY s t1 t2) = 1 ∧ d 1 (survivorY s t1 t2) = t1 ∧
       (∀ i : Nat, 2 ≤ i → i ≤ s → d i (survivorY s t1 t2) = 1) ∧
       d (s + 1) (survivorY s t1 t2) = t2 := by
@@ -1230,22 +1230,23 @@ theorem survivorC_lt (s t1 t2 : Nat) : survivorC s t1 t2 < 3 ^ (s + 2) :=
   Nat.mod_lt _ (three_pow_pos _)
 
 /-- DIGITS OF THE CLASS ARE DIGITS OF THE PATTERN. -/
-theorem survivorC_digit (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) (i : Nat) (hi : i < s + 2) :
-    R11A.uStarMulDigit (survivorC s t1 t2) i = d i (survivorY s t1 t2) := by
+theorem survivorC_digit (s t1 t2 : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : t2 < 3) (i : Nat)
+    (hi : i < s + 2) : R11A.uStarMulDigit (survivorC s t1 t2) i = d i (survivorY s t1 t2) := by
   rw [← R11A.digit_mul_ustar (s + 2) i (survivorC s t1 t2) (by omega) hi]
   exact digit_eq_of_mod (k := s + 2) (p := i) (by omega) (survivorC_mul s t1 t2)
 
 /-- The class of a survivor pattern is a unit class. -/
-theorem survivorC_unit (s t1 t2 : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) : survivorC s t1 t2 % 3 = 1 := by
-  rw [← R11A.uStarMulDigit_head, survivorC_digit s t1 t2 ht1 ht2 0 (by omega),
-    (digits_survivorY s t1 t2 ht1 ht2).1]
+theorem survivorC_unit (s t1 t2 : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : t2 < 3) :
+    survivorC s t1 t2 % 3 = 1 := by
+  rw [← R11A.uStarMulDigit_head, survivorC_digit s t1 t2 hs ht1 ht2 0 (by omega),
+    (digits_survivorY s t1 t2 hs ht1 ht2).1]
 
 /-- THE FOUR CLASSES SURVIVE EVERY GENERATION `1 .. s`. -/
 theorem survivorC_survives (s t1 t2 : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : 1 ≤ t2) (ht2' : t2 < 3) :
     allGenSurvivor s (survivorC s t1 t2) = true := by
-  have hd := digits_survivorY s t1 t2 ht1 ht2'
-  have hu := survivorC_digit s t1 t2 ht1 ht2'
-  have hc := survivorC_unit s t1 t2 ht1 ht2'
+  have hd := digits_survivorY s t1 t2 hs ht1 ht2'
+  have hu := survivorC_digit s t1 t2 hs ht1 ht2'
+  have hc := survivorC_unit s t1 t2 hs ht1 ht2'
   refine (allGenSurvivor_iff s (survivorC s t1 t2) hc).mpr (fun g hg1 hgs => ?_)
   refine (generationClean_iff g (survivorC s t1 t2) hg1 hc).mpr ⟨fun i _hi => ?_, ?_⟩
   · rw [hu i (by omega)]
@@ -1274,18 +1275,19 @@ theorem ustar_mul_cancel (n : Nat) (hn : 1 ≤ n) (x z : Nat)
   exact (key x).symm.trans (hstep.trans (key z))
 
 /-- THE FOUR CLASSES ARE DISTINCT: a class determines its pattern digits. -/
-theorem survivorC_inj (s t1 t2 t1' t2' : Nat) (ht1 : t1 < 2) (ht2 : t2 < 3) (ht1' : t1' < 2)
-    (ht2' : t2' < 3) (h : survivorC s t1 t2 = survivorC s t1' t2') : t1 = t1' ∧ t2 = t2' := by
+theorem survivorC_inj (s t1 t2 t1' t2' : Nat) (hs : 1 ≤ s) (ht1 : t1 < 2) (ht2 : t2 < 3)
+    (ht1' : t1' < 2) (ht2' : t2' < 3) (h : survivorC s t1 t2 = survivorC s t1' t2') :
+    t1 = t1' ∧ t2 = t2' := by
   have hy : survivorY s t1 t2 = survivorY s t1' t2' := by
     have h1 := survivorC_mul s t1 t2
     have h2 := survivorC_mul s t1' t2'
     rw [h] at h1
-    have hmod := ustar_mul_cancel (s + 2) (by omega) (survivorY s t1 t2) (survivorY s t1' t2')
-      (h1.symm.trans h2)
-    exact (Nat.mod_eq_of_lt (survivorY_lt s t1 t2 ht1 ht2)).symm.trans
-      (hmod.trans (Nat.mod_eq_of_lt (survivorY_lt s t1' t2' ht1' ht2')))
-  have hd := digits_survivorY s t1 t2 ht1 ht2
-  have hd' := digits_survivorY s t1' t2' ht1' ht2'
+    have hmod : survivorY s t1 t2 % 3 ^ (s + 2) = survivorY s t1' t2' % 3 ^ (s + 2) :=
+      h1.symm.trans h2
+    exact (Nat.mod_eq_of_lt (survivorY_lt s t1 t2 hs ht1 ht2)).symm.trans
+      (hmod.trans (Nat.mod_eq_of_lt (survivorY_lt s t1' t2' hs ht1' ht2')))
+  have hd := digits_survivorY s t1 t2 hs ht1 ht2
+  have hd' := digits_survivorY s t1' t2' hs ht1' ht2'
   have e1 : d 1 (survivorY s t1 t2) = d 1 (survivorY s t1' t2') := by rw [hy]
   have e2 : d (s + 1) (survivorY s t1 t2) = d (s + 1) (survivorY s t1' t2') := by rw [hy]
   rw [hd.2.1, hd'.2.1] at e1
@@ -1325,7 +1327,7 @@ theorem survivor_eq_core (s c : Nat) (hs : 1 ≤ s) (hlt : c < 3 ^ (s + 2)) (hc 
   have ht2 : t2 < 3 := by
     have hlt := R11A.uStarMulDigit_lt c (s + 1)
     omega
-  have hd := digits_survivorY s t1 t2 ht1 ht2
+  have hd := digits_survivorY s t1 t2 hs ht1 ht2
   have hyd : ∀ p : Nat, p ≤ s + 1 →
       d p (R11A.ustar (s + 2) * c % 3 ^ (s + 2)) = d p (survivorY s t1 t2) := by
     intro p hp
@@ -1343,10 +1345,10 @@ theorem survivor_eq_core (s c : Nat) (hs : 1 ≤ s) (hlt : c < 3 ^ (s + 2)) (hc 
       = survivorY s t1 t2 % 3 ^ (s + 2) := R5B.mod_eq_of_digits (s + 1) _ _ hyd
   have hyy : R11A.ustar (s + 2) * c % 3 ^ (s + 2) = survivorY s t1 t2 :=
     (Nat.mod_eq_of_lt (Nat.mod_lt _ (three_pow_pos _))).symm.trans
-      (hmod.trans (Nat.mod_eq_of_lt (survivorY_lt s t1 t2 ht1 ht2)))
+      (hmod.trans (Nat.mod_eq_of_lt (survivorY_lt s t1 t2 hs ht1 ht2)))
   have hcore : R11A.ustar (s + 2) * c % 3 ^ (s + 2)
       = R11A.ustar (s + 2) * survivorC s t1 t2 % 3 ^ (s + 2) := by
-    rw [survivorC_mul, Nat.mod_eq_of_lt (survivorY_lt s t1 t2 ht1 ht2)]
+    rw [survivorC_mul, Nat.mod_eq_of_lt (survivorY_lt s t1 t2 hs ht1 ht2)]
     exact hyy
   have hcmod : c % 3 ^ (s + 2) = survivorC s t1 t2 % 3 ^ (s + 2) :=
     ustar_mul_cancel (s + 2) (by omega) c (survivorC s t1 t2) hcore
@@ -1369,23 +1371,27 @@ theorem no_third_class : NoThirdClass := by
       obtain ⟨hbe, hall⟩ := Bool.and_eq_true _ _ |>.mp hpred
       have hc : c % 3 = 1 := beq_iff_eq.mp hbe
       obtain ⟨t1, t2, ht1, ht2a, ht2b, hce⟩ := survivor_eq_core s c hs hlt hc hall
-      refine ⟨2 * t1 + (t2 - 1), by omega, ?_⟩
+      refine ⟨2 * t1 + (t2 - 1), List.mem_range.mpr (by omega), ?_⟩
       show survivorC s ((2 * t1 + (t2 - 1)) / 2) ((2 * t1 + (t2 - 1)) % 2 + 1) = c
       rw [show (2 * t1 + (t2 - 1)) / 2 = t1 from by omega,
         show (2 * t1 + (t2 - 1)) % 2 + 1 = t2 from by omega]
       exact hce.symm
-    · rintro ⟨i, hi, rfl⟩
+    · rintro ⟨i, hi, hce⟩
       have hi4 : i < 4 := List.mem_range.mp hi
-      refine ⟨survivorC_lt s (i / 2) (i % 2 + 1), ?_⟩
-      show (survivorC s (i / 2) (i % 2 + 1) % 3 == 1 && allGenSurvivor s (survivorC s (i / 2) (i % 2 + 1))) = true
-      rw [survivorC_unit s (i / 2) (i % 2 + 1) (by omega) (by omega),
-        survivorC_survives s (i / 2) (i % 2 + 1) hs (by omega) (by omega) (by omega)]
+      have hu := survivorC_unit s (i / 2) (i % 2 + 1) hs (by omega) (by omega)
+      have hs' := survivorC_survives s (i / 2) (i % 2 + 1) hs (by omega) (by omega) (by omega)
+      have hpred : (fun c => c % 3 == 1 && allGenSurvivor s c) (survivorC s (i / 2) (i % 2 + 1)) = true := by
+        show (survivorC s (i / 2) (i % 2 + 1) % 3 == 1 && allGenSurvivor s (survivorC s (i / 2) (i % 2 + 1))) = true
+        rw [hu, hs']
+      have hilt := survivorC_lt s (i / 2) (i % 2 + 1)
+      rw [hce] at hilt hpred
+      exact ⟨hilt, hpred⟩
   have hnodup : ((List.range 4).map (fun i => survivorC s (i / 2) (i % 2 + 1))).Nodup :=
     nodup_map_of_inj _ (List.range 4) List.nodup_range (fun a ha b hb hab => by
       have ha4 : a < 4 := List.mem_range.mp ha
       have hb4 : b < 4 := List.mem_range.mp hb
-      obtain ⟨e1, e2⟩ := survivorC_inj s (a / 2) (a % 2 + 1) (b / 2) (b % 2 + 1) (by omega) (by omega)
-        (by omega) (by omega) hab
+      obtain ⟨e1, e2⟩ := survivorC_inj s (a / 2) (a % 2 + 1) (b / 2) (b % 2 + 1) hs (by omega)
+        (by omega) (by omega) (by omega) hab
       omega)
   exact (length_eq_of_mem _ ((List.range 4).map (fun i => survivorC s (i / 2) (i % 2 + 1)))
     (nodup_filter _ _ List.nodup_range) hnodup hmem).trans (by rw [List.length_map, List.length_range])
