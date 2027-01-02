@@ -284,7 +284,7 @@ theorem op114_n03d_tree_twist (s k m t : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^
   have hstab : c (s + k) % 3 ^ (t + 1) = c t % 3 ^ (t + 1) :=
     op114_n03d_aux_c_stable t (s + k) ht
   have hkey : ((m * 4 ^ (3 ^ s)) * c (s + k)) % 3 ^ (t + 1) = ((m * 4 ^ (3 ^ s)) * c t) % 3 ^ (t + 1) :=
-    op114_n03d_aux_mul_congr_l (c (s + k)) (c t) (m * 4 ^ (3 ^ s)) (t + 1) hstab
+    op114_n03d_aux_mul_congr_l (c (s + k)) (c t) (m * 4 ^ (3 ^ s)) (3 ^ (t + 1)) hstab
   rw [op114_n03d_orbit_tree s k m (t + 1) hs hk (by omega : t + 1 ≤ s + k + 1)]
   unfold op114_n03d_odometer_free
   apply op114_n03d_aux_gf_congr
@@ -328,7 +328,7 @@ theorem op114_n03d_row_shift (r t : Nat) (h : ¬ op114_n03d_odometer_free r t) :
   have hstab : c (t + 1) % 3 ^ (t + 1) = c t % 3 ^ (t + 1) :=
     op114_n03d_aux_c_stable t (t + 1) (Nat.le_succ t)
   have hcongr : (r * c (t + 1)) % 3 ^ (t + 1) = (r * c t) % 3 ^ (t + 1) :=
-    op114_n03d_aux_mul_congr_l (c (t + 1)) (c t) r (t + 1) hstab
+    op114_n03d_aux_mul_congr_l (c (t + 1)) (c t) r (3 ^ (t + 1)) hstab
   have hcells : ∀ j, j ≤ t → gstDigit (r * c (t + 1)) j = gstDigit (r * c t) j ∧
       gstCarry (r * c (t + 1)) j = gstCarry (r * c t) j := by
     intro j hj
@@ -471,7 +471,9 @@ theorem op114_n03d_survivors_three_two (s k m : Nat) (hs : 2 ≤ s) (hk : 4 * c 
   rw [op114_n03d_survivors_three s k m (by omega : 1 ≤ s) hk (by omega : 2 ≤ s + k)]
   have hc : ((m % 27) * 4 ^ (3 ^ s) * 9709) % 27 = ((m % 27) * 1 * 9709) % 27 :=
     op114_n03d_aux_mul_congr_r _ _ _ _ (op114_n03d_aux_mul_congr_l _ _ _ _ hA')
-  rw [hc, Nat.mul_one]
+  have hgf : op114_n03d_gf (m % 27 * 4 ^ (3 ^ s) * 9709) 3 ↔ op114_n03d_gf (m % 27 * 1 * 9709) 3 :=
+    op114_n03d_aux_gf_congr _ _ _ hc
+  rw [hgf, Nat.mul_one]
   exact op114_n03d_depth_three_table (m % 27) (by omega : m % 27 < 27)
 
 /-! ## 7. The sizes of the two trees -/
@@ -499,7 +501,7 @@ theorem op114_n03d_tree_sizes (s k t : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k
   -- the multiplier is injective on the classes modulo 3^(t+1)
   have hcancel : ∀ x y : Nat, x < 3 ^ (t + 1) → y < 3 ^ (t + 1) →
       (x * 4 ^ (3 ^ s)) % 3 ^ (t + 1) = (y * 4 ^ (3 ^ s)) % 3 ^ (t + 1) → x = y := by
-    intro x y hx y hxy
+    intro x y hx hy hxy
     have hmul : 4 ^ (3 ^ s) * x % 3 ^ (t + 1) = 4 ^ (3 ^ s) * y % 3 ^ (t + 1) := by
       rw [Nat.mul_comm (4 ^ (3 ^ s)) x, Nat.mul_comm (4 ^ (3 ^ s)) y]
       exact hxy
@@ -554,7 +556,7 @@ theorem op114_n03d_tree_sizes (s k t : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k
       exact ⟨m, Finset.mem_filter.mpr ⟨hm, hmemm⟩, hfm⟩
   rw [← hOD, Finset.card_image_of_injOn]
   intro x hx y hy hxy
-  simp only [Finset.mem_filter, Finset.mem_range] at hx hy
+  simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hx hy
   exact hcancel x y hx.1 hy.1 hxy
 
 /-! ## Axiom audit -/
