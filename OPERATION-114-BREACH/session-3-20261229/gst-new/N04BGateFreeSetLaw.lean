@@ -171,7 +171,8 @@ theorem op114_n04b_aux_div_trichotomy (a q : Nat) (hq : 0 < q) (ha : a < 4 * q) 
   have hd : a / q < 4 := Nat.div_lt_of_lt_mul (by omega : a < q * 4)
   obtain ⟨d, hd'⟩ : ∃ d, a / q = d := ⟨_, rfl⟩
   obtain ⟨r, hr'⟩ : ∃ r, a % q = r := ⟨_, rfl⟩
-  rw [hd', hr'] at hdm hlt hd
+  rw [hd'] at hdm hd
+  rw [hr'] at hdm hlt
   rw [hd']
   have hd3 : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
   rcases hd3 with h | h | h | h <;>
@@ -756,7 +757,7 @@ theorem op114_n04b_count_odometer (J : Nat) (hJ : 1 ≤ J) : (op114_n04b_GF J).c
     refine (op114_n03a_mem_classes (J - 1) _).2 ⟨?_, ?_⟩
     · rw [hpow]
       exact Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3))
-    · refine (op114_n03a_gateFreeB_iff _ _).2 ((hbridge (Y * u % 3 ^ J)).1 ?_)
+    · refine (hbridge (Y * u % 3 ^ J)).1 ?_
       rw [hf]
       exact hY'.2
 
