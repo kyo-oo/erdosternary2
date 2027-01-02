@@ -92,7 +92,7 @@ theorem op114_n02c_aux_residue_cell (X Y j : Nat) (h : X % 3^(j+1) = Y % 3^(j+1)
     X % 3^j = Y % 3^j ∧ gstDigit X j = gstDigit Y j ∧ gstCarry X j = gstCarry Y j := by
   have hdvd : 3^j ∣ 3^(j+1) := Nat.pow_dvd_pow 3 (by omega : j ≤ j + 1)
   have hl : X % 3^j = Y % 3^j := by
-    calc X % 3^j = X % 3^(j+1) % 3^j := Nat.mod_mod_of_dvd X hdvd
+    calc X % 3^j = X % 3^(j+1) % 3^j := (Nat.mod_mod_of_dvd X hdvd).symm
       _ = Y % 3^(j+1) % 3^j := by rw [h]
       _ = Y % 3^j := Nat.mod_mod_of_dvd Y hdvd
   refine ⟨hl, ?_, ?_⟩
@@ -129,7 +129,9 @@ theorem op114_n02c_aux_chart_seed (s k : Nat) : (4 * (c s % 3^k)) / 3^k ≤ 3 :=
     omega
   · have hk0 : k = 0 := by omega
     subst hk0
-    simp
+    have e : c s % 3^0 = 0 := by rw [Nat.pow_zero, Nat.mod_one]
+    rw [e, Nat.mul_zero, Nat.zero_div]
+    decide
 
 /-- Carry three needs an index of at least one (the carry at index zero is zero).
 LABEL: NEW (auxiliary: R2 `op114_r2_carry_zero_at_zero`). -/
@@ -144,7 +146,7 @@ theorem op114_n02c_aux_carry_three_pos (T j : Nat) (h : gstCarry T j = 3) : 1 �
 /-- A number whose residue modulo 27 is 25 or 26 has the GST+ cell at index two (digit two, carry three).
 LABEL: NEW (auxiliary: `digit_identity`, `Nat.mod_mod_of_dvd`). -/
 -- LABEL: NEW (auxiliary)
-theorem op114_n02c_aux_cell_two (R r : Nat) (h : R % 27 = r) (h1 : 25 ≤ r) (h2 : r ≤ 26) :
+theorem op114_n02c_aux_cell_two (R r : Nat) (h : R % 27 = r) (h1 : 25 ≤ r) (_h2 : r ≤ 26) :
     gstDigit R 2 = 2 ∧ gstCarry R 2 = 3 := by
   have h27 : (3 : Nat) ^ (2 + 1) = 27 := by decide
   have h9 : (3 : Nat) ^ 2 = 9 := by decide
@@ -159,7 +161,7 @@ theorem op114_n02c_aux_cell_two (R r : Nat) (h : R % 27 = r) (h1 : 25 ≤ r) (h2
 /-- A number whose residue modulo 81 is between 75 and 80 has the GST+ cell at index three.
 LABEL: NEW (auxiliary: `digit_identity`, `Nat.mod_mod_of_dvd`). -/
 -- LABEL: NEW (auxiliary)
-theorem op114_n02c_aux_cell_three (R r : Nat) (h : R % 81 = r) (h1 : 75 ≤ r) (h2 : r ≤ 80) :
+theorem op114_n02c_aux_cell_three (R r : Nat) (h : R % 81 = r) (h1 : 75 ≤ r) (_h2 : r ≤ 80) :
     gstDigit R 3 = 2 ∧ gstCarry R 3 = 3 := by
   have h81 : (3 : Nat) ^ (3 + 1) = 81 := by decide
   have h27 : (3 : Nat) ^ 3 = 27 := by decide
