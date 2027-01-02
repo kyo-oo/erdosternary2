@@ -219,7 +219,7 @@ theorem op114_n04c_freeB_value (e z v m J : Nat) :
   · intro h j hj hcell
     exact h j hj ((op114_n04c_aux_cell_congr e z v m 0 1 ((z + m * v) % 3 ^ J) j (hres j hj)).2 hcell)
   · intro h j hj hcell
-    exact h j hj ((op114_n04c_aux_cell_congr e z v m 0 1 ((z + m * v) % 3 ^ J) j (hres j hj).symm).1 hcell)
+    exact h j hj (((op114_n04c_aux_cell_congr e z v m 0 1 ((z + m * v) % 3 ^ J) j (hres j hj)).symm).1 hcell)
 
 /-- THE SCALE VALUE IS READ MODULO `3^J`: two scale values congruent modulo `3^J` give the same seeded tree at
 depth `J`.  LABEL: NEW. -/
@@ -240,7 +240,7 @@ theorem op114_n04c_freeB_scale (e z v v' m J : Nat) (h : v % 3 ^ J = v' % 3 ^ J)
   · intro hf j hj hcell
     exact hf j hj ((op114_n04c_aux_cell_congr e z v m z v' m j (hres j hj)).2 hcell)
   · intro hf j hj hcell
-    exact hf j hj ((op114_n04c_aux_cell_congr e z v m z v' m j (hres j hj).symm).1 hcell)
+    exact hf j hj (((op114_n04c_aux_cell_congr e z v m z v' m j (hres j hj)).symm).1 hcell)
 
 /-- Survival at a depth implies survival at every smaller depth.  LABEL: NEW (auxiliary). -/
 -- LABEL: NEW (auxiliary)
@@ -427,12 +427,11 @@ theorem op114_n04c_lift_iff (e z v m t J : Nat) (hv : v % 3 = 1)
       obtain ⟨hd', hc'⟩ := op114_n04c_lift_rows e z v m t J j hlt
       exact ⟨by rw [← hd']; exact hd, by rw [← hc']; exact hc⟩
     · have hje : j = J := by omega
-      subst hje
-      apply h
+      rw [hje] at hcell
       obtain ⟨hd, hc⟩ := hcell
-      rw [op114_n04c_lift_digit z v m t J hv] at hd
-      rw [op114_n04c_lift_carry e z v m t J] at hc
-      exact ⟨hd, hc⟩
+      rw [← op114_n04c_lift_digit z v m t J hv] at hd
+      rw [← op114_n04c_lift_carry e z v m t J] at hc
+      exact h J (Nat.lt_succ_self J) ⟨hd, hc⟩
 
 /-- (b) THE LIFTS OF A SEEDED SURVIVOR: TWO OR THREE.  The number of seeded survivor lifts `m + t * 3^J`,
 `t ∈ {0, 1, 2}`, of a seeded survivor at depth `J` is two when the common seeded carry at row `J` is zero or
@@ -660,11 +659,11 @@ theorem op114_n04c_aux_add_cancel (z x y n : Nat) (hn : 0 < n) (h : (z + x) % n 
     rw [Nat.add_mod (u % n) (n - z % n) n, Nat.mod_mod u n, Nat.add_mod u (n - z % n) n]
   have hz : (z % n + x % n + (n - z % n)) % n = x % n := by
     have e : z % n + x % n + (n - z % n) = x % n + n := by omega
-    rw [e, Nat.add_mod_right]
+    rw [e, Nat.add_mod_right, Nat.mod_mod]
   have hy : (z % n + y % n + (n - z % n)) % n = y % n := by
     have e : z % n + y % n + (n - z % n) = y % n + n := by omega
-    rw [e, Nat.add_mod_right]
-  rw [Nat.add_mod, Nat.add_mod] at h
+    rw [e, Nat.add_mod_right, Nat.mod_mod]
+  rw [Nat.add_mod z x n, Nat.add_mod z y n] at h
   have h2 : ((z % n + x % n) % n + (n - z % n)) % n = ((z % n + y % n) % n + (n - z % n)) % n := by
     rw [h]
   rw [key (z % n + x % n), key (z % n + y % n), hz, hy] at h2
@@ -931,7 +930,8 @@ LABEL: NEW (auxiliary). -/
 theorem op114_n04c_aux_pow_mod (a b L : Nat) : ∀ i : Nat, a % 3 ^ L = b % 3 ^ L → a ^ i % 3 ^ L = b ^ i % 3 ^ L
   | 0, _ => rfl
   | i + 1, h => by
-      rw [Nat.pow_succ, Nat.pow_succ, Nat.mul_mod, Nat.mul_mod, op114_n04c_aux_pow_mod a b L i h, h]
+      rw [Nat.pow_succ a i, Nat.pow_succ b i, Nat.mul_mod (a ^ i) a (3 ^ L), Nat.mul_mod (b ^ i) b (3 ^ L),
+        op114_n04c_aux_pow_mod a b L i h, h]
 
 /-- The modular recursion IS the tower value modulo `3^L`.  LABEL: NEW (`c` L255 × `Nat.ModEq`). -/
 -- LABEL: NEW
@@ -1015,26 +1015,30 @@ theorem op114_n04c_chooseF_eq : ∀ n k : Nat, op114_n04c_chooseF n k = op114_a2
       rw [op114_a2_choose_step n k]
       have hab := op114_n04c_choose_absorb n k
       have hkey : (k + 1) * (op114_a2_choose n k + op114_a2_choose n (k + 1)) = op114_a2_choose n k * (n + 1) := by
-        rcases Nat.lt_or_ge k n with hkn | hkn
+        rcases Nat.lt_trichotomy k n with hkn | hkn | hkn
         · have e : k + 1 + (n - k) = n + 1 := by omega
           calc (k + 1) * (op114_a2_choose n k + op114_a2_choose n (k + 1))
               = (k + 1) * op114_a2_choose n k + (k + 1) * op114_a2_choose n (k + 1) := Nat.mul_add _ _ _
             _ = (k + 1) * op114_a2_choose n k + op114_a2_choose n k * (n - k) := by rw [hab]
             _ = op114_a2_choose n k * ((k + 1) + (n - k)) := by ring
             _ = op114_a2_choose n k * (n + 1) := by rw [e]
+        · rw [hkn, op114_a2_choose_zero_of_lt n (n + 1) (by omega)]
+          ring
         · rw [op114_a2_choose_zero_of_lt n k (by omega), op114_a2_choose_zero_of_lt n (k + 1) (by omega)]
           ring
       rw [op114_n04c_chooseF_eq n k]
       refine Nat.div_eq_of_eq_mul_left (by omega : 0 < k + 1) ?_
-      rw [← hkey]
-      ring
+      calc op114_a2_choose n k * (n + 1)
+          = (k + 1) * (op114_a2_choose n k + op114_a2_choose n (k + 1)) := hkey.symm
+        _ = (op114_a2_choose n k + op114_a2_choose n (k + 1)) * (k + 1) := Nat.mul_comm _ _
 
 /-- The term of order `i` of the modular block (a computational device).  The power of three is capped at
 `3^L` (it is a multiple of `3^L` beyond), so every exponent the kernel evaluates is at most `L`.
 LABEL: NEW (definition). -/
 -- LABEL: NEW (definition)
 def op114_n04c_termF (t m i L : Nat) : Nat :=
-  op114_n04c_chooseF m i * 3 ^ Nat.min ((t + 1) * i - t - 1) L * (op114_n04c_cmod t L) ^ i
+  op114_n04c_chooseF m i * 3 ^ (if (t + 1) * i - t - 1 ≤ L then (t + 1) * i - t - 1 else L) *
+    (op114_n04c_cmod t L) ^ i
 
 /-- The modular block of order `n` (a computational device).  LABEL: NEW (definition). -/
 -- LABEL: NEW (definition)
@@ -1053,10 +1057,11 @@ theorem op114_n04c_termF_congr (t m i L : Nat) :
   unfold op114_n04c_termF op114_n03c_term
   have hc : op114_n04c_chooseF m i % 3 ^ L = op114_a2_choose m i % 3 ^ L := by
     rw [op114_n04c_chooseF_eq]
-  have h3 : 3 ^ Nat.min ((t + 1) * i - t - 1) L % 3 ^ L = 3 ^ ((t + 1) * i - t - 1) % 3 ^ L := by
-    rcases Nat.lt_or_ge ((t + 1) * i - t - 1) L with h | h
-    · rw [Nat.min_eq_left (by omega : (t + 1) * i - t - 1 ≤ L)]
-    · rw [Nat.min_eq_right (by omega : L ≤ (t + 1) * i - t - 1), Nat.mod_self,
+  have h3 : 3 ^ (if (t + 1) * i - t - 1 ≤ L then (t + 1) * i - t - 1 else L) % 3 ^ L =
+      3 ^ ((t + 1) * i - t - 1) % 3 ^ L := by
+    by_cases h : (t + 1) * i - t - 1 ≤ L
+    · rw [if_pos h]
+    · rw [if_neg h, Nat.mod_self,
         Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow 3 (by omega : L ≤ (t + 1) * i - t - 1))]
   have hm : op114_n04c_cmod t L % 3 ^ L = c t % 3 ^ L := by
     rw [op114_n04c_cmod_eq]
