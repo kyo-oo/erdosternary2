@@ -200,7 +200,7 @@ theorem op114_n02a_aux_scale (p u a b : Nat) (h : a % 3 ^ p = b % 3 ^ p) :
       rw [Nat.mul_left_comm, Nat.add_comm]
       exact hsrc
     calc u * x % 3 ^ p = (u * (x % 3 ^ p) + 3 ^ p * (u * (x / 3 ^ p))) % 3 ^ p := by rw [← hsrc']
-      _ = (u * (x % 3 ^ p)) % 3 ^ p := Nat.add_mul_mod_self_left
+      _ = (u * (x % 3 ^ p)) % 3 ^ p := Nat.add_mul_mod_self_left _ _ _
   rw [hprod a, hmul a, h, ← hmul b, ← hprod b]
 
 /-- The two-term display of a world below its own echo row: `Q t m ≡ m · c t + C(m,2) · 3^(t+1) · c t^2 (mod 3^(2t+2))`
@@ -263,7 +263,6 @@ theorem op114_n02a_echo_congr (s k m : Nat) (hs : 1 ≤ s) :
     rw [← Nat.mod_mod_of_dvd (gstNavigationConstant (s + k) m) hdvd2, hW, Nat.mod_mod_of_dvd _ hdvd2]
   have hscale0 := op114_n02a_aux_scale (s + 1) (c s) (gstNavigationConstant (s + k) m) (m * c (s + k)) hW1
   have hN : (3 : Nat) ^ ((s + 1) + (s + 1)) = 3 ^ (2 * s + 2) := by
-    rw [← Nat.pow_add]
     congr 1
     omega
   rw [hN] at hscale0
@@ -295,7 +294,8 @@ LABEL: NEW (op114_n02a_echo_congr). -/
 theorem op114_n02a_seeded_congr (s k m : Nat) (hs : 1 ≤ s) :
     (c s / 3 ^ k + 4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) % 3 ^ (2 * s + 2) =
       (c s / 3 ^ k + op114_n02a_echo s k m) % 3 ^ (2 * s + 2) := by
-  rw [Nat.add_mod, Nat.add_mod, op114_n02a_echo_congr s k m hs]
+  rw [Nat.add_mod (c s / 3 ^ k) (4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) (3 ^ (2 * s + 2)),
+    Nat.add_mod (c s / 3 ^ k) (op114_n02a_echo s k m) (3 ^ (2 * s + 2)), op114_n02a_echo_congr s k m hs]
 
 /-- FIRST-BLOCK CONSISTENCY: the echo number is N4's linear odometer `m · c s` modulo `3^(s+1)`, so on rows `0 .. s`
 it reads the odometer of `op114_n4_uniform_pair` (the quadratic term and the echo term are multiples of `3^(s+1)`,
@@ -315,7 +315,7 @@ theorem op114_n02a_echo_first_block (s k m : Nat) (hs : 1 ≤ s) :
     omega
   have hzeroB : (3 ^ (s + 1) * c s) % 3 ^ (s + 1) = 0 := Nat.mod_eq_zero_of_dvd ⟨c s, rfl⟩
   have hB : (1 + 3 ^ (s + 1) * c s) % 3 ^ (s + 1) = 1 := by
-    rw [Nat.add_mod, hzeroB, Nat.add_zero]
+    rw [Nat.add_mod, hzeroB, Nat.add_zero, Nat.mod_mod]
     exact Nat.mod_eq_of_lt hlt
   have hct : c (s + k) % 3 ^ (s + 1) = c s % 3 ^ (s + 1) := op114_r6_c_tower_residue s k hs
   unfold op114_n02a_echo
@@ -342,7 +342,8 @@ theorem op114_n02a_parent_cell (s k m j : Nat) (hs : 1 ≤ s) (hj : j ≤ 2 * s 
       (c s / 3 ^ k + 4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) % 3 ^ N =
         (c s / 3 ^ k + op114_n02a_echo s k m) % 3 ^ N := by
     intro N hN
-    rw [Nat.add_mod, Nat.add_mod, hlow N hN]
+    rw [Nat.add_mod (c s / 3 ^ k) (4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) (3 ^ N),
+      Nat.add_mod (c s / 3 ^ k) (op114_n02a_echo s k m) (3 ^ N), hlow N hN]
   constructor
   · rw [op114_r6_parent_digit_eq s k m j,
       ← op114_r2_digit_residue (c s / 3 ^ k + 4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) (j + 1) j (by omega),
@@ -372,14 +373,14 @@ theorem op114_n02a_uniform_cell (s k m j : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3
   have hcongr := op114_n02a_echo_congr s k m hs
   constructor
   · rw [op114_r6_parent_digit_eq s k m j, hX,
-      op114_r2_digit_residue (4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) (2 * s + 2) j (by omega), hcongr,
-      ← op114_r2_digit_residue (op114_n02a_echo s k m) (2 * s + 2) j (by omega)]
+      ← op114_r2_digit_residue (4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) (2 * s + 2) j (by omega), hcongr,
+      op114_r2_digit_residue (op114_n02a_echo s k m) (2 * s + 2) j (by omega)]
   · rw [op114_r6_parent_carry_eq s k m j, hX, hseed]
     show (0 + 4 * ((4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) % 3 ^ j)) / 3 ^ j = _
     rw [Nat.zero_add]
     show gstCarry (4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) j = _
-    rw [op114_r2_carry_residue (4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) (2 * s + 2) j (by omega), hcongr,
-      ← op114_r2_carry_residue (op114_n02a_echo s k m) (2 * s + 2) j (by omega)]
+    rw [← op114_r2_carry_residue (4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) (2 * s + 2) j (by omega), hcongr,
+      op114_r2_carry_residue (op114_n02a_echo s k m) (2 * s + 2) j (by omega)]
 
 /-- THE PARENT ROWS of a uniform chart: row `k + j` of the parent `Q s (1 + 3^k m)` is row `j` of the echo number
 (digit and carry) for every `j ≤ 2s+1` (`gst_omega_parent_projection` L6925).
@@ -433,9 +434,9 @@ theorem op114_n02a_uniform_bad_prefix (s k m : Nat) (hs : 1 ≤ s) (hk : 4 * c s
   rw [op114_r6_badPrefix_iff s k m (2 * s + 2)]
   constructor
   · intro h j hj hh
-    exact h j (by omega) ((op114_n02a_uniform_gate_iff s k m j hs hk hj).2 hh)
+    exact h j hj ((op114_n02a_uniform_gate_iff s k m j hs hk (by omega)).2 hh)
   · intro h j hj hzero
-    exact h j hj ((op114_n02a_uniform_gate_iff s k m j hs hk hj).1 hzero)
+    exact h j (by omega) ((op114_n02a_uniform_gate_iff s k m j hs hk (by omega)).1 hzero)
 
 /-! ## 4. The world `s = 1`: the echo number is `52 m` below `3^4` -/
 
@@ -463,7 +464,7 @@ theorem op114_n02a_echo_mod_one (k m : Nat) (hk : 4 ≤ k) :
     rw [hd]
     ring
   unfold op114_n02a_echo
-  rw [hB, Nat.add_mod, hzero, Nat.add_zero, hsplit, Nat.add_mul_mod_self_left]
+  rw [hB, Nat.add_mod, hzero, Nat.add_zero, Nat.mod_mod, hsplit, Nat.add_mul_mod_self_left]
 
 /-- Below `3^4` the echo number of the chart `(1, 4, m)` and `52 m` have the same cells at rows `< 4`.
 LABEL: NEW (op114_n02a_echo_mod_one + R2 `op114_r2_digit_residue` / `op114_r2_carry_residue`). -/
@@ -499,25 +500,26 @@ class (the cells at rows `< 4` depend on the residue mod 81 only).  LABEL: NEW (
 -- LABEL: NEW (op114_n02a_echo_table_one_four + op114_r2_digit_residue + op114_r2_carry_residue)
 theorem op114_n02a_table_one_four (m : Nat) :
     (∀ j < 4, ¬ op114_r2_parent_gate (52 * m) j) ↔ m % 81 ∈ op114_n02a_survivors_one_four := by
-  have hmod : 52 * m % 81 = 52 * (m % 81) % 81 := by
-    calc 52 * m % 81 = (52 % 81 * (m % 81)) % 81 := Nat.mul_mod 52 m 81
-      _ = (52 % 81 * ((m % 81) % 81)) % 81 := by rw [Nat.mod_mod]
-      _ = 52 * (m % 81) % 81 := (Nat.mul_mod 52 (m % 81) 81).symm
-  have h81 : (3 : Nat) ^ 4 = 81 := by decide
-  rw [← h81] at hmod
-  have key : ∀ j < 4, op114_r2_parent_gate (52 * m) j ↔ op114_r2_parent_gate (52 * (m % 81)) j := by
+  have hmod : 52 * m % 3 ^ 4 = 52 * (m % 3 ^ 4) % 3 ^ 4 := by
+    calc 52 * m % 3 ^ 4 = (52 % 3 ^ 4 * (m % 3 ^ 4)) % 3 ^ 4 := Nat.mul_mod 52 m (3 ^ 4)
+      _ = (52 % 3 ^ 4 * ((m % 3 ^ 4) % 3 ^ 4)) % 3 ^ 4 := by rw [Nat.mod_mod]
+      _ = 52 * (m % 3 ^ 4) % 3 ^ 4 := (Nat.mul_mod 52 (m % 3 ^ 4) (3 ^ 4)).symm
+  have key : ∀ j < 4, op114_r2_parent_gate (52 * m) j ↔ op114_r2_parent_gate (52 * (m % 3 ^ 4)) j := by
     intro j hj
     unfold op114_r2_parent_gate
-    rw [← op114_r2_digit_residue (52 * m) 4 j hj, hmod, op114_r2_digit_residue (52 * (m % 81)) 4 j hj,
+    rw [← op114_r2_digit_residue (52 * m) 4 j hj, hmod, op114_r2_digit_residue (52 * (m % 3 ^ 4)) 4 j hj,
       ← op114_r2_carry_residue (52 * m) 4 j (by omega), hmod,
-      op114_r2_carry_residue (52 * (m % 81)) 4 j (by omega)]
+      op114_r2_carry_residue (52 * (m % 3 ^ 4)) 4 j (by omega)]
+  have h81 : (3 : Nat) ^ 4 = 81 := by decide
+  have hm : m % 81 = m % 3 ^ 4 := by rw [h81]
   have h := op114_n02a_echo_table_one_four (m % 81) (Nat.mod_lt m (show (0 : Nat) < 81 by decide))
-  rw [← h]
+  rw [hm] at h
+  rw [hm, ← h]
   constructor
   · intro hall j hj hg
-    exact hall j hj ((key j hj).1 hg)
-  · intro hall j hj hg
     exact hall j hj ((key j hj).2 hg)
+  · intro hall j hj hg
+    exact hall j hj ((key j hj).1 hg)
 
 /-- The gate of the chart `(1, 4, m)` at an index `j < 4` read on the single number `52 m`.
 LABEL: NEW (op114_n02a_uniform_gate_iff + op114_n02a_gate_fifty_two). -/
@@ -535,10 +537,10 @@ theorem op114_n02a_chart_one_four (m : Nat) :
     GSTOmegaBadPrefix 1 4 m 4 ↔ m % 81 ∈ op114_n02a_survivors_one_four := by
   rw [← op114_n02a_table_one_four m, op114_r6_badPrefix_iff 1 4 m 4]
   constructor
+  · intro h j hj hg
+    exact h j hj ((op114_n02a_chart_gate_one_four m j hj).2 hg)
   · intro h j hj hzero
     exact h j hj ((op114_n02a_chart_gate_one_four m j hj).1 hzero)
-  · intro h j hj hzero
-    exact h j hj ((op114_n02a_chart_gate_one_four m j hj).2 hzero)
 
 #print axioms op114_n02a_aux_c_E
 #print axioms op114_n02a_aux_Z_nav
