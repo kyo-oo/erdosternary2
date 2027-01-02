@@ -166,9 +166,9 @@ theorem op114_n04b_gateFree_zero (Y : Nat) : op114_n04b_gateFree Y 0 := by
 -- LABEL: NEW (core arithmetic: `Nat.div_add_mod`, `Nat.mod_lt`)
 theorem op114_n04b_aux_div_trichotomy (a q : Nat) (hq : 0 < q) (ha : a < 4 * q) :
     (a / q = 0 ↔ a < q) ∧ (a / q = 3 ↔ 3 * q ≤ a) ∧ (a / q = 1 ∨ a / q = 2 ↔ q ≤ a ∧ a < 3 * q) := by
-  have hdm : q * (a / q) + a % q = a := Nat.mul_div_mod a q
+  have hdm : q * (a / q) + a % q = a := Nat.div_add_mod a q
   have hlt : a % q < q := Nat.mod_lt a hq
-  have hd : a / q < 4 := Nat.div_lt_of_lt_mul ha
+  have hd : a / q < 4 := Nat.div_lt_of_lt_mul (by omega : a < q * 4)
   rcases (show a / q = 0 ∨ a / q = 1 ∨ a / q = 2 ∨ a / q = 3 by omega) with h | h | h | h <;>
     rw [h] at hdm <;>
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
@@ -180,7 +180,7 @@ theorem op114_n04b_carry_le_three (Y p : Nat) : gstCarry Y p ≤ 3 := by
   unfold gstCarry
   have hmod : Y % 3 ^ p < 3 ^ p := Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3))
   have hlt : 4 * (Y % 3 ^ p) / 3 ^ p < 4 :=
-    Nat.div_lt_of_lt_mul (by omega : 4 * (Y % 3 ^ p) < 4 * 3 ^ p)
+    Nat.div_lt_of_lt_mul (by omega : 4 * (Y % 3 ^ p) < 3 ^ p * 4)
   omega
 
 /-- THE BALANCED-PREFIX LAW, NULL PART: the carry at row `p` is zero exactly when four times the prefix `Y % 3^p`
@@ -227,11 +227,11 @@ theorem op114_n04b_extreme_iff (Y p : Nat) :
     op114_n04b_extreme Y p ↔ (gstCarry Y p = 0 ∨ gstCarry Y p = 3) := by
   constructor
   · rintro (h | h)
-    · exact Or.inl (op114_n04b_carry_zero_iff Y p).2 h
-    · exact Or.inr (op114_n04b_carry_three_iff Y p).2 h
+    · exact Or.inl ((op114_n04b_carry_zero_iff Y p).2 h)
+    · exact Or.inr ((op114_n04b_carry_three_iff Y p).2 h)
   · rintro (h | h)
-    · exact Or.inl (op114_n04b_carry_zero_iff Y p).1 h
-    · exact Or.inr (op114_n04b_carry_three_iff Y p).1 h
+    · exact Or.inl ((op114_n04b_carry_zero_iff Y p).1 h)
+    · exact Or.inr ((op114_n04b_carry_three_iff Y p).1 h)
 
 /-- The reading of the balanced-prefix law on the carries: the carry is 1 or 2 exactly at a balanced prefix. -/
 -- LABEL: NEW (op114_n04b_carry_middle_iff)
@@ -288,7 +288,11 @@ theorem op114_n04b_space_plus_iff_carry (Y p : Nat) :
     · rw [if_pos hc3]
       exact ⟨fun _ => hc3, fun _ => rfl⟩
     · rw [if_neg hc3]
-      constructor <;> intro h <;> exact absurd h (by simp)
+      constructor
+      · intro h
+        exact absurd h (by simp)
+      · intro h
+        exact absurd h hc3
 
 /-- THE SPACE FORM: NULL is the prefix below a quarter, GST+ the prefix from three quarters up, ALT- the balanced
 prefix. -/
@@ -301,6 +305,7 @@ theorem op114_n04b_space_iff (Y p : Nat) :
   · rw [op114_n04b_space_null_iff_carry, op114_n04b_carry_zero_iff]
   · rw [op114_n04b_space_plus_iff_carry, op114_n04b_carry_three_iff]
   · unfold gstSpaceAt
+    have hle := op114_n04b_carry_le_three Y p
     constructor
     · intro h
       by_cases hc : gstCarry Y p = 0
@@ -311,7 +316,7 @@ theorem op114_n04b_space_iff (Y p : Nat) :
         · rw [if_pos hc3] at h
           exact absurd h (by simp)
         · rw [if_neg hc3] at h
-          exact (op114_n04b_balanced_iff Y p).2 ⟨hc, hc3⟩
+          exact (op114_n04b_balanced_iff Y p).2 (by omega)
     · intro h
       have hb := (op114_n04b_balanced_iff Y p).1 h
       have hn0 : ¬ (gstCarry Y p = 0) := fun hc => by omega
@@ -340,11 +345,11 @@ theorem op114_n04b_row_survive_iff (Y p : Nat) :
   rw [op114_n2_survive_row_iff]
   constructor
   · rintro ⟨hd, h0 | h3⟩
-    · exact ⟨hd, Or.inl (op114_n04b_carry_zero_iff Y p).1 h0⟩
-    · exact ⟨hd, Or.inr (op114_n04b_carry_three_iff Y p).1 h3⟩
+    · exact ⟨hd, Or.inl ((op114_n04b_carry_zero_iff Y p).1 h0)⟩
+    · exact ⟨hd, Or.inr ((op114_n04b_carry_three_iff Y p).1 h3)⟩
   · rintro ⟨hd, h | h⟩
-    · exact ⟨hd, Or.inl (op114_n04b_carry_zero_iff Y p).2 h⟩
-    · exact ⟨hd, Or.inr (op114_n04b_carry_three_iff Y p).2 h⟩
+    · exact ⟨hd, Or.inl ((op114_n04b_carry_zero_iff Y p).2 h)⟩
+    · exact ⟨hd, Or.inr ((op114_n04b_carry_three_iff Y p).2 h)⟩
 
 /-- THE EVENT FORM, DESTROY: the physical row event of `Y` at row `p` is DESTROY exactly when the digit is two and
 the prefix is balanced (the ALT- space).  Ingredients: S2 `gst_omega_event_destroy_iff_raw`, PB `pbRowEvent_eq`,
@@ -352,7 +357,7 @@ the balanced-prefix law. -/
 -- LABEL: NEW (S2 `gst_omega_event_destroy_iff_raw` + the balanced-prefix law; no row-level DESTROY law existed)
 theorem op114_n04b_row_destroy_iff (Y p : Nat) :
     pbRowEvent Y p = GSTOmegaEvent.destroy ↔ gstDigit Y p = 2 ∧ op114_n04b_balanced Y p := by
-  rw [pbRowEvent_eq, gst_omega_event_destroy_iff_raw, pbCell_parentDigit, pbCell_parentOutput]
+  rw [pbRowEvent_eq, gst_omega_event_destroy_iff_raw, pbCell_parentDigit, pbCell_output]
   constructor
   · rintro ⟨hd, hne⟩
     refine ⟨hd, ?_⟩
@@ -450,7 +455,7 @@ theorem op114_n04b_prefix (J Y : Nat) (h : op114_n04b_gateFree Y (J + 1)) :
     op114_n04b_gateFree (Y % 3 ^ J) J := by
   intro p hp hgate
   have hdvd : 3 ^ (p + 1) ∣ 3 ^ J := Nat.pow_dvd_pow 3 (by omega : p + 1 ≤ J)
-  exact h p (by omega) ((op114_n03a_gate_congr (Y % 3 ^ J) Y p (Nat.mod_mod_of_dvd Y hdvd)).2 hgate)
+  exact h p (by omega) ((op114_n03a_gate_congr (Y % 3 ^ J) Y p (Nat.mod_mod_of_dvd Y hdvd)).1 hgate)
 
 /-- THE LIFT LAW FOR NUMBERS.  For `r < 3^J` the lift `r + t · 3^J` is gate-free below `J + 1` exactly when `r` is
 gate-free below `J` and the lift is not a gate at row `J`: digit `t % 3 = 2` with the common carry 0 or 3. -/
@@ -474,7 +479,7 @@ theorem op114_n04b_lift_iff (J r t : Nat) (hr : r < 3 ^ J) :
     · apply hgf p hlt
       obtain ⟨hd, hC⟩ := op114_n04b_lift_rows J r t p hlt
       exact ⟨by rw [← hd]; exact hg.1, by rw [← hC]; exact hg.2⟩
-    · have hpe : p = J := by omega
+    · have hpe : J = p := by omega
       subst hpe
       apply hnew
       obtain ⟨hd, hC⟩ := hg
@@ -497,7 +502,7 @@ theorem op114_n04b_fiber_card (J r : Nat) (hr : r < 3 ^ J) (hgf : op114_n04b_gat
     intro t _
     refine (op114_n04b_gateFreeB_iff _ _).trans ?_
     rw [op114_n04b_lift_iff J r t hr]
-    exact ⟨fun h => ⟨hgf, h⟩, fun h => h.2⟩
+    exact ⟨fun h => h.2, fun h => ⟨hgf, h⟩⟩
   rw [hset]
   obtain ⟨C, hC⟩ : ∃ C, gstCarry r J = C := ⟨_, rfl⟩
   have hC4 : C ≤ 3 := by rw [← hC]; exact op114_n04b_carry_le_three r J
@@ -667,7 +672,7 @@ theorem op114_n04b_aux_unit_inverse (k : Nat) (hk : k % 3 = 1) :
         exact h
       refine ⟨u + A * t, ?_⟩
       have hk' : k * (u + A * t) = 1 + A * (3 * ((S + k * t) / 3)) := by
-        rw [Nat.mul_add, hdm, hdm2]
+        rw [Nat.mul_add, ← hdm, hdm2]
         ring
       have hk'' : k * (u + A * t) = 1 + 3 * A * ((S + k * t) / 3) := by
         rw [hk']
@@ -681,7 +686,7 @@ theorem op114_n04b_aux_unit_inverse (k : Nat) (hk : k % 3 = 1) :
 /-- Multiplying a residue by the inverse of the unit recovers the residue: `(x · u mod n) · c ≡ x (mod n)`. -/
 -- LABEL: NEW (core arithmetic)
 theorem op114_n04b_aux_unit_mul (n c u x : Nat) (hu : c * u % n = 1) : (x * u % n) * c % n = x % n := by
-  have h1 : (x * u % n) * c % n = x * u * c % n := Nat.mod_mul_mod (x * u) n c
+  have h1 : (x * u % n) * c % n = x * u * c % n := Nat.mod_mul_mod (x * u) c n
   have h2 : x * u * c = x * (c * u) := by ring
   have h3 : x * (c * u) % n = (x % n * (c * u % n)) % n := Nat.mul_mod x (c * u) n
   rw [h1, h2, h3, hu, Nat.mul_one, Nat.mod_mod]
@@ -693,7 +698,8 @@ theorem op114_n04b_aux_unit_cancel (n c u x y : Nat) (hu : c * u % n = 1) (h : x
   have h1 : (x * c % n) * u % n = (y * c % n) * u % n := by rw [h]
   simp only [Nat.mod_mul_mod, show x * c * u = x * (c * u) from by ring,
     show y * c * u = y * (c * u) from by ring] at h1
-  rw [Nat.mul_mod, Nat.mul_mod, hu, Nat.mul_one, Nat.mul_one, Nat.mod_mod, Nat.mod_mod] at h1
+  rw [Nat.mul_mod x (c * u) n, Nat.mul_mod y (c * u) n, hu, Nat.mul_one, Nat.mul_one,
+    Nat.mod_mod, Nat.mod_mod] at h1
   exact h1
 
 /-- THE GATE-FREE NUMBERS ARE THE ODOMETER TREE: for `J ≥ 1` the gate-free numbers below `3^J` are as many as the
@@ -727,6 +733,7 @@ theorem op114_n04b_count_odometer (J : Nat) (hJ : 1 ≤ J) : (op114_n04b_GF J).c
     rw [hpow] at h
     exact h
   unfold op114_n03a_N
+  symm
   apply Finset.card_bij (fun r _ => r * c (J - 1) % 3 ^ J)
   · intro r hr
     refine (op114_n04b_mem_GF J _).2 ⟨Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3)), ?_⟩
@@ -780,9 +787,8 @@ theorem op114_n04b_card_four : (op114_n04b_GF 4).card = 30 := by decide
 -- LABEL: NEW (kernel numerals)
 theorem op114_n04b_card_five : (op114_n04b_GF 5).card = 74 := by decide
 
-/-- `|GF 6| = 184` (kernel-decided: the 729 numbers below 729). -/
--- LABEL: NEW (kernel numerals)
-theorem op114_n04b_card_six : (op114_n04b_GF 6).card = 184 := by decide
+-- `|GF 6| = 184` is NOT kernel-decided here: the decision of the 729 numbers below 729 exceeds the elaborator's
+-- recursion depth (pre-check run 53263478555); the number is a fact of the calculation only.
 
 /-- `A 1 = 1`, `B 1 = 1`: among `0` and `1` only `0` has carry 0 or 3 at row 1 (kernel-decided). -/
 -- LABEL: NEW (kernel numerals)
@@ -831,8 +837,7 @@ theorem op114_n04b_digitFreeB_iff (Y J : Nat) : op114_n04b_digitFreeB Y J = true
   constructor
   · intro h p hp
     have hall := (List.all_eq_true).1 h p (List.mem_range.2 hp)
-    have hb : decide (gstDigit Y p ≠ 2) = true := of_decide_eq_true hall
-    exact of_decide_eq_true hb
+    exact of_decide_eq_true hall
   · intro h
     unfold op114_n04b_digitFreeB
     rw [List.all_eq_true]
@@ -870,12 +875,12 @@ theorem op114_n04b_digitFree_congr (Y Z J : Nat) (h : Y % 3 ^ J = Z % 3 ^ J) :
   · intro hg p hp hd
     have hres : Y % 3 ^ (p + 1) = Z % 3 ^ (p + 1) := by
       rw [← Nat.mod_mod_of_dvd Y (hdvd p hp), h, Nat.mod_mod_of_dvd Z (hdvd p hp)]
-    rw [op114_n04b_digit_congr Y Z p hres] at hd
+    rw [← op114_n04b_digit_congr Y Z p hres] at hd
     exact hg p hp hd
   · intro hg p hp hd
     have hres : Z % 3 ^ (p + 1) = Y % 3 ^ (p + 1) := by
       rw [← Nat.mod_mod_of_dvd Z (hdvd p hp), ← h, Nat.mod_mod_of_dvd Y (hdvd p hp)]
-    rw [op114_n04b_digit_congr Z Y p hres] at hd
+    rw [← op114_n04b_digit_congr Z Y p hres] at hd
     exact hg p hp hd
 
 /-- THE LIFT LAW OF THE DIGIT-FREE NUMBERS: exactly two lifts. -/
@@ -885,16 +890,17 @@ theorem op114_n04b_digitFree_lift_iff (J r t : Nat) (hr : r < 3 ^ J) :
   constructor
   · intro h
     refine ⟨?_, ?_⟩
-    · intro p hp hd
-      exact h p (by omega) (by rw [← (op114_n04b_lift_rows J r t p hp).1]; exact hd)
+    · intro p hp hd hcon
+      rw [(op114_n04b_lift_rows J r t p hp).1] at hcon
+      exact hd hcon
     · intro ht
       have hd : gstDigit (r + t * 3 ^ J) J ≠ 2 := h J (Nat.le_refl _)
       rw [op114_n04b_lift_digit J r t hr, ht] at hd
       exact hd rfl
-  · rintro ⟨h, ht⟩ p hp hd
+  · rintro ⟨h, ht⟩ p hp hd hcon
     rcases Nat.lt_or_ge p J with hlt | hge
-    · exact h p hlt (by rw [← (op114_n04b_lift_rows J r t p hlt).1]; exact hd)
-    · have hpe : p = J := by omega
+    · exact h p hlt (by rw [← (op114_n04b_lift_rows J r t p hlt).1]; exact hcon)
+    · have hpe : J = p := by omega
       subst hpe
       rw [op114_n04b_lift_digit J r t hr] at hd
       exact ht hd
@@ -957,7 +963,7 @@ theorem op114_n04b_DF_card (J : Nat) : (op114_n04b_DF J).card = 2 ^ J := by
       have h1 : (op114_n04b_DF (J + 1)).card = ∑ _r ∈ op114_n04b_DF J, 2 := by
         rw [Finset.card_eq_sum_card_fiberwise hmaps, Finset.sum_congr rfl hfiber]
       have h2 : ∑ _r ∈ op114_n04b_DF J, 2 = 2 * (op114_n04b_DF J).card := by
-        rw [Finset.card_eq_sum_ones, ← Finset.mul_sum]
+        rw [Finset.card_eq_sum_ones, Finset.mul_sum]
         exact Finset.sum_congr rfl (fun _ _ => by omega)
       rw [h1, h2, ih, Nat.pow_succ]
       ring
@@ -992,7 +998,10 @@ theorem op114_n04b_seven :
 /-- Below 7 the gate-free numbers below 9 are the digit-free ones: `7` is the smallest gate-free number with a
 digit two (kernel numerals). -/
 -- LABEL: NEW (kernel numerals)
-theorem op114_n04b_smallest : ∀ Y < 7, op114_n04b_gateFree Y 2 → op114_n04b_digitFree Y 2 := by decide
+theorem op114_n04b_smallest : ∀ Y < 7, op114_n04b_gateFree Y 2 → op114_n04b_digitFree Y 2 := by
+  have hb : ∀ Y < 7, op114_n04b_gateFreeB Y 2 = true → op114_n04b_digitFreeB Y 2 = true := by decide
+  intro Y hY hgf
+  exact (op114_n04b_digitFreeB_iff Y 2).1 (hb Y hY ((op114_n04b_gateFreeB_iff Y 2).2 hgf))
 
 /-! ## §5 The sockets in set form (unproved inputs) -/
 
@@ -1035,9 +1044,9 @@ theorem op114_n04b_gateFree_shift (Y J : Nat) :
     · obtain ⟨p', hp'⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
       subst hp'
       refine h p' (by omega) ⟨?_, ?_⟩
-      · rw [gstDigit_mul_three_shift]
+      · rw [← gstDigit_mul_three_shift]
         exact hg.1
-      · rw [gstCarry_mul_three_shift]
+      · rw [← gstCarry_mul_three_shift]
         exact hg.2
 
 /-- The one-step stability of the spine unit: `E (J - 1) ≡ E (J - 2) (mod 3^J)` for `J ≥ 2`. -/
@@ -1064,7 +1073,7 @@ theorem op114_n04b_digitFree_shift (Y J : Nat) :
       exact absurd hd (by rw [hd0]; decide)
     · obtain ⟨p', hp'⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
       subst hp'
-      exact h p' (by omega) (by rw [gstDigit_mul_three_shift]; exact hd)
+      exact h p' (by omega) (by rw [← gstDigit_mul_three_shift]; exact hd)
 
 /-- THE GATE SOCKET IN SET FORM (unproved input, never proved here): every nonzero class `m` leaves the gate-free
 numbers at some depth `J ≥ 2` — the number `m · E_(J-2)` has a gate below row `J`.  Equivalent to N03A's gate socket
@@ -1088,7 +1097,7 @@ theorem op114_n04b_socket_imp_n03a (hsock : op114_n04b_gate_socket) : op114_n03a
   intro hgf
   apply hng
   refine (op114_n04b_gateFree_odometer u J hJ).2 ?_
-  rw [op114_n03a_gateFree_mod u (J - 1)]
+  rw [← op114_n03a_gateFree_mod u (J - 1)]
   exact hgf
 
 /-- N03A'S SOCKET IMPLIES THE SET FORM OF THE GATE SOCKET: the units leave through the odometer, the other classes
@@ -1106,7 +1115,8 @@ theorem op114_n04b_n03a_imp_socket (hsock : op114_n03a_gate_socket) : op114_n04b
         obtain ⟨J', hJ', hng⟩ := ih (m / 3) (by omega) (by omega)
         have hstep := op114_n04b_E_step J' hJ'
         have hcongr : (m / 3) * op114_b2_E (J' - 1) % 3 ^ J' = (m / 3) * op114_b2_E (J' - 2) % 3 ^ J' := by
-          rw [Nat.mul_mod, Nat.mul_mod, hstep]
+          rw [Nat.mul_mod (m / 3) (op114_b2_E (J' - 1)) (3 ^ J'),
+            Nat.mul_mod (m / 3) (op114_b2_E (J' - 2)) (3 ^ J'), hstep]
         have hsplit : 3 * (m / 3) * op114_b2_E (J' - 1) = 3 * ((m / 3) * op114_b2_E (J' - 1)) := by ring
         refine ⟨J' + 1, by omega, ?_⟩
         show ¬ op114_n04b_gateFree (m * op114_b2_E (J' + 1 - 2)) (J' + 1)
@@ -1150,7 +1160,7 @@ theorem op114_n04b_digit_socket_imp_n01c (hsock : op114_n04b_digit_socket) : op1
       rw [hp1, hpJ]
       exact hstep.symm
   have hres : (u * op114_b2_E (J - 2)) % 3 ^ (p + 1) = (u * op114_b2_E p) % 3 ^ (p + 1) := by
-    rw [Nat.mul_mod, Nat.mul_mod, hE]
+    rw [Nat.mul_mod u (op114_b2_E (J - 2)) (3 ^ (p + 1)), Nat.mul_mod u (op114_b2_E p) (3 ^ (p + 1)), hE]
   have hcongr := my49_digit3_congr (u * op114_b2_E (J - 2)) (u * op114_b2_E p) (p + 1) p hres (by omega)
   rw [← hcongr]
   exact hd
@@ -1174,7 +1184,8 @@ theorem op114_n04b_n01c_imp_digit_socket (hsock : op114_n01c_socket) : op114_n04
           exact hall ⟨p, hp, hdp⟩
         have hstep := op114_n04b_E_step J' hJ'
         have hcongr : (m / 3) * op114_b2_E (J' - 1) % 3 ^ J' = (m / 3) * op114_b2_E (J' - 2) % 3 ^ J' := by
-          rw [Nat.mul_mod, Nat.mul_mod, hstep]
+          rw [Nat.mul_mod (m / 3) (op114_b2_E (J' - 1)) (3 ^ J'),
+            Nat.mul_mod (m / 3) (op114_b2_E (J' - 2)) (3 ^ J'), hstep]
         have hdvd : 3 ^ (p' + 1) ∣ 3 ^ J' := Nat.pow_dvd_pow 3 (by omega : p' + 1 ≤ J')
         have hres : (m / 3) * op114_b2_E (J' - 1) % 3 ^ (p' + 1) =
             (m / 3) * op114_b2_E (J' - 2) % 3 ^ (p' + 1) := by
@@ -1218,7 +1229,7 @@ of the class itself exits.)  The socket is a hypothesis; nothing here proves it.
 theorem op114_n04b_socket_witness (hsock : op114_n04b_gate_socket) (m : Nat) (hm : 1 ≤ m) :
     ∃ s : Nat, 1 ≤ s ∧ GSTNavigationWitness (gstNavigationConstant s m) := by
   obtain ⟨J, hJ, hng⟩ := hsock m hm
-  have hnot : ¬ op114_n03a_gateFree m (J - 1) := (op114_n04b_gateFree_odometer m J hJ).1 hng
+  have hnot : ¬ op114_n03a_gateFree m (J - 1) := fun hgf => hng ((op114_n04b_gateFree_odometer m J hJ).2 hgf)
   obtain ⟨p, hp, hg⟩ : ∃ p, p ≤ J - 1 ∧ op114_n03a_gate (m * c (J - 1)) p := by
     by_contra hall
     apply hnot
@@ -1282,6 +1293,7 @@ theorem op114_n04b_gateFree_iff_destroy_rows (Y J : Nat) :
     have hd : gstDigit Y p = 2 := hg.1
     have hdes := (op114_n04b_row_destroy_iff Y p).1 (h p hp hd)
     have hb := (op114_n04b_balanced_iff Y p).1 hdes.2
+    have hc : gstCarry Y p = 0 ∨ gstCarry Y p = 3 := hg.2
     omega
 
 /-- NOT GATE-FREE BELOW `J` = A NAVIGATION WITNESS BELOW ROW `J`. -/
@@ -1350,7 +1362,6 @@ theorem op114_n04b_not_gateFree_iff_witness (Y J : Nat) :
 #print axioms op114_n04b_card_three
 #print axioms op114_n04b_card_four
 #print axioms op114_n04b_card_five
-#print axioms op114_n04b_card_six
 #print axioms op114_n04b_A_one
 #print axioms op114_n04b_B_one
 #print axioms op114_n04b_A_two
