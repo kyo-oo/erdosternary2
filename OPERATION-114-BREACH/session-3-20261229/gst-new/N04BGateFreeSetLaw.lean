@@ -167,10 +167,22 @@ theorem op114_n04b_gateFree_zero (Y : Nat) : op114_n04b_gateFree Y 0 := by
 theorem op114_n04b_aux_div_trichotomy_core (a q d r : Nat) (hq : 0 < q) (hdm : q * d + r = a) (hlt : r < q)
     (hd : d < 4) :
     (d = 0 ↔ a < q) ∧ (d = 3 ↔ 3 * q ≤ a) ∧ (d = 1 ∨ d = 2 ↔ q ≤ a ∧ a < 3 * q) := by
-  rcases (show d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 by omega) with h | h | h | h <;>
-    rw [h] at hdm <;>
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-    intro h' <;> simp only [h] at h' ⊢ <;> omega
+  have key : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
+  rcases key with h | h | h | h <;> subst h
+  · rw [Nat.mul_zero, Nat.zero_add] at hdm
+    exact ⟨⟨fun _ => by omega, fun _ => rfl⟩,
+      ⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩,
+      ⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩⟩
+  · rw [Nat.mul_one] at hdm
+    exact ⟨⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩,
+      ⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩,
+      ⟨fun _ => ⟨by omega, by omega⟩, fun _ => Or.inl rfl⟩⟩
+  · exact ⟨⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩,
+      ⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩,
+      ⟨fun _ => ⟨by omega, by omega⟩, fun _ => Or.inr rfl⟩⟩
+  · exact ⟨⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩,
+      ⟨fun _ => by omega, fun _ => rfl⟩,
+      ⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by omega)⟩⟩
 
 /-- THE DIVISION TRICHOTOMY BELOW FOUR QUARTERS.  For `0 < q` and `a < 4 q`: `a / q = 0 ↔ a < q`,
 `a / q = 3 ↔ 3 q ≤ a`, and `a / q ∈ {1, 2} ↔ q ≤ a < 3 q`. -/
