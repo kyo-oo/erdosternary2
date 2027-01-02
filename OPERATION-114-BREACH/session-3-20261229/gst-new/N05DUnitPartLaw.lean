@@ -269,7 +269,7 @@ theorem op114_n05d_trit_seven : digit3 (7 * op114_b2_E 14) 14 = 2 := by
     have h2 : 541068712654456 ^ 81 % (9 * 3 ^ (2 * 14 + 1)) = 561409649276644 := by decide
     have h3 : 561409649276644 ^ 81 % (9 * 3 ^ (2 * 14 + 1)) = 347872682010385 := by decide
     have h4 : 347872682010385 ^ 9 % (9 * 3 ^ (2 * 14 + 1)) = 248378288768371 := by decide
-    exact op114_n05d_residue_four 64 81 81 81 9 (9 * 3 ^ (2 * 14 + 1)) 541068712654456 561409649276644 347872682010385 h1 h2 h3 h4
+    exact op114_n05d_residue_four 64 81 81 81 9 (9 * 3 ^ (2 * 14 + 1)) 541068712654456 561409649276644 347872682010385 248378288768371 h1 h2 h3 h4
   exact op114_n05d_trit_of_residue 1 7 14 248378288768371 hres (by decide)
 
 -- LABEL: NEW (kernel decision: the socket trit of u through the residue of 64 ^ (3 ^ Q) modulo 9 · 3 ^ (2Q + 1))
@@ -323,7 +323,7 @@ theorem op114_n05d_trit_twentytwo : digit3 (22 * op114_b2_E 6) 6 = 2 := by
     rw [show (3 ^ 6 : Nat) = (81 * 9) from by decide]
     have h1 : 64 ^ 81 % (9 * 3 ^ (2 * 6 + 1)) = 12707200 := by decide
     have h2 : 12707200 ^ 9 % (9 * 3 ^ (2 * 6 + 1)) = 4356505 := by decide
-    exact op114_n05d_residue_two 64 81 9 (9 * 3 ^ (2 * 6 + 1)) 12707200 h1 h2
+    exact op114_n05d_residue_two 64 81 9 (9 * 3 ^ (2 * 6 + 1)) 12707200 4356505 h1 h2
   exact op114_n05d_trit_of_residue 1 22 6 4356505 hres (by decide)
 
 -- LABEL: NEW (kernel decision: the socket trit of u through the residue of 64 ^ (3 ^ Q) modulo 9 · 3 ^ (2Q + 1))
@@ -417,7 +417,7 @@ theorem op114_n05d_B_trit_twentytwo : digit3 (4 * 22 * op114_b2_E 6) 6 = 2 := by
     rw [show (3 ^ 6 : Nat) = (81 * 9) from by decide]
     have h1 : 64 ^ 81 % (9 * 3 ^ (2 * 6 + 1)) = 12707200 := by decide
     have h2 : 12707200 ^ 9 % (9 * 3 ^ (2 * 6 + 1)) = 4356505 := by decide
-    exact op114_n05d_residue_two 64 81 9 (9 * 3 ^ (2 * 6 + 1)) 12707200 h1 h2
+    exact op114_n05d_residue_two 64 81 9 (9 * 3 ^ (2 * 6 + 1)) 12707200 4356505 h1 h2
   exact op114_n05d_trit_of_residue 4 22 6 4356505 hres (by decide)
 
 -- LABEL: NEW (kernel decision: the B-socket trit of u through the residue of 64 ^ (3 ^ Q) modulo 9 · 3 ^ (2Q + 1))
@@ -536,7 +536,7 @@ theorem op114_n05d_row_seven_five : digit3 (op114_bx1_Z (7 * 3 ^ 5)) 12 = 2 := b
     have h1 : 64 ^ 7 % (9 * 3 ^ 13) = 6073255 := by decide
     have h2 : 6073255 ^ 81 % (9 * 3 ^ 13) = 4451275 := by decide
     have h3 : 4451275 ^ 3 % (9 * 3 ^ 13) = 10165177 := by decide
-    exact op114_n05d_residue_three 64 7 81 3 (9 * 3 ^ 13) 6073255 4451275 h1 h2 h3
+    exact op114_n05d_residue_three 64 7 81 3 (9 * 3 ^ 13) 6073255 4451275 10165177 h1 h2 h3
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 5) 13 12 10165177 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -546,7 +546,7 @@ theorem op114_n05d_row_seven_six : digit3 (op114_bx1_Z (7 * 3 ^ 6)) 14 = 2 := by
     have h1 : 64 ^ 7 % (9 * 3 ^ 15) = 49119976 := by decide
     have h2 : 49119976 ^ 81 % (9 * 3 ^ 15) = 61846903 := by decide
     have h3 : 61846903 ^ 9 % (9 * 3 ^ 15) = 87891157 := by decide
-    exact op114_n05d_residue_three 64 7 81 9 (9 * 3 ^ 15) 49119976 61846903 h1 h2 h3
+    exact op114_n05d_residue_three 64 7 81 9 (9 * 3 ^ 15) 49119976 61846903 87891157 h1 h2 h3
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 6) 15 14 87891157 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -556,7 +556,7 @@ theorem op114_n05d_row_seven_seven : digit3 (op114_bx1_Z (7 * 3 ^ 7)) 16 = 2 := 
     have h1 : 64 ^ 7 % (9 * 3 ^ 17) = 49119976 := by decide
     have h2 : 49119976 ^ 81 % (9 * 3 ^ 17) = 61846903 := by decide
     have h3 : 61846903 ^ 27 % (9 * 3 ^ 17) = 780234121 := by decide
-    exact op114_n05d_residue_three 64 7 81 27 (9 * 3 ^ 17) 49119976 61846903 h1 h2 h3
+    exact op114_n05d_residue_three 64 7 81 27 (9 * 3 ^ 17) 49119976 61846903 780234121 h1 h2 h3
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 7) 17 16 780234121 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -566,7 +566,7 @@ theorem op114_n05d_row_seven_eight : digit3 (op114_bx1_Z (7 * 3 ^ 8)) 18 = 2 := 
     have h1 : 64 ^ 7 % (9 * 3 ^ 19) = 4698165844 := by decide
     have h2 : 4698165844 ^ 81 % (9 * 3 ^ 19) = 1224108370 := by decide
     have h3 : 1224108370 ^ 81 % (9 * 3 ^ 19) = 6989748229 := by decide
-    exact op114_n05d_residue_three 64 7 81 81 (9 * 3 ^ 19) 4698165844 1224108370 h1 h2 h3
+    exact op114_n05d_residue_three 64 7 81 81 (9 * 3 ^ 19) 4698165844 1224108370 6989748229 h1 h2 h3
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 8) 19 18 6989748229 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -577,7 +577,7 @@ theorem op114_n05d_row_seven_nine : digit3 (op114_bx1_Z (7 * 3 ^ 9)) 20 = 2 := b
     have h2 : 67460285062 ^ 81 % (9 * 3 ^ 21) = 84906933994 := by decide
     have h3 : 84906933994 ^ 81 % (9 * 3 ^ 21) = 59291514244 := by decide
     have h4 : 59291514244 ^ 3 % (9 * 3 ^ 21) = 62810657497 := by decide
-    exact op114_n05d_residue_four 64 7 81 81 3 (9 * 3 ^ 21) 67460285062 84906933994 59291514244 h1 h2 h3 h4
+    exact op114_n05d_residue_four 64 7 81 81 3 (9 * 3 ^ 21) 67460285062 84906933994 59291514244 62810657497 h1 h2 h3 h4
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 9) 21 20 62810657497 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -588,7 +588,7 @@ theorem op114_n05d_row_seven_ten : digit3 (op114_bx1_Z (7 * 3 ^ 10)) 25 = 2 := b
     have h2 : 4398046511104 ^ 81 % (9 * 3 ^ 26) = 12700092896812 := by decide
     have h3 : 12700092896812 ^ 81 % (9 * 3 ^ 26) = 22277081717416 := by decide
     have h4 : 22277081717416 ^ 9 % (9 * 3 ^ 26) = 16098629194252 := by decide
-    exact op114_n05d_residue_four 64 7 81 81 9 (9 * 3 ^ 26) 4398046511104 12700092896812 22277081717416 h1 h2 h3 h4
+    exact op114_n05d_residue_four 64 7 81 81 9 (9 * 3 ^ 26) 4398046511104 12700092896812 22277081717416 16098629194252 h1 h2 h3 h4
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 10) 26 25 16098629194252 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -599,7 +599,7 @@ theorem op114_n05d_row_seven_eleven : digit3 (op114_bx1_Z (7 * 3 ^ 11)) 25 = 2 :
     have h2 : 4398046511104 ^ 81 % (9 * 3 ^ 26) = 12700092896812 := by decide
     have h3 : 12700092896812 ^ 81 % (9 * 3 ^ 26) = 22277081717416 := by decide
     have h4 : 22277081717416 ^ 27 % (9 * 3 ^ 26) = 16098920423920 := by decide
-    exact op114_n05d_residue_four 64 7 81 81 27 (9 * 3 ^ 26) 4398046511104 12700092896812 22277081717416 h1 h2 h3 h4
+    exact op114_n05d_residue_four 64 7 81 81 27 (9 * 3 ^ 26) 4398046511104 12700092896812 22277081717416 16098920423920 h1 h2 h3 h4
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 11) 26 25 16098920423920 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -610,7 +610,7 @@ theorem op114_n05d_row_seven_twelve : digit3 (op114_bx1_Z (7 * 3 ^ 12)) 29 = 2 :
     have h2 : 4398046511104 ^ 81 % (9 * 3 ^ 30) = 561743111815876 := by decide
     have h3 : 561743111815876 ^ 81 % (9 * 3 ^ 30) = 1188993496920427 := by decide
     have h4 : 1188993496920427 ^ 81 % (9 * 3 ^ 30) = 1268392358869678 := by decide
-    exact op114_n05d_residue_four 64 7 81 81 81 (9 * 3 ^ 30) 4398046511104 561743111815876 1188993496920427 h1 h2 h3 h4
+    exact op114_n05d_residue_four 64 7 81 81 81 (9 * 3 ^ 30) 4398046511104 561743111815876 1188993496920427 1268392358869678 h1 h2 h3 h4
   exact op114_n05d_digit_A_of_residue (7 * 3 ^ 12) 30 29 1268392358869678 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -654,7 +654,7 @@ theorem op114_n05d_row_twentytwo_three : digit3 (op114_bx1_Z (22 * 3 ^ 3)) 8 = 2
     rw [show (3 ^ 3 : Nat) = 27 from by decide]
     have h1 : 64 ^ 22 % (9 * 3 ^ 9) = 13537 := by decide
     have h2 : 13537 ^ 27 % (9 * 3 ^ 9) = 124903 := by decide
-    exact op114_n05d_residue_two 64 22 27 (9 * 3 ^ 9) 13537 h1 h2
+    exact op114_n05d_residue_two 64 22 27 (9 * 3 ^ 9) 13537 124903 h1 h2
   exact op114_n05d_digit_A_of_residue (22 * 3 ^ 3) 9 8 124903 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
@@ -663,7 +663,7 @@ theorem op114_n05d_row_twentytwo_four : digit3 (op114_bx1_Z (22 * 3 ^ 4)) 12 = 2
     rw [show (3 ^ 4 : Nat) = 81 from by decide]
     have h1 : 64 ^ 22 % (9 * 3 ^ 13) = 13476709 := by decide
     have h2 : 13476709 ^ 81 % (9 * 3 ^ 13) = 10117792 := by decide
-    exact op114_n05d_residue_two 64 22 81 (9 * 3 ^ 13) 13476709 h1 h2
+    exact op114_n05d_residue_two 64 22 81 (9 * 3 ^ 13) 13476709 10117792 h1 h2
   exact op114_n05d_digit_A_of_residue (22 * 3 ^ 4) 13 12 10117792 (by omega) hres (by decide)
 
 -- LABEL: NEW (kernel decision: a death row of Z_(u · 3^j) through the residue of 64 ^ (u · 3^j) modulo 9 · 3 ^ (r + 1), split with Nat.pow_mul / Nat.pow_mod)
