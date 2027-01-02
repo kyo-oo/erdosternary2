@@ -242,21 +242,22 @@ theorem op114_n05c_leave (m : Nat) (hm1 : 1 ≤ m) (hm : m < 81) :
     ⟨(m - 1) / 20, (m - 1) % 20, Nat.mod_lt _ (by decide : 0 < 20), by omega, by omega⟩
   have hall' := (List.all_eq_true).1 op114_n05c_leave_table i (List.mem_range.2 hi)
   simp only [Bool.and_eq_true] at hall'
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hall'
   have hB : op114_n05c_leaveB m = true := by
     have hq' : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by omega
     rcases hq' with rfl | rfl | rfl | rfl
     · have hm' : m = i + 1 := by omega
       rw [hm']
-      exact hall'.1
+      exact h1
     · have hm' : m = i + 21 := by omega
       rw [hm']
-      exact hall'.2.1
+      exact h2
     · have hm' : m = i + 41 := by omega
       rw [hm']
-      exact hall'.2.2.1
+      exact h3
     · have hm' : m = i + 61 := by omega
       rw [hm']
-      exact hall'.2.2.2
+      exact h4
   obtain ⟨j, hj, ht⟩ := (op114_n05c_leaveB_iff m).1 hB
   unfold op114_n05c_tgate at ht
   have hgate : gstDigit (m * 262144 * 10695705685) j = 2 ∧
@@ -426,23 +427,30 @@ theorem op114_n05c_aux_row_of_table (ct k n : Nat) (hct : op114_n04c_cmod (2 + k
     ⟨(m - 1) / 20, (m - 1) % 20, Nat.mod_lt _ (by decide : 0 < 20), by omega, by omega⟩
   have hall' := (List.all_eq_true).1 hall i (List.mem_range.2 hi)
   simp only [Bool.and_eq_true] at hall'
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hall'
   have hrow : op114_n05c_exitRow ct 2 k m n = true := by
     have hq' : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by omega
     rcases hq' with rfl | rfl | rfl | rfl
     · have hm' : m = i + 1 := by omega
       rw [hm']
-      exact hall'.1
+      exact h1
     · have hm' : m = i + 21 := by omega
       rw [hm']
-      exact hall'.2.1
+      exact h2
     · have hm' : m = i + 41 := by omega
       rw [hm']
-      exact hall'.2.2.1
+      exact h3
     · have hm' : m = i + 61 := by omega
       rw [hm']
-      exact hall'.2.2.2
+      exact h4
   obtain ⟨j, hj, hc⟩ := (op114_n05c_exitRow_iff ct 2 k m n).1 hrow
-  exact ⟨j, hj, op114_n05c_aux_exit_of_row 2 k m n j (by decide) hj hn (by rw [hct]; exact hc)⟩
+  have hres : op114_n04c_cmod (2 + k) 32 % 3 ^ (j + 1) = c (2 + k) % 3 ^ (j + 1) := by
+    rw [op114_n04c_cmod_eq]
+    exact (op114_r6_residue_mod (c (2 + k)) 32 (j + 1) (by omega : j + 1 ≤ 32)).symm
+  have hcell : op114_n03c_cellB ((4 * (c 2 % 3 ^ k)) / 3 ^ k) (op114_n03c_chartNumber 2 k m n) j = true := by
+    rw [← op114_n05c_cellB_chartNumberG _ _ 2 k m n j hres, hct]
+    exact hc
+  exact ⟨j, hj, (op114_n03c_gate_iff_cellB 2 k m n j (by decide) (by omega : j < n * (2 + k + 1))).2 hcell⟩
 
 /-- The residues `c (2 + k) mod 3^32` of the worlds of the cuts `k = 1..18` by N04C's modular recursion (kernel-
 decided; the numerals of the exit tables).  LABEL: NEW (kernel-decided). -/
@@ -703,9 +711,9 @@ theorem op114_n05c_world_two_exit_81 (k m : Nat) (hk : 1 ≤ k) (hm1 : 1 ≤ m) 
 /-- (d) THE EXIT OF WORLD TWO: for every cut `k ≥ 1` and every origin `1 ≤ m < 27` the chart `(2, k, m)` has no
 complete-bad orbit, and the parent world has a Navigation witness.  LABEL: NEW (`op114_n05c_world_two_exit_81`). -/
 -- LABEL: NEW
-theorem op114_n05c_world_two_exit : ∀ k, 1 ≤ k → ∀ m, 1 ≤ m < 27 →
+theorem op114_n05c_world_two_exit : ∀ k, 1 ≤ k → ∀ m, 1 ≤ m → m < 27 →
     ¬ GSTOmegaInfiniteBadTrace 2 k m ∧ GSTNavigationWitness (gstNavigationConstant 2 (1 + 3 ^ k * m)) :=
-  fun k hk m hm => op114_n05c_world_two_exit_81 k m hk (by omega : 1 ≤ m) (by omega : m < 81)
+  fun k hk m hm1 hm => op114_n05c_world_two_exit_81 k m hk hm1 (by omega : m < 81)
 
 /-- For every cut `k ≥ 19` and every origin `1 ≤ m < 81` the gate index is at most the leaving scale 21 of the
 twisted class.  LABEL: NEW (`op114_n05c_exit_bound` restricted). -/
