@@ -25,7 +25,8 @@
 -- THE FRONT AS ONE TABLE: trit `q ≤ 7` of `4 · u · E_q` is row `7 + q` of `4 · u · ((R − 1) / 9)` where
 -- `R = 64 ^ (3 ^ 7) % (9 · 3 ^ 15) = 56116234` (`op114_n06b_B_trits_of_residue`: N01C's transport to the chart 7,
 -- B2's digit shift, the residue bridge); so the 54 units are decided by ONE kernel table on the number
--- `4 · u · 6235137` (`op114_n06b_table_front`, `op114_n06b_table_small`), and the 18 front trits are rows of it.
+-- `4 · u · 2851` (`op114_n06b_table_front`, `op114_n06b_table_small`; `6235137 / 3 ^ 7 = 2851`, the residue
+-- of `E 7` modulo `3 ^ 8`), and the 18 front trits are its trits.
 -- Tactics: exact, refine, obtain, rcases, rw, by_cases, by_contra, omega, ring (one rearrangement of products),
 -- decide on closed numerals and on the bounded quantifiers `∀ u < 81`, `∀ q < 8`, `∀ q < 7`, `∀ q < 2`.
 -- No sorry / admit / axiom / native_decide / set_option.
@@ -44,7 +45,8 @@
 -- CONTENTS:
 --   §1 READING THE ROWS OF THE SHEET OFF A RESIDUE: `Z_m % 3^L = ((64 ^ m % (9 · 3^L) − 1) / 9) % 3^L`; the split
 --      of a residue and its chains of two, three factors; row `r` of `4 · Z_m` from the residue; the B-socket trits
---      `q ≤ Q` of `u` as the rows `Q + q` of `4 · u · ((R − 1)/9)`, `R = 64 ^ (3^Q) % (9 · 3^(2Q+1))`
+--      `q ≤ Q` of `u` as the rows `Q + q` of `4 · u · ((R − 1)/9)`, `R = 64 ^ (3^Q) % (9 · 3^(2Q+1))`; the digit
+--      shift by a division (`trit q of x / 3^k is row k + q of x`) and the trits `q < 8` on the table number
 --   §2 THE B-SOCKET FRONT OF THE UNITS BELOW 81: the tower residue of level 15, the front table (one kernel table
 --      for the 54 units and their 8 trits), the existential front `∃ q ≤ 7`, its chart form, the first B-socket
 --      trit `QB(u) ≤ 7` in the vocabulary of N01C, the sharpness at `u = 28` (`QB(28) = 7`), the charts `j ≥ 6`
@@ -232,37 +234,56 @@ theorem op114_n06b_tower_residue_fifteen : 64 ^ 3 ^ 7 % (9 * 3 ^ (2 * 7 + 1)) = 
   have h2 : 98800642 ^ 27 % (9 * 3 ^ (2 * 7 + 1)) = 56116234 := by decide
   exact op114_n06b_residue_two 64 81 27 (9 * 3 ^ (2 * 7 + 1)) 98800642 56116234 h1 h2
 
-/-- **THE FRONT TABLE**: every unit below 81 has a digit 2 among the rows `7 .. 14` of `4 · u · 6235137`, i.e. a
-B-socket trit `q ≤ 7` (`op114_n06b_B_trits_of_residue` at `Q = 7`).  Kernel numerals: the 81 indices, 8 trits. -/
--- LABEL: NEW (kernel numerals: the 54 units below 81, 8 trits of 4 · u · 6235137)
+/-- **THE DIGIT SHIFT BY A DIVISION**: trit `q` of `x / 3 ^ k` is row `k + q` of `x` (core `Nat.div_div`,
+`Nat.pow_add`). -/
+-- LABEL: NEW (core Nat.div_div + Nat.pow_add)
+theorem op114_n06b_digit_div_pow (x q k : Nat) : digit3 (x / 3 ^ k) q = digit3 x (k + q) := by
+  unfold digit3
+  rw [Nat.div_div, ← Nat.pow_add]
+
+/-- **THE B-SOCKET TRITS BELOW 8 ON ONE TABLE NUMBER**: for `q < 8`, trit `q` of `4 · u · E_q` is trit `q` of
+`4 · u · ((R − 1) / 9) / 3 ^ 7` with `R = 64 ^ (3 ^ 7) % (9 · 3 ^ 15) = 56116234` (the rows `7 + q` of
+`op114_n06b_B_trits_of_residue`, shifted down by `op114_n06b_digit_div_pow`).  The table number is
+`4 · u · 2851` (`6235137 / 3 ^ 7 = 2851`, the residue of `E 7` modulo `3 ^ 8`). -/
+-- LABEL: NEW (op114_n06b_B_trits_of_residue + op114_n06b_digit_div_pow)
+theorem op114_n06b_B_trits_table (u q : Nat) (hq : q < 8) :
+    digit3 (4 * u * op114_b2_E q) q = digit3 (4 * u * ((56116234 - 1) / 9) / 3 ^ 7) q := by
+  rw [op114_n06b_B_trits_of_residue 7 u q 56116234 op114_n06b_tower_residue_fifteen (by omega),
+    ← op114_n06b_digit_div_pow]
+
+/-- **THE FRONT TABLE**: every unit below 81 has a digit 2 among the trits `0 .. 7` of the table number
+`4 · u · 2851` (decided on `4 · u · ((56116234 − 1) / 9) / 3 ^ 7`), i.e. a B-socket trit `q ≤ 7` by
+`op114_n06b_B_trits_table`.  Kernel numerals: the 81 indices, 8 trits. -/
+-- LABEL: NEW (kernel numerals: the 54 units below 81, 8 trits of the table number 4 · u · 2851)
 theorem op114_n06b_table_front : ∀ u < 81, 1 ≤ u → u % 3 ≠ 0 →
-    ¬ (∀ q < 8, digit3 (4 * u * ((56116234 - 1) / 9)) (7 + q) ≠ 2) := by
+    ¬ (∀ q < 8, digit3 (4 * u * ((56116234 - 1) / 9) / 3 ^ 7) q ≠ 2) := by
   decide
 
 /-- **THE SMALL TABLE**: every unit below 81 outside the eighteen units with a remaining chart
-(`1, 4, 10, 13, 19, 22, 28, 31, 37, 40, 46, 49, 55, 58, 64, 67, 73, 76`) has a digit 2 among the rows `7, 8` of
-`4 · u · 6235137`, i.e. a B-socket trit `q ≤ 1` that kills every chart `j ≥ 0`. -/
+(`1, 4, 10, 13, 19, 22, 28, 31, 37, 40, 46, 49, 55, 58, 64, 67, 73, 76`) has a digit 2 among the trits `0, 1` of
+the table number `4 · u · 2851`, i.e. a B-socket trit `q ≤ 1` that kills every chart `j ≥ 0`. -/
 -- LABEL: NEW (kernel numerals: the 36 units outside the list, 2 trits)
 theorem op114_n06b_table_small : ∀ u < 81, 1 ≤ u → u % 3 ≠ 0 →
     (u ≠ 1 ∧ u ≠ 4 ∧ u ≠ 10 ∧ u ≠ 13 ∧ u ≠ 19 ∧ u ≠ 22 ∧ u ≠ 28 ∧ u ≠ 31 ∧ u ≠ 37 ∧ u ≠ 40 ∧ u ≠ 46 ∧
       u ≠ 49 ∧ u ≠ 55 ∧ u ≠ 58 ∧ u ≠ 64 ∧ u ≠ 67 ∧ u ≠ 73 ∧ u ≠ 76) →
-    ¬ (∀ q < 2, digit3 (4 * u * ((56116234 - 1) / 9)) (7 + q) ≠ 2) := by
+    ¬ (∀ q < 2, digit3 (4 * u * ((56116234 - 1) / 9) / 3 ^ 7) q ≠ 2) := by
   decide
 
-/-- The rows `7 .. 13` of `4 · 28 · 6235137` are not 2 (the unit 28 has no B-socket trit below 7). -/
+/-- The trits `0 .. 6` of `4 · 28 · 2851` are not 2 (the unit 28 has no B-socket trit below 7). -/
 -- LABEL: NEW (kernel numerals: the unit 28, 7 trits)
-theorem op114_n06b_table_sharp : ∀ q < 7, digit3 (4 * 28 * ((56116234 - 1) / 9)) (7 + q) ≠ 2 := by
+theorem op114_n06b_table_sharp : ∀ q < 7, digit3 (4 * 28 * ((56116234 - 1) / 9) / 3 ^ 7) q ≠ 2 := by
   decide
 
 /-- **THE B-SOCKET FRONT OF THE UNITS BELOW 81**: every unit `1 ≤ u < 81` has a B-socket trit `q ≤ 7` (a trit `q`
 with trit `q` of `4 · u · E_q` equal to 2).  This is the finite front of the B-socket `op114_n01c_socket_B` on the
 units below 81 (the socket itself is an unproved input). -/
--- LABEL: NEW (op114_n06b_table_front + op114_n04d_least + op114_n06b_B_trits_of_residue)
+-- LABEL: NEW (op114_n06b_table_front + op114_n04d_least + op114_n06b_B_trits_table)
 theorem op114_n06b_B_socket_front (u : Nat) (hu1 : 1 ≤ u) (hu : u < 81) (hu3 : u % 3 ≠ 0) :
     ∃ q : Nat, q ≤ 7 ∧ digit3 (4 * u * op114_b2_E q) q = 2 := by
-  obtain ⟨i, hi, hq, h2⟩ := op114_n04d_least 8 (4 * u * ((56116234 - 1) / 9)) (op114_n06b_table_front u hu hu1 hu3)
+  obtain ⟨i, hi, hq, h2⟩ := op114_n04d_least 8 (4 * u * ((56116234 - 1) / 9) / 3 ^ 7)
+    (op114_n06b_table_front u hu hu1 hu3)
   refine ⟨i, by omega, ?_⟩
-  rw [op114_n06b_B_trits_of_residue 7 u i 56116234 op114_n06b_tower_residue_fifteen (by omega)]
+  rw [op114_n06b_B_trits_table u i (by omega)]
   exact h2
 
 /-- **THE FRONT ON THE CHARTS**: every unit below 81 has a trit `q ≤ 7` that kills every chart `j ≥ q − 1` at row
@@ -297,7 +318,7 @@ theorem op114_n06b_QB_twentyeight (h : ∃ q : Nat, digit3 (4 * 28 * op114_b2_E 
   have hs := op114_n01c_QB_spec 28 h
   have hmin : ∀ q < 7, digit3 (4 * 28 * op114_b2_E q) q ≠ 2 := by
     intro q hq
-    rw [op114_n06b_B_trits_of_residue 7 28 q 56116234 op114_n06b_tower_residue_fifteen (by omega)]
+    rw [op114_n06b_B_trits_table 28 q (by omega)]
     exact op114_n06b_table_sharp q hq
   have hle : op114_n01c_QB 28 h ≤ 7 := hs.2 7 op114_n06b_B_trit_twentyeight
   by_contra hne
@@ -306,109 +327,109 @@ theorem op114_n06b_QB_twentyeight (h : ∃ q : Nat, digit3 (4 * 28 * op114_b2_E 
 
 /-! ## 3. The front trits of the eighteen units with a remaining chart, kernel-decided -/
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_one : digit3 (4 * 1 * op114_b2_E 3) 3 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 1 3 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_four : digit3 (4 * 4 * op114_b2_E 4) 4 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 4 4 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_ten : digit3 (4 * 10 * op114_b2_E 2) 2 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 10 2 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_thirteen : digit3 (4 * 13 * op114_b2_E 2) 2 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 13 2 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_nineteen : digit3 (4 * 19 * op114_b2_E 4) 4 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 19 4 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_twentytwo : digit3 (4 * 22 * op114_b2_E 6) 6 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 22 6 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_twentyeight : digit3 (4 * 28 * op114_b2_E 7) 7 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 28 7 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_thirtyone : digit3 (4 * 31 * op114_b2_E 4) 4 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 31 4 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_thirtyseven : digit3 (4 * 37 * op114_b2_E 2) 2 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 37 2 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_forty : digit3 (4 * 40 * op114_b2_E 2) 2 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 40 2 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_fortysix : digit3 (4 * 46 * op114_b2_E 4) 4 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 46 4 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_fortynine : digit3 (4 * 49 * op114_b2_E 3) 3 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 49 3 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_fiftyfive : digit3 (4 * 55 * op114_b2_E 6) 6 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 55 6 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_fiftyeight : digit3 (4 * 58 * op114_b2_E 3) 3 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 58 3 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_sixtyfour : digit3 (4 * 64 * op114_b2_E 2) 2 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 64 2 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_sixtyseven : digit3 (4 * 67 * op114_b2_E 2) 2 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 67 2 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_seventythree : digit3 (4 * 73 * op114_b2_E 3) 3 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 73 3 56116234 op114_n06b_tower_residue_fifteen (by omega)]
   decide
 
--- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · (R − 1)/9,
+-- LABEL: NEW (kernel decision: the front trit of u through the rows 7 + q of 4 · u · ((R − 1)/9),
 -- R = 64 ^ (3 ^ 7) mod (9 · 3 ^ 15))
 theorem op114_n06b_B_trit_seventysix : digit3 (4 * 76 * op114_b2_E 4) 4 = 2 := by
   rw [op114_n06b_B_trits_of_residue 7 76 4 56116234 op114_n06b_tower_residue_fifteen (by omega)]
@@ -886,9 +907,9 @@ theorem op114_n06b_chart_B_units (j : Nat) (u : Nat) (hu1 : 1 ≤ u) (hu : u < 8
     exact op114_n06b_chart_B_seventysix j
   have htab := op114_n06b_table_small u hu hu1 hu3
     ⟨h1, h4, h10, h13, h19, h22, h28, h31, h37, h40, h46, h49, h55, h58, h64, h67, h73, h76⟩
-  obtain ⟨i, hi, hq, h2⟩ := op114_n04d_least 2 (4 * u * ((56116234 - 1) / 9)) htab
+  obtain ⟨i, hi, hq, h2⟩ := op114_n04d_least 2 (4 * u * ((56116234 - 1) / 9) / 3 ^ 7) htab
   have ht : digit3 (4 * u * op114_b2_E i) i = 2 := by
-    rw [op114_n06b_B_trits_of_residue 7 u i 56116234 op114_n06b_tower_residue_fifteen (by omega)]
+    rw [op114_n06b_B_trits_table u i (by omega)]
     exact h2
   exact op114_n01c_B_has_two_of_trit u j i (by omega) ht
 
@@ -982,6 +1003,8 @@ theorem op114_n06b_target_of_socket_sets_81 (hdigit : op114_n04a_digit_socket_z)
 #print axioms op114_n06b_digit_B_of_residue
 #print axioms op114_n06b_B_trits_of_residue
 #print axioms op114_n06b_tower_residue_fifteen
+#print axioms op114_n06b_digit_div_pow
+#print axioms op114_n06b_B_trits_table
 #print axioms op114_n06b_table_front
 #print axioms op114_n06b_table_small
 #print axioms op114_n06b_table_sharp
