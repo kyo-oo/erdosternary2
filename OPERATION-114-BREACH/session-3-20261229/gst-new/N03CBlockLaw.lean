@@ -190,16 +190,13 @@ theorem op114_n03c_aux_block_T (t m n : Nat) (ht : 1 ≤ t) :
   unfold op114_b4_T op114_b4_term
   apply op114_a2_sum_congr
   intro i hi _
-  have hge : 2 ≤ (j + 2) * i := by
+  have hjX : j + 2 ≤ (j + 2) * i := by
     have hle := Nat.mul_le_mul_left (j + 2) (show 1 ≤ i from hi)
     rw [Nat.mul_one] at hle
-    omega
+    exact hle
   have hpow : 3 ^ ((j + 2) * i - 2) = 3 ^ j * 3 ^ ((j + 2) * i - (j + 1) - 1) := by
     rw [← Nat.pow_add]
     congr 1
-    obtain ⟨v, hv⟩ : ∃ v, (j + 2) * i = v := ⟨_, rfl⟩
-    rw [hv] at hge
-    rw [hv]
     omega
   rw [← op114_n02a_aux_c_E j, hpow]
   ring
@@ -478,8 +475,16 @@ theorem op114_n03c_parent_entry_row (s k m n : Nat) (hs : 1 ≤ s) :
     unfold op114_n03c_chartNumber
     rw [hsum, hterm]
     ring
-  rw [hrows.1, hsplit]
-  simp only [sz1_gstDigit_eq_digit3, sz2_digit_add_pow, Nat.add_mod, hcm]
+  rw [hrows.1, hsplit,
+    sz1_gstDigit_eq_digit3 (op114_n03c_chartNumber s k m n +
+      (1 + 3 ^ (s + 1) * c s) * (op114_a2_choose m (n + 1) * c (s + k) ^ (n + 1)) * 3 ^ (n * (s + k + 1)))
+      (n * (s + k + 1)),
+    sz1_gstDigit_eq_digit3 (op114_n03c_chartNumber s k m n) (n * (s + k + 1)),
+    sz2_digit_add_pow,
+    Nat.add_mod (digit3 (op114_n03c_chartNumber s k m n) (n * (s + k + 1)))
+      ((1 + 3 ^ (s + 1) * c s) * (op114_a2_choose m (n + 1) * c (s + k) ^ (n + 1))) 3,
+    hcm,
+    Nat.add_mod (digit3 (op114_n03c_chartNumber s k m n) (n * (s + k + 1))) (op114_a2_choose m (n + 1)) 3]
 
 /-- ORDER TWO IS THE ECHO NUMBER OF N02A (seeded form): on the rows `≤ 2s+1` the chart number of order two is the
 seed tail plus N02A's echo number; the block law at order two reaches the row `2 (s+k+1) ≥ 2s + 4`, beyond the echo
@@ -514,7 +519,7 @@ theorem op114_n03c_echo_two (s k m : Nat) (hs : 1 ≤ s) :
     have heq : 3 ^ (s + 1) * c s * (op114_a2_choose m 2 * 3 ^ (s + k + 1) * c (s + k) ^ 2) =
         (3 ^ (s + 1) * 3 ^ (s + k + 1)) * (c s * (op114_a2_choose m 2 * c (s + k) ^ 2)) := by ring
     rw [heq]
-    exact Nat.dvd_mul_of_dvd_left hd _
+    exact dvd_mul_of_dvd_left hd _
   have hA : (1 + 3 ^ (s + 1) * c s) * (op114_a2_choose m 2 * 3 ^ (s + k + 1) * c (s + k) ^ 2) % 3 ^ (2 * s + 2) =
       (op114_a2_choose m 2 * 3 ^ (s + k + 1) * c (s + k) ^ 2) % 3 ^ (2 * s + 2) := by
     rw [Nat.add_mul, Nat.one_mul, Nat.add_mod, hzero, Nat.add_zero, Nat.mod_mod]
