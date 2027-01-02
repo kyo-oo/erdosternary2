@@ -170,7 +170,7 @@ theorem op114_n06a_freeB_iff (r t : Nat) : op114_n06a_freeB r t = true ↔ op114
       ¬ (gstDigit Y j = 2 ∧ (gstCarry Y j = 0 ∨ gstCarry Y j = 3)) := by
     intro Y j
     unfold op114_n03c_cellB
-    rw [decide_eq_false_iff, hcarry Y j]
+    rw [decide_eq_false_iff_not, hcarry Y j]
   have hflag : op114_n06a_freeB r t = true ↔ op114_n03d_gf (r * op114_n04c_cmod t (t + 1)) (t + 1) := by
     unfold op114_n06a_freeB op114_n03d_gf
     rw [List.all_eq_true]
@@ -183,16 +183,15 @@ theorem op114_n06a_freeB_iff (r t : Nat) : op114_n06a_freeB r t = true ↔ op114
         | true => rw [hc] at hb; exact absurd hb (by decide)
       exact (hcell _ j).1 hf hgate
     · intro h j hj
+      have hf : op114_n03c_cellB 0 (r * op114_n04c_cmod t (t + 1)) j = false :=
+        (hcell _ j).2 (h j (List.mem_range.1 hj))
       show (!op114_n03c_cellB 0 (r * op114_n04c_cmod t (t + 1)) j) = true
-      have hf : op114_n03c_cellB 0 (r * op114_n04c_cmod t (t + 1)) j = false := (hcell _ j).2 (h j hj)
-      rw [hf]
+      simp only [hf, Bool.not_false]
   rw [hflag]
   unfold op114_n03d_odometer_free
   apply op114_n03d_aux_gf_congr
-  have h : (r * c t) % 3 ^ (t + 1) = (r * (c t % 3 ^ (t + 1))) % 3 ^ (t + 1) :=
-    (Nat.ModEq.mul_left r (Nat.mod_mod (c t) (3 ^ (t + 1)))).symm
   rw [op114_n04c_cmod_eq]
-  exact h
+  exact Nat.ModEq.mul_left r (Nat.mod_mod (c t) (3 ^ (t + 1)))
 
 /-- A bad prefix is a prefix: bad at the indices `< L'` implies bad at the indices `< L ≤ L'`.  LABEL: NEW (auxiliary;
 L7161). -/
@@ -206,11 +205,11 @@ N04C's exit row of the modular chart number of order `n` of the chart `(1, k)` f
 on the 81 origins with the unit restriction). -/
 -- LABEL: NEW (auxiliary)
 theorem op114_n06a_aux_exit_of_table (k n : Nat)
-    (hall : (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow k m n) = true) = true)
+    (hall : (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow k m n) = true)
     (m : Nat) (hm3 : m % 3 ≠ 0) (hm : m < 81) :
     ¬ GSTOmegaInfiniteBadTrace 1 k m ∧ GSTNavigationWitness (gstNavigationConstant 1 (1 + 3 ^ k * m)) := by
   have hall' := (List.all_eq_true).1 hall m (List.mem_range.2 hm)
-  have hf : decide (m % 3 = 0) = false := decide_eq_false_iff.2 hm3
+  have hf : decide (m % 3 = 0) = false := decide_eq_false_iff_not.2 hm3
   rw [hf] at hall'
   rw [Bool.false_or] at hall'
   have hrow : op114_n04c_exitRow k m n = true := hall'
@@ -222,7 +221,7 @@ theorem op114_n06a_aux_exit_of_table (k n : Nat)
   have hle : n * 1 ≤ n * (1 + k + 1) := Nat.mul_le_mul_left n (by omega : 1 ≤ 1 + k + 1)
   rw [Nat.mul_one] at hle
   have h0 : GSTOmegaGatePolynomial (gstOmega 1 k m j) = 0 :=
-    (op114_n03c_gate_iff_cellB 1 k m n j (by decide) (by omega : j < n * (1 + k + 1))).2 hcell
+    (op114_n03c_gate_iff_cellB 1 k m n j (by decide) (Nat.lt_of_lt_of_le hjn hle)).2 hcell
   exact ⟨fun hbad => hbad j h0, gst_omega_gate_zero_closes_parent 1 k m (by decide) ⟨j, h0⟩⟩
 
 /-- THE BAD PREFIX OF THE CHART `(1,4)` AT A DEPTH `J ≤ 6 n` READ ON THE CHART NUMBER OF ORDER n: the orbit of `r`
@@ -238,11 +237,12 @@ theorem op114_n06a_aux_badPrefix_iff (n J r : Nat) (hJ : J ≤ n * (1 + 4 + 1)) 
   · intro h hany
     obtain ⟨j, hjmem, hj⟩ := List.any_eq_true.1 hany
     exact h j (List.mem_range.1 hjmem)
-      ((op114_n03c_gate_iff_cellB 1 4 r n j (by decide) (by omega : j < n * (1 + 4 + 1))).2 hj)
+      ((op114_n03c_gate_iff_cellB 1 4 r n j (by decide) (Nat.lt_of_lt_of_le (List.mem_range.1 hjmem) hJ)).2 hj)
   · intro h j hj h0
     refine h ?_
     rw [List.any_eq_true]
-    exact ⟨j, List.mem_range.2 hj, (op114_n03c_gate_iff_cellB 1 4 r n j (by decide) (by omega : j < n * (1 + 4 + 1))).1 h0⟩
+    exact ⟨j, List.mem_range.2 hj,
+      (op114_n03c_gate_iff_cellB 1 4 r n j (by decide) (Nat.lt_of_lt_of_le hj hJ)).1 h0⟩
 
 /-- THE SURVIVOR TABLE BRIDGE: if for every `r < 81` the gate flag of the chart number of order `n` of the chart `(1,4)`
 at the rows `< J` equals the non-membership of `r` in the list `L`, then the origins `r < 81` surviving the depth `J`
@@ -255,7 +255,7 @@ theorem op114_n06a_aux_survivors_of_table (n J : Nat) (L : List Nat)
     (hJ : J ≤ n * (1 + 4 + 1)) (r : Nat) (hr : r < 81) :
     GSTOmegaBadPrefix 1 4 r J ↔ r ∈ L := by
   have h := of_decide_eq_true ((List.all_eq_true).1 hall r (List.mem_range.2 hr))
-  rw [op114_n06a_aux_badPrefix_iff n J r hJ, h, decide_eq_false_iff, not_not]
+  rw [op114_n06a_aux_badPrefix_iff n J r hJ, h, decide_eq_false_iff_not, not_not]
 
 /-- THE UNIFORM CUTS OF WORLD ONE: `4 · c 1 = 28 < 3^k` for `k ≥ 4`.  LABEL: NEW (auxiliary). -/
 -- LABEL: NEW (auxiliary)
@@ -299,7 +299,7 @@ theorem op114_n06a_first_exit_twist (k m t : Nat) (hk : 4 * c 1 < 3 ^ k) (ht : t
   have h64 : (4 : Nat) ^ (3 ^ 1) = 64 := by decide
   have hbad : ∀ j, j < t → GSTOmegaBadPrefix 1 k m (j + 1) := by
     intro j hj
-    have h := (op114_n03d_tree_twist 1 k m j (by decide : 1 ≤ 1) hk (by omega : j ≤ 1 + k)).1
+    have h := (op114_n03d_tree_twist 1 k m j (by decide : 1 ≤ 1) hk (by omega : j ≤ 1 + k)).2
     rw [h64] at h
     exact h (hfree j hj)
   have hprefix : GSTOmegaBadPrefix 1 k m t := by
@@ -308,7 +308,7 @@ theorem op114_n06a_first_exit_twist (k m t : Nat) (hk : 4 * c 1 < 3 ^ k) (ht : t
       intro j hj
       exact absurd hj (Nat.not_lt_zero j)
     · obtain ⟨t', rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by omega⟩
-      exact hbad t' (Nat.le_refl t')
+      exact hbad t' (Nat.lt_succ_self t')
   have hnot : ¬ GSTOmegaBadPrefix 1 k m (t + 1) := by
     intro h
     have h' := (op114_n03d_tree_twist 1 k m t (by decide : 1 ≤ 1) hk ht).1 h
@@ -462,85 +462,85 @@ theorem op114_n06a_shift_closes (s k m : Nat) (hs : 1 ≤ s)
 chart number of order 28 at a row `< 28`.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_one :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 1 m 28) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 1 m 28) = true := by
   decide
 
 /-- EXIT TABLE of the chart (1,2) (seed 3): order 24.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_two :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 2 m 24) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 2 m 24) = true := by
   decide
 
 /-- EXIT TABLE of the chart (1,3) (seed 1): order 31.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_three :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 3 m 31) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 3 m 31) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,5): order 26.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_five :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 5 m 26) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 5 m 26) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,6): order 37.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_six :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 6 m 37) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 6 m 37) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,7): order 21.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_seven :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 7 m 21) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 7 m 21) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,8): order 19.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_eight :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 8 m 19) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 8 m 19) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,9): order 17.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_nine :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 9 m 17) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 9 m 17) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,10): order 23.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_ten :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 10 m 23) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 10 m 23) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,11): order 25.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_eleven :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 11 m 25) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 11 m 25) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,12): order 15.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_twelve :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 12 m 15) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 12 m 15) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,13): order 25.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_thirteen :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 13 m 25) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 13 m 25) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,14): order 23.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_fourteen :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 14 m 23) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 14 m 23) = true := by
   decide
 
 /-- EXIT TABLE of the uniform chart (1,15): order 27.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06a_table_one_fifteen :
-    (List.range 81).all (fun m => (decide (m % 3 = 0) || op114_n04c_exitRow 15 m 27) = true) = true := by
+    (List.range 81).all (fun m => decide (m % 3 = 0) || op114_n04c_exitRow 15 m 27) = true := by
   decide
 
 /-! ## §5 The world-one survivor tables by order: the chart `(1,4)`, the origins `r < 81` -/
@@ -554,7 +554,7 @@ theorem op114_n06a_survivors_one_four_six (r : Nat) (hr : r < 81) :
       op114_n03c_cellB ((4 * (c 1 % 3 ^ 4)) / 3 ^ 4) (op114_n03c_chartNumber 1 4 r 1) j)) =
       decide (r ∉ op114_n03c_F_one_four 1) :=
     (decide_eq_true_iff.1 ((List.all_eq_true).1 op114_n03c_table_one_four_orders r (List.mem_range.2 hr))).1
-  rw [op114_n06a_aux_badPrefix_iff 1 6 r (by decide), h1, decide_eq_false_iff, not_not]
+  rw [op114_n06a_aux_badPrefix_iff 1 6 r (by decide), h1, decide_eq_false_iff_not, not_not]
   exact Iff.rfl
 
 /-- KERNEL TABLE of the chart (1,4) at depth 8 (order 2): the origins `r < 81` whose chart number of order 2 has no gate
@@ -600,7 +600,7 @@ theorem op114_n06a_survivors_one_four_twelve (r : Nat) (hr : r < 81) :
       op114_n03c_cellB ((4 * (c 1 % 3 ^ 4)) / 3 ^ 4) (op114_n03c_chartNumber 1 4 r 2) j)) =
       decide (r ∉ op114_n03c_F_one_four 2) :=
     (decide_eq_true_iff.1 ((List.all_eq_true).1 op114_n03c_table_one_four_orders r (List.mem_range.2 hr))).2.1
-  rw [op114_n06a_aux_badPrefix_iff 2 12 r (by decide), h2, decide_eq_false_iff, not_not]
+  rw [op114_n06a_aux_badPrefix_iff 2 12 r (by decide), h2, decide_eq_false_iff_not, not_not]
   exact Iff.rfl
 
 /-- KERNEL TABLE of the chart (1,4) at depth 14 (order 3).  LABEL: NEW (kernel-decided). -/
@@ -644,7 +644,7 @@ theorem op114_n06a_survivors_one_four_eighteen (r : Nat) (hr : r < 81) :
       op114_n03c_cellB ((4 * (c 1 % 3 ^ 4)) / 3 ^ 4) (op114_n03c_chartNumber 1 4 r 3) j)) =
       decide (r ∉ op114_n03c_F_one_four 3) :=
     (decide_eq_true_iff.1 ((List.all_eq_true).1 op114_n03c_table_one_four_orders r (List.mem_range.2 hr))).2.2
-  rw [op114_n06a_aux_badPrefix_iff 3 18 r (by decide), h3, decide_eq_false_iff, not_not]
+  rw [op114_n06a_aux_badPrefix_iff 3 18 r (by decide), h3, decide_eq_false_iff_not, not_not]
   exact Iff.rfl
 
 /-- KERNEL TABLE of the chart (1,4) at depth 20 (order 4).  LABEL: NEW (kernel-decided). -/
@@ -686,7 +686,7 @@ theorem op114_n06a_survivors_one_four_twenty_four (r : Nat) (hr : r < 81) :
   have h4 : ((List.range 24).any (fun j =>
       op114_n03c_cellB ((4 * (c 1 % 3 ^ 4)) / 3 ^ 4) (op114_n03c_chartNumber 1 4 r 4) j)) = decide (r ≠ 0) :=
     decide_eq_true_iff.1 ((List.all_eq_true).1 op114_n03c_table_one_four r (List.mem_range.2 hr))
-  rw [op114_n06a_aux_badPrefix_iff 4 24 r (by decide), h4, decide_eq_false_iff, not_not, List.mem_singleton]
+  rw [op114_n06a_aux_badPrefix_iff 4 24 r (by decide), h4, decide_eq_false_iff_not, not_not, List.mem_singleton]
 
 /-! ## §6 The exit of world one below 81 -/
 
@@ -714,24 +714,25 @@ theorem op114_n06a_world_one_exit_81 (k m : Nat) (hk : 1 ≤ k) (hm1 : 1 ≤ m) 
       rw [← hd] at hs
       exact hs
     · rcases Nat.lt_or_ge k 16 with hlt | hge
-      · have hd : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨
+      · have hu : m % 3 ≠ 0 := Nat.ne_of_gt h3
+        have hd : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨
             k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by omega
         rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        · exact op114_n06a_aux_exit_of_table 1 28 op114_n06a_table_one_one m h3 hm
-        · exact op114_n06a_aux_exit_of_table 2 24 op114_n06a_table_one_two m h3 hm
-        · exact op114_n06a_aux_exit_of_table 3 31 op114_n06a_table_one_three m h3 hm
+        · exact op114_n06a_aux_exit_of_table 1 28 op114_n06a_table_one_one m hu hm
+        · exact op114_n06a_aux_exit_of_table 2 24 op114_n06a_table_one_two m hu hm
+        · exact op114_n06a_aux_exit_of_table 3 31 op114_n06a_table_one_three m hu hm
         · exact op114_n03c_not_bad_one_four m hm1 hm
-        · exact op114_n06a_aux_exit_of_table 5 26 op114_n06a_table_one_five m h3 hm
-        · exact op114_n06a_aux_exit_of_table 6 37 op114_n06a_table_one_six m h3 hm
-        · exact op114_n06a_aux_exit_of_table 7 21 op114_n06a_table_one_seven m h3 hm
-        · exact op114_n06a_aux_exit_of_table 8 19 op114_n06a_table_one_eight m h3 hm
-        · exact op114_n06a_aux_exit_of_table 9 17 op114_n06a_table_one_nine m h3 hm
-        · exact op114_n06a_aux_exit_of_table 10 23 op114_n06a_table_one_ten m h3 hm
-        · exact op114_n06a_aux_exit_of_table 11 25 op114_n06a_table_one_eleven m h3 hm
-        · exact op114_n06a_aux_exit_of_table 12 15 op114_n06a_table_one_twelve m h3 hm
-        · exact op114_n06a_aux_exit_of_table 13 25 op114_n06a_table_one_thirteen m h3 hm
-        · exact op114_n06a_aux_exit_of_table 14 23 op114_n06a_table_one_fourteen m h3 hm
-        · exact op114_n06a_aux_exit_of_table 15 27 op114_n06a_table_one_fifteen m h3 hm
+        · exact op114_n06a_aux_exit_of_table 5 26 op114_n06a_table_one_five m hu hm
+        · exact op114_n06a_aux_exit_of_table 6 37 op114_n06a_table_one_six m hu hm
+        · exact op114_n06a_aux_exit_of_table 7 21 op114_n06a_table_one_seven m hu hm
+        · exact op114_n06a_aux_exit_of_table 8 19 op114_n06a_table_one_eight m hu hm
+        · exact op114_n06a_aux_exit_of_table 9 17 op114_n06a_table_one_nine m hu hm
+        · exact op114_n06a_aux_exit_of_table 10 23 op114_n06a_table_one_ten m hu hm
+        · exact op114_n06a_aux_exit_of_table 11 25 op114_n06a_table_one_eleven m hu hm
+        · exact op114_n06a_aux_exit_of_table 12 15 op114_n06a_table_one_twelve m hu hm
+        · exact op114_n06a_aux_exit_of_table 13 25 op114_n06a_table_one_thirteen m hu hm
+        · exact op114_n06a_aux_exit_of_table 14 23 op114_n06a_table_one_fourteen m hu hm
+        · exact op114_n06a_aux_exit_of_table 15 27 op114_n06a_table_one_fifteen m hu hm
       · exact op114_n06a_exit_one_sixteen k m hge hm1 hm
 
 /-! ## §7 Axiom audit -/
