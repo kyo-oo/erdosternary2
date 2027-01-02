@@ -125,7 +125,7 @@ theorem op114_n03a_gateFreeB_iff (r s : Nat) : op114_n03a_gateFreeB r s = true �
     have hall := (List.all_eq_true).1 h p (List.mem_range.2 (by omega))
     have hb : op114_n03a_gateB (r * c s) p = false := of_decide_eq_true hall
     intro hg
-    have ht : op114_n03a_gateB (r * c s) p = true := (op114_n03a_gateB_iff _ _).1 hg
+    have ht : op114_n03a_gateB (r * c s) p = true := (op114_n03a_gateB_iff _ _).2 hg
     rw [ht] at hb
     exact Bool.noConfusion hb
   · intro h
@@ -168,7 +168,7 @@ theorem op114_n03a_tower_eq_spine (s : Nat) : c (s + 1) = op114_b2_E s := by
   | succ s ih =>
       have w : c (s + 2) = c (s + 1) + 3 ^ (s + 2) * (c (s + 1)) ^ 2 +
           3 ^ (2 * (s + 1) + 1) * (c (s + 1)) ^ 3 := rfl
-      have e2 : (3 : Nat) ^ (2 * (s + 1) + 1) = 3 ^ (2 * s + 3) := by congr 1; omega
+      have e2 : (3 : Nat) ^ (2 * (s + 1) + 1) = 3 ^ (2 * s + 3) := by congr 1; try omega
       have sq : (c (s + 1)) ^ 2 = c (s + 1) * c (s + 1) := Nat.pow_two _
       have cb : (c (s + 1)) ^ 3 = c (s + 1) * c (s + 1) * c (s + 1) := (op114_b2_pow_three _).symm
       rw [w, op114_b2_E_rec s, sq, cb, ih, e2]
@@ -186,7 +186,7 @@ form of the same law is `op114_b2_E_stable` through `op114_n03a_tower_eq_spine`)
 -- LABEL: RESTATEMENT (one step) of R6 `op114_r6_c_tower_residue` (necessary bridge of the lift law).
 theorem op114_n03a_c_succ_stable (s : Nat) (hs : 1 ≤ s) : c (s + 1) % 3 ^ (s + 1) = c s % 3 ^ (s + 1) := by
   rw [c_recursion s hs]
-  have hA : (3 ^ (s + 1) * (c s) ^ 2) % 3 ^ (s + 1) = 0 := Nat.mul_mod_left _ _
+  have hA : (3 ^ (s + 1) * (c s) ^ 2) % 3 ^ (s + 1) = 0 := Nat.mul_mod_right _ _
   have hB : (3 ^ (2 * s + 1) * (c s) ^ 3) % 3 ^ (s + 1) = 0 := by
     apply Nat.mod_eq_zero_of_dvd
     exact Nat.dvd_mul_right_of_dvd (Nat.pow_dvd_pow 3 (by omega : s + 1 ≤ 2 * s + 1)) _
@@ -282,13 +282,13 @@ theorem op114_n03a_lift_residue (s r t : Nat) (hs : 1 ≤ s) :
   have h2 : t * 3 ^ (s + 1) * c (s + 1) = t * c (s + 1) * 3 ^ (s + 1) := by ring
   have h3 : r * c (s + 1) % 3 ^ (s + 1) = r * c s % 3 ^ (s + 1) := by
     rw [Nat.mul_mod r (c (s + 1)), Nat.mul_mod r (c s), op114_n03a_c_succ_stable s hs]
-  rw [Nat.add_mul, h2, Nat.add_mul_mod_self_left, h3]
+  rw [Nat.add_mul, h2, Nat.add_mul_mod_self_right, h3]
 
 /-- The quotient of a lift odometer by `3^(s+1)`: the base quotient plus `t` copies of the next tower value. -/
 -- LABEL: NEW (arithmetic)
 theorem op114_n03a_aux_lift_div (s r t : Nat) :
     (r + t * 3 ^ (s + 1)) * c (s + 1) / 3 ^ (s + 1) = r * c (s + 1) / 3 ^ (s + 1) + t * c (s + 1) := by
-  have h2 : t * 3 ^ (s + 1) * c (s + 1) = t * c (s + 1) * 3 ^ (s + 1) := by ring
+  have h2 : t * 3 ^ (s + 1) * c (s + 1) = 3 ^ (s + 1) * (t * c (s + 1)) := by ring
   rw [Nat.add_mul, h2, Nat.add_mul_div_left _ _ (Nat.pow_pos (by decide : 0 < 3))]
 
 /-- ROW `s + 1` OF A LIFT: the digit is the odometer `(head r s + t) % 3` of the lift index. -/
@@ -344,8 +344,10 @@ theorem op114_n03a_lift_iff (s r t : Nat) (hs : 1 ≤ s) (hgf : op114_n03a_gateF
     · have hpe : p = s + 1 := by omega
       subst hpe
       apply hnew
-      rw [op114_n03a_lift_digit s r t, op114_n03a_lift_carry s r t hs] at hg
-      exact hg
+      obtain ⟨hd, hC⟩ := hg
+      rw [op114_n03a_lift_digit s r t] at hd
+      rw [op114_n03a_lift_carry s r t hs] at hC
+      exact ⟨hd, hC⟩
 
 /-- THE LIFTS OF A CLASS: TWO OR THREE.  For a gate-free class `r` at scale `s ≥ 1`, the number of gate-free lifts
 `r + t * 3^(s+1)`, `t ∈ {0, 1, 2}`, is 2 when the common carry `lcarry r s` is 0 or 3 and 3 otherwise. -/
@@ -469,8 +471,8 @@ theorem op114_n03a_A_eq_sum (s : Nat) :
     op114_n03a_A s = ∑ r ∈ op114_n03a_classes s,
       if op114_n03a_lcarry r s = 0 ∨ op114_n03a_lcarry r s = 3 then 1 else 0 := by
   unfold op114_n03a_A
-  exact (Finset.card_filter
-    (fun r => op114_n03a_lcarry r s = 0 ∨ op114_n03a_lcarry r s = 3) (op114_n03a_classes s)).symm
+  exact Finset.card_filter
+    (fun r => op114_n03a_lcarry r s = 0 ∨ op114_n03a_lcarry r s = 3) (op114_n03a_classes s)
 
 /-- `B s` as a sum of indicators over the classes. -/
 -- LABEL: NEW (Finset.card_filter)
@@ -511,6 +513,7 @@ theorem op114_n03a_count (s : Nat) (hs : 1 ≤ s) :
     intro b hb
     have hb' : b < 3 ^ (s + 1) := ((op114_n03a_mem_classes s b).1 hb).1
     have hP : 0 < 3 ^ (s + 1) := Nat.pow_pos (by decide)
+    symm
     apply Finset.card_bij (fun t _ => b + t * 3 ^ (s + 1))
     · intro t ht
       have ht' := Finset.mem_filter.1 ht
@@ -521,7 +524,7 @@ theorem op114_n03a_count (s : Nat) (hs : 1 ≤ s) :
           have hmul : t * 3 ^ (s + 1) ≤ 2 * 3 ^ (s + 1) := Nat.mul_le_mul_right _ (by omega : t ≤ 2)
           omega
         · exact (op114_n03a_gateFreeB_iff _ _).1 ht'.2
-      · rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hb']
+      · rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hb']
     · intro t₁ ht₁ t₂ ht₂ heq
       exact Nat.eq_of_mul_eq_mul_left hP (Nat.add_left_cancel heq)
     · intro x hx
