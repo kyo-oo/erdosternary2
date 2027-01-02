@@ -722,7 +722,7 @@ def op114_n04a_S : Set ℤ_[3] :=
   {μ | ∀ J : ℕ, op114_n04a_gfBelow (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)}
 
 /-- THE SURVIVOR SET IS CLOSED. -/
--- LABEL: NEW (op114_n04a_isClosed_of_residue + op114_n04a_gfBelow_congr)
+-- LABEL: NEW (op114_n04a_isClosed_of_residue at the gate-free predicate)
 theorem op114_n04a_isClosed_S : IsClosed op114_n04a_S :=
   op114_n04a_isClosed_of_residue op114_n04a_gfBelow
 
@@ -820,10 +820,9 @@ def op114_n04a_Sd : Set ℤ_[3] :=
   {μ | ∀ J : ℕ, op114_n04a_dfBelow (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)}
 
 /-- THE DIGIT SURVIVOR SET IS CLOSED. -/
--- LABEL: NEW (op114_n04a_isClosed_of_residue + MY49 `my49_digit3_congr`)
+-- LABEL: NEW (op114_n04a_isClosed_of_residue at the digit-free predicate)
 theorem op114_n04a_isClosed_Sd : IsClosed op114_n04a_Sd :=
   op114_n04a_isClosed_of_residue op114_n04a_dfBelow
-    (fun x y J h hx p hp hd => hx p hp ((my49_digit3_congr x y J p h hp).trans hd))
 
 /-- THE DIGIT SURVIVOR SET IS COMPACT. -/
 -- LABEL: NEW (Mathlib `PadicInt.compactSpace`, `IsClosed.isCompact`)
