@@ -8,8 +8,9 @@
 -- predicate `op114_c4_first2 x k := sz2QuietBelow x k ∧ digit3 x k = 2` of C4MinusHalfLaw (reused, not redefined)
 -- and the monolith's `hasTernaryTwo_of_digit`.
 -- Tactics: exact, refine, obtain, rcases, intro, rw, by_cases, omega, decide on closed numerals (bounded quantifiers
--- over fewer than 30 values; the numerals are `E_2 = Z_9 / 9`, `Z_27`, `Z_81`), and the Mathlib tactics
--- push_neg / by_contra in one proof.  No sorry / admit / axiom / native_decide / set_option.
+-- over fewer than 30 values; the numerals are `E_2 = Z_9 / 9`, `Z_27`, and `7 · (4 ^ 243 − 1) / 729` in the form
+-- `4 ^ 243 = (4 ^ 27) ^ 9`), and the Mathlib tactic by_contra in one proof.  No sorry / admit / axiom /
+-- native_decide / set_option.
 -- Every theorem is preceded by a `-- LABEL: NEW (...)` line.
 --
 -- CALCULATION (scripts/swarm/calc/N01AZoneFamiliesLaw.py, all checks pass; `E_j = (4^(3^(j+1)) − 1) / 3^(j+2)`):
@@ -232,7 +233,7 @@ theorem op114_n01a_table_quiet (u j n R : Nat) (h : op114_b2_E j % 3 ^ n = R % 3
 LABEL: NEW (op114_n01a_transfer + op114_b4_death_row_two_j_two). -/
 -- LABEL: NEW (op114_n01a_transfer + op114_b4_death_row_two_j_two)
 theorem op114_n01a_table_nonlinear (u j n R : Nat) (h : op114_b2_E j % 3 ^ n = R % 3 ^ n)
-    (hn : n ≤ j + 2) (hq : ∀ i < n, digit3 (u * R) i ≠ 2)
+    (hq : ∀ i < n, digit3 (u * R) i ≠ 2)
     (hq' : ∀ q, n ≤ q → q < j + 2 → digit3 (u * op114_b2_E j) q ≠ 2)
     (h2 : (digit3 (u * op114_b2_E j) (j + 2) + op114_a2_choose u 2) % 3 = 2) :
     op114_c4_first2 (op114_bx1_Z (u * 3 ^ j)) (2 * j + 2) := by
@@ -306,7 +307,7 @@ theorem op114_n01a_unit_table (u j n R : Nat) (h : op114_b2_E j % 3 ^ n = R % 3 
         rw [op114_b4_row_two_j_two u j] at hd
         exact hd
     · intro ht
-      exact op114_n01a_table_nonlinear u j n R h hn hq ht.1 ht.2
+      exact op114_n01a_table_nonlinear u j n R h hq ht.1 ht.2
 
 /-! ## 3. The unit table for the units below 27 at chart `j ≥ 2` -/
 
@@ -389,8 +390,12 @@ theorem op114_n01a_table_survivors_iff (j : Nat) (hj : 2 ≤ j) (u : Nat) (hu0 :
   constructor
   · intro hq
     by_contra hc
-    push_neg at hc
-    obtain ⟨i, hi, hf⟩ := op114_n01a_table_units j hj u hu0 hu hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 hc.2.2.2.2
+    have h7 : u ≠ 7 := fun hh => hc (Or.inl hh)
+    have h12 : u ≠ 12 := fun hh => hc (Or.inr (Or.inl hh))
+    have h16 : u ≠ 16 := fun hh => hc (Or.inr (Or.inr (Or.inl hh)))
+    have h21 : u ≠ 21 := fun hh => hc (Or.inr (Or.inr (Or.inr (Or.inl hh))))
+    have h22 : u ≠ 22 := fun hh => hc (Or.inr (Or.inr (Or.inr (Or.inr hh))))
+    obtain ⟨i, hi, hf⟩ := op114_n01a_table_units j hj u hu0 hu h7 h12 h16 h21 h22
     have hq1 : ∀ p, p < j + 4 → digit3 (op114_bx1_Z (u * 3 ^ j)) p ≠ 2 := hq
     exact hq1 (j + i) (by omega) hf.2
   · intro h
@@ -414,7 +419,7 @@ LABEL: NEW (op114_n01a_family_four). -/
 theorem op114_n01a_family_twelve (j : Nat) (hj : 1 ≤ j) :
     op114_c4_first2 (op114_bx1_Z (12 * 3 ^ j)) (j + 4) := by
   have heq : 12 * 3 ^ j = 4 * 3 ^ (j + 1) := by
-    rw [show (12 : Nat) = 4 * 3 from rfl, Nat.mul_assoc, ← Nat.pow_succ]
+    rw [show (12 : Nat) = 4 * 3 from rfl, Nat.mul_assoc, ← Nat.pow_succ']
   have hf := op114_n01a_family_four (j + 1) (by omega)
   rw [show j + 4 = (j + 1) + 3 from by omega, heq]
   exact hf
@@ -485,11 +490,16 @@ theorem op114_n01a_seven_residue_three : 7 * op114_b2_E 3 % 3 ^ 6 = 31 % 3 ^ 6 :
   unfold op114_b2_E
   decide
 
-/-- The residue `7 · E_4 ≡ 1732 (mod 2187)`: trits `0 .. 6` of `7 · E_4` are `1, 1, 0, 1, 0, 1, 2`.
-LABEL: NEW (kernel numeral). -/
--- LABEL: NEW (kernel numeral)
+/-- The residue `7 · E_4 ≡ 1732 (mod 2187)`: trits `0 .. 6` of `7 · E_4` are `1, 1, 0, 1, 0, 1, 2`.  Read through
+B2's limit form `E_4 = (4 ^ 243 − 1) / 729` with `4 ^ 243 = (4 ^ 27) ^ 9` (the recursion `Z_81` is too deep for the
+kernel decision at the default recursion depth; this form decides at depth 36).
+LABEL: NEW (op114_b2_E_limit + Nat.pow_mul + kernel numeral). -/
+-- LABEL: NEW (op114_b2_E_limit + Nat.pow_mul + kernel numeral)
 theorem op114_n01a_seven_residue_four : 7 * op114_b2_E 4 % 3 ^ 7 = 1732 % 3 ^ 7 := by
-  unfold op114_b2_E
+  rw [op114_b2_E_limit 4, show (3 : Nat) ^ (4 + 1) = 243 from by decide,
+    show (3 : Nat) ^ (4 + 2) = 729 from by decide,
+    show (4 : Nat) ^ 243 = (4 ^ 27) ^ 9 from by
+      rw [show (243 : Nat) = 27 * 9 from by decide, Nat.pow_mul]]
   decide
 
 /-- FAMILY `u = 7`, CHART 2: the first digit 2 of `Z_(7·9)` is at row `6 = 2·2 + 2` (trit 4 of `7 · E_2` is 2).
