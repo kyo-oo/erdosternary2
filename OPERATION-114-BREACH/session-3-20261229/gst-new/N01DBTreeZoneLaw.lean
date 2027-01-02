@@ -323,7 +323,7 @@ LABEL: NEW (MY49 `my49_digit3_congr`). -/
 theorem op114_n01d_socket_quiet (x W n D : Nat) (hn : D ≤ n) (h : x % 3 ^ n = W % 3 ^ n)
     (hW : ∀ q < D, digit3 W q ≠ 2) : ∀ q < D, digit3 x q ≠ 2 := by
   intro q hq hd
-  exact hW q hq ((my49_digit3_congr x W n q h (Nat.lt_of_lt_of_le hq hn)).trans hd)
+  exact hW q hq ((my49_digit3_congr x W n q h (Nat.lt_of_lt_of_le hq hn)).symm.trans hd)
 
 /-- THE SOCKET OF THE UNIT 7: the trits `0, 1` of `4 · 7 · E_j = 28 · E_j` are `1, 2` for every `j`
 (`28 · E_j ≡ 28 · 7 ≡ 7 = 21_3 (mod 9)`): the unit 7 dies at trit 1 of its socket in the second tree.
@@ -379,8 +379,9 @@ theorem op114_n01d_mod_eq_add (a b L : Nat) (h : a % 3 ^ L = b % 3 ^ L) (hle : b
     ∃ d, a = b + 3 ^ L * d := by
   obtain ⟨d, hd⟩ := (op114_bx1_dvd_sub_iff_mod L a b hle).mpr h
   refine ⟨d, ?_⟩
-  calc a = b + (a - b) := (Nat.sub_add_cancel hle).symm
-    _ = b + 3 ^ L * d := by rw [hd]
+  calc a = a - b + b := (Nat.sub_add_cancel hle).symm
+    _ = 3 ^ L * d + b := by rw [hd]
+    _ = b + 3 ^ L * d := Nat.add_comm _ _
 
 /-- THE SOCKET OF THE UNIT 12: the trits `0 .. 5` of `4 · 12 · E_j = 48 · E_j` are `0, 1, 1, 1, 0, 2` for
 `j ≥ 3` (`48 · E_j ≡ 48 · E_3 ≡ 525 = 011102_3 (mod 729)`; the step from the residue of `E_3` modulo 243 to the
