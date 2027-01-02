@@ -418,11 +418,11 @@ theorem op114_n05a_weak_table (s k m j : Nat) (hs : 4 ≤ s) (hk : c s < 3 ^ k) 
   rcases hj4 with rfl | rfl | rfl | rfl | rfl
   · rw [op114_n05a_weak_plus_iff s k m 0 (by omega : 1 ≤ s) (by omega : 0 ≤ s) hk]
     refine iff_of_false (fun h => absurd h (op114_n05a_aux_plus_rows_zero_one _).1) ?_
-    rintro (⟨hj, _⟩ | ⟨hj, _⟩) | ⟨hj, _⟩
+    rintro (⟨hj, _⟩ | ⟨hj, _⟩ | ⟨hj, _⟩)
     exacts [absurd hj (by decide), absurd hj (by decide), absurd hj (by decide)]
   · rw [op114_n05a_weak_plus_iff s k m 1 (by omega : 1 ≤ s) (by omega : 1 ≤ s) hk]
     refine iff_of_false (fun h => absurd h (op114_n05a_aux_plus_rows_zero_one _).2) ?_
-    rintro (⟨hj, _⟩ | ⟨hj, _⟩) | ⟨hj, _⟩
+    rintro (⟨hj, _⟩ | ⟨hj, _⟩ | ⟨hj, _⟩)
     exacts [absurd hj (by decide), absurd hj (by decide), absurd hj (by decide)]
   · rw [op114_n05a_weak_plus_iff s k m 2 (by omega : 1 ≤ s) (by omega : 2 ≤ s) hk,
       op114_n05a_chart_row_two_iff (s + k) m (by omega : 2 ≤ s + k)]
@@ -430,30 +430,33 @@ theorem op114_n05a_weak_table (s k m j : Nat) (hs : 4 ≤ s) (hk : c s < 3 ^ k) 
     · intro h
       exact Or.inl ⟨rfl, h⟩
     · intro h
-      rcases h with (⟨_, h⟩ | ⟨hj, _⟩) | ⟨hj, _⟩
-      · exact h
-      · exact absurd hj (by decide)
-      · exact absurd hj (by decide)
+      rcases h with h | h
+      · exact h.2
+      · rcases h with ⟨hj, _⟩ | ⟨hj, _⟩
+        · exact absurd hj (by decide)
+        · exact absurd hj (by decide)
   · rw [op114_n05a_weak_plus_iff s k m 3 (by omega : 1 ≤ s) (by omega : 3 ≤ s) hk,
       op114_n05a_chart_row_three_iff (s + k) m (by omega : 3 ≤ s + k)]
     constructor
     · intro h
       exact Or.inr (Or.inl ⟨rfl, h⟩)
     · intro h
-      rcases h with (⟨hj, _⟩ | ⟨_, h⟩) | ⟨hj, _⟩
+      rcases h with ⟨hj, _⟩ | h
       · exact absurd hj (by decide)
-      · exact h
-      · exact absurd hj (by decide)
+      · rcases h with h | ⟨hj, _⟩
+        · exact h.2
+        · exact absurd hj (by decide)
   · rw [op114_n05a_weak_plus_iff s k m 4 (by omega : 1 ≤ s) (by omega : 4 ≤ s) hk,
       op114_n05a_chart_row_four_iff (s + k) m (by omega : 4 ≤ s + k)]
     constructor
     · intro h
       exact Or.inr (Or.inr ⟨rfl, h⟩)
     · intro h
-      rcases h with (⟨hj, _⟩ | ⟨hj, _⟩) | ⟨_, h⟩
+      rcases h with ⟨hj, _⟩ | h
       · exact absurd hj (by decide)
-      · exact absurd hj (by decide)
-      · exact h
+      · rcases h with ⟨hj, _⟩ | h
+        · exact absurd hj (by decide)
+        · exact h.2
 
 /-- EXIT AT INDEX FOUR.  In every weak chart of a world `s ≥ 4` whose origin is in one of the twenty classes modulo
 243, the Ω∞ parent orbit has its Happy Gate at index four with parent carry three (the child's GST+ cell at row four
@@ -866,7 +869,7 @@ theorem op114_n05a_aux_card_split (f : Nat → Bool) (a b : Nat) :
   rw [hEq, Finset.card_union_of_disjoint]
   · rw [Finset.card_image_of_injOn]
     intro p _ q _ hpq
-    omega
+    exact Nat.add_left_cancel hpq
   · rw [Finset.disjoint_left]
     intro p hp hq
     simp only [Finset.mem_image] at hq
