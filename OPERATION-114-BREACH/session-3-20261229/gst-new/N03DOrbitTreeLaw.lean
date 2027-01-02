@@ -128,7 +128,7 @@ theorem op114_n03d_aux_gf_mono (x y J : Nat) (h : x % 3 ^ J = y % 3 ^ J) (hx : o
   obtain ⟨hdc, hcc⟩ := op114_n03d_aux_cell_congr x y j hres
   obtain ⟨hd, hc⟩ := hgate
   apply hx j hj
-  exact ⟨hdc.symm.trans hd, by rw [hcc]; exact hc⟩
+  exact ⟨hdc.trans hd, by rw [hcc]; exact hc⟩
 
 /-- Gate-freeness below row `J` is a statement about the class modulo `3^J`.  LABEL: NEW (aux). -/
 -- LABEL: NEW (aux)
@@ -138,14 +138,14 @@ theorem op114_n03d_aux_gf_congr (x y J : Nat) (h : x % 3 ^ J = y % 3 ^ J) :
 
 /-- A fixed factor on the left preserves a congruence.  LABEL: NEW (aux; `Nat.ModEq.mul_left`). -/
 -- LABEL: NEW (aux)
-theorem op114_n03d_aux_mul_congr_l (u v w J : Nat) (h : u % 3 ^ J = v % 3 ^ J) :
-    (w * u) % 3 ^ J = (w * v) % 3 ^ J :=
+theorem op114_n03d_aux_mul_congr_l (u v w n : Nat) (h : u % n = v % n) :
+    (w * u) % n = (w * v) % n :=
   Nat.ModEq.mul_left w h
 
 /-- A fixed factor on the right preserves a congruence.  LABEL: NEW (aux; `Nat.ModEq.mul_right`). -/
 -- LABEL: NEW (aux)
-theorem op114_n03d_aux_mul_congr_r (u v w J : Nat) (h : u % 3 ^ J = v % 3 ^ J) :
-    (u * w) % 3 ^ J = (v * w) % 3 ^ J :=
+theorem op114_n03d_aux_mul_congr_r (u v w n : Nat) (h : u % n = v % n) :
+    (u * w) % n = (v * w) % n :=
   Nat.ModEq.mul_right w h
 
 /-- `x % n ≡ x` modulo `n`, multiplied by a fixed factor on the right.  LABEL: NEW (aux; `Nat.mod_mod`). -/
@@ -176,18 +176,6 @@ theorem op114_n03d_aux_c_stable (j t : Nat) (h : j ≤ t) : c t % 3 ^ (j + 1) = 
       rw [← op114_n02a_aux_c_E (j - 1), show (j - 1) + 1 = j from by omega]
     rw [ht, hj] at hE
     exact hE
-
-/-- A modular inverse from the linear identity of the gcd: if `n` and `a` are coprime and `1 < n`, there is
-`v` with `v * a ≡ 1` modulo `n`.  LABEL: NEW (aux; `Nat.gcd_eq_gcd_ab`). -/
--- LABEL: NEW (aux)
-theorem op114_n03d_aux_inverse (n a : Nat) (hn : 1 < n) (h : Nat.Coprime n a) :
-    ∃ v, v * a % n = 1 := by
-  have hb := Nat.gcd_eq_gcd_ab n a
-  rw [h.gcd_eq_one] at hb
-  refine ⟨Nat.gcdB n a, ?_⟩
-  have hstep : (a * Nat.gcdB n a) % n = (n * Nat.gcdA n a + a * Nat.gcdB n a) % n := by
-    rw [Nat.add_mod, Nat.mul_mod_left, Nat.zero_add, Nat.mod_mod]
-  rw [Nat.mul_comm, hstep, ← hb, Nat.mod_eq_of_lt hn]
 
 /-! ## 3. The first-block unit congruence (every chart) -/
 
@@ -393,7 +381,7 @@ theorem op114_n03d_socket_reduction (Hsock : op114_n03d_gate_socket) (s k m : Na
     ∃ t, t ≤ s + k → (¬ GSTOmegaInfiniteBadTrace s k m ∧
       GSTNavigationWitness (gstNavigationConstant s (1 + 3 ^ k * m))) := by
   have hu : 1 ≤ m * 4 ^ (3 ^ s) :=
-    Nat.succ_le_of_lt (Nat.mul_pos (by omega : 0 < m) (Nat.pos_pow_of_pos _ (by decide : 0 < 4)))
+    Nat.succ_le_of_lt (Nat.mul_pos (by omega : 0 < m) (Nat.pow_pos (by decide : 0 < 4)))
   obtain ⟨t, ht⟩ := op114_n03d_socket_all Hsock (m * 4 ^ (3 ^ s)) hu
   exact ⟨t, fun htJ => op114_n03d_exit_closes s k m t hs hk htJ ht⟩
 
@@ -478,49 +466,47 @@ theorem op114_n03d_survivors_three_two (s k m : Nat) (hs : 2 ≤ s) (hk : 4 * c 
   have hA : (4 : Nat) ^ (3 ^ s) % 27 = 1 := by
     rw [hexp, Nat.pow_mul, Nat.pow_mod, (by decide : (4 : Nat) ^ 9 % 27 = 1), one_pow,
       Nat.mod_eq_of_lt (by decide : 1 < 27)]
-  rw [op114_n03d_survivors_three s k m (by omega : 1 ≤ s) hk (by omega : 2 ≤ s + k), hA]
+  have hA' : (4 : Nat) ^ (3 ^ s) % 27 = 1 % 27 := by
+    rw [hA, Nat.mod_eq_of_lt (by decide : 1 < 27)]
+  rw [op114_n03d_survivors_three s k m (by omega : 1 ≤ s) hk (by omega : 2 ≤ s + k)]
+  have hc : ((m % 27) * 4 ^ (3 ^ s) * 9709) % 27 = ((m % 27) * 1 * 9709) % 27 :=
+    op114_n03d_aux_mul_congr_r _ _ _ _ (op114_n03d_aux_mul_congr_l _ _ _ _ hA')
+  rw [hc, Nat.mul_one]
   exact op114_n03d_depth_three_table (m % 27) (by omega : m % 27 < 27)
 
 /-! ## 7. The sizes of the two trees -/
 
 /-- decidability of the bad prefix for the count below (classical) -/
-local instance instN03dDecidableBadPrefix (s k m L : Nat) : Decidable (GSTOmegaBadPrefix s k m L) :=
+noncomputable local instance instN03dDecidableBadPrefix (s k m L : Nat) : Decidable (GSTOmegaBadPrefix s k m L) :=
   Classical.propDecidable _
 
-local instance instN03dDecidableOdometerFree (r t : Nat) : Decidable (op114_n03d_odometer_free r t) :=
+noncomputable local instance instN03dDecidableOdometerFree (r t : Nat) : Decidable (op114_n03d_odometer_free r t) :=
   Classical.propDecidable _
 
 /-- THE TWO TREES HAVE THE SAME SIZE AT EVERY SCALE OF THE FIRST BLOCK.  On a uniform chart, for every
 `t ≤ s+k`: the number of classes modulo `3^(t+1)` whose orbit is bad at all indices `≤ t` equals the
-number of classes gate-free on the odometer tree at scale `t`.  (The map `m ↦ m 4^(3^s) mod 3^(t+1)` is a
-bijection between the two trees: the multiplier is a unit, and its modular inverse is the inverse map.)
-LABEL: NEW (`op114_n03d_tree_twist` × `op114_n03d_aux_inverse` × `Finset.card_le_of_injOn`). -/
+number of classes gate-free on the odometer tree at scale `t`.  (The multiplier `m ↦ m 4^(3^s) mod 3^(t+1)`
+is injective on the classes modulo `3^(t+1)` — it is a unit — hence a bijection of the classes, and it maps
+the orbit tree exactly onto the odometer tree.)
+LABEL: NEW (`op114_n03d_tree_twist` × `Nat.ModEq.cancel_left_of_coprime` × `Finset.card_image_of_injOn`). -/
 -- LABEL: NEW
 theorem op114_n03d_tree_sizes (s k t : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k) (ht : t ≤ s + k) :
     ((Finset.range (3 ^ (t + 1))).filter (fun m => GSTOmegaBadPrefix s k m (t + 1))).card =
       ((Finset.range (3 ^ (t + 1))).filter (fun r => op114_n03d_odometer_free r t)).card := by
-  have hpos : 0 < 3 ^ (t + 1) := Nat.pos_pow_of_pos _ (by decide : 0 < 3)
-  have hone : 1 < 3 ^ (t + 1) := by
-    have h := Nat.pow_le_pow_left (by decide : 1 ≤ 3) (by omega : 1 ≤ t + 1)
-    simp only [Nat.pow_one] at h
-    omega
+  have hpos : 0 < 3 ^ (t + 1) := Nat.pow_pos (by decide : 0 < 3)
   have hcop : Nat.Coprime (3 ^ (t + 1)) (4 ^ (3 ^ s)) :=
     (by decide : Nat.Coprime 3 4).pow (t + 1) (3 ^ s)
-  obtain ⟨v, hv⟩ := op114_n03d_aux_inverse (3 ^ (t + 1)) (4 ^ (3 ^ s)) hone hcop
-  have hvA : v * 4 ^ (3 ^ s) % 3 ^ (t + 1) = 1 % 3 ^ (t + 1) := by
-    rw [hv, Nat.mod_eq_of_lt hone]
-  -- the inverse map: the class r is recovered from (r v mod n) by multiplying by the chart's multiplier
-  have key : ∀ r, r < 3 ^ (t + 1) → ((r * v) % 3 ^ (t + 1) * 4 ^ (3 ^ s)) % 3 ^ (t + 1) = r := by
-    intro r hr
-    calc ((r * v) % 3 ^ (t + 1) * 4 ^ (3 ^ s)) % 3 ^ (t + 1)
-        = ((r * v) * 4 ^ (3 ^ s)) % 3 ^ (t + 1) :=
-          op114_n03d_aux_mul_mod (r * v) (4 ^ (3 ^ s)) (3 ^ (t + 1))
-      _ = (r * (v * 4 ^ (3 ^ s))) % 3 ^ (t + 1) := by rw [Nat.mul_assoc]
-      _ = (r * 1) % 3 ^ (t + 1) := op114_n03d_aux_mul_congr_l _ _ _ _ hvA
-      _ = r := by rw [Nat.mul_one, Nat.mod_eq_of_lt hr]
-  have key' : ∀ r, r < 3 ^ (t + 1) → ((r * v) % 3 ^ (t + 1) * 4 ^ (3 ^ s)) % 3 ^ (t + 1) = r % 3 ^ (t + 1) := by
-    intro r hr
-    rw [key r hr, Nat.mod_eq_of_lt hr]
+  -- the multiplier is injective on the classes modulo 3^(t+1)
+  have hcancel : ∀ x y : Nat, x < 3 ^ (t + 1) → y < 3 ^ (t + 1) →
+      (x * 4 ^ (3 ^ s)) % 3 ^ (t + 1) = (y * 4 ^ (3 ^ s)) % 3 ^ (t + 1) → x = y := by
+    intro x y hx y hxy
+    have hmul : 4 ^ (3 ^ s) * x % 3 ^ (t + 1) = 4 ^ (3 ^ s) * y % 3 ^ (t + 1) := by
+      rw [Nat.mul_comm (4 ^ (3 ^ s)) x, Nat.mul_comm (4 ^ (3 ^ s)) y]
+      exact hxy
+    have hc : x % 3 ^ (t + 1) = y % 3 ^ (t + 1) :=
+      Nat.ModEq.cancel_left_of_coprime hcop.gcd_eq_one hmul
+    rw [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at hc
+    exact hc
   have hmem : ∀ m, m < 3 ^ (t + 1) → (GSTOmegaBadPrefix s k m (t + 1) ↔
       op114_n03d_odometer_free ((m * 4 ^ (3 ^ s)) % 3 ^ (t + 1)) t) := by
     intro m hm
@@ -528,35 +514,48 @@ theorem op114_n03d_tree_sizes (s k t : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k
     unfold op114_n03d_odometer_free
     apply op114_n03d_aux_gf_congr
     exact (op114_n03d_aux_mul_mod (m * 4 ^ (3 ^ s)) (c t) (3 ^ (t + 1))).symm
-  apply le_antisymm
-  · -- the orbit tree injects into the odometer tree by the multiplier
-    apply Finset.card_le_of_injOn (fun m => (m * 4 ^ (3 ^ s)) % 3 ^ (t + 1))
-    · intro m hm
-      simp only [Finset.mem_filter, Finset.mem_range] at hm ⊢
+  -- the multiplier maps the classes modulo 3^(t+1) onto themselves
+  have hinj : Set.InjOn (fun m => (m * 4 ^ (3 ^ s)) % 3 ^ (t + 1)) (Finset.range (3 ^ (t + 1))) := by
+    intro x hx y hy hxy
+    simp only [Finset.mem_coe, Finset.mem_range] at hx hy
+    exact hcancel x y hx hy hxy
+  have himg : ((Finset.range (3 ^ (t + 1))).image (fun m => (m * 4 ^ (3 ^ s)) % 3 ^ (t + 1))) =
+      Finset.range (3 ^ (t + 1)) := by
+    apply Finset.eq_of_subset_of_card_le
+    · intro x hx
+      simp only [Finset.mem_image] at hx
+      obtain ⟨m, _, rfl⟩ := hx
+      exact Finset.mem_range.mpr (Nat.mod_lt _ hpos)
+    · exact le_of_eq (Finset.card_image_of_injOn hinj).symm
+  -- the image of the orbit tree under the multiplier is the odometer tree
+  have hOD : (((Finset.range (3 ^ (t + 1))).filter (fun m => GSTOmegaBadPrefix s k m (t + 1))).image
+        (fun m => (m * 4 ^ (3 ^ s)) % 3 ^ (t + 1))) =
+      (Finset.range (3 ^ (t + 1))).filter (fun r => op114_n03d_odometer_free r t) := by
+    apply Finset.ext
+    intro x
+    constructor
+    · intro hx
+      simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range] at hx ⊢
+      obtain ⟨m, hm, rfl⟩ := hx
       exact ⟨Nat.mod_lt _ hpos, (hmem m hm.1).1 hm.2⟩
-    · intro x hx y hy hxy
-      simp only [Finset.mem_filter, Finset.mem_range] at hx hy
-      have hmul : 4 ^ (3 ^ s) * x % 3 ^ (t + 1) = 4 ^ (3 ^ s) * y % 3 ^ (t + 1) := by
-        rw [Nat.mul_comm (4 ^ (3 ^ s)) x, Nat.mul_comm (4 ^ (3 ^ s)) y]
-        exact hxy
-      have hcancel : x % 3 ^ (t + 1) = y % 3 ^ (t + 1) :=
-        Nat.ModEq.cancel_left_of_coprime hcop.gcd_eq_one hmul
-      rw [Nat.mod_eq_of_lt hx.1, Nat.mod_eq_of_lt hy.1] at hcancel
-      exact hcancel
-  · -- the odometer tree injects into the orbit tree by the inverse
-    apply Finset.card_le_of_injOn (fun r => (r * v) % 3 ^ (t + 1))
-    · intro r hr
-      simp only [Finset.mem_filter, Finset.mem_range] at hr ⊢
-      refine ⟨Nat.mod_lt _ hpos, ?_⟩
-      rw [hmem ((r * v) % 3 ^ (t + 1)) (Nat.mod_lt _ hpos)]
-      unfold op114_n03d_odometer_free
-      apply op114_n03d_aux_gf_congr
-      exact op114_n03d_aux_mul_congr_r _ _ _ _ (key' r hr.1)
-    · intro x hx y hy hxy
-      simp only [Finset.mem_filter, Finset.mem_range] at hx hy
-      calc x = ((x * v) % 3 ^ (t + 1) * 4 ^ (3 ^ s)) % 3 ^ (t + 1) := (key x hx.1).symm
-        _ = ((y * v) % 3 ^ (t + 1) * 4 ^ (3 ^ s)) % 3 ^ (t + 1) := by rw [hxy]
-        _ = y := key y hy.1
+    · intro hx
+      simp only [Finset.mem_filter, Finset.mem_range] at hx
+      have hx' : x ∈ (Finset.range (3 ^ (t + 1))).image (fun m => (m * 4 ^ (3 ^ s)) % 3 ^ (t + 1)) := by
+        rw [himg]
+        exact Finset.mem_range.mpr hx.1
+      simp only [Finset.mem_image] at hx'
+      obtain ⟨m, hm, hfm⟩ := hx'
+      have hm' : m < 3 ^ (t + 1) := Finset.mem_range.mp hm
+      have hmemm : GSTOmegaBadPrefix s k m (t + 1) := by
+        apply (hmem m hm').2
+        rw [hfm]
+        exact hx.2
+      simp only [Finset.mem_image]
+      exact ⟨m, Finset.mem_filter.mpr ⟨hm, hmemm⟩, hfm⟩
+  rw [← hOD, Finset.card_image_of_injOn]
+  intro x hx y hy hxy
+  simp only [Finset.mem_filter, Finset.mem_range] at hx hy
+  exact hcancel x y hx.1 hy.1 hxy
 
 /-! ## Axiom audit -/
 
@@ -567,7 +566,6 @@ theorem op114_n03d_tree_sizes (s k t : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k
 #print axioms op114_n03d_aux_mul_congr_r
 #print axioms op114_n03d_aux_mul_mod
 #print axioms op114_n03d_aux_c_stable
-#print axioms op114_n03d_aux_inverse
 #print axioms op114_n03d_unit_congr
 #print axioms op114_n03d_orbit_cell
 #print axioms op114_n03d_gate_iff
