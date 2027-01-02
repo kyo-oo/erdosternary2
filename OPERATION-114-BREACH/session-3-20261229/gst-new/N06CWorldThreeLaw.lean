@@ -31,8 +31,9 @@ N05C (§2): the tower residues `c (3 + k) mod 3^41` are fed as numerals certifie
 Two tables per cut: (i) the scan table — every origin `1 ≤ m < 27` has a gate cell of the chart number of order `n(k)`
 at a row `< 40` (origins in two blocks of thirteen, rows in two blocks of twenty); (ii) the exit-index table
 `op114_n06c_P k` — for every origin `1 ≤ m ≤ 80` the pair `(m, j(m))` with the first-exit index `j(m)` of the origin
-(by calculation) and a gate cell of the chart number of order `n'(k)` at row `j(m) < 41`.  The exit-index table is the
-sharper statement (it names the index) at a fortieth of the cells of a scan over eighty origins.
+(by calculation) and a gate cell of the chart number of order `n'(k)` at row `j(m) < 41`, the row lying below the entry
+row `n'(k) (k + 4)` of the order (decided pair by pair).  The exit-index table is the sharper statement (it names the
+index) at a fortieth of the cells of a scan over eighty origins.
 
 KERNEL DEVICES.  The residues are certified modulo `3^41` (one row more than the range `m < 27` needs; the origin
 `m = 60` of the cut `k = 4` exits at index 40).  Every exponent the kernel evaluates is small: `3^L` with `L ≤ 41`
@@ -223,12 +224,13 @@ theorem op114_n06c_uniform_iff (k : Nat) : 4 * c 3 < 3 ^ k ↔ 32 ≤ k := by
     omega
 
 /-- THE SEEDS AND SEED TAILS OF THE CUTS OF WORLD THREE, `k = 0..32`: seeds `0, 1, 3, 2, 0, 1, 0, 0, 2, 3, 3, 2, 3, 3,
-1, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1, 1, 1, 0, 2, 0, 0, 1, 0`, seed tails `222399981598543, 74133327199514, …, 3, 1, 0`.
+1, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1, 1, 1, 0, 2, 0, 0, 1, 0`, seed tails `222399981598543, 74133327199514, …, 9, 3, 1,
+0, 0` (thirty-three entries each).
 LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_seed_table :
     ((List.range 33).map (fun k => (4 * (c 3 % 3 ^ k)) / 3 ^ k) = [0, 1, 3, 2, 0, 1, 0, 0, 2, 3, 3, 2, 3, 3, 1, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1, 1, 1, 0, 2, 0, 0, 1, 0]) ∧
-      ((List.range 33).map (fun k => c 3 / 3 ^ k) = [222399981598543, 74133327199514, 24711109066504, 8237036355501, 2745678785167, 915226261722, 305075420574, 101691806858, 33897268952, 11299089650, 3766363216, 1255454405, 418484801, 139494933, 46498311, 15499437, 5166479, 1722159, 574053, 191351, 63783, 21261, 7087, 2362, 787, 262, 87, 29, 9, 3, 1, 0]) := by
+      ((List.range 33).map (fun k => c 3 / 3 ^ k) = [222399981598543, 74133327199514, 24711109066504, 8237036355501, 2745678785167, 915226261722, 305075420574, 101691806858, 33897268952, 11299089650, 3766363216, 1255454405, 418484801, 139494933, 46498311, 15499437, 5166479, 1722159, 574053, 191351, 63783, 21261, 7087, 2362, 787, 262, 87, 29, 9, 3, 1, 0, 0]) := by
   decide
 
 /-- The seed of the cut `k` of world three (the table of `op114_n06c_seed_table`, `k = 1..31`; zero elsewhere).
@@ -274,13 +276,13 @@ theorem op114_n06c_twist (k m t : Nat) (hk : 4 * c 3 < 3 ^ k) (ht : t ≤ k + 3)
 /-- The residue of the tower at scale 19: `c 19 mod 3^20` by N04C's modular recursion (the leaving table of the origins
 below 27 reads the odometer `r · c 19` through this residue).  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
-theorem op114_n06c_cres_nineteen : op114_n04c_cmod 19 20 = 235352482 := by
+theorem op114_n06c_lres_nineteen : op114_n04c_cmod 19 20 = 235352482 := by
   decide
 
 /-- The residue of the tower at scale 20: `c 20 mod 3^21` by N04C's modular recursion (the leaving table of the origins
 below 81 reads the odometer `r · c 20` through this residue).  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
-theorem op114_n06c_cres_twenty : op114_n04c_cmod 20 21 = 235352482 := by
+theorem op114_n06c_lres_twenty : op114_n04c_cmod 20 21 = 235352482 := by
   decide
 
 /-- The gate flag of the twisted class `m · 4^27` on the odometer (residue `235352482` of `c 19` modulo `3^20` and of
@@ -397,7 +399,7 @@ theorem op114_n06c_leave (m : Nat) (hm1 : 1 ≤ m) (hm : m < 27) :
   have hcongr : (m * 18014398509481984 * c 19) % 3 ^ 20 = (m * 18014398509481984 * 235352482) % 3 ^ 20 := by
     have h1 : (m * 18014398509481984 * c 19) % 3 ^ 20 = (m * 18014398509481984 * op114_n04c_cmod 19 20) % 3 ^ 20 :=
       (Nat.ModEq.mul (Nat.ModEq.refl (m * 18014398509481984)) hres).symm
-    rw [op114_n06c_cres_nineteen] at h1
+    rw [op114_n06c_lres_nineteen] at h1
     exact h1
   exact (op114_n03d_aux_gf_congr _ _ _ hcongr).1 hfree j hj hgate
 
@@ -440,7 +442,7 @@ theorem op114_n06c_leave_81 (m : Nat) (hm1 : 1 ≤ m) (hm : m < 81) :
   have hcongr : (m * 18014398509481984 * c 20) % 3 ^ 21 = (m * 18014398509481984 * 235352482) % 3 ^ 21 := by
     have h1 : (m * 18014398509481984 * c 20) % 3 ^ 21 = (m * 18014398509481984 * op114_n04c_cmod 20 21) % 3 ^ 21 :=
       (Nat.ModEq.mul (Nat.ModEq.refl (m * 18014398509481984)) hres).symm
-    rw [op114_n06c_cres_twenty] at h1
+    rw [op114_n06c_lres_twenty] at h1
     exact h1
   exact (op114_n03d_aux_gf_congr _ _ _ hcongr).1 hfree j hj hgate
 
@@ -508,11 +510,11 @@ theorem op114_n06c_exitRow_iff (ct k m n : Nat) :
       rw [hje]
       exact hc
 
-/-- A gate cell of the modular chart number on the certified residue `ct = c (3 + k) mod 3^41` at a row `< 41` below
-the entry row `n (k + 4)` of the order is a zero of the gate polynomial of the chart `(3, k, m)`.  LABEL: NEW
+/-- A gate cell of the modular chart number on the certified residue `ct = c (3 + k) mod 3^41` at a row `j < R ≤ 41`
+below the entry row `n (k + 4)` of the order is a zero of the gate polynomial of the chart `(3, k, m)`.  LABEL: NEW
 (auxiliary; N05C `op114_n05c_cellB_chartNumberG` × N03C `op114_n03c_gate_iff_cellB`). -/
 -- LABEL: NEW (auxiliary)
-theorem op114_n06c_aux_gate_of_cell (ct k m n j : Nat) (hj : j < 41) (hn : 41 ≤ n * (k + 4))
+theorem op114_n06c_aux_gate_of_cell (ct k m n j R : Nat) (hj : j < R) (hR : R ≤ 41) (hn : R ≤ n * (k + 4))
     (hct : op114_n04c_cmod (3 + k) 41 = ct) (h : op114_n05c_cellG ct 3 k m n j = true) :
     GSTOmegaGatePolynomial (gstOmega 3 k m j) = 0 := by
   have hres : op114_n04c_cmod (3 + k) 41 % 3 ^ (j + 1) = c (3 + k) % 3 ^ (j + 1) := by
@@ -522,7 +524,11 @@ theorem op114_n06c_aux_gate_of_cell (ct k m n j : Nat) (hj : j < 41) (hn : 41 �
   have hcell : op114_n03c_cellB ((4 * (c 3 % 3 ^ k)) / 3 ^ k) (op114_n03c_chartNumber 3 k m n) j = true := by
     rw [← op114_n05c_cellB_chartNumberG ct _ 3 k m n j hres]
     exact h
-  exact (op114_n03c_gate_iff_cellB 3 k m n j (by decide) (by omega : j < n * (3 + k + 1))).2 hcell
+  have hnk : n * (3 + k + 1) = n * (k + 4) := by ring
+  have hjn : j < n * (3 + k + 1) := by
+    rw [hnk]
+    exact Nat.lt_of_lt_of_le hj hn
+  exact (op114_n03c_gate_iff_cellB 3 k m n j (by decide) hjn).2 hcell
 
 /-- A decided scan table of the chart `(3, k)` over the origins `1..26` through the modular chart number of order `n`
 on the residue `ct = c (3 + k) mod 3^41` (two blocks of thirteen origins): every origin `1 ≤ m < 27` has its gate at
@@ -549,16 +555,17 @@ theorem op114_n06c_aux_row_of_table (ct k n : Nat) (hct : op114_n04c_cmod (3 + k
       rw [hm']
       exact h2
   obtain ⟨j, hj, hc⟩ := (op114_n06c_exitRow_iff ct k m n).1 hrow
-  exact ⟨j, hj, op114_n06c_aux_gate_of_cell ct k m n j (by omega) (by omega) hct hc⟩
+  exact ⟨j, hj, op114_n06c_aux_gate_of_cell ct k m n j 40 hj (by decide) hn hct hc⟩
 
 /-- A decided exit-index table of the chart `(3, k)`: a list `L` of pairs `(m, j)` covering every origin `1 ≤ m ≤ 80`
-(`List.map Prod.fst L = 1, 2, …, 80`) such that the modular chart number of order `n` on the residue
-`ct = c (3 + k) mod 3^41` has a gate cell at row `j < 41` for every pair: every origin `1 ≤ m < 81` has its gate at an
-index `< 41`.  LABEL: NEW (auxiliary). -/
+(`List.map Prod.fst L = 1, 2, …, 80`) such that for every pair the row `j` is below 41 and below the entry row
+`n (k + 4)` of the order and the modular chart number of order `n` on the residue `ct = c (3 + k) mod 3^41` has a
+gate cell at row `j`: every origin `1 ≤ m < 81` has its gate at an index `< 41`.  LABEL: NEW (auxiliary). -/
 -- LABEL: NEW (auxiliary)
 theorem op114_n06c_aux_row_of_pairs (ct k n : Nat) (L : List (Nat × Nat))
-    (hct : op114_n04c_cmod (3 + k) 41 = ct) (hn : 41 ≤ n * (k + 4))
-    (hall : List.all L (fun p => decide (p.2 < 41) && op114_n05c_cellG ct 3 k p.1 n p.2) = true)
+    (hct : op114_n04c_cmod (3 + k) 41 = ct)
+    (hall : List.all L (fun p => decide (p.2 < 41) && decide (p.2 < n * (k + 4)) &&
+      op114_n05c_cellG ct 3 k p.1 n p.2) = true)
     (hcover : List.map Prod.fst L = List.map (fun i => i + 1) (List.range 80))
     (m : Nat) (hm1 : 1 ≤ m) (hm : m < 81) :
     ∃ j, j < 41 ∧ GSTOmegaGatePolynomial (gstOmega 3 k m j) = 0 := by
@@ -570,11 +577,11 @@ theorem op114_n06c_aux_row_of_pairs (ct k n : Nat) (L : List (Nat × Nat))
   obtain ⟨p, hp, hpf⟩ := List.mem_map.1 hmem
   have hall' := (List.all_eq_true).1 hall p hp
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hall'
-  obtain ⟨hj, hcell⟩ := hall'
+  obtain ⟨hj, hnp, hcell⟩ := hall'
   have hcell' : op114_n05c_cellG ct 3 k m n p.2 = true := by
     rw [← hpf]
     exact hcell
-  exact ⟨p.2, hj, op114_n06c_aux_gate_of_cell ct k m n p.2 hj hn hct hcell'⟩
+  exact ⟨p.2, hj, op114_n06c_aux_gate_of_cell ct k m n p.2 (p.2 + 1) (by omega) (by omega) (by omega) hct hcell'⟩
 
 /-- The residues `c (3 + k) mod 3^41` of the worlds of the cuts `k = 1..31` by N04C's modular recursion (kernel-decided;
 the numerals of the exit tables).  LABEL: NEW (kernel-decided). -/
@@ -1273,7 +1280,7 @@ def op114_n06c_P : Nat → List (Nat × Nat)
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_one :
-    ((op114_n06c_P 1).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 31125798525157995895 3 1 p.1 4 p.2) = true ∧
+    ((op114_n06c_P 1).all (fun p => decide (p.2 < 41) && decide (p.2 < 4 * (1 + 4)) && op114_n05c_cellG 31125798525157995895 3 1 p.1 4 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 1) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1282,7 +1289,7 @@ theorem op114_n06c_pairs_one :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_two :
-    ((op114_n06c_P 2).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 8615997271926099367 3 2 p.1 4 p.2) = true ∧
+    ((op114_n06c_P 2).all (fun p => decide (p.2 < 41) && decide (p.2 < 4 * (2 + 4)) && op114_n05c_cellG 8615997271926099367 3 2 p.1 4 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 2) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1291,7 +1298,7 @@ theorem op114_n06c_pairs_two :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_three :
-    ((op114_n06c_P 3).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 35551894263409770685 3 3 p.1 4 p.2) = true ∧
+    ((op114_n06c_P 3).all (fun p => decide (p.2 < 41) && decide (p.2 < 4 * (3 + 4)) && op114_n05c_cellG 35551894263409770685 3 3 p.1 4 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 3) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1300,7 +1307,7 @@ theorem op114_n06c_pairs_three :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_four :
-    ((op114_n06c_P 4).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 17276123020655450446 3 4 p.1 6 p.2) = true ∧
+    ((op114_n06c_P 4).all (fun p => decide (p.2 < 41) && decide (p.2 < 6 * (4 + 4)) && op114_n05c_cellG 17276123020655450446 3 4 p.1 6 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 4) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1309,7 +1316,7 @@ theorem op114_n06c_pairs_four :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_five :
-    ((op114_n06c_P 5).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 6942496640980281451 3 5 p.1 5 p.2) = true ∧
+    ((op114_n06c_P 5).all (fun p => decide (p.2 < 41) && decide (p.2 < 5 * (5 + 4)) && op114_n05c_cellG 6942496640980281451 3 5 p.1 5 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 5) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1318,7 +1325,7 @@ theorem op114_n06c_pairs_five :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_six :
-    ((op114_n06c_P 6).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 18322871965268916463 3 6 p.1 3 p.2) = true ∧
+    ((op114_n06c_P 6).all (fun p => decide (p.2 < 41) && decide (p.2 < 3 * (6 + 4)) && op114_n05c_cellG 18322871965268916463 3 6 p.1 3 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 6) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1327,7 +1334,7 @@ theorem op114_n06c_pairs_six :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_seven :
-    ((op114_n06c_P 7).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 10740728912049295117 3 7 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 7).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (7 + 4)) && op114_n05c_cellG 10740728912049295117 3 7 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 7) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1336,7 +1343,7 @@ theorem op114_n06c_pairs_seven :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_eight :
-    ((op114_n06c_P 8).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 19872259231603680970 3 8 p.1 3 p.2) = true ∧
+    ((op114_n06c_P 8).all (fun p => decide (p.2 < 41) && decide (p.2 < 3 * (8 + 4)) && op114_n05c_cellG 19872259231603680970 3 8 p.1 3 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 8) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1345,7 +1352,7 @@ theorem op114_n06c_pairs_eight :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_nine :
-    ((op114_n06c_P 9).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 26998887857782960501 3 9 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 9).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (9 + 4)) && op114_n05c_cellG 26998887857782960501 3 9 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 9) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1354,7 +1361,7 @@ theorem op114_n06c_pairs_nine :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_ten :
-    ((op114_n06c_P 10).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 34123135821703912069 3 10 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 10).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (10 + 4)) && op114_n05c_cellG 34123135821703912069 3 10 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 10) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1363,7 +1370,7 @@ theorem op114_n06c_pairs_ten :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_eleven :
-    ((op114_n06c_P 11).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 17702203566005253511 3 11 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 11).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (11 + 4)) && op114_n05c_cellG 17702203566005253511 3 11 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 11) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1372,7 +1379,7 @@ theorem op114_n06c_pairs_eleven :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twelve :
-    ((op114_n06c_P 12).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 29499281620634308912 3 12 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 12).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (12 + 4)) && op114_n05c_cellG 29499281620634308912 3 12 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 12) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1381,7 +1388,7 @@ theorem op114_n06c_pairs_twelve :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_thirteen :
-    ((op114_n06c_P 13).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 30861447145314172342 3 13 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 13).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (13 + 4)) && op114_n05c_cellG 30861447145314172342 3 13 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 13) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1390,7 +1397,7 @@ theorem op114_n06c_pairs_thirteen :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_fourteen :
-    ((op114_n06c_P 14).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 20470296983854328899 3 14 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 14).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (14 + 4)) && op114_n05c_cellG 20470296983854328899 3 14 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 14) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1399,7 +1406,7 @@ theorem op114_n06c_pairs_fourteen :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_fifteen :
-    ((op114_n06c_P 15).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 4890011388663040585 3 15 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 15).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (15 + 4)) && op114_n05c_cellG 4890011388663040585 3 15 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 15) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1408,7 +1415,7 @@ theorem op114_n06c_pairs_fifteen :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_sixteen :
-    ((op114_n06c_P 16).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 25541645851441780972 3 16 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 16).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (16 + 4)) && op114_n05c_cellG 25541645851441780972 3 16 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 16) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1417,7 +1424,7 @@ theorem op114_n06c_pairs_sixteen :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_seventeen :
-    ((op114_n06c_P 17).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 1042039308706508437 3 17 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 17).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (17 + 4)) && op114_n05c_cellG 1042039308706508437 3 17 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 17) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1426,7 +1433,7 @@ theorem op114_n06c_pairs_seventeen :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_eighteen :
-    ((op114_n06c_P 18).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 24804543352956121240 3 18 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 18).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (18 + 4)) && op114_n05c_cellG 24804543352956121240 3 18 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 18) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1435,7 +1442,7 @@ theorem op114_n06c_pairs_eighteen :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_nineteen :
-    ((op114_n06c_P 19).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 23146062731363386843 3 19 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 19).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (19 + 4)) && op114_n05c_cellG 23146062731363386843 3 19 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 19) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1444,7 +1451,7 @@ theorem op114_n06c_pairs_nineteen :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twenty :
-    ((op114_n06c_P 20).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 18170620866585183652 3 20 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 20).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (20 + 4)) && op114_n05c_cellG 18170620866585183652 3 20 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 20) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1453,7 +1460,7 @@ theorem op114_n06c_pairs_twenty :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentyone :
-    ((op114_n06c_P 21).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 3244295272250574079 3 21 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 21).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (21 + 4)) && op114_n05c_cellG 3244295272250574079 3 21 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 21) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1462,7 +1469,7 @@ theorem op114_n06c_pairs_twentyone :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentytwo :
-    ((op114_n06c_P 22).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 31411311243588318166 3 22 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 22).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (22 + 4)) && op114_n05c_cellG 31411311243588318166 3 22 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 22) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1471,7 +1478,7 @@ theorem op114_n06c_pairs_twentytwo :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentythree :
-    ((op114_n06c_P 23).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 6493370026089191218 3 23 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 23).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (23 + 4)) && op114_n05c_cellG 6493370026089191218 3 23 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 23) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1480,7 +1487,7 @@ theorem op114_n06c_pairs_twentythree :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentyfour :
-    ((op114_n06c_P 24).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 4685539127933383180 3 24 p.1 2 p.2) = true ∧
+    ((op114_n06c_P 24).all (fun p => decide (p.2 < 41) && decide (p.2 < 2 * (24 + 4)) && op114_n05c_cellG 4685539127933383180 3 24 p.1 2 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 24) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1489,7 +1496,7 @@ theorem op114_n06c_pairs_twentyfour :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentyfive :
-    ((op114_n06c_P 25).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 35735042810636745469 3 25 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 25).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (25 + 4)) && op114_n05c_cellG 35735042810636745469 3 25 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 25) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1498,7 +1505,7 @@ theorem op114_n06c_pairs_twentyfive :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentysix :
-    ((op114_n06c_P 26).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 19464564727234473127 3 26 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 26).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (26 + 4)) && op114_n05c_cellG 19464564727234473127 3 26 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 26) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1507,7 +1514,7 @@ theorem op114_n06c_pairs_twentysix :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentyseven :
-    ((op114_n06c_P 27).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 7126126854198442504 3 27 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 27).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (27 + 4)) && op114_n05c_cellG 7126126854198442504 3 27 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 27) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1516,7 +1523,7 @@ theorem op114_n06c_pairs_twentyseven :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentyeight :
-    ((op114_n06c_P 28).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 6583809612261137038 3 28 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 28).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (28 + 4)) && op114_n05c_cellG 6583809612261137038 3 28 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 28) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1525,7 +1532,7 @@ theorem op114_n06c_pairs_twentyeight :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_twentynine :
-    ((op114_n06c_P 29).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 4956857886449220640 3 29 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 29).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (29 + 4)) && op114_n05c_cellG 4956857886449220640 3 29 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 29) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1534,7 +1541,7 @@ theorem op114_n06c_pairs_twentynine :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_thirty :
-    ((op114_n06c_P 30).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 76002709013471446 3 30 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 30).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (30 + 4)) && op114_n05c_cellG 76002709013471446 3 30 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 30) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1543,7 +1550,7 @@ theorem op114_n06c_pairs_thirty :
 and the table lists every origin once.  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_pairs_thirtyone :
-    ((op114_n06c_P 31).all (fun p => decide (p.2 < 41) && op114_n05c_cellG 21906433553877010267 3 31 p.1 1 p.2) = true ∧
+    ((op114_n06c_P 31).all (fun p => decide (p.2 < 41) && decide (p.2 < 1 * (31 + 4)) && op114_n05c_cellG 21906433553877010267 3 31 p.1 1 p.2) = true ∧
       List.map Prod.fst (op114_n06c_P 31) = List.map (fun i => i + 1) (List.range 80)) := by
   decide
 
@@ -1596,37 +1603,37 @@ theorem op114_n06c_row_cuts_81 (k m : Nat) (hk1 : 1 ≤ k) (hk : k ≤ 31) (hm1 
     ∃ j, j < 41 ∧ GSTOmegaGatePolynomial (gstOmega 3 k m j) = 0 := by
   have hd : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 ∨ k = 16 ∨ k = 17 ∨ k = 18 ∨ k = 19 ∨ k = 20 ∨ k = 21 ∨ k = 22 ∨ k = 23 ∨ k = 24 ∨ k = 25 ∨ k = 26 ∨ k = 27 ∨ k = 28 ∨ k = 29 ∨ k = 30 ∨ k = 31 := by omega
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact op114_n06c_aux_row_of_pairs 31125798525157995895 1 4 (op114_n06c_P 1) op114_n06c_cres_one (by omega) (op114_n06c_pairs_one).1 (op114_n06c_pairs_one).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 8615997271926099367 2 4 (op114_n06c_P 2) op114_n06c_cres_two (by omega) (op114_n06c_pairs_two).1 (op114_n06c_pairs_two).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 35551894263409770685 3 4 (op114_n06c_P 3) op114_n06c_cres_three (by omega) (op114_n06c_pairs_three).1 (op114_n06c_pairs_three).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 17276123020655450446 4 6 (op114_n06c_P 4) op114_n06c_cres_four (by omega) (op114_n06c_pairs_four).1 (op114_n06c_pairs_four).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 6942496640980281451 5 5 (op114_n06c_P 5) op114_n06c_cres_five (by omega) (op114_n06c_pairs_five).1 (op114_n06c_pairs_five).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 18322871965268916463 6 3 (op114_n06c_P 6) op114_n06c_cres_six (by omega) (op114_n06c_pairs_six).1 (op114_n06c_pairs_six).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 10740728912049295117 7 2 (op114_n06c_P 7) op114_n06c_cres_seven (by omega) (op114_n06c_pairs_seven).1 (op114_n06c_pairs_seven).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 19872259231603680970 8 3 (op114_n06c_P 8) op114_n06c_cres_eight (by omega) (op114_n06c_pairs_eight).1 (op114_n06c_pairs_eight).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 26998887857782960501 9 2 (op114_n06c_P 9) op114_n06c_cres_nine (by omega) (op114_n06c_pairs_nine).1 (op114_n06c_pairs_nine).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 34123135821703912069 10 2 (op114_n06c_P 10) op114_n06c_cres_ten (by omega) (op114_n06c_pairs_ten).1 (op114_n06c_pairs_ten).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 17702203566005253511 11 2 (op114_n06c_P 11) op114_n06c_cres_eleven (by omega) (op114_n06c_pairs_eleven).1 (op114_n06c_pairs_eleven).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 29499281620634308912 12 2 (op114_n06c_P 12) op114_n06c_cres_twelve (by omega) (op114_n06c_pairs_twelve).1 (op114_n06c_pairs_twelve).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 30861447145314172342 13 2 (op114_n06c_P 13) op114_n06c_cres_thirteen (by omega) (op114_n06c_pairs_thirteen).1 (op114_n06c_pairs_thirteen).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 20470296983854328899 14 2 (op114_n06c_P 14) op114_n06c_cres_fourteen (by omega) (op114_n06c_pairs_fourteen).1 (op114_n06c_pairs_fourteen).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 4890011388663040585 15 1 (op114_n06c_P 15) op114_n06c_cres_fifteen (by omega) (op114_n06c_pairs_fifteen).1 (op114_n06c_pairs_fifteen).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 25541645851441780972 16 1 (op114_n06c_P 16) op114_n06c_cres_sixteen (by omega) (op114_n06c_pairs_sixteen).1 (op114_n06c_pairs_sixteen).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 1042039308706508437 17 1 (op114_n06c_P 17) op114_n06c_cres_seventeen (by omega) (op114_n06c_pairs_seventeen).1 (op114_n06c_pairs_seventeen).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 24804543352956121240 18 2 (op114_n06c_P 18) op114_n06c_cres_eighteen (by omega) (op114_n06c_pairs_eighteen).1 (op114_n06c_pairs_eighteen).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 23146062731363386843 19 1 (op114_n06c_P 19) op114_n06c_cres_nineteen (by omega) (op114_n06c_pairs_nineteen).1 (op114_n06c_pairs_nineteen).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 18170620866585183652 20 1 (op114_n06c_P 20) op114_n06c_cres_twenty (by omega) (op114_n06c_pairs_twenty).1 (op114_n06c_pairs_twenty).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 3244295272250574079 21 1 (op114_n06c_P 21) op114_n06c_cres_twentyone (by omega) (op114_n06c_pairs_twentyone).1 (op114_n06c_pairs_twentyone).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 31411311243588318166 22 1 (op114_n06c_P 22) op114_n06c_cres_twentytwo (by omega) (op114_n06c_pairs_twentytwo).1 (op114_n06c_pairs_twentytwo).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 6493370026089191218 23 2 (op114_n06c_P 23) op114_n06c_cres_twentythree (by omega) (op114_n06c_pairs_twentythree).1 (op114_n06c_pairs_twentythree).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 4685539127933383180 24 2 (op114_n06c_P 24) op114_n06c_cres_twentyfour (by omega) (op114_n06c_pairs_twentyfour).1 (op114_n06c_pairs_twentyfour).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 35735042810636745469 25 1 (op114_n06c_P 25) op114_n06c_cres_twentyfive (by omega) (op114_n06c_pairs_twentyfive).1 (op114_n06c_pairs_twentyfive).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 19464564727234473127 26 1 (op114_n06c_P 26) op114_n06c_cres_twentysix (by omega) (op114_n06c_pairs_twentysix).1 (op114_n06c_pairs_twentysix).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 7126126854198442504 27 1 (op114_n06c_P 27) op114_n06c_cres_twentyseven (by omega) (op114_n06c_pairs_twentyseven).1 (op114_n06c_pairs_twentyseven).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 6583809612261137038 28 1 (op114_n06c_P 28) op114_n06c_cres_twentyeight (by omega) (op114_n06c_pairs_twentyeight).1 (op114_n06c_pairs_twentyeight).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 4956857886449220640 29 1 (op114_n06c_P 29) op114_n06c_cres_twentynine (by omega) (op114_n06c_pairs_twentynine).1 (op114_n06c_pairs_twentynine).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 76002709013471446 30 1 (op114_n06c_P 30) op114_n06c_cres_thirty (by omega) (op114_n06c_pairs_thirty).1 (op114_n06c_pairs_thirty).2 m hm1 hm
-  · exact op114_n06c_aux_row_of_pairs 21906433553877010267 31 1 (op114_n06c_P 31) op114_n06c_cres_thirtyone (by omega) (op114_n06c_pairs_thirtyone).1 (op114_n06c_pairs_thirtyone).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 31125798525157995895 1 4 (op114_n06c_P 1) op114_n06c_cres_one (op114_n06c_pairs_one).1 (op114_n06c_pairs_one).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 8615997271926099367 2 4 (op114_n06c_P 2) op114_n06c_cres_two (op114_n06c_pairs_two).1 (op114_n06c_pairs_two).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 35551894263409770685 3 4 (op114_n06c_P 3) op114_n06c_cres_three (op114_n06c_pairs_three).1 (op114_n06c_pairs_three).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 17276123020655450446 4 6 (op114_n06c_P 4) op114_n06c_cres_four (op114_n06c_pairs_four).1 (op114_n06c_pairs_four).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 6942496640980281451 5 5 (op114_n06c_P 5) op114_n06c_cres_five (op114_n06c_pairs_five).1 (op114_n06c_pairs_five).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 18322871965268916463 6 3 (op114_n06c_P 6) op114_n06c_cres_six (op114_n06c_pairs_six).1 (op114_n06c_pairs_six).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 10740728912049295117 7 2 (op114_n06c_P 7) op114_n06c_cres_seven (op114_n06c_pairs_seven).1 (op114_n06c_pairs_seven).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 19872259231603680970 8 3 (op114_n06c_P 8) op114_n06c_cres_eight (op114_n06c_pairs_eight).1 (op114_n06c_pairs_eight).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 26998887857782960501 9 2 (op114_n06c_P 9) op114_n06c_cres_nine (op114_n06c_pairs_nine).1 (op114_n06c_pairs_nine).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 34123135821703912069 10 2 (op114_n06c_P 10) op114_n06c_cres_ten (op114_n06c_pairs_ten).1 (op114_n06c_pairs_ten).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 17702203566005253511 11 2 (op114_n06c_P 11) op114_n06c_cres_eleven (op114_n06c_pairs_eleven).1 (op114_n06c_pairs_eleven).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 29499281620634308912 12 2 (op114_n06c_P 12) op114_n06c_cres_twelve (op114_n06c_pairs_twelve).1 (op114_n06c_pairs_twelve).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 30861447145314172342 13 2 (op114_n06c_P 13) op114_n06c_cres_thirteen (op114_n06c_pairs_thirteen).1 (op114_n06c_pairs_thirteen).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 20470296983854328899 14 2 (op114_n06c_P 14) op114_n06c_cres_fourteen (op114_n06c_pairs_fourteen).1 (op114_n06c_pairs_fourteen).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 4890011388663040585 15 1 (op114_n06c_P 15) op114_n06c_cres_fifteen (op114_n06c_pairs_fifteen).1 (op114_n06c_pairs_fifteen).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 25541645851441780972 16 1 (op114_n06c_P 16) op114_n06c_cres_sixteen (op114_n06c_pairs_sixteen).1 (op114_n06c_pairs_sixteen).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 1042039308706508437 17 1 (op114_n06c_P 17) op114_n06c_cres_seventeen (op114_n06c_pairs_seventeen).1 (op114_n06c_pairs_seventeen).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 24804543352956121240 18 2 (op114_n06c_P 18) op114_n06c_cres_eighteen (op114_n06c_pairs_eighteen).1 (op114_n06c_pairs_eighteen).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 23146062731363386843 19 1 (op114_n06c_P 19) op114_n06c_cres_nineteen (op114_n06c_pairs_nineteen).1 (op114_n06c_pairs_nineteen).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 18170620866585183652 20 1 (op114_n06c_P 20) op114_n06c_cres_twenty (op114_n06c_pairs_twenty).1 (op114_n06c_pairs_twenty).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 3244295272250574079 21 1 (op114_n06c_P 21) op114_n06c_cres_twentyone (op114_n06c_pairs_twentyone).1 (op114_n06c_pairs_twentyone).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 31411311243588318166 22 1 (op114_n06c_P 22) op114_n06c_cres_twentytwo (op114_n06c_pairs_twentytwo).1 (op114_n06c_pairs_twentytwo).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 6493370026089191218 23 2 (op114_n06c_P 23) op114_n06c_cres_twentythree (op114_n06c_pairs_twentythree).1 (op114_n06c_pairs_twentythree).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 4685539127933383180 24 2 (op114_n06c_P 24) op114_n06c_cres_twentyfour (op114_n06c_pairs_twentyfour).1 (op114_n06c_pairs_twentyfour).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 35735042810636745469 25 1 (op114_n06c_P 25) op114_n06c_cres_twentyfive (op114_n06c_pairs_twentyfive).1 (op114_n06c_pairs_twentyfive).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 19464564727234473127 26 1 (op114_n06c_P 26) op114_n06c_cres_twentysix (op114_n06c_pairs_twentysix).1 (op114_n06c_pairs_twentysix).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 7126126854198442504 27 1 (op114_n06c_P 27) op114_n06c_cres_twentyseven (op114_n06c_pairs_twentyseven).1 (op114_n06c_pairs_twentyseven).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 6583809612261137038 28 1 (op114_n06c_P 28) op114_n06c_cres_twentyeight (op114_n06c_pairs_twentyeight).1 (op114_n06c_pairs_twentyeight).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 4956857886449220640 29 1 (op114_n06c_P 29) op114_n06c_cres_twentynine (op114_n06c_pairs_twentynine).1 (op114_n06c_pairs_twentynine).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 76002709013471446 30 1 (op114_n06c_P 30) op114_n06c_cres_thirty (op114_n06c_pairs_thirty).1 (op114_n06c_pairs_thirty).2 m hm1 hm
+  · exact op114_n06c_aux_row_of_pairs 21906433553877010267 31 1 (op114_n06c_P 31) op114_n06c_cres_thirtyone (op114_n06c_pairs_thirtyone).1 (op114_n06c_pairs_thirtyone).2 m hm1 hm
 
 /-! ## §3 The exit of world three -/
 
@@ -1753,7 +1760,7 @@ theorem op114_n06c_sizes_by_seed (k J : Nat) (hk1 : 1 ≤ k) (hk : k ≤ 31) (hJ
     op114_n04c_N ((4 * (c 3 % 3 ^ k)) / 3 ^ k) (c 3 / 3 ^ k) (c 3) J = op114_n05c_size (op114_n06c_seed k) J := by
   have h := op114_n05c_sizes_by_seed ((4 * (c 3 % 3 ^ k)) / 3 ^ k) (c 3 / 3 ^ k) (c 3) J
     (op114_n02c_aux_chart_seed 3 k) (op114_n03c_aux_c_mod_three 3 (by decide)) hJ1 hJ3
-  rw [op114_n06c_seed_of_cut k hk1 hk] at h
+  rw [op114_n06c_seed_of_cut k hk1 hk] at h ⊢
   exact h
 
 /-! ## §5 Axiom audit -/
@@ -1763,9 +1770,9 @@ theorem op114_n06c_sizes_by_seed (k J : Nat) (hk1 : 1 ≤ k) (hk : k ≤ 31) (hJ
 2, 6, 14, the seed-one and seed-two cuts 3, 7, 18).  LABEL: NEW (kernel-decided). -/
 -- LABEL: NEW (kernel-decided)
 theorem op114_n06c_sizes_table :
-    ((List.range 31).map (fun k => op114_n04c_N ((4 * (c 3 % 3 ^ (k + 1))) / 3 ^ (k + 1)) (c 3 / 3 ^ (k + 1)) (c 3) 1)) = [3, 2, 3, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 3, 3, 3, 2, 3, 2, 2, 3]) ∧
-      ((List.range 31).map (fun k => op114_n04c_N ((4 * (c 3 % 3 ^ (k + 1))) / 3 ^ (k + 1)) (c 3 / 3 ^ (k + 1)) (c 3) 2)) = [7, 6, 7, 5, 7, 5, 5, 7, 6, 6, 7, 6, 6, 7, 5, 5, 7, 5, 5, 7, 5, 5, 7, 7, 7, 7, 5, 7, 5, 5, 7]) ∧
-      ((List.range 31).map (fun k => op114_n04c_N ((4 * (c 3 % 3 ^ (k + 1))) / 3 ^ (k + 1)) (c 3 / 3 ^ (k + 1)) (c 3) 3)) = [18, 14, 18, 12, 18, 12, 12, 18, 14, 14, 18, 14, 14, 18, 12, 12, 18, 12, 12, 18, 12, 12, 18, 18, 18, 18, 12, 18, 12, 12, 18]) := by
+    ((List.range 31).map (fun k => op114_n04c_N ((4 * (c 3 % 3 ^ (k + 1))) / 3 ^ (k + 1)) (c 3 / 3 ^ (k + 1)) (c 3) 1) = [3, 2, 3, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 3, 3, 3, 2, 3, 2, 2, 3]) ∧
+      ((List.range 31).map (fun k => op114_n04c_N ((4 * (c 3 % 3 ^ (k + 1))) / 3 ^ (k + 1)) (c 3 / 3 ^ (k + 1)) (c 3) 2) = [7, 6, 7, 5, 7, 5, 5, 7, 6, 6, 7, 6, 6, 7, 5, 5, 7, 5, 5, 7, 5, 5, 7, 7, 7, 7, 5, 7, 5, 5, 7]) ∧
+      ((List.range 31).map (fun k => op114_n04c_N ((4 * (c 3 % 3 ^ (k + 1))) / 3 ^ (k + 1)) (c 3 / 3 ^ (k + 1)) (c 3) 3) = [18, 14, 18, 12, 18, 12, 12, 18, 14, 14, 18, 14, 14, 18, 12, 12, 18, 12, 12, 18, 12, 12, 18, 18, 18, 18, 12, 18, 12, 12, 18]) := by
   decide
 #print axioms op114_n06c_power
 #print axioms op114_n06c_uniform_iff
@@ -1773,8 +1780,8 @@ theorem op114_n06c_sizes_table :
 #print axioms op114_n06c_seed_of_cut
 #print axioms op114_n06c_seed_uniform
 #print axioms op114_n06c_twist
-#print axioms op114_n06c_cres_nineteen
-#print axioms op114_n06c_cres_twenty
+#print axioms op114_n06c_lres_nineteen
+#print axioms op114_n06c_lres_twenty
 #print axioms op114_n06c_leaveB_iff
 #print axioms op114_n06c_leaveC_iff
 #print axioms op114_n06c_leave_table
