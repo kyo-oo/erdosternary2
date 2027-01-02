@@ -197,6 +197,9 @@ theorem op114_n03c_aux_block_T (t m n : Nat) (ht : 1 ≤ t) :
   have hpow : 3 ^ ((j + 2) * i - 2) = 3 ^ j * 3 ^ ((j + 2) * i - (j + 1) - 1) := by
     rw [← Nat.pow_add]
     congr 1
+    obtain ⟨v, hv⟩ : ∃ v, (j + 2) * i = v := ⟨_, rfl⟩
+    rw [hv] at hge
+    rw [hv]
     omega
   rw [← op114_n02a_aux_c_E j, hpow]
   ring
@@ -369,7 +372,7 @@ theorem op114_n03c_orbit_cell (s k m j : Nat) (hs : 1 ≤ s) :
     (gstOmega s k m j).parentDigit = gstDigit (op114_n03c_chartNumber s k m (j + 1)) j ∧
       (gstOmega s k m j).parentCarry =
         gstAffineMulCarry 4 ((4 * (c s % 3 ^ k)) / 3 ^ k) (op114_n03c_chartNumber s k m (j + 1)) j :=
-  op114_n03c_parent_cell s k m (j + 1) j hs (Nat.le_mul_of_pos_left (j + 1) (by omega : 0 < s + k + 1))
+  op114_n03c_parent_cell s k m (j + 1) j hs (Nat.le_mul_of_pos_right (j + 1) (by omega : 0 < s + k + 1))
 
 /-- THE COMPLETE-BAD ORBIT IS THE ORBIT SOCKET OF THE CHART NUMBERS.  In every chart the parent orbit is bad at every
 index exactly when NO chart number of ANY order has a gate cell below its entry row: for every order n and every index
@@ -389,8 +392,8 @@ theorem op114_n03c_bad_trace_iff (s k m : Nat) (hs : 1 ≤ s) :
   · intro h j
     show GSTOmegaGatePolynomial (gstOmega s k m j) ≠ 0
     intro h0
-    exact h (j + 1) j (Nat.le_mul_of_pos_left (j + 1) (by omega : 0 < s + k + 1))
-      ((op114_n03c_exit_iff s k m (j + 1) j hs (Nat.le_mul_of_pos_left (j + 1) (by omega : 0 < s + k + 1))).1 h0)
+    exact h (j + 1) j (Nat.le_mul_of_pos_right (j + 1) (by omega : 0 < s + k + 1))
+      ((op114_n03c_exit_iff s k m (j + 1) j hs (Nat.le_mul_of_pos_right (j + 1) (by omega : 0 < s + k + 1))).1 h0)
 
 /-- A gate cell of a chart number at an index below its entry row closes the chart: no complete-bad orbit, and a
 Navigation witness for the parent world.  LABEL: NEW (`op114_n03c_exit_iff` × L6973). -/
@@ -419,7 +422,6 @@ theorem op114_n03c_entry_row (t m n : Nat) (ht : 1 ≤ t) :
   have hc : c t % 3 = 1 := op114_n03c_aux_c_mod_three t ht
   have hcp : c t ^ (n + 1) % 3 = 1 := by
     rw [Nat.pow_mod, hc, Nat.one_pow]
-    exact Nat.mod_eq_of_lt (by decide)
   have hsum : op114_n03c_block t m (n + 1) = op114_n03c_block t m n + op114_n03c_term t m (n + 1) :=
     op114_a2_sum_succ (op114_n03c_term t m) n
   have hterm : op114_n03c_term t m (n + 1) = op114_a2_choose m (n + 1) * 3 ^ (n * (t + 1)) * c t ^ (n + 1) := by
@@ -430,8 +432,16 @@ theorem op114_n03c_entry_row (t m n : Nat) (ht : 1 ≤ t) :
     rw [e, e']
   have hshape : op114_a2_choose m (n + 1) * 3 ^ (n * (t + 1)) * c t ^ (n + 1) =
       (op114_a2_choose m (n + 1) * c t ^ (n + 1)) * 3 ^ (n * (t + 1)) := by ring
-  rw [hcell.1, hsum, hterm, hshape]
-  simp only [sz1_gstDigit_eq_digit3, sz2_digit_add_pow, Nat.add_mod, Nat.mul_mod, hcp, Nat.mul_one, Nat.mod_mod]
+  have hcm : op114_a2_choose m (n + 1) * c t ^ (n + 1) % 3 = op114_a2_choose m (n + 1) % 3 := by
+    rw [Nat.mul_mod, hcp, Nat.mul_one, Nat.mod_mod]
+  rw [hcell.1, hsum, hterm, hshape,
+    sz1_gstDigit_eq_digit3 (op114_n03c_block t m n +
+      op114_a2_choose m (n + 1) * c t ^ (n + 1) * 3 ^ (n * (t + 1))) (n * (t + 1)),
+    sz1_gstDigit_eq_digit3 (op114_n03c_block t m n) (n * (t + 1)),
+    sz2_digit_add_pow,
+    Nat.add_mod (digit3 (op114_n03c_block t m n) (n * (t + 1))) (op114_a2_choose m (n + 1) * c t ^ (n + 1)) 3,
+    hcm,
+    Nat.add_mod (digit3 (op114_n03c_block t m n) (n * (t + 1))) (op114_a2_choose m (n + 1)) 3]
 
 /-- THE ENTRY ROW OF THE PARENT WORLD: row `k + n (s+k+1)` of the parent world `Q s (1 + 3^k m)` — the first row
 where the chart number of order n may fail — is the digit of the chart number of order n plus the next coefficient
@@ -446,12 +456,10 @@ theorem op114_n03c_parent_entry_row (s k m n : Nat) (hs : 1 ≤ s) :
   have hc : c (s + k) % 3 = 1 := op114_n03c_aux_c_mod_three (s + k) (by omega)
   have hcp : c (s + k) ^ (n + 1) % 3 = 1 := by
     rw [Nat.pow_mod, hc, Nat.one_pow]
-    exact Nat.mod_eq_of_lt (by decide)
   have hA : (1 + 3 ^ (s + 1) * c s) % 3 = 1 := by
     have hz : 3 ^ (s + 1) % 3 = 0 := by
       rw [Nat.pow_succ, Nat.mul_mod, Nat.mod_self, Nat.mul_zero, Nat.zero_mod]
     rw [Nat.add_mod, Nat.mul_mod, hz, Nat.zero_mul, Nat.zero_mod, Nat.add_zero]
-    exact Nat.mod_eq_of_lt (by decide)
   have hcm : (1 + 3 ^ (s + 1) * c s) * (op114_a2_choose m (n + 1) * c (s + k) ^ (n + 1)) % 3 =
       op114_a2_choose m (n + 1) % 3 := by
     simp only [Nat.mul_mod, hA, Nat.one_mul, hcp, Nat.mul_one, Nat.mod_mod]
@@ -506,7 +514,7 @@ theorem op114_n03c_echo_two (s k m : Nat) (hs : 1 ≤ s) :
     have heq : 3 ^ (s + 1) * c s * (op114_a2_choose m 2 * 3 ^ (s + k + 1) * c (s + k) ^ 2) =
         (3 ^ (s + 1) * 3 ^ (s + k + 1)) * (c s * (op114_a2_choose m 2 * c (s + k) ^ 2)) := by ring
     rw [heq]
-    exact Nat.mul_dvd_mul hd (dvd_refl _)
+    exact Nat.dvd_mul_of_dvd_left hd _
   have hA : (1 + 3 ^ (s + 1) * c s) * (op114_a2_choose m 2 * 3 ^ (s + k + 1) * c (s + k) ^ 2) % 3 ^ (2 * s + 2) =
       (op114_a2_choose m 2 * 3 ^ (s + k + 1) * c (s + k) ^ 2) % 3 ^ (2 * s + 2) := by
     rw [Nat.add_mul, Nat.one_mul, Nat.add_mod, hzero, Nat.add_zero, Nat.mod_mod]
@@ -578,7 +586,7 @@ theorem op114_n03c_exit_one_four (m : Nat) (hm1 : 1 ≤ m) (hm : m < 81) :
   have htrue : decide (m ≠ 0) = true := decide_eq_true_iff.2 (by omega)
   obtain ⟨j, hjmem, hj⟩ := List.any_eq_true.1 (hr.trans htrue)
   have hj24 : j < 24 := (List.mem_range.1 hjmem)
-  exact ⟨j, hj24, (op114_n03c_gate_iff_cellB 1 4 m 4 j (by decide) (by omega)).1 hj⟩
+  exact ⟨j, hj24, (op114_n03c_gate_iff_cellB 1 4 m 4 j (by decide) (by omega)).2 hj⟩
 
 /-- No origin `1 ≤ m < 81` of the chart (1, 4) carries a complete-bad orbit, and the parent world of each such chart
 has a Navigation witness.  LABEL: NEW (`op114_n03c_exit_one_four` × L6973). -/
