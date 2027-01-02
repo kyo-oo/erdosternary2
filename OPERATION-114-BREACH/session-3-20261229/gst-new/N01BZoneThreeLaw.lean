@@ -133,15 +133,18 @@ theorem op114_n01b_choose_two_two_mul (u : Nat) : 2 * op114_a2_choose u 2 = u * 
   induction u with
   | zero => decide
   | succ u ih =>
-      rw [op114_n01b_choose_two_succ, Nat.mul_add, ih, Nat.add_sub_cancel_left, Nat.add_mul, Nat.one_mul]
+      rw [op114_n01b_choose_two_succ, Nat.mul_add, ih, Nat.add_sub_cancel, Nat.add_mul, Nat.one_mul]
       have hm : u * ((u - 1) + 1) = u * (u - 1) + u * 1 := Nat.mul_add u (u - 1) 1
       rw [show u - 1 + 1 = u by omega, Nat.mul_one] at hm
       omega
 
 /-- THE CLOSED FORM OF THE QUADRATIC COEFFICIENT: `C(u,2) = u·(u−1) / 2`. -/
 -- LABEL: NEW (op114_n01b_choose_two_two_mul)
-theorem op114_n01b_choose_two (u : Nat) : op114_a2_choose u 2 = u * (u - 1) / 2 :=
-  (Nat.div_eq_of_eq_mul_left (by decide : 0 < 2) (op114_n01b_choose_two_two_mul u)).symm
+theorem op114_n01b_choose_two (u : Nat) : op114_a2_choose u 2 = u * (u - 1) / 2 := by
+  have h2 : u * (u - 1) = op114_a2_choose u 2 * 2 := by
+    rw [← op114_n01b_choose_two_two_mul u]
+    exact Nat.mul_comm 2 _
+  exact (Nat.div_eq_of_eq_mul_left (by decide : 0 < 2) h2).symm
 
 /-- The step of the cubic coefficient: `C(u+1, 3) = C(u,2) + C(u,3)`. -/
 -- LABEL: NEW (op114_a2_choose_step)
@@ -174,10 +177,15 @@ theorem op114_n01b_choose_three_mod_three : ∀ u : Nat, op114_a2_choose u 3 % 3
   | ind u ih =>
       by_cases hu : 3 ≤ u
       · have hu' : u - 3 + 3 = u := by omega
+        have hd := Nat.add_div_right (u - 3) (by decide : 0 < (3 : Nat))
+        rw [hu'] at hd
         have hstep := op114_n01b_choose_three_step (u - 3)
         rw [hu'] at hstep
         have hprev := ih (u - 3) (by omega)
-        rw [hstep]
+        rw [hstep, hd]
+        have hm : (op114_a2_choose (u - 3) 3 + 3 * op114_a2_choose (u - 3) 2 + 3 * (u - 3) + 1) % 3 =
+            (op114_a2_choose (u - 3) 3 % 3 + 1) % 3 := by omega
+        rw [hm, hprev]
         omega
       · have hu3 : u = 0 ∨ u = 1 ∨ u = 2 := by omega
         rcases hu3 with h0 | h1 | h2
@@ -273,10 +281,7 @@ theorem op114_n01b_row_three_j_four (u j : Nat) :
   have hE : op114_b2_E j % 3 = 1 := op114_b2_E_mod_three j
   have hE2 : op114_b2_E j ^ 2 % 3 = 1 := by rw [Nat.pow_two, Nat.mul_mod, hE]
   have hE3 : op114_b2_E j ^ 3 % 3 = 1 := by
-    have hp3 : op114_b2_E j ^ 3 = op114_b2_E j ^ 2 * op114_b2_E j := by
-      have h := Nat.pow_succ (op114_b2_E j) 2
-      rw [show (2 : Nat) + 1 = 3 from rfl] at h
-      exact h
+    have hp3 : op114_b2_E j ^ 3 = op114_b2_E j ^ 2 * op114_b2_E j := Nat.pow_succ (op114_b2_E j) 2
     rw [hp3, Nat.mul_mod, hE2, hE]
   rw [Nat.add_mod, Nat.mul_mod, hE3, Nat.mul_one, Nat.mod_mod, ← Nat.add_mod]
 
@@ -384,9 +389,13 @@ theorem op114_n01b_row_three_j_four_no_carry (u j : Nat)
         + u / 3) % 3 := by
   rw [op114_n01b_row_three_j_four_W]
   unfold op114_n01b_W
-  have hc := op114_n01b_digit_add_pow_of_no_carry (u * op114_b2_E j)
-    (op114_a2_choose u 2 * op114_b2_E j ^ 2) (j + 2) (2 * j + 4) (by omega) hnc
   have hsub : 2 * j + 4 - (j + 2) = j + 2 := by omega
+  have hnc' : u * op114_b2_E j % 3 ^ (2 * j + 4)
+      + (op114_a2_choose u 2 * op114_b2_E j ^ 2 % 3 ^ (2 * j + 4 - (j + 2))) * 3 ^ (j + 2) < 3 ^ (2 * j + 4) := by
+    rw [hsub]
+    exact hnc
+  have hc := op114_n01b_digit_add_pow_of_no_carry (u * op114_b2_E j)
+    (op114_a2_choose u 2 * op114_b2_E j ^ 2) (j + 2) (2 * j + 4) (by omega) hnc'
   rw [hsub] at hc
   rw [hc]
   unfold digit3
@@ -412,7 +421,8 @@ theorem op114_n01b_death_row_three_j_four_of_W (u j : Nat)
       rw [op114_n01b_zone_rows_two u j q (by omega)]
       exact hq q (by omega)
   · rw [op114_n01b_row_three_j_four_W]
-    exact h2
+    have hc := op114_n01b_choose_three_mod_three u
+    omega
 
 /-- THE DEATH-ROW THEOREM AT THE CUBIC ROW (chart form): if the trits `0 .. j+1` of `u·E_j` are not 2,
 the first nonlinear row `2j+2` is not 2 (B4's reading), the trits `j+3 .. 2j+3` of the shifted sum
@@ -432,9 +442,10 @@ theorem op114_n01b_death_row_three_j_four (u j : Nat)
   rcases Nat.lt_or_ge q (j + 2) with hq' | hq'
   · rw [op114_n01b_W_digits_low u j q hq']
     exact h1 q hq'
-  · have hq'' : q = j + 2 := by omega
-    rw [hq'', op114_n01b_W_digit_entry]
-    exact h2
+  · by_cases hqe : q = j + 2
+    · rw [hqe, op114_n01b_W_digit_entry]
+      exact h2
+    · exact h3 q (by omega) (by omega)
 
 /-- The death row at `3j+4` gives a digit 2, hence `hasTernaryTwo`. -/
 -- LABEL: NEW (op114_n01b_death_row_three_j_four + monolith `hasTernaryTwo_of_digit`)
