@@ -497,7 +497,6 @@ theorem op114_n04a_tower_tendsto :
       _ < ε := hk
   · calc dist ((c m : ℕ) : ℤ_[3]) ((c n : ℕ) : ℤ_[3]) =
           ‖((c m : ℕ) : ℤ_[3]) - ((c n : ℕ) : ℤ_[3])‖ := dist_eq_norm _ _
-      _ = ‖((c n : ℕ) : ℤ_[3]) - ((c m : ℕ) : ℤ_[3])‖ := norm_sub_rev _ _
       _ ≤ (3 : ℝ) ^ (-((n + 1 : ℕ) : ℤ)) := op114_n04a_tower_norm n m (by omega) hnm
       _ ≤ (3 : ℝ) ^ (-((k : ℕ) : ℤ)) := zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 3) (by omega)
       _ < ε := hk
