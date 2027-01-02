@@ -502,7 +502,7 @@ theorem op114_n05b_residual_of_inputs (hgate : op114_n03d_gate_socket)
     · obtain ⟨i, hi, hS⟩ := hbeyond s k m hs hk hm hm3 hnot hu (by
           apply Classical.byContradiction
           intro hnf
-          exact Nat.find_min hex (s + k) hlt hnf) hchild
+          exact Nat.find_min hex hlt hnf) hchild
       intro hbad
       exact (op114_n2_bad_trace_iff_parent_no_survive_from_k s k m hs hk).1 hbad i hi hS
     · exact (op114_n03d_exit_closes s k m (Nat.find hex) hs hu hle (Nat.find_spec hex)).1
