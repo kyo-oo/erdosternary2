@@ -526,7 +526,11 @@ theorem op114_n03a_count (s : Nat) (hs : 1 ≤ s) :
         · exact (op114_n03a_gateFreeB_iff _ _).1 ht'.2
       · rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hb']
     · intro t₁ ht₁ t₂ ht₂ heq
-      exact Nat.eq_of_mul_eq_mul_left hP (Nat.add_left_cancel heq)
+      have h3 : t₁ * 3 ^ (s + 1) = t₂ * 3 ^ (s + 1) := Nat.add_left_cancel heq
+      have h2 : 3 ^ (s + 1) * t₁ = 3 ^ (s + 1) * t₂ := by
+        rw [Nat.mul_comm t₁ (3 ^ (s + 1)), Nat.mul_comm t₂ (3 ^ (s + 1))]
+        exact h3
+      exact Nat.eq_of_mul_eq_mul_left hP h2
     · intro x hx
       have hx' := Finset.mem_filter.1 hx
       have hxm := (op114_n03a_mem_classes (s + 1) x).1 hx'.1
