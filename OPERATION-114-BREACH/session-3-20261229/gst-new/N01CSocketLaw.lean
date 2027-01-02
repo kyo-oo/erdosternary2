@@ -6,8 +6,9 @@
 -- `op114_b2_E_stable`, `op114_b2_E_digits`, its spine `op114_b2_spine_ustar`, the spine rows `op114_b2_spine_rows`,
 -- the digit shift `op114_b2_digit_shift`, the death-row theorem `op114_b2_death_row`, the digit congruence
 -- `my49_digit3_congr` of MY49QuietTilingLaw, the digit-of-sum law `sz2_digit_add_pow_lt` and the truncated quietness
--- `sz2QuietBelow` of SZ2QuietPassLaw, the 3-adic valuation `op114_a2_v3` of A2BinomialLaw and the monolith's
--- `hasTernaryTwo_of_digit`.  Tactics: exact, refine, obtain, rw, simp only (core lemmas), omega, by_cases, decide on
+-- `sz2QuietBelow` of SZ2QuietPassLaw, the 3-adic valuation `op114_a2_v3` of A2BinomialLaw, the monolith's
+-- `hasTernaryTwo_of_digit`, and the spine of the sheet `4 · Z` of N01DBTreeZoneLaw (`op114_n01d_spine_rows`,
+-- `op114_n01d_death_row`).  Tactics: exact, refine, obtain, rw, simp only (core lemmas), omega, by_cases, decide on
 -- closed numerals; `Nat.find` (core) for the first socket trit.  No Mathlib lemma is needed.
 -- No sorry / admit / axiom / native_decide / set_option.
 -- Every theorem is preceded by a `-- LABEL:` line (NEW, or RESTATEMENT of the repository theorem it combines).
@@ -29,8 +30,9 @@
 --   §4 THE VALUATION BOUND (A-tree): the unit `u = m / 3^(v3 m)` of an index; a quiet `Z_m` has no socket trit
 --      below `v3 m + 2`; THE CONTRAPOSITIVE (a counterexample to (A) has `v3 m + 2 ≤ Q(u)`, i.e. `v3 m < Q(u) − 1`);
 --      the death from the first socket trit; THE VALUATION REDUCTION of (A) under the socket
---   §5 THE B-TREE: the row law of the sheet `4 · Z_(u·3^j)` on the spine, its zero rows, the death row, the
---      valuation bound for a quiet `4 · Z_m`, and the valuation reduction of (B) under the B-socket
+--   §5 THE B-TREE: the death row from a B-socket trit (the socket form of the spine of the sheet `4 · Z_(u·3^j)`,
+--      whose row law `op114_n01d_spine_rows` is imported from N01DBTreeZoneLaw), the valuation bound for a quiet
+--      `4 · Z_m`, and the valuation reduction of (B) under the B-socket
 --
 -- DUPLICATE CHECK (dupcheck.sh over every declaration of the branch at c37347bf, repeated on the heads 08f8d5d8 and
 -- 72d67223 for the law files added since; and the digests):
@@ -38,8 +40,8 @@
 --      congruence `Z_(u·3^j) ≡ 3^j · u · E_j (mod 3^(2j+2))`).  No Lean file of the branch states the socket
 --      (`UstarSocket` occurs only in the directive and the brief).  `op114_n01c_socket`, `op114_n01c_socket_B`,
 --      `op114_n01c_socket_all` are NEW statements (unproved inputs).
---   2. `dupcheck.sh "4 \* u \*|digit3 \(4 \* op114_bx1_Z \(u"`: no hit.  No file of the lane has a row law of the
---      sheet `4 · Z_(u·3^j)` on the spine; `op114_n01c_B_spine_rows` is NEW.
+--   2. `dupcheck.sh "4 \* u \*|digit3 \(4 \* op114_bx1_Z \(u"`: at c37347bf no hit.  (The row law of the sheet
+--      `4 · Z_(u·3^j)` on the spine is now on the branch as N01D `op114_n01d_spine_rows`; see item 9.)
 --   3. `dupcheck.sh "op114_b2_E q\)|first_two|valuation_bound|v3 m \+|op114_a2_v3 m"`: nearest are PF
 --      `op114_pf_first_two_carry` / `op114_pf_first_two_species` (first-2 rows and carries of a general number),
 --      MY31 `my31_fam_first_two_row`, MX2 `mx2_exit_first_two`.  None combines the trit `q` of `E_q` with the
@@ -65,6 +67,25 @@
 --      existential decomposition).  `op114_n01c_unit` is the decomposition at the exponent `op114_a2_v3 m` itself
 --      (the valuation function of A2, with which the bounds are stated): a different, stronger statement.
 --      N8NaturalExitLaw uses none of the chart objects.
+--   9. REPEATED ON THE HEADS 9ec33a27 / 5daa78d0 (the law files N1 … N14 and N01A, N01D added since the first
+--      pre-check; prefixes `op114_n1_` … `op114_n14_`, `op114_n01a_`, `op114_n01d_`): `dupcheck.sh "socket"`
+--      hits N10 `op114_n10_socket*` (the socket of the act / the Ω tail `tailF`, another object) and N01D
+--      `op114_n01d_socket_quiet / _seven / _thirteen / _four / _twelve` ("socket words": the forced prefix of the
+--      units 4, 7, 12, 13 on the sheet, i.e. `28 · E_j ≡ 7 (mod 9)` etc.; `D ≤ n` rows of a word `W`); none of
+--      them states Theorem IV (`∀ u, ∃ q, digit3 (u · E_q) q = 2`) or the first socket trit.  The files
+--      N1 … N14 contain no reference to `op114_b2_E`, `op114_bx1_Z`, `op114_a2_v3`, `sz2QuietBelow`, `Nat.find`,
+--      `op114_bx1_A` or `op114_bx1_B` (grep counts 0).  N01A (`op114_n01a_unit_table`, `op114_n01a_table_units`,
+--      `op114_n01a_family_*`, `op114_n01a_target_*`) is the unit table `u < 27` at the chart `j` from the residue
+--      `E_j ≡ 16 (mod 81)`: no socket statement, no first trit as `Nat.find`, no valuation.
+--      N01D `op114_n01d_spine_rows (u j q) (h : q < j + 2) : digit3 (4 · Z_(u·3^j)) (j + q) = digit3 (4 · u · E_j) q`
+--      and `op114_n01d_rows_zero (u j q) (h : q < j) : digit3 (4 · Z_(u·3^j)) q = 0` are the SAME statements as the
+--      `op114_n01c_B_spine_rows` and `op114_n01c_B_rows_zero` of the first pre-check version of this file (the
+--      previous seat had proved them independently); they are DUPLICATES and are REMOVED here — the file imports
+--      N01DBTreeZoneLaw and uses its statements.  `op114_n01d_death_row` reads the trits of `4 · u · E_j` at ONE
+--      chart `j`; `op114_n01c_B_death_row`, `op114_n01c_B_death_row_first`, `op114_n01c_B_has_two_of_trit` and
+--      `op114_n01c_B_target_of_trit` are their socket forms (the trits of the limit value `4 · u · u*`, independent
+--      of `j`, kill every chart above the trit): different statements, corollaries of N01D and `op114_n01c_mul_trit`.
+--      The valuation bounds and the reductions of (A), (B) are stated nowhere else.
 --
 -- CALCULATION (scripts/swarm/calc/N01CSocketLaw.py, python3 -I, 19 checks, 0 failures):
 --   trits of u* = 1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 2, 1, 0, 1, 1, 2, 1, 0, 0, 0, 1, 2, 0, 0, 1, 2, 0, 1, 0, 0, 0, 2, 1, 2,
@@ -93,6 +114,7 @@ import BX1RepunitReductionLaw
 import A2BinomialLaw
 import B2SpineLaw
 import SZ2QuietPassLaw
+import N01DBTreeZoneLaw
 
 open GSTCanonicalSevenAxisBridge (digit3)
 
@@ -109,7 +131,8 @@ def op114_n01c_ustar_trit (q : Nat) : Nat := digit3 (op114_b2_E q) q
 theorem op114_n01c_E_trit (j q : Nat) (h : q < j + 2) : digit3 (op114_b2_E j) q = op114_n01c_ustar_trit q := by
   unfold op114_n01c_ustar_trit
   by_cases hqj : q ≤ j
-  · exact op114_b2_E_digits q j q hqj h
+  · -- `op114_b2_E_digits (j' t q) (j' ≤ t) (q < j' + 2)`: with `j' = q` the side condition is `q < q + 2`
+    exact op114_b2_E_digits q j q hqj (by omega)
   · have hq : q = j + 1 := by omega
     subst hq
     exact (op114_b2_E_digits j (j + 1) (j + 1) (by omega) (by omega)).symm
@@ -453,48 +476,16 @@ theorem op114_n01c_A_reduction (hsock : op114_n01c_socket) :
       rw [hum] at hz
       exact hz
 
-/-! ## 5. The B-tree -/
-
-/-- **THE ROW LAW OF THE SHEET ON THE SPINE.**  For `q < j + 2`, row `j + q` of the sheet `4 · Z_(u·3^j)` is
-trit `q` of `4 · u · E_j`: rows `j .. 2j+1` of the sheet are the trits `0 .. j+1` of `4 · u · E_j`. -/
--- LABEL: NEW (op114_b2_spine_ustar + my49_digit3_congr + op114_b2_digit_shift)
-theorem op114_n01c_B_spine_rows (u j q : Nat) (h : q < j + 2) :
-    digit3 (4 * op114_bx1_Z (u * 3 ^ j)) (j + q) = digit3 (4 * u * op114_b2_E j) q := by
-  have hs := op114_b2_spine_ustar u j
-  have hs4 : (4 * op114_bx1_Z (u * 3 ^ j)) % 3 ^ (2 * j + 2) =
-      (4 * (3 ^ j * (u * op114_b2_E j))) % 3 ^ (2 * j + 2) := by
-    rw [Nat.mul_mod 4 (op114_bx1_Z (u * 3 ^ j)) (3 ^ (2 * j + 2)),
-      Nat.mul_mod 4 (3 ^ j * (u * op114_b2_E j)) (3 ^ (2 * j + 2)), hs]
-  have h1 := my49_digit3_congr (4 * op114_bx1_Z (u * 3 ^ j)) (4 * (3 ^ j * (u * op114_b2_E j)))
-    (2 * j + 2) (j + q) hs4 (by omega)
-  have heq : 4 * (3 ^ j * (u * op114_b2_E j)) = 3 ^ j * (4 * u * op114_b2_E j) := by
-    rw [← Nat.mul_assoc 4 (3 ^ j) (u * op114_b2_E j), Nat.mul_comm 4 (3 ^ j),
-      Nat.mul_assoc (3 ^ j) 4 (u * op114_b2_E j), ← Nat.mul_assoc 4 u (op114_b2_E j)]
-  rw [h1, heq]
-  exact op114_b2_digit_shift j q (4 * u * op114_b2_E j)
-
-/-- Rows `0 .. j-1` of the sheet `4 · Z_(u·3^j)` are zero (`3^j ∣ Z_(u·3^j)`). -/
--- LABEL: NEW (op114_bx1_Z_dvd_iff + my49_digit3_congr)
-theorem op114_n01c_B_rows_zero (u j q : Nat) (h : q < j) :
-    digit3 (4 * op114_bx1_Z (u * 3 ^ j)) q = 0 := by
-  have hd : 3 ^ j ∣ op114_bx1_Z (u * 3 ^ j) :=
-    (op114_bx1_Z_dvd_iff j (u * 3 ^ j)).2 ⟨u, Nat.mul_comm u (3 ^ j)⟩
-  have hd4 : 3 ^ j ∣ 4 * op114_bx1_Z (u * 3 ^ j) := by
-    rw [Nat.mul_comm]
-    exact Nat.dvd_mul_right_of_dvd hd 4
-  obtain ⟨k, hk⟩ := hd4
-  have hz : (4 * op114_bx1_Z (u * 3 ^ j)) % 3 ^ (q + 1) = 0 := by
-    rw [hk, Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_right_of_dvd (Nat.pow_dvd_pow 3 (by omega : q + 1 ≤ j)) k)]
-  rw [my49_digit3_congr (4 * op114_bx1_Z (u * 3 ^ j)) 0 (q + 1) q hz (by omega)]
-  unfold digit3
-  rw [Nat.zero_div, Nat.zero_mod]
+/-! ## 5. The B-tree (the sheet `4 · Z`) — its zero rows and spine rows are `op114_n01d_rows_zero` and
+`op114_n01d_spine_rows` of N01DBTreeZoneLaw (imported; the first version of this file restated them, see the
+duplicate check, item 9) -/
 
 /-- **THE DEATH ROW FROM THE B-SOCKET.**  A B-socket trit `q` of `u` below `j + 2` is a digit 2 of the sheet
-`4 · Z_(u·3^j)` at row `j + q`. -/
--- LABEL: NEW (op114_n01c_B_spine_rows + op114_n01c_mul_trit)
+`4 · Z_(u·3^j)` at row `j + q` (the socket form of the spine rows of the sheet). -/
+-- LABEL: NEW (op114_n01d_spine_rows + op114_n01c_mul_trit)
 theorem op114_n01c_B_death_row (u j q : Nat) (h : q < j + 2) (h2 : digit3 (4 * u * op114_b2_E q) q = 2) :
     digit3 (4 * op114_bx1_Z (u * 3 ^ j)) (j + q) = 2 := by
-  rw [op114_n01c_B_spine_rows u j q h, op114_n01c_mul_trit (4 * u) j q h]
+  rw [op114_n01d_spine_rows u j q h, op114_n01c_mul_trit (4 * u) j q h]
   exact h2
 
 /-- The death row gives a digit 2, hence `hasTernaryTwo`. -/
@@ -509,20 +500,22 @@ theorem op114_n01c_B_target_of_trit (u j q : Nat) (h : q < j + 2) (h2 : digit3 (
     hasTernaryTwo (4 ^ (3 * (u * 3 ^ j) + 1)) = true :=
   (op114_bx1_has_two_one_iff (u * 3 ^ j)).2 (op114_n01c_B_has_two_of_trit u j q h h2)
 
-/-- **THE FIRST B-SOCKET TRIT IS THE DEATH ROW OF EVERY CHART ABOVE IT** (sheet form). -/
--- LABEL: NEW (op114_n01c_B_rows_zero + op114_n01c_B_spine_rows + op114_n01c_mul_trit)
+/-- **THE FIRST B-SOCKET TRIT IS THE DEATH ROW OF EVERY CHART ABOVE IT** (sheet form; the socket form of
+`op114_n01d_death_row`: the hypotheses read the limit trits `q ↦ digit3 (4 · u · E_q) q`, which do not depend on
+the chart `j`). -/
+-- LABEL: NEW (op114_n01d_death_row + op114_n01c_mul_trit)
 theorem op114_n01c_B_death_row_first (u j Q : Nat) (h : Q < j + 2)
     (hmin : ∀ q < Q, digit3 (4 * u * op114_b2_E q) q ≠ 2) (h2 : digit3 (4 * u * op114_b2_E Q) Q = 2) :
     sz2QuietBelow (4 * op114_bx1_Z (u * 3 ^ j)) (j + Q) ∧ digit3 (4 * op114_bx1_Z (u * 3 ^ j)) (j + Q) = 2 := by
+  have hm : ∀ q < Q, digit3 (4 * u * op114_b2_E j) q ≠ 2 := by
+    intro q hq
+    rw [op114_n01c_mul_trit (4 * u) j q (by omega)]
+    exact hmin q hq
+  have h2' : digit3 (4 * u * op114_b2_E j) Q = 2 := by
+    rw [op114_n01c_mul_trit (4 * u) j Q (by omega)]
+    exact h2
   unfold sz2QuietBelow
-  refine ⟨?_, op114_n01c_B_death_row u j Q h h2⟩
-  intro p hp
-  rcases Nat.lt_or_ge p j with hpj | hpj
-  · rw [op114_n01c_B_rows_zero u j p hpj]
-    exact fun hh => (by decide : (0 : Nat) ≠ 2) hh
-  · obtain ⟨q, rfl⟩ : ∃ q, p = j + q := ⟨p - j, by omega⟩
-    rw [op114_n01c_B_spine_rows u j q (by omega), op114_n01c_mul_trit (4 * u) j q (by omega)]
-    exact hmin q (by omega)
+  exact op114_n01d_death_row u j Q h hm h2'
 
 /-- **THE VALUATION BOUND (B-TREE).**  If `4 · Z_m` has no digit 2 (`m ≥ 1`), then no B-socket trit of its unit
 `u = m / 3^(v3 m)` lies below `v3 m + 2`. -/
@@ -644,8 +637,6 @@ theorem op114_n01c_B_reduction (hsock : op114_n01c_socket_B) :
 #print axioms op114_n01c_A_of_first_trit
 #print axioms op114_n01c_target_A_of_trit
 #print axioms op114_n01c_A_reduction
-#print axioms op114_n01c_B_spine_rows
-#print axioms op114_n01c_B_rows_zero
 #print axioms op114_n01c_B_death_row
 #print axioms op114_n01c_B_has_two_of_trit
 #print axioms op114_n01c_B_target_of_trit
