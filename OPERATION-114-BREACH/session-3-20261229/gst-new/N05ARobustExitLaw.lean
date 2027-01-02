@@ -126,11 +126,11 @@ theorem op114_n05a_aux_plus_residue (R r : Nat) :
       (gstDigit (R % 3 ^ (r + 1)) r = 2 ∧ gstCarry (R % 3 ^ (r + 1)) r = 3) := by
   constructor
   · intro ⟨h1, h2⟩
-    exact ⟨by rw [← op114_r2_digit_residue R (r + 1) r (by omega : r < r + 1)]; exact h1,
-      by rw [← op114_r2_carry_residue R (r + 1) r (by omega : r ≤ r + 1)]; exact h2⟩
-  · intro ⟨h1, h2⟩
     exact ⟨by rw [op114_r2_digit_residue R (r + 1) r (by omega : r < r + 1)]; exact h1,
       by rw [op114_r2_carry_residue R (r + 1) r (by omega : r ≤ r + 1)]; exact h2⟩
+  · intro ⟨h1, h2⟩
+    exact ⟨by rw [← op114_r2_digit_residue R (r + 1) r (by omega : r < r + 1)]; exact h1,
+      by rw [← op114_r2_carry_residue R (r + 1) r (by omega : r ≤ r + 1)]; exact h2⟩
 
 /-- The carry at index one is at most two.  LABEL: NEW (auxiliary). -/
 -- LABEL: NEW (auxiliary)
@@ -165,12 +165,6 @@ theorem op114_n05a_aux_table_two : ∀ r < 27, (gstDigit r 2 = 2 ∧ gstCarry r 
 theorem op114_n05a_aux_table_three : ∀ r < 81, (gstDigit r 3 = 2 ∧ gstCarry r 3 = 3) ↔ (75 ≤ r ∧ r ≤ 80) := by
   decide
 
-/-- Kernel table of the GST+ residues at row four: the twenty residues 223, …, 242 modulo 243.
-LABEL: NEW (decided by the kernel). -/
--- LABEL: NEW (kernel table)
-theorem op114_n05a_aux_table_four : ∀ r < 243, (gstDigit r 4 = 2 ∧ gstCarry r 4 = 3) ↔ (223 ≤ r ∧ r ≤ 242) := by
-  decide
-
 /-- A number has the GST+ cell at row two exactly when its residue modulo 27 is 25 or 26.
 LABEL: NEW (auxiliary: `op114_n05a_aux_plus_residue` × the kernel table). -/
 -- LABEL: NEW (auxiliary)
@@ -191,15 +185,35 @@ theorem op114_n05a_aux_plus_three (R : Nat) :
   rw [h81]
   exact op114_n05a_aux_table_three (R % 81) (Nat.mod_lt R (by decide))
 
-/-- A number has the GST+ cell at row four exactly when its residue modulo 243 lies between 223 and 242.
-LABEL: NEW (auxiliary). -/
+/-- A number has the GST+ cell at row four exactly when its residue modulo 243 lies between 223 and 242 (the twenty
+GST+ residues of row four: digit two needs the trit `r / 81` equal to two, carry three needs `4 (r % 81) ≥ 243`).
+LABEL: NEW (auxiliary; `omega` on the definitions L4766 / L4769 — the 243-row table is beyond the kernel's decision
+depth, see the three-chunk bridge below). -/
 -- LABEL: NEW (auxiliary)
 theorem op114_n05a_aux_plus_four (R : Nat) :
     (gstDigit R 4 = 2 ∧ gstCarry R 4 = 3) ↔ (223 ≤ R % 243 ∧ R % 243 ≤ 242) := by
   rw [op114_n05a_aux_plus_residue R 4]
   have h243 : (3 : Nat) ^ (4 + 1) = 243 := by decide
   rw [h243]
-  exact op114_n05a_aux_table_four (R % 243) (Nat.mod_lt R (by decide))
+  have hr : R % 243 < 243 := Nat.mod_lt R (by decide)
+  show (R % 243 / 3 ^ 4 % 3 = 2 ∧ 4 * (R % 243 % 3 ^ 4) / 3 ^ 4 = 3) ↔ (223 ≤ R % 243 ∧ R % 243 ≤ 242)
+  rw [show (3 : Nat) ^ 4 = 81 from by decide]
+  omega
+
+/-- THE THREE-CHUNK BRIDGE: a class table over the 243 classes modulo 243 is decided in three tables of 81 classes
+(the kernel's decision depth does not reach a single 243-row table).  LABEL: NEW (auxiliary). -/
+-- LABEL: NEW (auxiliary)
+theorem op114_n05a_aux_table_243 (P : Nat → Prop) (L : List Nat)
+    (h1 : ∀ r < 81, P r ↔ r ∈ L) (h2 : ∀ r < 81, P (81 + r) ↔ 81 + r ∈ L)
+    (h3 : ∀ r < 81, P (162 + r) ↔ 162 + r ∈ L) : ∀ v < 243, P v ↔ v ∈ L := by
+  intro v hv
+  rcases Nat.lt_or_ge v 81 with h | h
+  · exact h1 v h
+  · rcases Nat.lt_or_ge v 162 with h2' | h2'
+    · obtain ⟨r, hr, rfl⟩ : ∃ r, r < 81 ∧ v = 81 + r := ⟨v - 81, by omega, by omega⟩
+      exact h2 r hr
+    · obtain ⟨r, hr, rfl⟩ : ∃ r, r < 81 ∧ v = 162 + r := ⟨v - 162, by omega, by omega⟩
+      exact h3 r hr
 
 /-- THE CLASS TABLE BRIDGE: if `t ≡ w (mod n)` with `n = 3^(r+1)` and the GST+ cell at row `r` of `v · w` decides the
 membership of `v` in a list for every `v < n`, then the GST+ cell of `m · t` at row `r` decides the class of `m`
@@ -308,8 +322,10 @@ theorem op114_n05a_chart_row_four_iff (s u : Nat) (hs : 4 ≤ s) :
   rw [h243, Nat.mul_mod, hc] at hlin
   rw [op114_n05a_aux_plus_four (gstNavigationConstant s u), hlin]
   have htab : ∀ v < 243, (223 ≤ (v * 178) % 243 ∧ (v * 178) % 243 ≤ 242) ↔
-      v ∈ [4, 15, 19, 30, 45, 60, 75, 86, 90, 101, 116, 131, 146, 161, 172, 176, 187, 202, 217, 232] := by
-    decide
+      v ∈ [4, 15, 19, 30, 45, 60, 75, 86, 90, 101, 116, 131, 146, 161, 172, 176, 187, 202, 217, 232] :=
+    op114_n05a_aux_table_243 (fun v => 223 ≤ (v * 178) % 243 ∧ (v * 178) % 243 ≤ 242)
+      [4, 15, 19, 30, 45, 60, 75, 86, 90, 101, 116, 131, 146, 161, 172, 176, 187, 202, 217, 232]
+      (by decide) (by decide) (by decide)
   exact htab (u % 243) (Nat.mod_lt u (by decide))
 
 /-- ROW FOUR OF THE FIRST BLOCK: the twenty classes give the GST+ cell at row four (the "if" direction, N02C's form).
@@ -338,19 +354,20 @@ theorem op114_n05a_chart_table (s u : Nat) (hs : 4 ≤ s) :
     · rcases Nat.lt_or_ge r 3 with hr3 | hr3
       · have hr2' : r = 2 := by omega
         subst hr2'
-        exact Or.inl ((op114_n05a_chart_row_two_iff s u (by omega : 2 ≤ s)).2 ⟨h1, h2⟩)
+        exact Or.inl ((op114_n05a_chart_row_two_iff s u (by omega : 2 ≤ s)).1 ⟨h1, h2⟩)
       · rcases Nat.lt_or_ge r 4 with hr4 | hr4
         · have hr3' : r = 3 := by omega
           subst hr3'
-          exact Or.inr (Or.inl ((op114_n05a_chart_row_three_iff s u (by omega : 3 ≤ s)).2 ⟨h1, h2⟩))
+          exact Or.inr (Or.inl ((op114_n05a_chart_row_three_iff s u (by omega : 3 ≤ s)).1 ⟨h1, h2⟩))
         · have hr4' : r = 4 := by omega
           subst hr4'
-          exact Or.inr (Or.inr ((op114_n05a_chart_row_four_iff s u (by omega : 4 ≤ s)).2 ⟨h1, h2⟩))
+          exact Or.inr (Or.inr ((op114_n05a_chart_row_four_iff s u (by omega : 4 ≤ s)).1 ⟨h1, h2⟩))
   · intro h
-    rcases h with h | h | h
-    · exact ⟨2, by decide, (op114_n05a_chart_row_two_iff s u (by omega : 2 ≤ s)).1 h⟩
-    · exact ⟨3, by decide, (op114_n05a_chart_row_three_iff s u (by omega : 3 ≤ s)).1 h⟩
-    · exact ⟨4, by decide, (op114_n05a_chart_row_four_iff s u (by omega : 4 ≤ s)).1 h⟩
+    rcases h with (h | h) | (h | h)
+    · exact ⟨2, by decide, (op114_n05a_chart_row_two_iff s u (by omega : 2 ≤ s)).2 (Or.inl h)⟩
+    · exact ⟨2, by decide, (op114_n05a_chart_row_two_iff s u (by omega : 2 ≤ s)).2 (Or.inr h)⟩
+    · exact ⟨3, by decide, (op114_n05a_chart_row_three_iff s u (by omega : 3 ≤ s)).2 h⟩
+    · exact ⟨4, by decide, (op114_n05a_chart_row_four_iff s u (by omega : 4 ≤ s)).2 h⟩
 
 /-- The union of the robust classes of the rows 0..4 is the list of 44 classes modulo 243 (kernel-decided).
 LABEL: NEW (kernel table of the union). -/
@@ -359,8 +376,13 @@ theorem op114_n05a_chart_table_classes : ∀ v < 243,
     ((v % 27 = 5 ∨ v % 27 = 10) ∨ v % 81 ∈ [5, 10, 15, 20, 25, 30] ∨
       v % 243 ∈ [4, 15, 19, 30, 45, 60, 75, 86, 90, 101, 116, 131, 146, 161, 172, 176, 187, 202, 217, 232]) ↔
       v ∈ [4, 5, 10, 15, 19, 20, 25, 30, 32, 37, 45, 59, 60, 64, 75, 86, 90, 91, 96, 101, 106, 111, 113, 116, 118,
-        131, 140, 145, 146, 161, 167, 172, 176, 177, 182, 187, 192, 194, 199, 202, 217, 221, 226, 232] := by
-  decide
+        131, 140, 145, 146, 161, 167, 172, 176, 177, 182, 187, 192, 194, 199, 202, 217, 221, 226, 232] :=
+  op114_n05a_aux_table_243
+    (fun v => ((v % 27 = 5 ∨ v % 27 = 10) ∨ v % 81 ∈ [5, 10, 15, 20, 25, 30] ∨
+      v % 243 ∈ [4, 15, 19, 30, 45, 60, 75, 86, 90, 101, 116, 131, 146, 161, 172, 176, 187, 202, 217, 232]))
+    [4, 5, 10, 15, 19, 20, 25, 30, 32, 37, 45, 59, 60, 64, 75, 86, 90, 91, 96, 101, 106, 111, 113, 116, 118,
+      131, 140, 145, 146, 161, 167, 172, 176, 177, 182, 187, 192, 194, 199, 202, 217, 221, 226, 232]
+    (by decide) (by decide) (by decide)
 
 /-! ## §2 The weak charts: the robust exits at index 4 and the two-sided exit table -/
 
@@ -378,9 +400,9 @@ theorem op114_n05a_weak_plus_iff (s k m j : Nat) (hs : 1 ≤ s) (hj : j ≤ s) (
     exact hcell.1
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨hd.trans h1, hcell.2.trans h2⟩
-  · rintro ⟨h1, h2⟩
     exact ⟨hd.symm.trans h1, hcell.2.symm.trans h2⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨hd.trans h1, hcell.2.trans h2⟩
 
 /-- THE ROBUST EXIT TABLE OF THE WEAK CHARTS (worlds `s ≥ 4`, indices `0..4`): in a weak chart the affine product
 has a GST+ cell at index `j ≤ 4` exactly for the child's classes: index 2 the classes 5, 10 modulo 27; index 3 the
@@ -395,16 +417,20 @@ theorem op114_n05a_weak_table (s k m j : Nat) (hs : 4 ≤ s) (hk : c s < 3 ^ k) 
   have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by omega
   rcases hj4 with rfl | rfl | rfl | rfl | rfl
   · rw [op114_n05a_weak_plus_iff s k m 0 (by omega : 1 ≤ s) (by omega : 0 ≤ s) hk]
-    exact iff_of_false (fun h => absurd h (op114_n05a_aux_plus_rows_zero_one _).1) (by decide)
+    refine iff_of_false (fun h => absurd h (op114_n05a_aux_plus_rows_zero_one _).1) ?_
+    rintro (⟨hj, _⟩ | ⟨hj, _⟩) | ⟨hj, _⟩
+    exacts [absurd hj (by decide), absurd hj (by decide), absurd hj (by decide)]
   · rw [op114_n05a_weak_plus_iff s k m 1 (by omega : 1 ≤ s) (by omega : 1 ≤ s) hk]
-    exact iff_of_false (fun h => absurd h (op114_n05a_aux_plus_rows_zero_one _).2) (by decide)
+    refine iff_of_false (fun h => absurd h (op114_n05a_aux_plus_rows_zero_one _).2) ?_
+    rintro (⟨hj, _⟩ | ⟨hj, _⟩) | ⟨hj, _⟩
+    exacts [absurd hj (by decide), absurd hj (by decide), absurd hj (by decide)]
   · rw [op114_n05a_weak_plus_iff s k m 2 (by omega : 1 ≤ s) (by omega : 2 ≤ s) hk,
       op114_n05a_chart_row_two_iff (s + k) m (by omega : 2 ≤ s + k)]
     constructor
     · intro h
       exact Or.inl ⟨rfl, h⟩
     · intro h
-      rcases h with ⟨_, h⟩ | ⟨hj, _⟩ | ⟨hj, _⟩
+      rcases h with (⟨_, h⟩ | ⟨hj, _⟩) | ⟨hj, _⟩
       · exact h
       · exact absurd hj (by decide)
       · exact absurd hj (by decide)
@@ -414,7 +440,7 @@ theorem op114_n05a_weak_table (s k m j : Nat) (hs : 4 ≤ s) (hk : c s < 3 ^ k) 
     · intro h
       exact Or.inr (Or.inl ⟨rfl, h⟩)
     · intro h
-      rcases h with ⟨hj, _⟩ | ⟨_, h⟩ | ⟨hj, _⟩
+      rcases h with (⟨hj, _⟩ | ⟨_, h⟩) | ⟨hj, _⟩
       · exact absurd hj (by decide)
       · exact h
       · exact absurd hj (by decide)
@@ -424,7 +450,7 @@ theorem op114_n05a_weak_table (s k m j : Nat) (hs : 4 ≤ s) (hk : c s < 3 ^ k) 
     · intro h
       exact Or.inr (Or.inr ⟨rfl, h⟩)
     · intro h
-      rcases h with ⟨hj, _⟩ | ⟨hj, _⟩ | ⟨_, h⟩
+      rcases h with (⟨hj, _⟩ | ⟨hj, _⟩) | ⟨_, h⟩
       · exact absurd hj (by decide)
       · exact absurd hj (by decide)
       · exact h
@@ -483,9 +509,9 @@ theorem op114_n05a_every_chart_plus_iff (s k m j : Nat) (hs : 1 ≤ s) (hj : j �
     (op114_r6_first_block_residue s k m j hs hj)
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨h.2.1.trans h1, h.2.2.trans h2⟩
-  · rintro ⟨h1, h2⟩
     exact ⟨h.2.1.symm.trans h1, h.2.2.symm.trans h2⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨h.2.1.trans h1, h.2.2.trans h2⟩
 
 /-- THE TRANSLATED ROBUST EXIT (every chart).  In every chart, for every index `r ≤ s`: if the odometer
 `c s / 3^k + m · c s` is congruent modulo `3^(r+1)` to a number `v` with the GST+ cell at row `r`, the parent orbit has
@@ -500,7 +526,7 @@ theorem op114_n05a_translate (s k m r v : Nat) (hs : 1 ≤ s) (hr : r ≤ s)
       GSTOmegaGatePolynomial (gstOmega s k m r) = 0 := by
   have hy : gstDigit (c s / 3 ^ k + m * c s) r = 2 ∧ gstCarry (c s / 3 ^ k + m * c s) r = 3 := by
     apply (op114_n05a_aux_plus_residue (c s / 3 ^ k + m * c s) r).2
-    rw [← hm]
+    rw [hm]
     exact hv
   have hx := (op114_n05a_every_chart_plus_iff s k m r hs hr).2 hy
   obtain ⟨h1, h2, h3⟩ := op114_n02c_parent_gate_of_plus_cell s k m r hx.1 hx.2
@@ -606,6 +632,7 @@ theorem op114_n05a_echo_cell (s k m j : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ 
     unfold op114_n03d_V
     exact op114_n03d_aux_mul_congr_l _ _ _ _ (op114_n03d_aux_mul_congr_r _ _ _ _ hstab)
   obtain ⟨hd, hc⟩ := op114_n03d_aux_cell_congr (m * op114_n03d_V s k) (m * (c j * (1 + 3 ^ (s + 1) * c s))) j hcongr
+  rw [Nat.mul_assoc]
   exact ⟨h.1.trans hd, h.2.trans hc⟩
 
 /-- THE ECHO-BLOCK ROBUST EXIT.  On a uniform chart a GST+ cell of `m · c j · (1 + 3^(s+1) c s)` at row `j < s+k+1`
@@ -691,10 +718,14 @@ theorem op114_n05a_cell_one_four (m : Nat) :
   have hB : (1 : Nat) + 3 ^ (1 + 1) * c 1 = 64 := by decide
   have hw : c 4 * (1 + 3 ^ (1 + 1) * c 1) % 243 = 214 % 243 := by
     rw [hB, Nat.mul_mod, hc]
-    decide
+  have htab : ∀ v < 243, (gstDigit (v * 214) 4 = 2 ∧ gstCarry (v * 214) 4 = 3) ↔
+      v ∈ [9, 17, 34, 42, 59, 76, 84, 101, 109, 118, 126, 143, 151, 168, 176, 185, 193, 210, 218, 235] :=
+    op114_n05a_aux_table_243 (fun v => gstDigit (v * 214) 4 = 2 ∧ gstCarry (v * 214) 4 = 3)
+      [9, 17, 34, 42, 59, 76, 84, 101, 109, 118, 126, 143, 151, 168, 176, 185, 193, 210, 218, 235]
+      (by decide) (by decide) (by decide)
   have h := op114_n05a_aux_mul_table (c 4 * (1 + 3 ^ (1 + 1) * c 1)) 214 4 243
     [9, 17, 34, 42, 59, 76, 84, 101, 109, 118, 126, 143, 151, 168, 176, 185, 193, 210, 218, 235]
-    (by decide) hw (by decide) m
+    (by decide) hw htab m
   rw [← Nat.mul_assoc] at h
   exact h
 
@@ -772,10 +803,10 @@ theorem op114_n05a_robustFree_mod (x J : Nat) : op114_n05a_robustFree x J ↔ op
   unfold op114_n05a_robustFree
   constructor
   · intro h j hj hcell
-    rw [op114_r2_digit_residue x J j hj, op114_r2_carry_residue x J j (by omega : j ≤ J)]
+    rw [op114_r2_digit_residue x J j hj, op114_r2_carry_residue x J j (by omega : j ≤ J)] at hcell
     exact h j hj hcell
   · intro h j hj hcell
-    rw [op114_r2_digit_residue x J j hj, op114_r2_carry_residue x J j (by omega : j ≤ J)] at hcell
+    rw [← op114_r2_digit_residue x J j hj, ← op114_r2_carry_residue x J j (by omega : j ≤ J)] at hcell
     exact h j hj hcell
 
 /-- THE ROBUST TREE OF THE UNIFORM CHARTS.  On a uniform chart the orbit of `m` has no GST+ parent cell at the
@@ -788,10 +819,10 @@ theorem op114_n05a_uniform_robust_tree (s k m J : Nat) (hs : 1 ≤ s) (hk : 4 * 
   constructor
   · intro h j hj hcell
     obtain ⟨hd, hc⟩ := op114_n03d_orbit_cell s k m j hs hk (by omega : j < s + k + 1)
-    exact h j hj ⟨hd.symm.trans hcell.1, hc.symm.trans hcell.2⟩
+    exact h j hj ⟨hd.trans hcell.1, hc.trans hcell.2⟩
   · intro h j hj hcell
     obtain ⟨hd, hc⟩ := op114_n03d_orbit_cell s k m j hs hk (by omega : j < s + k + 1)
-    exact h j hj ⟨hd.trans hcell.1, hc.trans hcell.2⟩
+    exact h j hj ⟨hd.symm.trans hcell.1, hc.symm.trans hcell.2⟩
 
 /-- Kernel count: 25 of the 27 residues below 27 are robust-free below row three.
 LABEL: NEW (decided by the kernel). -/
@@ -807,12 +838,55 @@ theorem op114_n05a_robust_card_four :
     ((Finset.range (3 ^ 4)).filter (fun r => op114_n05a_robustFreeB r 4 = true)).card = 71 := by
   decide
 
-/-- Kernel count: 199 of the 243 residues below 243 are robust-free below row five.
-LABEL: NEW (decided by the kernel). -/
+/-- THE COUNT SPLIT: the count of a flag over the `a + b` classes below `a + b` is the count over the lower `a`
+classes plus the count of the shifted flag over the upper `b` classes.  LABEL: NEW (auxiliary: `Finset.ext` ×
+`Finset.card_union_of_disjoint` × `Finset.card_image_of_injOn`). -/
+-- LABEL: NEW (auxiliary)
+theorem op114_n05a_aux_card_split (f : Nat → Bool) (a b : Nat) :
+    ((Finset.range (a + b)).filter (fun r => f r = true)).card =
+      ((Finset.range a).filter (fun r => f r = true)).card +
+        ((Finset.range b).filter (fun r => f (a + r) = true)).card := by
+  have hEq : (Finset.range (a + b)).filter (fun r => f r = true) =
+      (Finset.range a).filter (fun r => f r = true) ∪
+        ((Finset.range b).filter (fun r => f (a + r) = true)).image (fun r => a + r) := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_union, Finset.mem_image]
+    constructor
+    · rintro ⟨h1, h2⟩
+      by_cases hx : x < a
+      · exact Or.inl ⟨hx, h2⟩
+      · refine Or.inr ⟨x - a, ⟨?_, ?_⟩, ?_⟩
+        · omega
+        · rw [show a + (x - a) = x from by omega]
+          exact h2
+        · omega
+    · rintro (⟨h1, h2⟩ | ⟨r, ⟨hr, hP⟩, rfl⟩)
+      · exact ⟨by omega, h2⟩
+      · exact ⟨by omega, hP⟩
+  rw [hEq, Finset.card_union_of_disjoint]
+  · rw [Finset.card_image_of_injOn]
+    intro p _ q _ hpq
+    omega
+  · rw [Finset.disjoint_left]
+    intro p hp hq
+    simp only [Finset.mem_image] at hq
+    obtain ⟨r, hr, rfl⟩ := hq
+    simp only [Finset.mem_filter, Finset.mem_range] at hp
+    omega
+
+/-- Kernel count in three chunks (71 + 71 + 57): 199 of the 243 residues below 243 are robust-free below row five.
+LABEL: NEW (decided by the kernel, three tables of 81). -/
 -- LABEL: NEW (kernel count)
 theorem op114_n05a_robust_card_five :
     ((Finset.range (3 ^ 5)).filter (fun r => op114_n05a_robustFreeB r 5 = true)).card = 199 := by
-  decide
+  rw [show (3 : Nat) ^ 5 = 81 + 81 + 81 from by decide, op114_n05a_aux_card_split _ (81 + 81) 81,
+    op114_n05a_aux_card_split _ 81 81]
+  have h1 : ((Finset.range 81).filter (fun r => op114_n05a_robustFreeB r 5 = true)).card = 71 := by decide
+  have h2 : ((Finset.range 81).filter (fun r => op114_n05a_robustFreeB (81 + r) 5 = true)).card = 71 := by
+    decide
+  have h3 : ((Finset.range 81).filter (fun r => op114_n05a_robustFreeB (81 + 81 + r) 5 = true)).card = 57 := by
+    decide
+  omega
 
 /-- THE ROBUST COUNT OF EVERY UNIFORM CHART.  On a uniform chart the number of origins `m < 3^J` whose orbit is
 GST+-free below `J ≤ s+k+1` equals the number of residues below `3^J` that are robust-free below row `J`: the unit
@@ -820,7 +894,7 @@ GST+-free below `J ≤ s+k+1` equals the number of residues below `3^J` that are
 LABEL: NEW (`op114_n05a_uniform_robust_tree` ideas × `Nat.ModEq.cancel_left_of_coprime` ×
 `Finset.card_image_of_injOn`; N03D `op114_n03d_tree_sizes` counts the gate-free trees). -/
 -- LABEL: NEW
-theorem op114_n05a_uniform_robust_card (s k J : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k) (hJ : J ≤ s + k + 1) :
+theorem op114_n05a_uniform_robust_card (s k J : Nat) (hs : 1 ≤ s) (_hk : 4 * c s < 3 ^ k) (_hJ : J ≤ s + k + 1) :
     ((Finset.range (3 ^ J)).filter (fun m => op114_n05a_robustFreeB (m * op114_n03d_V s k) J = true)).card =
       ((Finset.range (3 ^ J)).filter (fun r => op114_n05a_robustFreeB r J = true)).card := by
   have hpos : 0 < 3 ^ J := Nat.pow_pos (by decide : 0 < 3)
@@ -943,18 +1017,37 @@ theorem op114_n05a_robust_one_three (k m : Nat) (hk : 4 * c 1 < 3 ^ k) :
       subst hj2'
       exact h ((op114_n05a_echo_one_two k m hk).1 hcell)
 
+/-- The boolean flag of a GST+-free orbit below index `J`. -/
+-- LABEL: NEW (definition)
+def op114_n05a_orbitRobustFreeB (s k m J : Nat) : Bool :=
+  (List.range J).all (fun j => decide (¬ ((gstOmega s k m j).parentDigit = 2 ∧ (gstOmega s k m j).parentCarry = 3)))
+
+/-- The orbit flag decides the orbit property.  LABEL: NEW (`List.all_eq_true`). -/
+-- LABEL: NEW
+theorem op114_n05a_orbitRobustFreeB_iff (s k m J : Nat) :
+    op114_n05a_orbitRobustFreeB s k m J = true ↔
+      ∀ j < J, ¬ ((gstOmega s k m j).parentDigit = 2 ∧ (gstOmega s k m j).parentCarry = 3) := by
+  unfold op114_n05a_orbitRobustFreeB
+  constructor
+  · intro h
+    have hall := (List.all_eq_true).1 h
+    intro j hj
+    exact of_decide_eq_true (hall j (List.mem_range.mpr hj))
+  · intro h
+    rw [List.all_eq_true]
+    intro j hj
+    exact decide_eq_true (h j (List.mem_range.mp hj))
+
 /-- THE ROBUST SURVIVORS OF THE WORLD ONE: on every uniform chart `(1, k)` exactly 25 of the 27 classes modulo 27
 carry an orbit without any GST+ exit below index three.  LABEL: NEW (`op114_n05a_robust_one_three`). -/
 -- LABEL: NEW
 theorem op114_n05a_robust_one_three_card (k : Nat) (hk : 4 * c 1 < 3 ^ k) :
-    ((Finset.range 27).filter (fun m => ∀ j < 3,
-      ¬ ((gstOmega 1 k m j).parentDigit = 2 ∧ (gstOmega 1 k m j).parentCarry = 3))).card = 25 := by
-  have hEq : ((Finset.range 27).filter (fun m => ∀ j < 3,
-      ¬ ((gstOmega 1 k m j).parentDigit = 2 ∧ (gstOmega 1 k m j).parentCarry = 3))) =
+    ((Finset.range 27).filter (fun m => op114_n05a_orbitRobustFreeB 1 k m 3 = true)).card = 25 := by
+  have hEq : ((Finset.range 27).filter (fun m => op114_n05a_orbitRobustFreeB 1 k m 3 = true)) =
       (Finset.range 27).filter (fun m => ¬ (m % 27 ∈ [1, 14])) := by
     ext m
     simp only [Finset.mem_filter, Finset.mem_range]
-    rw [op114_n05a_robust_one_three k m hk]
+    rw [op114_n05a_orbitRobustFreeB_iff, op114_n05a_robust_one_three k m hk]
   rw [hEq]
   decide
 
@@ -966,7 +1059,7 @@ theorem op114_n05a_robust_one_three_card (k : Nat) (hk : 4 * c 1 < 3 ^ k) :
 #print axioms op114_n05a_aux_mod_class
 #print axioms op114_n05a_aux_table_two
 #print axioms op114_n05a_aux_table_three
-#print axioms op114_n05a_aux_table_four
+#print axioms op114_n05a_aux_table_243
 #print axioms op114_n05a_aux_plus_two
 #print axioms op114_n05a_aux_plus_three
 #print axioms op114_n05a_aux_plus_four
@@ -1022,4 +1115,6 @@ theorem op114_n05a_robust_one_three_card (k : Nat) (hk : 4 * c 1 < 3 ^ k) :
 #print axioms op114_n05a_uniform_robust_four
 #print axioms op114_n05a_uniform_robust_five
 #print axioms op114_n05a_robust_one_three
+#print axioms op114_n05a_aux_card_split
+#print axioms op114_n05a_orbitRobustFreeB_iff
 #print axioms op114_n05a_robust_one_three_card
