@@ -161,24 +161,26 @@ theorem op114_n04b_gateFree_zero (Y : Nat) : op114_n04b_gateFree Y 0 := by
 
 /-! ## §1 The balanced-prefix law -/
 
+/-- THE DIVISION TRICHOTOMY BELOW FOUR QUARTERS, CORE FORM: for `q * d + r = a` with `r < q` and `d < 4`:
+`d = 0 ↔ a < q`, `d = 3 ↔ 3 q ≤ a`, and `d ∈ {1, 2} ↔ q ≤ a < 3 q`. -/
+-- LABEL: NEW (core arithmetic; linear in `q, d, r, a`)
+theorem op114_n04b_aux_div_trichotomy_core (a q d r : Nat) (hq : 0 < q) (hdm : q * d + r = a) (hlt : r < q)
+    (hd : d < 4) :
+    (d = 0 ↔ a < q) ∧ (d = 3 ↔ 3 * q ≤ a) ∧ (d = 1 ∨ d = 2 ↔ q ≤ a ∧ a < 3 * q) := by
+  rcases (show d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 by omega) with h | h | h | h <;>
+    rw [h] at hdm <;>
+    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
+    intro h' <;> simp only [h] at h' ⊢ <;> omega
+
 /-- THE DIVISION TRICHOTOMY BELOW FOUR QUARTERS.  For `0 < q` and `a < 4 q`: `a / q = 0 ↔ a < q`,
 `a / q = 3 ↔ 3 q ≤ a`, and `a / q ∈ {1, 2} ↔ q ≤ a < 3 q`. -/
--- LABEL: NEW (core arithmetic: `Nat.div_add_mod`, `Nat.mod_lt`)
+-- LABEL: NEW (core arithmetic: `Nat.div_add_mod`, `Nat.mod_lt`, `Nat.div_lt_of_lt_mul`)
 theorem op114_n04b_aux_div_trichotomy (a q : Nat) (hq : 0 < q) (ha : a < 4 * q) :
     (a / q = 0 ↔ a < q) ∧ (a / q = 3 ↔ 3 * q ≤ a) ∧ (a / q = 1 ∨ a / q = 2 ↔ q ≤ a ∧ a < 3 * q) := by
   have hdm : q * (a / q) + a % q = a := Nat.div_add_mod a q
   have hlt : a % q < q := Nat.mod_lt a hq
   have hd : a / q < 4 := Nat.div_lt_of_lt_mul (by omega : a < q * 4)
-  obtain ⟨d, hd'⟩ : ∃ d, a / q = d := ⟨_, rfl⟩
-  obtain ⟨r, hr'⟩ : ∃ r, a % q = r := ⟨_, rfl⟩
-  rw [hd'] at hdm hd
-  rw [hr'] at hdm hlt
-  rw [hd']
-  have hd3 : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
-  rcases hd3 with h | h | h | h <;>
-    rw [h] at hdm <;>
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-    intro h' <;> simp only [h] at h' ⊢ <;> omega
+  exact op114_n04b_aux_div_trichotomy_core a q (a / q) (a % q) hq hdm hlt hd
 
 /-- The carry never exceeds three (every row, including row zero). -/
 -- LABEL: NEW (`Nat.div_lt_of_lt_mul`)
@@ -1323,6 +1325,7 @@ theorem op114_n04b_not_gateFree_iff_witness (Y J : Nat) :
 #print axioms op114_n04b_gateFreeB_iff
 #print axioms op114_n04b_mem_GF
 #print axioms op114_n04b_gateFree_zero
+#print axioms op114_n04b_aux_div_trichotomy_core
 #print axioms op114_n04b_aux_div_trichotomy
 #print axioms op114_n04b_carry_le_three
 #print axioms op114_n04b_carry_zero_iff
