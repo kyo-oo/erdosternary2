@@ -1,4 +1,4 @@
--- Operation 114, seat N04A (round 4): THE TOWER IN THE 3-ADIC INTEGERS — the Cauchy law of the tower, the limit `C∞`
+-- Operation 114, seat N04A (round 4): THE TOWER IN THE 3-ADIC INTEGERS — the stability law of the tower, the limit `C∞`
 -- in `ℤ_[3]`, the trits of the limit, the survivor set of the chart as a closed (hence compact) subset of `ℤ_[3]`, and
 -- the two sockets as statements about the natural numbers in the survivor sets.  Repository mathematics only: the
 -- monolith `ErdosTernary2.lean` (`c` L255, `gstCarry` L4766, `gstDigit` L4769, `gstNavigationConstant` L5102), R6
@@ -13,13 +13,14 @@
 -- No sorry / admit / axiom / native_decide / set_option.  `decide` only on closed numerals.
 --
 -- CONTENTS:
---   §1 THE CAUCHY LAW OF THE TOWER (repository form, no Mathlib): for every depth `J ≥ 1` all tower values `c t`,
+--   §1 THE STABILITY LAW OF THE TOWER (repository form, no Mathlib): for every depth `J ≥ 1` all tower values `c t`,
 --      `t ≥ J`, have the same residue modulo `3^J`; the statement form (`∃ s0`) and the trit stability law;
 --   §2 THE SURVIVOR TREE OF NATURALS `Surv J` (the classes `m < 3^J` whose odometer `m * c (J-1)` is gate-free below
 --      row `J`): membership, tower-value independence (the tree at depth `J` is computed by every later tower value),
 --      the row shift (`3^a x` below row `a + J` is `x` below row `J`), class 0, the digit socket in tree form and its
 --      equivalence with the chart socket of N01C;
---   §3 THE TOWER IN `ℤ_[3]`: the tower is Cauchy in the 3-adic norm and converges to `C∞ : ℤ_[3]`; the approximation
+--   §3 THE TOWER IN `ℤ_[3]`: the tower has the stability property of a convergent sequence in the 3-adic norm and
+--     converges to `C∞ : ℤ_[3]`; the approximation
 --      law (`‖C∞ - c s‖ ≤ 3^-(s+1)`, ideal form); the limit is a unit (`‖C∞‖ = 1`); the residue of the limit and of
 --      the limit odometer `n * C∞`; the trits of the limit are the repository's limit trits `op114_n01c_ustar_trit`;
 --   §4 THE SURVIVOR SET `S ⊆ ℤ_[3]` (`μ` whose limit odometer is gate-free at every depth from 2 on): `S` is closed,
@@ -29,12 +30,13 @@
 --      vocabulary is equivalent to the chart socket `op114_n01c_socket`.
 --
 -- DUPLICATE CHECK (scripts/swarm/dupcheck.sh on the newest branch 93be4bf5, 2027-01-02):
---   `PadicInt|padic`, `cauchy|Cauchy`, `zmodPow|toZModPow|ZMod \(3`, `op114_n04a|op114_n4a`:  NO DECLARATION of the
---     branch mentions the 3-adic integers, a Cauchy sequence or a residue map `ℤ_[3] → ZMod (3^J)`; the prefix
+--   `PadicInt|padic`, `completeSpace|tendsto_of_complete`, `zmodPow|toZModPow|ZMod \(3`, `op114_n04a|op114_n4a`:
+--     NO DECLARATION of the branch mentions the 3-adic integers, a convergent sequence or a residue map
+--     `ℤ_[3] → ZMod (3^J)`; the prefix
 --     `op114_n04a_` is free.  Every `ℤ_[3]` statement of §3–§5 is new.
 --   `tower`: nearest are ErdosTernary2 `c_tower_stabilizes (s k) (hsk : k + 1 ≤ s) : c s % 3^k = c (k + 1) % 3^k`
 --     (L2798) and R6 `op114_r6_c_tower_residue (s k) (hs : 1 ≤ s) : c (s + k) % 3 ^ (s + 1) = c s % 3 ^ (s + 1)`
---     (the modulus is tied to the scale `s`).  `op114_n04a_tower_cauchy` states the Cauchy form — an ARBITRARY depth
+--     (the modulus is tied to the scale `s`).  `op114_n04a_tower_stable` states the stability form — an ARBITRARY depth
 --     `J` with the bound `s0 = J`, independent of the starting scale — and its statement form: new (both are proved
 --     from the R6 law).  `op114_n04a_tower_tendsto` (convergence in `ℤ_[3]`) is new.
 --   `limit|Limit`: B2 `op114_b2_E_limit (j) : op114_b2_E j = (4 ^ (3 ^ (j + 1)) - 1) / 3 ^ (j + 2)` is the closed form
@@ -65,7 +67,7 @@
 -- CALCULATION (scripts/swarm/calc/N04APadicTowerLaw.py, `python3 -I`, 0 FAILS on 2027-01-02):
 --   modular arithmetic `Z m mod 3^L = (64^m mod (9·3^L) − 1)/9`, `c s = Z (3^(s−1)) / 3^(s−1)` (s ≥ 1), checked
 --     against the full tower for `s ≤ 6` modulo `3^60`; `c 0..4 = 7, 7, 9709, 222399981598543, 24057640120673299065081231814259802792690247621`;
---   CAUCHY LAW: `c s % 3^J = c t % 3^J` for `1 ≤ J ≤ s ≤ t ≤ 12` (all `J ≤ 9`), and the one-block form
+--   STABILITY LAW: `c s % 3^J = c t % 3^J` for `1 ≤ J ≤ s ≤ t ≤ 12` (all `J ≤ 9`), and the one-block form
 --     `c t % 3^(s+1) = c s % 3^(s+1)` for `1 ≤ s ≤ t ≤ 12`; `c s mod 3^J` for `J = 3`, `s = 0..5`: `7, 7, 16, 16, 16, 16`;
 --     for `J = 4`: `7, 7, 70, 16, 16, 16` (the residue is fixed from the scale `J − 1` on);
 --   TRIT STABILITY: `digit3 (c s) q = digit3 (c t) q` for `1 ≤ s ≤ t ≤ 12`, `q < s + 1`; the diagonal
@@ -114,18 +116,18 @@ import Mathlib.NumberTheory.Padics.ProperSpace
 
 open GSTCanonicalSevenAxisBridge (digit3)
 
-/-! ## §1 The Cauchy law of the tower (repository form) -/
+/-! ## §1 The stability law of the tower (repository form) -/
 
 /-- A residue is lowered from the modulus `3^(J+1)` to the modulus `3^J`. -/
 -- LABEL: NEW (arithmetic)
 theorem op114_n04a_aux_mod_lower (X J : Nat) : X % 3 ^ (J + 1) % 3 ^ J = X % 3 ^ J :=
   Nat.mod_mod_of_dvd X (Nat.pow_dvd_pow 3 (by omega : J ≤ J + 1))
 
-/-- THE CAUCHY LAW OF THE TOWER (repository form).  For every depth `J ≥ 1` the tower values `c t` with `t ≥ J` all
+/-- THE STABILITY LAW OF THE TOWER (repository form).  For every depth `J ≥ 1` the tower values `c t` with `t ≥ J` all
 have the same residue modulo `3^J`: the modulus is independent of the starting scale. -/
--- LABEL: NEW (the Cauchy form of R6 `op114_r6_c_tower_residue`: there the modulus `3^(s+1)` is tied to the scale `s`;
+-- LABEL: NEW (the stability form of R6 `op114_r6_c_tower_residue`: there the modulus `3^(s+1)` is tied to the scale `s`;
 -- here the modulus `3^J` is arbitrary and the bound is `s0 = J`)
-theorem op114_n04a_tower_cauchy (J : Nat) (hJ : 1 ≤ J) (s t : Nat) (hs : J ≤ s) (hst : s ≤ t) :
+theorem op114_n04a_tower_stable (J : Nat) (hJ : 1 ≤ J) (s t : Nat) (hs : J ≤ s) (hst : s ≤ t) :
     c s % 3 ^ J = c t % 3 ^ J := by
   have key : ∀ u : Nat, J ≤ u → c u % 3 ^ J = c J % 3 ^ J := by
     intro u hu
@@ -137,14 +139,14 @@ theorem op114_n04a_tower_cauchy (J : Nat) (hJ : 1 ≤ J) (s t : Nat) (hs : J ≤
       _ = c J % 3 ^ J := op114_n04a_aux_mod_lower _ J
   rw [key s hs, key t (by omega)]
 
-/-- THE TOWER IS A CAUCHY SEQUENCE (statement form): for every depth `J ≥ 1` there is a scale `s0` from which all
+/-- THE TOWER HAS THE STABILITY PROPERTY OF A CONVERGENT SEQUENCE (statement form): for every depth `J ≥ 1` there is a scale `s0` from which all
 tower values agree modulo `3^J`. -/
--- LABEL: NEW (op114_n04a_tower_cauchy with `s0 = J`)
-theorem op114_n04a_tower_cauchy_exists (J : Nat) (hJ : 1 ≤ J) :
+-- LABEL: NEW (op114_n04a_tower_stable with `s0 = J`)
+theorem op114_n04a_tower_stable_exists (J : Nat) (hJ : 1 ≤ J) :
     ∃ s0 : Nat, ∀ s t : Nat, s0 ≤ s → s0 ≤ t → c s % 3 ^ J = c t % 3 ^ J :=
   ⟨J, fun s t hs ht =>
-    (op114_n04a_tower_cauchy J hJ J s (Nat.le_refl J) hs).symm.trans
-      (op114_n04a_tower_cauchy J hJ J t (Nat.le_refl J) ht)⟩
+    (op114_n04a_tower_stable J hJ J s (Nat.le_refl J) hs).symm.trans
+      (op114_n04a_tower_stable J hJ J t (Nat.le_refl J) ht)⟩
 
 /-- TRIT STABILITY OF THE TOWER: for `1 ≤ s ≤ t` and `q < s + 1`, trit `q` of `c s` is trit `q` of `c t`. -/
 -- LABEL: RESTATEMENT of B2 `op114_b2_E_digits` through `op114_n03a_tower_eq_spine` (necessary bridge of the trits
@@ -270,24 +272,24 @@ theorem op114_n04a_dfBelow_congr (x y J : Nat) (h : x % 3 ^ J = y % 3 ^ J) :
 
 /-- TOWER-VALUE INDEPENDENCE OF THE SURVIVOR TREE: for `t ≥ J - 1` the odometer `m * c t` is gate-free below row `J`
 exactly when `m * c (J-1)` is — the survivor tree at depth `J` is computed by every later tower value. -/
--- LABEL: NEW (op114_n04a_gfBelow_congr + the Cauchy law + the one-step law)
+-- LABEL: NEW (op114_n04a_gfBelow_congr + the stability law + the one-step law)
 theorem op114_n04a_surv_tower_value (J t m : Nat) (hJ : 1 ≤ J) (ht : J - 1 ≤ t) :
     op114_n04a_gfBelow (m * c t) J ↔ op114_n04a_gfBelow (m * c (J - 1)) J := by
   have hres : c t % 3 ^ J = c (J - 1) % 3 ^ J := by
     rcases Nat.lt_or_ge t J with hlt | hge
     · rw [show t = J - 1 from by omega]
-    · exact (op114_n04a_tower_cauchy J hJ J t (Nat.le_refl J) hge).symm.trans (op114_n04a_c_step J hJ)
+    · exact (op114_n04a_tower_stable J hJ J t (Nat.le_refl J) hge).symm.trans (op114_n04a_c_step J hJ)
   apply op114_n04a_gfBelow_congr
   rw [Nat.mul_mod m (c t), Nat.mul_mod m (c (J - 1)), hres]
 
 /-- TOWER-VALUE INDEPENDENCE FOR THE DIGIT TREE. -/
--- LABEL: NEW (op114_n04a_dfBelow_congr + the Cauchy law + the one-step law)
+-- LABEL: NEW (op114_n04a_dfBelow_congr + the stability law + the one-step law)
 theorem op114_n04a_df_tower_value (J t m : Nat) (hJ : 1 ≤ J) (ht : J - 1 ≤ t) :
     op114_n04a_dfBelow (m * c t) J ↔ op114_n04a_dfBelow (m * c (J - 1)) J := by
   have hres : c t % 3 ^ J = c (J - 1) % 3 ^ J := by
     rcases Nat.lt_or_ge t J with hlt | hge
     · rw [show t = J - 1 from by omega]
-    · exact (op114_n04a_tower_cauchy J hJ J t (Nat.le_refl J) hge).symm.trans (op114_n04a_c_step J hJ)
+    · exact (op114_n04a_tower_stable J hJ J t (Nat.le_refl J) hge).symm.trans (op114_n04a_c_step J hJ)
   apply op114_n04a_dfBelow_congr
   rw [Nat.mul_mod m (c t), Nat.mul_mod m (c (J - 1)), hres]
 
@@ -455,7 +457,7 @@ theorem op114_n04a_digit_socket_tree_iff : op114_n04a_digit_socket_tree ↔ op11
 
 /-! ## §3 The tower in the 3-adic integers `ℤ_[3]` -/
 
-/-- THE TOWER IS CAUCHY IN THE 3-ADIC NORM: for `1 ≤ s ≤ t`, `‖c t − c s‖ ≤ 3^−(s+1)`. -/
+/-- THE TOWER IS STABLE IN THE 3-ADIC NORM: for `1 ≤ s ≤ t`, `‖c t − c s‖ ≤ 3^−(s+1)`. -/
 -- LABEL: NEW (R6's residue law through `PadicInt.norm_int_le_pow_iff_dvd`)
 theorem op114_n04a_tower_norm (s t : Nat) (hs : 1 ≤ s) (hst : s ≤ t) :
     ‖((c t : ℕ) : ℤ_[3]) - ((c s : ℕ) : ℤ_[3])‖ ≤ (3 : ℝ) ^ (-((s + 1 : ℕ) : ℤ)) := by
@@ -476,7 +478,8 @@ theorem op114_n04a_tower_norm (s t : Nat) (hs : 1 ≤ s) (hst : s ≤ t) :
   rw [← Nat.cast_sub hct]
   exact hn
 
-/-- THE TOWER CONVERGES IN `ℤ_[3]`: the sequence of the tower values is Cauchy in the 3-adic norm, and `ℤ_[3]` is
+/-- THE TOWER CONVERGES IN `ℤ_[3]`: the sequence of the tower values has the stability property of a convergent sequence in the 3-adic
+norm, and `ℤ_[3]` is
 complete. -/
 -- LABEL: NEW (Mathlib `cauchySeq_tendsto_of_complete`, `PadicInt.completeSpace`; repository input `op114_n04a_tower_norm`)
 theorem op114_n04a_tower_tendsto :
@@ -679,12 +682,12 @@ theorem op114_n04a_Cinf_trits (q : Nat) :
 
 /-! ## §4 The survivor set of the chart in `ℤ_[3]` -/
 
-/-- CLOSEDNESS OF A SURVIVOR SET: if the predicate `Q` of the odometer is determined by the residue below the depth,
-the set of `μ` whose limit odometer satisfies `Q` at every depth from 2 on is closed. -/
+/-- CLOSEDNESS OF A SURVIVOR SET: for every predicate `Q` on (class, depth), the set of `μ` whose limit odometer
+residue satisfies `Q` at every depth from 2 on is closed (the residue below depth `J + 2` does not change on the
+closed ball of radius `3^-(J+2)`). -/
 -- LABEL: NEW (Mathlib: the closed ball `Metric.closedBall_mem_nhds`, `PadicInt.norm_le_pow_iff_mem_span_pow`,
 -- `PadicInt.zmod_congr_of_sub_mem_span`)
-theorem op114_n04a_isClosed_of_residue (Q : ℕ → ℕ → Prop)
-    (hQ : ∀ x y J : ℕ, x % 3 ^ J = y % 3 ^ J → Q x J → Q y J) :
+theorem op114_n04a_isClosed_of_residue (Q : ℕ → ℕ → Prop) :
     IsClosed {μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} := by
   rw [show ({μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} : Set ℤ_[3]) =
       ({μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} : Set ℤ_[3])ᶜᶜ from
@@ -721,7 +724,7 @@ def op114_n04a_S : Set ℤ_[3] :=
 /-- THE SURVIVOR SET IS CLOSED. -/
 -- LABEL: NEW (op114_n04a_isClosed_of_residue + op114_n04a_gfBelow_congr)
 theorem op114_n04a_isClosed_S : IsClosed op114_n04a_S :=
-  op114_n04a_isClosed_of_residue op114_n04a_gfBelow (fun x y J h hx => (op114_n04a_gfBelow_congr x y J h).1 hx)
+  op114_n04a_isClosed_of_residue op114_n04a_gfBelow
 
 /-- ZERO IS A SURVIVOR: `0 ∈ S`. -/
 -- LABEL: NEW (kernel numerals: the zero odometer has digit 0 at every row)
@@ -911,8 +914,8 @@ theorem op114_n04a_digit_socket_z_iff : op114_n04a_digit_socket_z ↔ op114_n01c
   op114_n04a_digit_socket_z_iff_tree.trans op114_n04a_digit_socket_tree_iff
 
 #print axioms op114_n04a_aux_mod_lower
-#print axioms op114_n04a_tower_cauchy
-#print axioms op114_n04a_tower_cauchy_exists
+#print axioms op114_n04a_tower_stable
+#print axioms op114_n04a_tower_stable_exists
 #print axioms op114_n04a_trit_stable
 #print axioms op114_n04a_aux_residue_lower
 #print axioms op114_n04a_aux_odom_stable
