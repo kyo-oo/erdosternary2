@@ -35,7 +35,7 @@ open GSTTheAct (the_act the_act_iff_hTailF the_act_of_full_erdos full_erdos_of_t
 open GSTClimbInfiniteFamily (CantorianPower NeverFiringTower the_act_iff_no_cantorian
   hTailF_of_no_cantorian tower_dust_empty not_cantorian_three)
 open GSTHypothesisKill (the_hypothesis_of_theory full_erdos_of_the_two_slots)
-open GSTDiagonalRead (the_act_of_dust_empty hTailF_of_dust_empty, WindowCleanDust)
+open GSTDiagonalRead (the_act_of_dust_empty hTailF_of_dust_empty WindowCleanDust)
 open GSTTheActConstruction (the_act_iff_feedback hTailF_of_feedback)
 
 /-! ## §1 THE SOCKET — "no Cantorian exponent from eight on" is one object with the act, tailF and the target -/
