@@ -4,9 +4,14 @@
 -- `gst_navigation_decomposition` L5220, `gstNavigationConstant` parent recurrence L5378, `gstAffineMulCarry` L6777,
 -- `gstOmega` L6870, `gst_omega_parent_projection` L6925, `gst_omega_gate_polynomial_zero_iff` L6943,
 -- `c_mod81_stable` L3061); the repunit chart of BX1 / A2 / B2 / B4 (`op114_bx1_display_zero`, `op114_a2_choose`,
--- `op114_b2_E_limit`, `op114_b4_row_law`, `op114_b4_T_two`); QW3 `op114_qw3_mul_mod_mul_right`; R2 (the seeded gate
--- and its residue lemmas); R6 (the parent fields of the Ω∞ state and the c-tower residue); N4 (`op114_n4_happy`,
--- `op114_n4_S2`, `op114_n4_two_block_4`, the two-block survivor table of the uniform chart (1,4)).
+-- `op114_b2_E_limit`, `op114_b4_row_law`, `op114_b4_T_two`); QW3 `op114_qw3_mul_mod_mul_right`; R2 (the parent-gate
+-- shape `op114_r2_parent_gate`, the seeded gate `op114_r2_seeded_gate`, the residue lemmas); R6 (the parent fields of
+-- the Ω∞ state, the bad-prefix form, the c-tower residue).
+-- N4NumerologyForcingLaw is NOT imported: on the lane with Mathlib it fails at its line 514 (pre-check run
+-- 53230521994: 40 files of the closure PASS, N4 FAILS at a rewrite), so none of its names is available here.  The
+-- gate shape below is R2's `op114_r2_parent_gate N p` (`gstDigit N p = 2 ∧ (gstCarry N p = 0 ∨ gstCarry N p = 3)`,
+-- the same cell as N4's `op114_n4_happy`), and the survivor list of the chart (1,4) is given explicitly; by
+-- calculation it is N4's list `op114_n4_S2 4`.
 -- Tactics: exact, obtain, intro, rw, unfold, show, calc; Mathlib inside proofs only: omega, ring (three
 -- associative-identity steps), ac_rfl, decide on closed numerals (one bounded table over 81 classes with
 -- four rows; every exponent the kernel sees is at most 3 ^ 4).  No sorry / admit / axiom / native_decide / set_option.
@@ -28,9 +33,9 @@
 -- `c s / 3^k = 0` and the seed vanishes) it is the plain digit and carry of the echo number; in general it is the
 -- digit of `c s / 3^k + echo` and its seeded carry.  So the parent has a Happy Gate at an index `j ≤ 2s+1` of a
 -- uniform chart iff the echo number has digit two with carry zero or three at row `j`.
--- The first block `j ≤ s` is the linear odometer `m * c s` of N4 (`op114_n4_uniform_pair`): the echo number is
--- `m * c s` modulo `3^(s+1)` (§1, last theorem) -- stated as the consistency of the echo number with N4's law, which is
--- not restated.  The echo block `s+1 ≤ j ≤ 2s+1` is the content of this file.
+-- The first block `j ≤ s` is the linear odometer `m * c s` (N4 `op114_n4_uniform_pair`, not imported): the echo number
+-- is `m * c s` modulo `3^(s+1)` (§1, last theorem) -- the consistency of the echo number with the first-block law,
+-- which is not restated.  The echo block `s+1 ≤ j ≤ 2s+1` is the content of this file.
 --
 -- CALCULATION FIRST (scripts/swarm/calc/N02AEchoNumberLaw.py, `python3 -I`, ALL CHECKS PASS; modular arithmetic:
 -- `Z m mod 3^L = (64^m mod (9·3^L) − 1) / 9`, `Q t n mod 3^L = (4^(3^t n) mod 3^(L+t+1) − 1) / 3^(t+1)`, the tower
@@ -54,7 +59,8 @@
 --     whose echo number `52 r` has no Happy Gate in rows 0..3 (digit two with carry 0 or 3) are the 30 classes
 --       0, 7, 9, 10, 13, 16, 19, 21, 22, 25, 27, 30, 34, 36, 37, 39, 43, 46, 48, 49, 52, 57, 61, 63, 64, 66, 67, 73, 75, 76:
 --     exactly N4's two-block survivor list `op114_n4_S2 4` (the same classes read on the parent `Q 1 (1 + 3^4 r)`
---     at rows 4..7).  First Happy Gate row of `52 r` over the 81 classes: row 0 for 27, row 1 for 9, row 2 for 9,
+--     at rows 4..7; this is the list `op114_n02a_survivors_one_four` of §4).  First Happy Gate row of `52 r` over the
+--     81 classes: row 0 for 27, row 1 for 9, row 2 for 9,
 --     row 3 for 6, none for 30.  The first block alone (rows 0..1 of `7 m`, since `52 ≡ 7 (mod 9)`) keeps 45 classes
 --     (`r mod 9` in {0, 1, 3, 4, 7} = `op114_n4_S1 1 4`); the echo block removes 15 of them (9 at row 2, 6 at row 3:
 --     1, 3, 4, 12, 18, 28, 31, 40, 45, 54, 55, 58, 70, 72, 79).
@@ -79,8 +85,9 @@
 --   `op114_r6_parent_carry_eq`: the parent cell as the cell of `X = c s / 3^k + 4^(3^s) T` with the seed -- the form
 --     with the child inside; this file replaces `X` by a closed number (the echo number) on rows `≤ 2s+1`.
 --   R6 `op114_r6_first_block_residue/_digit/_carry` (rows `j ≤ s`, the linear odometer), N4 `op114_n4_uniform_pair`
---     (uniform charts, rows `j ≤ s`), N4 `op114_n4_two_block_4` (the chart (1,4) through the window bridge),
---     N8 `op114_n8_uniform_r2_exit0` (row 0 of residue-two origins): first block or single row.
+--     (uniform charts, rows `j ≤ s`), N4 `op114_n4_two_block_4` (the chart (1,4) through the window bridge; N4 does
+--     not compile on the lane), N8 `op114_n8_uniform_r2_exit0` (row 0 of residue-two origins): first block or single
+--     row; R2 `op114_r2_parent_gate` (the parent-gate shape, used here as the cell of the echo number).
 --   B4 `op114_b4_row_law` / `op114_b4_T_two`: the row law of the repunit `Z_(u 3^j)`; the only bridge between the
 --     repunit and the Navigation constant on the branch is R8 `op114_r8_nav_one_eq_Z` (`Q 1 b = Z b`).  The bridges
 --     `Q (j+1) n = Z (n 3^j) / 3^j` and `c (j+1) = E_j` and the two-term display of `Q t m` are proved here as
@@ -88,16 +95,18 @@
 --   QW3 `op114_qw3_mul_mod_mul_right`: `(a * b) % (a * n) = a * (b % n)` -- USED, not restated.
 --   Why every theorem below is new: the echo number, the congruence modulo `3^(2s+2)` (rows `s+1 .. 2s+1`, every
 --   chart), the parent cell as the cell of one closed number at every index `≤ 2s+1` (seeded form and uniform form),
---   the gate criterion in three vocabularies, the bad-prefix criterion, and the tables `52 m` / `286 m` exist in no
---   file of the branch; the `52 m` table is N4's survivor list re-derived from the echo number.
+--   the gate criterion (gate polynomial, R2's seeded gate, R2's parent-gate shape), the bad-prefix criterion, and the
+--   tables `52 m` / `286 m` exist in no file of the branch that compiles on the lane; the `52 m` table is N4's survivor
+--   list re-derived from the echo number, and `op114_n02a_chart_one_four` is N4's two-block dichotomy of the chart
+--   (1,4) on the lane.
 --
 -- CONTENTS:
 --   §0 auxiliary bridges (`c (j+1) = E_j`, `Z (n 3^j) = 3^j Q (j+1) n`, the two-term display of `Q t m`, two modular steps)
 --   §1 THE ECHO CONGRUENCE and its first-block consistency
 --   §2 THE PARENT CELL: the seeded form (every chart) and the uniform form; the parent rows; the `digit3` form
---   §3 GATES: the gate polynomial, R2's seeded gate, N4's Happy cell, the bad prefix through row `2s+1`
---   §4 THE WORLD s = 1: `echo ≡ 52 m (mod 81)`, N4's two-block survivor table as the gate-free table of `52 m`,
---      and the kernel-decided list of survivor classes
+--   §3 GATES: the gate polynomial, R2's seeded gate, R2's parent-gate shape, the bad prefix through row `2s+1`
+--   §4 THE WORLD s = 1: `echo ≡ 52 m (mod 81)`, the gate-free table of `52 m` (the kernel-decided survivor list,
+--      equal to N4's `op114_n4_S2 4` by calculation), and the two-block dichotomy of the chart (1,4)
 -- NOT IN THIS FILE: rows above `2s+1` (the modulus `3^(2s+2)` of the echo congruence decides exactly the rows
 --   `0 .. 2s+1`; the higher rows need the higher-order terms of the child), the trits of `c (s+k)` (the echo number
 --   contains them), and any statement about where a Happy Gate must occur.
@@ -114,7 +123,6 @@ import B4ZoneLaw
 import QW3DualityCriterionLaw
 import R2TerminationExplicitLaw
 import R6OdometerLocalityLaw
-import N4NumerologyForcingLaw
 
 open GSTCanonicalSevenAxisBridge (digit3)
 
@@ -395,24 +403,24 @@ theorem op114_n02a_uniform_rows_digit3 (s k m j : Nat) (hs : 1 ≤ s) (hk : 4 * 
 /-! ## 3. Gates on rows `0 .. 2s+1` of a uniform chart -/
 
 /-- THE GATE CRITERION (gate polynomial): on a uniform chart the Ω∞ gate polynomial of index `j ≤ 2s+1` vanishes
-iff the echo number has digit two with carry zero or three at row `j` (N4's Happy cell `op114_n4_happy`).
-LABEL: NEW (gst_omega_gate_polynomial_zero_iff + op114_n02a_uniform_cell). -/
+iff the echo number carries R2's parent-gate shape at row `j` (`op114_r2_parent_gate`: digit two with carry zero or
+three).  LABEL: NEW (gst_omega_gate_polynomial_zero_iff + op114_n02a_uniform_cell). -/
 -- LABEL: NEW (gst_omega_gate_polynomial_zero_iff + op114_n02a_uniform_cell)
 theorem op114_n02a_uniform_gate_iff (s k m j : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k) (hj : j ≤ 2 * s + 1) :
-    GSTOmegaGatePolynomial (gstOmega s k m j) = 0 ↔ op114_n4_happy (op114_n02a_echo s k m) j := by
+    GSTOmegaGatePolynomial (gstOmega s k m j) = 0 ↔ op114_r2_parent_gate (op114_n02a_echo s k m) j := by
   rw [gst_omega_gate_polynomial_zero_iff]
   obtain ⟨hd, hC⟩ := op114_n02a_uniform_cell s k m j hs hk hj
   rw [hd, hC]
   exact Iff.rfl
 
 /-- THE GATE CRITERION (R2's seeded gate): on a uniform chart the seeded gate of R2 at index `j ≤ 2s+1` -- digit two
-of `X = c s / 3^k + 4^(3^s) T` with seeded carry zero or three -- is the Happy cell of the echo number at row `j`.
+of `X = c s / 3^k + 4^(3^s) T` with seeded carry zero or three -- is the parent-gate shape of the echo number at row `j`.
 LABEL: NEW (op114_r6_parent_digit_eq + op114_r6_parent_carry_eq + op114_n02a_uniform_gate_iff). -/
 -- LABEL: NEW (op114_r6_parent_digit_eq + op114_r6_parent_carry_eq + op114_n02a_uniform_gate_iff)
 theorem op114_n02a_uniform_seeded_gate_iff (s k m j : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k) (hj : j ≤ 2 * s + 1) :
     op114_r2_seeded_gate ((4 * (c s % 3 ^ k)) / 3 ^ k)
         (c s / 3 ^ k + 4 ^ (3 ^ s) * gstNavigationConstant (s + k) m) j ↔
-      op114_n4_happy (op114_n02a_echo s k m) j := by
+      op114_r2_parent_gate (op114_n02a_echo s k m) j := by
   unfold op114_r2_seeded_gate
   rw [← op114_r6_parent_digit_eq s k m j, ← op114_r6_parent_carry_eq s k m j]
   exact (gst_omega_gate_polynomial_zero_iff _).symm.trans (op114_n02a_uniform_gate_iff s k m j hs hk hj)
@@ -421,7 +429,7 @@ theorem op114_n02a_uniform_seeded_gate_iff (s k m j : Nat) (hs : 1 ≤ s) (hk : 
 number has no Happy cell at any row `≤ 2s+1`.  LABEL: NEW (op114_r6_badPrefix_iff + op114_n02a_uniform_gate_iff). -/
 -- LABEL: NEW (op114_r6_badPrefix_iff + op114_n02a_uniform_gate_iff)
 theorem op114_n02a_uniform_bad_prefix (s k m : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k) :
-    GSTOmegaBadPrefix s k m (2 * s + 2) ↔ ∀ j, j ≤ 2 * s + 1 → ¬ op114_n4_happy (op114_n02a_echo s k m) j := by
+    GSTOmegaBadPrefix s k m (2 * s + 2) ↔ ∀ j, j ≤ 2 * s + 1 → ¬ op114_r2_parent_gate (op114_n02a_echo s k m) j := by
   rw [op114_r6_badPrefix_iff s k m (2 * s + 2)]
   constructor
   · intro h j hj hh
@@ -460,43 +468,77 @@ theorem op114_n02a_echo_mod_one (k m : Nat) (hk : 4 ≤ k) :
 /-- Below `3^4` the echo number of the chart `(1, 4, m)` and `52 m` have the same cells at rows `< 4`.
 LABEL: NEW (op114_n02a_echo_mod_one + R2 `op114_r2_digit_residue` / `op114_r2_carry_residue`). -/
 -- LABEL: NEW (op114_n02a_echo_mod_one + op114_r2_digit_residue + op114_r2_carry_residue)
-theorem op114_n02a_happy_fifty_two (m j : Nat) (hj : j < 4) :
-    op114_n4_happy (op114_n02a_echo 1 4 m) j ↔ op114_n4_happy (52 * m) j := by
+theorem op114_n02a_gate_fifty_two (m j : Nat) (hj : j < 4) :
+    op114_r2_parent_gate (op114_n02a_echo 1 4 m) j ↔ op114_r2_parent_gate (52 * m) j := by
   have hmod : op114_n02a_echo 1 4 m % 81 = 52 * m % 81 := op114_n02a_echo_mod_one 4 m (by decide)
   have h81 : (3 : Nat) ^ 4 = 81 := by decide
   rw [← h81] at hmod
-  unfold op114_n4_happy
+  unfold op114_r2_parent_gate
   rw [← op114_r2_digit_residue (op114_n02a_echo 1 4 m) 4 j hj, hmod, op114_r2_digit_residue (52 * m) 4 j hj,
     ← op114_r2_carry_residue (op114_n02a_echo 1 4 m) 4 j (by omega), hmod,
     op114_r2_carry_residue (52 * m) 4 j (by omega)]
 
-/-- N4'S TWO-BLOCK SURVIVOR TABLE OF THE UNIFORM CHART (1,4) IS THE GATE-FREE TABLE OF ONE NUMBER: the parent orbit of
-the chart `(1, 4, m)` is bad at the indices `0 .. 3` iff the single number `52 m` has no Happy cell at rows `0 .. 3`,
-and iff `m` mod 81 lies in N4's list `op114_n4_S2 4` (N4 `op114_n4_two_block_4`, through the window bridge).
-LABEL: NEW (op114_n02a_uniform_gate_iff + op114_n02a_happy_fifty_two + N4 `op114_n4_two_block_4`). -/
--- LABEL: NEW (op114_n02a_uniform_gate_iff + op114_n02a_happy_fifty_two + N4 op114_n4_two_block_4)
-theorem op114_n02a_table_one_four (m : Nat) :
-    (∀ j < 4, ¬ op114_n4_happy (52 * m) j) ↔ m % 81 ∈ op114_n4_S2 4 := by
-  have key : ∀ j < 4, GSTOmegaGatePolynomial (gstOmega 1 4 m j) = 0 ↔ op114_n4_happy (52 * m) j := by
-    intro j hj
-    exact (op114_n02a_uniform_gate_iff 1 4 m j (by decide) (by decide) (by omega)).trans
-      (op114_n02a_happy_fifty_two m j hj)
-  rw [← op114_n4_two_block_4 m, op114_r6_badPrefix_iff 1 4 m 4]
-  constructor
-  · intro h j hj hh
-    exact h j hj ((key j hj).2 hh)
-  · intro h j hj hq
-    exact h j hj ((key j hj).1 hq)
+/-- THE SURVIVOR CLASSES of the echo table of the world `s = 1`: the 30 classes `r` mod 81 whose echo number `52 r`
+has no gate (digit two with carry zero or three) at rows `0 .. 3`.  By calculation this is N4's two-block survivor
+list `op114_n4_S2 4` of the uniform chart (1,4).  LABEL: NEW (definitional; data). -/
+-- LABEL: NEW (definitional; the list of the kernel-decided table)
+def op114_n02a_survivors_one_four : List Nat :=
+  [0, 7, 9, 10, 13, 16, 19, 21, 22, 25, 27, 30, 34, 36, 37, 39, 43, 46, 48, 49, 52, 57, 61, 63, 64, 66, 67, 73, 75, 76]
 
-/-- THE KERNEL-DECIDED SURVIVOR CLASSES of the echo table of the world `s = 1` (rows `0 .. 3` of `52 r`, `r < 81`):
-the classes without a Happy cell are exactly the 30 classes of N4's list `op114_n4_S2 4`, here decided by the kernel
-on the single number `52 r` (every exponent the kernel sees is at most `3 ^ 4`).
-LABEL: NEW (kernel-decided table; the list is N4's `op114_n4_S2 4`). -/
--- LABEL: NEW (kernel-decided; N4 op114_n4_S2 4)
-theorem op114_n02a_echo_survivors_one_four :
-    ∀ r < 81, (∀ j < 4, ¬ op114_n4_happy (52 * r) j) ↔ r ∈ op114_n4_S2 4 := by
-  unfold op114_n4_happy
+/-- THE KERNEL-DECIDED ECHO TABLE of the world `s = 1`: for every class `r < 81`, the echo number `52 r` has no gate at
+rows `0 .. 3` iff `r` is one of the 30 listed classes (every exponent the kernel sees is at most `3 ^ 4`).
+LABEL: NEW (kernel-decided table). -/
+-- LABEL: NEW (kernel-decided table on 52 r, rows 0..3, r < 81)
+theorem op114_n02a_echo_table_one_four :
+    ∀ r < 81, (∀ j < 4, ¬ op114_r2_parent_gate (52 * r) j) ↔ r ∈ op114_n02a_survivors_one_four := by
+  unfold op114_r2_parent_gate
   decide
+
+/-- THE GATE-FREE TABLE OF ONE NUMBER, for every origin: `52 m` has no gate at rows `0 .. 3` iff `m` mod 81 is a listed
+class (the cells at rows `< 4` depend on the residue mod 81 only).  LABEL: NEW (op114_n02a_echo_table_one_four). -/
+-- LABEL: NEW (op114_n02a_echo_table_one_four + op114_r2_digit_residue + op114_r2_carry_residue)
+theorem op114_n02a_table_one_four (m : Nat) :
+    (∀ j < 4, ¬ op114_r2_parent_gate (52 * m) j) ↔ m % 81 ∈ op114_n02a_survivors_one_four := by
+  have hmod : 52 * m % 81 = 52 * (m % 81) % 81 := by
+    calc 52 * m % 81 = (52 % 81 * (m % 81)) % 81 := Nat.mul_mod 52 m 81
+      _ = (52 % 81 * ((m % 81) % 81)) % 81 := by rw [Nat.mod_mod]
+      _ = 52 * (m % 81) % 81 := (Nat.mul_mod 52 (m % 81) 81).symm
+  have h81 : (3 : Nat) ^ 4 = 81 := by decide
+  rw [← h81] at hmod
+  have key : ∀ j < 4, op114_r2_parent_gate (52 * m) j ↔ op114_r2_parent_gate (52 * (m % 81)) j := by
+    intro j hj
+    unfold op114_r2_parent_gate
+    rw [← op114_r2_digit_residue (52 * m) 4 j hj, hmod, op114_r2_digit_residue (52 * (m % 81)) 4 j hj,
+      ← op114_r2_carry_residue (52 * m) 4 j (by omega), hmod,
+      op114_r2_carry_residue (52 * (m % 81)) 4 j (by omega)]
+  have h := op114_n02a_echo_table_one_four (m % 81) (Nat.mod_lt m (show (0 : Nat) < 81 by decide))
+  rw [← h]
+  constructor
+  · intro hall j hj hg
+    exact hall j hj ((key j hj).1 hg)
+  · intro hall j hj hg
+    exact hall j hj ((key j hj).2 hg)
+
+/-- The gate of the chart `(1, 4, m)` at an index `j < 4` read on the single number `52 m`.
+LABEL: NEW (op114_n02a_uniform_gate_iff + op114_n02a_gate_fifty_two). -/
+-- LABEL: NEW (op114_n02a_uniform_gate_iff + op114_n02a_gate_fifty_two)
+theorem op114_n02a_chart_gate_one_four (m j : Nat) (hj : j < 4) :
+    GSTOmegaGatePolynomial (gstOmega 1 4 m j) = 0 ↔ op114_r2_parent_gate (52 * m) j :=
+  (op114_n02a_uniform_gate_iff 1 4 m j (by decide) (by decide) (by omega)).trans (op114_n02a_gate_fifty_two m j hj)
+
+/-- THE TWO-BLOCK DICHOTOMY OF THE CHART (1,4) ON THE LANE: the parent orbit of `(1, 4, m)` is bad at the indices
+`0 .. 3` iff `m` mod 81 is one of the 30 survivor classes (N4's `op114_n4_two_block_4` with its list written out;
+here derived from the echo number, without the window bridge).
+LABEL: NEW (op114_r6_badPrefix_iff + op114_n02a_chart_gate_one_four + op114_n02a_table_one_four). -/
+-- LABEL: NEW (op114_r6_badPrefix_iff + op114_n02a_chart_gate_one_four + op114_n02a_table_one_four)
+theorem op114_n02a_chart_one_four (m : Nat) :
+    GSTOmegaBadPrefix 1 4 m 4 ↔ m % 81 ∈ op114_n02a_survivors_one_four := by
+  rw [← op114_n02a_table_one_four m, op114_r6_badPrefix_iff 1 4 m 4]
+  constructor
+  · intro h j hj hzero
+    exact h j hj ((op114_n02a_chart_gate_one_four m j hj).1 hzero)
+  · intro h j hj hzero
+    exact h j hj ((op114_n02a_chart_gate_one_four m j hj).2 hzero)
 
 #print axioms op114_n02a_aux_c_E
 #print axioms op114_n02a_aux_Z_nav
@@ -514,6 +556,9 @@ theorem op114_n02a_echo_survivors_one_four :
 #print axioms op114_n02a_uniform_seeded_gate_iff
 #print axioms op114_n02a_uniform_bad_prefix
 #print axioms op114_n02a_echo_mod_one
-#print axioms op114_n02a_happy_fifty_two
+#print axioms op114_n02a_gate_fifty_two
+#print axioms op114_n02a_survivors_one_four
+#print axioms op114_n02a_echo_table_one_four
 #print axioms op114_n02a_table_one_four
-#print axioms op114_n02a_echo_survivors_one_four
+#print axioms op114_n02a_chart_gate_one_four
+#print axioms op114_n02a_chart_one_four
