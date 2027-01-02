@@ -169,7 +169,12 @@ theorem op114_n04b_aux_div_trichotomy (a q : Nat) (hq : 0 < q) (ha : a < 4 * q) 
   have hdm : q * (a / q) + a % q = a := Nat.div_add_mod a q
   have hlt : a % q < q := Nat.mod_lt a hq
   have hd : a / q < 4 := Nat.div_lt_of_lt_mul (by omega : a < q * 4)
-  rcases (show a / q = 0 ∨ a / q = 1 ∨ a / q = 2 ∨ a / q = 3 by omega) with h | h | h | h <;>
+  obtain ⟨d, hd'⟩ : ∃ d, a / q = d := ⟨_, rfl⟩
+  obtain ⟨r, hr'⟩ : ∃ r, a % q = r := ⟨_, rfl⟩
+  rw [hd', hr'] at hdm hlt hd
+  rw [hd']
+  have hd3 : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
+  rcases hd3 with h | h | h | h <;>
     rw [h] at hdm <;>
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
     intro h' <;> simp only [h] at h' ⊢ <;> omega
@@ -368,7 +373,8 @@ theorem op114_n04b_row_destroy_iff (Y p : Nat) :
   · rintro ⟨hd, hbal⟩
     have hmid := (op114_n04b_balanced_iff Y p).1 hbal
     refine ⟨hd, ?_⟩
-    rw [hd]
+    have hdS : gstDigitS Y p = 2 := hd
+    rw [hdS]
     have heq : gstCarry Y p = gstCarryS Y p := rfl
     intro hcon
     have hcon' : (gstCarry Y p + 4 * 2) % 3 = 2 := hcon
@@ -413,7 +419,7 @@ theorem op114_n04b_gateFree_one (Y : Nat) : op114_n04b_gateFree Y 1 ↔ Y % 3 �
       omega
     have hc : gstCarry Y 0 = 0 := by
       unfold gstCarry
-      simp only [Nat.pow_zero, Nat.mod_one, Nat.mul_zero, Nat.zero_div] <;> rfl
+      simp only [Nat.pow_zero, Nat.mod_one, Nat.mul_zero, Nat.zero_div]
     exact h 0 (by omega) ⟨hd, Or.inl hc⟩
   · intro h p hp ⟨hd, _⟩
     have hp0 : p = 0 := by omega
@@ -737,7 +743,7 @@ theorem op114_n04b_count_odometer (J : Nat) (hJ : 1 ≤ J) : (op114_n04b_GF J).c
   apply Finset.card_bij (fun r _ => r * c (J - 1) % 3 ^ J)
   · intro r hr
     refine (op114_n04b_mem_GF J _).2 ⟨Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3)), ?_⟩
-    exact (hbridge r).1 ((op114_n03a_mem_classes (J - 1) r).1 hr).2
+    exact (hbridge r).2 ((op114_n03a_mem_classes (J - 1) r).1 hr).2
   · intro r₁ hr₁ r₂ hr₂ heq
     have hcancel := op114_n04b_aux_unit_cancel (3 ^ J) (c (J - 1)) u r₁ r₂ hu heq
     rw [Nat.mod_eq_of_lt (hbound r₁ hr₁), Nat.mod_eq_of_lt (hbound r₂ hr₂)] at hcancel
@@ -750,7 +756,7 @@ theorem op114_n04b_count_odometer (J : Nat) (hJ : 1 ≤ J) : (op114_n04b_GF J).c
     refine (op114_n03a_mem_classes (J - 1) _).2 ⟨?_, ?_⟩
     · rw [hpow]
       exact Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3))
-    · refine (op114_n03a_gateFreeB_iff _ _).2 ((hbridge (Y * u % 3 ^ J)).2 ?_)
+    · refine (op114_n03a_gateFreeB_iff _ _).2 ((hbridge (Y * u % 3 ^ J)).1 ?_)
       rw [hf]
       exact hY'.2
 
@@ -890,16 +896,15 @@ theorem op114_n04b_digitFree_lift_iff (J r t : Nat) (hr : r < 3 ^ J) :
   constructor
   · intro h
     refine ⟨?_, ?_⟩
-    · intro p hp hd hcon
-      rw [(op114_n04b_lift_rows J r t p hp).1] at hcon
-      exact hd hcon
+    · intro p hp hd
+      exact h p (by omega) (by rw [(op114_n04b_lift_rows J r t p hp).1]; exact hd)
     · intro ht
       have hd : gstDigit (r + t * 3 ^ J) J ≠ 2 := h J (Nat.le_refl _)
       rw [op114_n04b_lift_digit J r t hr, ht] at hd
       exact hd rfl
-  · rintro ⟨h, ht⟩ p hp hd hcon
+  · rintro ⟨h, ht⟩ p hp hd
     rcases Nat.lt_or_ge p J with hlt | hge
-    · exact h p hlt (by rw [← (op114_n04b_lift_rows J r t p hlt).1]; exact hcon)
+    · exact h p hlt (by rw [← (op114_n04b_lift_rows J r t p hlt).1]; exact hd)
     · have hpe : J = p := by omega
       subst hpe
       rw [op114_n04b_lift_digit J r t hr] at hd
@@ -1039,7 +1044,7 @@ theorem op114_n04b_gateFree_shift (Y J : Nat) :
     · subst h0
       have hd : gstDigit (3 * Y) 0 = 0 := by
         unfold gstDigit
-        simp only [Nat.pow_zero, Nat.div_one, Nat.mul_mod_right] <;> rfl
+        simp only [Nat.pow_zero, Nat.div_one, Nat.mul_mod_right]
       exact absurd hg.1 (by rw [hd]; decide)
     · obtain ⟨p', hp'⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
       subst hp'
@@ -1069,7 +1074,7 @@ theorem op114_n04b_digitFree_shift (Y J : Nat) :
     · subst h0
       have hd0 : gstDigit (3 * Y) 0 = 0 := by
         unfold gstDigit
-        simp only [Nat.pow_zero, Nat.div_one, Nat.mul_mod_right] <;> rfl
+        simp only [Nat.pow_zero, Nat.div_one, Nat.mul_mod_right]
       exact absurd hd (by rw [hd0]; decide)
     · obtain ⟨p', hp'⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
       subst hp'
