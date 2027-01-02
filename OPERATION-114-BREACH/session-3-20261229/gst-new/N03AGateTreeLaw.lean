@@ -4,14 +4,17 @@
 -- `gst_state_eq_of_prefix_residueS` L9256, `gst_omega_gate_polynomial_zero_iff` L6943, `gst_omega_gate_zero_closes_parent`
 -- L6973, `GSTOmegaBadPrefix` L7161), B2SpineLaw (`op114_b2_E`, `op114_b2_E_rec`, `op114_b2_E_zero`,
 -- `op114_b2_E_mod_three`, `op114_b2_pow_three`), R6OdometerLocalityLaw (`op114_r6_nav_const_linear_residue`,
--- `op114_r6_badPrefix_iff`), N4NumerologyForcingLaw (`op114_n4_happy`, `op114_n4_uniform_pair`).  Mathlib lemmas and
--- tactics inside proofs only.
+-- `op114_r6_first_block_digit`, `op114_r6_first_block_carry`, `op114_r6_badPrefix_iff`).  N4NumerologyForcingLaw is NOT
+-- imported: in the pre-check environment of 2027-01-02 (run 53237246072) its line 514 fails (`rw` does not find the
+-- pattern `?m / 3 ^ 2 % 3` in `... / 9 % 3`), so its olean is not built; its two ingredients used here — the happy cell
+-- (same definition as `op114_n03a_gate`) and the uniform pair `op114_n4_uniform_pair` — are re-derived from R6 below.
+-- Mathlib lemmas and tactics inside proofs only.
 --
 -- OBJECT.  A GATE CELL of a number `N` at row `p` is digit two with carry zero (NULL) or three (GST+) — the cell form of
--- `gst_omega_gate_polynomial_zero_iff`, N4's `op114_n4_happy`.  A class `r` at scale `s` (a number `r < 3^(s+1)`) is
+-- `gst_omega_gate_polynomial_zero_iff`, the happy cell of N4 (`op114_n4_happy`, the same definition).  A class `r` at scale `s` (a number `r < 3^(s+1)`) is
 -- GATE-FREE when its odometer `r * c s` has no gate cell at rows `0..s`; by the first-block cell law below this is
 -- exactly: the world `gstNavigationConstant s r` has no gate cell in its first block (rows `0..s`), the block the
--- Omega parent orbit reads through the linear odometer (N4 `op114_n4_uniform_pair`).  N4 decides, scale by scale, WHICH
+-- Omega parent orbit reads through the linear odometer (R6 L1, N4 `op114_n4_uniform_pair`).  N4 decides, scale by scale, WHICH
 -- classes survive the first block; this file states the LAWS of that tree:
 --   §1 the tower is the spine unit (`c (s+1) = op114_b2_E s`), its unit law and its one-step stability; the first-block
 --      cell law of the world (digit AND carry); a class depends on its residue only;
@@ -32,7 +35,7 @@
 --      gate-free tree.
 --
 -- DUPLICATE CHECK (scripts/swarm/dupcheck.sh, 2027-01-02):
---   `gate`              nearest: N4 `op114_n4_happy` (the cell — taken as the definition, `op114_n03a_gate_iff_happy`);
+--   `gate`              nearest: N4 `op114_n4_happy` (the cell — the same definition, `op114_n03a_gate`);
 --                       MX4 `mx4_lift_digit` / `mx4_lift_carry` / `mx4_lift_iff` / `mx4_lift_gate_iff` /
 --                       `mx4Lifts_length` / `mx4_count_step` / `mx4_count_bounds` / `mx4_states_rec`: the lift law and
 --                       the counting law of the DODGING CLASSES OF THE POWER `4^a` (rows `1..s+1`; counts 3, 7, 18, 44,
@@ -85,7 +88,6 @@
 import ErdosTernary2
 import B2SpineLaw
 import R6OdometerLocalityLaw
-import N4NumerologyForcingLaw
 
 /-! ## §0 The vocabulary of the gate-free tree -/
 
@@ -94,10 +96,6 @@ import N4NumerologyForcingLaw
 -- LABEL: NEW (definitional)
 def op114_n03a_gate (N p : Nat) : Prop :=
   gstDigit N p = 2 ∧ (gstCarry N p = 0 ∨ gstCarry N p = 3)
-
-/-- The gate cell is N4's happy cell. -/
--- LABEL: NEW (definitional bridge to N4 `op114_n4_happy`)
-theorem op114_n03a_gate_iff_happy (N p : Nat) : op114_n03a_gate N p ↔ op114_n4_happy N p := Iff.rfl
 
 /-- A class `r` is GATE-FREE at scale `s` when its odometer `r * c s` has no gate cell at rows `0..s`. -/
 -- LABEL: NEW (definitional)
@@ -535,6 +533,7 @@ theorem op114_n03a_count (s : Nat) (hs : 1 ≤ s) :
       have hxdecomp : b + x / 3 ^ (s + 1) * 3 ^ (s + 1) = x := by omega
       refine ⟨x / 3 ^ (s + 1),
         Finset.mem_filter.2 ⟨Finset.mem_range.2 ((Nat.div_lt_iff_lt_mul hP).2 hxm.1), ?_⟩, hxdecomp⟩
+      show op114_n03a_gateFreeB (b + x / 3 ^ (s + 1) * 3 ^ (s + 1)) (s + 1) = true
       rw [hxdecomp]
       exact (op114_n03a_gateFreeB_iff x (s + 1)).2 hxm.2
   unfold op114_n03a_N
@@ -564,11 +563,25 @@ theorem op114_n03a_count_lost (s : Nat) (hs : 1 ≤ s) :
 
 /-! ## §5 The link to the Omega vocabulary -/
 
+/-- UNIFORM CHARTS: inside the first block the parent pair of the Omega orbit is the plain digit and the plain
+carry of the linear odometer `m * c s` (the bridge seed vanishes once `4 * c s < 3^k`).  Ingredients: R6
+`op114_r6_first_block_digit`, `op114_r6_first_block_carry`. -/
+-- LABEL: RESTATEMENT of N4 `op114_n4_uniform_pair` (re-derived from R6; N4 is not imported)
+theorem op114_n03a_aux_uniform_pair (s k m j : Nat) (hs : 1 ≤ s) (hj : j ≤ s) (hk : 4 * c s < 3 ^ k) :
+    (gstOmega s k m j).parentDigit = gstDigit (m * c s) j ∧
+      (gstOmega s k m j).parentCarry = gstCarry (m * c s) j := by
+  have hclt : c s < 3 ^ k := by omega
+  rw [op114_r6_first_block_digit s k m j hs hj, op114_r6_first_block_carry s k m j hs hj,
+    Nat.div_eq_of_lt hclt, Nat.mod_eq_of_lt hclt, Nat.div_eq_of_lt hk, Nat.zero_add]
+  constructor
+  · rfl
+  · simp only [gstAffineMulCarry, gstCarry, Nat.zero_add]
+
 /-- UNIFORM CHARTS READ THE GATE-FREE TREE.  For a chart `(s, k, m)` with `4 * c s < 3^k`, the first block of the
 Omega parent orbit is bad at every index `0..s` exactly when the class `m mod 3^(s+1)` is gate-free at scale `s`.
-Ingredients: N4 `op114_n4_uniform_pair`, `gst_omega_gate_polynomial_zero_iff` (L6943), R6 `op114_r6_badPrefix_iff`,
+Ingredients: the uniform pair above, `gst_omega_gate_polynomial_zero_iff` (L6943), R6 `op114_r6_badPrefix_iff`,
 the class congruence. -/
--- LABEL: NEW (N4 `op114_n4_uniform_pair` + the gate polynomial + `op114_n03a_gateFree_mod`)
+-- LABEL: NEW (op114_n03a_aux_uniform_pair + the gate polynomial + `op114_n03a_gateFree_mod`)
 theorem op114_n03a_uniform_bad_prefix_iff (s k m : Nat) (hs : 1 ≤ s) (hk : 4 * c s < 3 ^ k) :
     GSTOmegaBadPrefix s k m (s + 1) ↔ op114_n03a_gateFree (m % 3 ^ (s + 1)) s := by
   rw [op114_r6_badPrefix_iff]
@@ -579,14 +592,14 @@ theorem op114_n03a_uniform_bad_prefix_iff (s k m : Nat) (hs : 1 ≤ s) (hk : 4 *
         (op114_n03a_aux_residue_lower _ _ s p hp (op114_n03a_aux_odom_mod m s))).1 hg
     have hzero : GSTOmegaGatePolynomial (gstOmega s k m p) = 0 := by
       rw [gst_omega_gate_polynomial_zero_iff]
-      obtain ⟨hd, hC⟩ := op114_n4_uniform_pair s k m p hs hp hk
+      obtain ⟨hd, hC⟩ := op114_n03a_aux_uniform_pair s k m p hs hp hk
       rw [hd, hC]
       exact hg'
     exact h p (by omega) hzero
   · intro h j hj hzero
     have hj' : j ≤ s := by omega
     have hgate := (gst_omega_gate_polynomial_zero_iff (gstOmega s k m j)).1 hzero
-    obtain ⟨hd, hC⟩ := op114_n4_uniform_pair s k m j hs hj' hk
+    obtain ⟨hd, hC⟩ := op114_n03a_aux_uniform_pair s k m j hs hj' hk
     rw [hd, hC] at hgate
     exact h j hj'
       ((op114_n03a_gate_congr _ _ j
@@ -674,7 +687,6 @@ theorem op114_n03a_gateFree_not_digitFree : op114_n03a_gateFree 1 1 ∧ ¬ op114
     have h2 : gstDigit (1 * c 1) 1 = 2 := by decide
     exact h 1 (by omega) h2
 
-#print axioms op114_n03a_gate_iff_happy
 #print axioms op114_n03a_gateB_iff
 #print axioms op114_n03a_gateFreeB_iff
 #print axioms op114_n03a_mem_classes
@@ -712,6 +724,7 @@ theorem op114_n03a_gateFree_not_digitFree : op114_n03a_gateFree 1 1 ∧ ¬ op114
 #print axioms op114_n03a_count
 #print axioms op114_n03a_count_bounds
 #print axioms op114_n03a_count_lost
+#print axioms op114_n03a_aux_uniform_pair
 #print axioms op114_n03a_uniform_bad_prefix_iff
 #print axioms op114_n03a_not_gateFree_closes_parent
 #print axioms op114_n03a_socket_closes_uniform
