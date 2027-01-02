@@ -179,7 +179,7 @@ theorem op114_n04a_c_mono (s k : Nat) (hs : 1 ≤ s) : c s ≤ c (s + k) := by
   | succ k ih =>
     have h := c_increasing (s + k) (by omega)
     have hidx : s + k + 1 = s + (k + 1) := by omega
-    rw [← hidx] at h
+    rw [hidx] at h
     exact le_trans ih h
 
 /-- ONE STEP DOWN: `c J ≡ c (J-1)` modulo `3^J` for `J ≥ 1`. -/
@@ -276,7 +276,7 @@ theorem op114_n04a_surv_tower_value (J t m : Nat) (hJ : 1 ≤ J) (ht : J - 1 ≤
   have hres : c t % 3 ^ J = c (J - 1) % 3 ^ J := by
     rcases Nat.lt_or_ge t J with hlt | hge
     · rw [show t = J - 1 from by omega]
-    · rw [op114_n04a_tower_cauchy J hJ t J hge (Nat.le_refl J), op114_n04a_c_step J hJ]
+    · exact (op114_n04a_tower_cauchy J hJ J t (Nat.le_refl J) hge).symm.trans (op114_n04a_c_step J hJ)
   apply op114_n04a_gfBelow_congr
   rw [Nat.mul_mod m (c t), Nat.mul_mod m (c (J - 1)), hres]
 
@@ -287,7 +287,7 @@ theorem op114_n04a_df_tower_value (J t m : Nat) (hJ : 1 ≤ J) (ht : J - 1 ≤ t
   have hres : c t % 3 ^ J = c (J - 1) % 3 ^ J := by
     rcases Nat.lt_or_ge t J with hlt | hge
     · rw [show t = J - 1 from by omega]
-    · rw [op114_n04a_tower_cauchy J hJ t J hge (Nat.le_refl J), op114_n04a_c_step J hJ]
+    · exact (op114_n04a_tower_cauchy J hJ J t (Nat.le_refl J) hge).symm.trans (op114_n04a_c_step J hJ)
   apply op114_n04a_dfBelow_congr
   rw [Nat.mul_mod m (c t), Nat.mul_mod m (c (J - 1)), hres]
 
@@ -358,7 +358,7 @@ theorem op114_n04a_dfBelow_shift (a J x : Nat) :
       exact (by decide : (0 : Nat) ≠ 2) hd
     · obtain ⟨q, hq⟩ : ∃ q : Nat, p = a + q := ⟨p - a, by omega⟩
       subst hq
-      exact h q (by omega) ((op114_n04a_digit_shift a q x).trans hd)
+      exact h q (by omega) ((op114_n04a_digit_shift a q x).symm.trans hd)
 
 /-- A CLASS READ ON ITS ODOMETER: for every `s`, the class `u mod 3^(s+1)` is gate-free at scale `s` exactly when the
 odometer `u * c s` is gate-free below row `s + 1`. -/
@@ -463,22 +463,24 @@ theorem op114_n04a_tower_norm (s t : Nat) (hs : 1 ≤ s) (hst : s ≤ t) :
   rw [show s + (t - s) = t from by omega] at hres
   have hnat : 3 ^ (s + 1) ∣ c t - c s :=
     Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq hres)
+  obtain ⟨d, hd⟩ := hnat
   have hct : c s ≤ c t := by
     obtain ⟨k, hk⟩ : ∃ k : Nat, t = s + k := ⟨t - s, by omega⟩
     rw [hk]
     exact op114_n04a_c_mono s k hs
-  have hdvd : ((3 ^ (s + 1) : ℕ) : ℤ) ∣ ((c t : ℕ) : ℤ) - ((c s : ℕ) : ℤ) := by
-    rw [← Nat.cast_sub hct, Int.natCast_dvd_natCast]
-    exact hnat
-  have heq : ((c t : ℕ) : ℤ_[3]) - ((c s : ℕ) : ℤ_[3]) = (((c t : ℕ) : ℤ) - ((c s : ℕ) : ℤ) : ℤ_[3]) := by
-    norm_cast
-  rw [heq]
-  exact (PadicInt.norm_int_le_pow_iff_dvd).2 hdvd
+  have hmem : ((c t - c s : ℕ) : ℤ_[3]) ∈ (Ideal.span {((3 : ℕ) : ℤ_[3]) ^ (s + 1)} : Ideal ℤ_[3]) := by
+    rw [hd, Nat.cast_mul, Nat.cast_pow]
+    exact Ideal.mem_span_singleton'.2 ⟨((d : ℕ) : ℤ_[3]), by ring⟩
+  have hn : ‖((c t - c s : ℕ) : ℤ_[3])‖ ≤ (3 : ℝ) ^ (-((s + 1 : ℕ) : ℤ)) :=
+    (PadicInt.norm_le_pow_iff_mem_span_pow _ (s + 1)).1 hmem
+  rw [← Nat.cast_sub hct]
+  exact hn
 
 /-- THE TOWER CONVERGES IN `ℤ_[3]`: the sequence of the tower values is Cauchy in the 3-adic norm, and `ℤ_[3]` is
 complete. -/
 -- LABEL: NEW (Mathlib `cauchySeq_tendsto_of_complete`, `PadicInt.completeSpace`; repository input `op114_n04a_tower_norm`)
-theorem op114_n04a_tower_tendsto : ∃ C : ℤ_[3], Filter.Tendsto (fun s : ℕ => (c s : ℕ) : ℤ_[3]) Filter.atTop (nhds C) := by
+theorem op114_n04a_tower_tendsto :
+    ∃ C : ℤ_[3], Filter.Tendsto (fun s : ℕ => ((c s : ℕ) : ℤ_[3])) Filter.atTop (nhds C) := by
   apply cauchySeq_tendsto_of_complete
   rw [Metric.uniformity_basis_dist.cauchySeq_iff]
   intro ε hε
@@ -506,7 +508,7 @@ noncomputable def op114_n04a_Cinf : ℤ_[3] := Classical.choose op114_n04a_tower
 /-- The limit is the limit: the tower tends to `C∞` in `ℤ_[3]`. -/
 -- LABEL: NEW (Classical.choose_spec)
 theorem op114_n04a_Cinf_spec :
-    Filter.Tendsto (fun s : ℕ => (c s : ℕ) : ℤ_[3]) Filter.atTop (nhds op114_n04a_Cinf) :=
+    Filter.Tendsto (fun s : ℕ => ((c s : ℕ) : ℤ_[3])) Filter.atTop (nhds op114_n04a_Cinf) :=
   Classical.choose_spec op114_n04a_tower_tendsto
 
 /-- THE APPROXIMATION LAW: for `s ≥ 1` the limit is `3^(s+1)`-close to the tower value `c s`. -/
@@ -535,7 +537,7 @@ theorem op114_n04a_Cinf_approx (s : Nat) (hs : 1 ≤ s) :
     exact h1
   have hmax : ‖op114_n04a_Cinf - ((c s : ℕ) : ℤ_[3])‖ ≤
       max (‖op114_n04a_Cinf - ((c s : ℕ) : ℤ_[3])‖ - (3 : ℝ) ^ (-((s + 1 : ℕ) : ℤ))) (3 : ℝ) ^ (-((s + 1 : ℕ) : ℤ)) :=
-    h3.trans (max_le_mono h1'.le h2)
+    h3.trans (max_le_max h1'.le h2)
   have hmaxlt : max (‖op114_n04a_Cinf - ((c s : ℕ) : ℤ_[3])‖ - (3 : ℝ) ^ (-((s + 1 : ℕ) : ℤ))) (3 : ℝ) ^ (-((s + 1 : ℕ) : ℤ)) <
       ‖op114_n04a_Cinf - ((c s : ℕ) : ℤ_[3])‖ := max_lt (sub_lt_self _ hR) hlt
   linarith
@@ -684,7 +686,7 @@ theorem op114_n04a_isClosed_of_residue (Q : ℕ → ℕ → Prop)
     IsClosed {μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} := by
   rw [show ({μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} : Set ℤ_[3]) =
       ({μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} : Set ℤ_[3])ᶜᶜ from
-        (Set.compl_compl _).symm, isClosed_compl_iff, isOpen_iff_mem_nhds]
+        (compl_compl _).symm, isClosed_compl_iff, isOpen_iff_mem_nhds]
   intro μ hμ
   obtain ⟨J, hJ⟩ : ∃ J : ℕ, ¬ Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2) := by
     by_contra hc
@@ -694,14 +696,16 @@ theorem op114_n04a_isClosed_of_residue (Q : ℕ → ℕ → Prop)
   intro ν hν hmem
   apply hJ
   have hd : dist ν μ ≤ (3 : ℝ) ^ (-((J + 2 : ℕ) : ℤ)) := Metric.mem_closedBall.1 hν
-  have hdiff : ν - μ ∈ (Ideal.span {(3 : ℤ_[3]) ^ (J + 2)} : Ideal ℤ_[3]) := by
-    rw [← PadicInt.norm_le_pow_iff_mem_span_pow, ← dist_eq_norm]
+  have hnorm : ‖ν - μ‖ ≤ (3 : ℝ) ^ (-((J + 2 : ℕ) : ℤ)) := by
+    rw [← dist_eq_norm]
     exact hd
+  have hdiff : ν - μ ∈ (Ideal.span {((3 : ℕ) : ℤ_[3]) ^ (J + 2)} : Ideal ℤ_[3]) :=
+    (PadicInt.norm_le_pow_iff_mem_span_pow _ (J + 2)).1 hnorm
   have hmul : (ν * op114_n04a_Cinf) - (μ * op114_n04a_Cinf) ∈
       (Ideal.span {(3 : ℤ_[3]) ^ (J + 2)} : Ideal ℤ_[3]) := by
     have heq : (ν * op114_n04a_Cinf) - (μ * op114_n04a_Cinf) = (ν - μ) * op114_n04a_Cinf := by ring
     rw [heq]
-    exact (Ideal.span {(3 : ℤ_[3]) ^ (J + 2)} : Ideal ℤ_[3]).mul_mem_right _ hdiff
+    exact (Ideal.span {((3 : ℕ) : ℤ_[3]) ^ (J + 2)} : Ideal ℤ_[3]).mul_mem_right _ hdiff
   have hres := op114_n04a_res_congr (ν * op114_n04a_Cinf) (μ * op114_n04a_Cinf) (J + 2) hmul
   rw [← hres]
   exact hmem J
