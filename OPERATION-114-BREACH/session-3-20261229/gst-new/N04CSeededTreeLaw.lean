@@ -219,7 +219,7 @@ theorem op114_n04c_freeB_value (e z v m J : Nat) :
   · intro h j hj hcell
     exact h j hj ((op114_n04c_aux_cell_congr e z v m 0 1 ((z + m * v) % 3 ^ J) j (hres j hj)).2 hcell)
   · intro h j hj hcell
-    exact h j hj (((op114_n04c_aux_cell_congr e z v m 0 1 ((z + m * v) % 3 ^ J) j (hres j hj)).symm).1 hcell)
+    exact h j hj ((op114_n04c_aux_cell_congr e z v m 0 1 ((z + m * v) % 3 ^ J) j (hres j hj)).1 hcell)
 
 /-- THE SCALE VALUE IS READ MODULO `3^J`: two scale values congruent modulo `3^J` give the same seeded tree at
 depth `J`.  LABEL: NEW. -/
@@ -240,7 +240,7 @@ theorem op114_n04c_freeB_scale (e z v v' m J : Nat) (h : v % 3 ^ J = v' % 3 ^ J)
   · intro hf j hj hcell
     exact hf j hj ((op114_n04c_aux_cell_congr e z v m z v' m j (hres j hj)).2 hcell)
   · intro hf j hj hcell
-    exact hf j hj (((op114_n04c_aux_cell_congr e z v m z v' m j (hres j hj)).symm).1 hcell)
+    exact hf j hj ((op114_n04c_aux_cell_congr e z v m z v' m j (hres j hj)).1 hcell)
 
 /-- Survival at a depth implies survival at every smaller depth.  LABEL: NEW (auxiliary). -/
 -- LABEL: NEW (auxiliary)
@@ -429,9 +429,12 @@ theorem op114_n04c_lift_iff (e z v m t J : Nat) (hv : v % 3 = 1)
     · have hje : j = J := by omega
       rw [hje] at hcell
       obtain ⟨hd, hc⟩ := hcell
-      rw [← op114_n04c_lift_digit z v m t J hv] at hd
-      rw [← op114_n04c_lift_carry e z v m t J] at hc
-      exact h J (Nat.lt_succ_self J) ⟨hd, hc⟩
+      apply h
+      refine ⟨?_, ?_⟩
+      · rw [← op114_n04c_lift_digit z v m t J hv]
+        exact hd
+      · rw [← op114_n04c_lift_carry e z v m t J]
+        exact hc
 
 /-- (b) THE LIFTS OF A SEEDED SURVIVOR: TWO OR THREE.  The number of seeded survivor lifts `m + t * 3^J`,
 `t ∈ {0, 1, 2}`, of a seeded survivor at depth `J` is two when the common seeded carry at row `J` is zero or
