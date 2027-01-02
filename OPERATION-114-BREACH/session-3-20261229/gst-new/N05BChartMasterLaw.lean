@@ -265,35 +265,36 @@ theorem op114_n05b_target_of_sockets (hsock : op114_n01c_socket) (hsockB : op114
 /-! ### The kernel tables of the charts `j ≤ 1` for the units below 27 -/
 
 /-- The units `u < 27` whose socket trits 0 and 1 are not 2 (the charts `j = 0` that remain): exactly
-`4, 7, 13, 16, 22, 25` (trit 0 of `u · E 0 = u · 7`, trit 1 of `u · E 1 = u · 9709`). -/
+`4, 7, 13, 16, 22, 25` (trit 0 of `u · E 0 = u · 7`, trit 1 of `u · E 1 = u · 9709`).  Kernel form: a unit
+`v < 27` with both trits not 2 is in the list (a disjunction, no implication, so that `decide` applies). -/
 -- LABEL: NEW (kernel numerals: the 18 units below 27, two trits)
 theorem op114_n05b_table_A_two :
-    ∀ v < 27, v % 3 ≠ 0 → digit3 (v * 7) 0 ≠ 2 → digit3 (v * 9709) 1 ≠ 2 →
+    ∀ v < 27, ¬ (v % 3 ≠ 0 ∧ digit3 (v * 7) 0 ≠ 2 ∧ digit3 (v * 9709) 1 ≠ 2) ∨
       v = 4 ∨ v = 7 ∨ v = 13 ∨ v = 16 ∨ v = 22 ∨ v = 25 := by
   decide
 
 /-- The units `u < 27` whose socket trits 0, 1, 2 are not 2 (the charts `j = 1` that remain): exactly
-`4, 7, 16, 22` (trit 2 of `u · E 2 = u · 222399981598543`). -/
+`4, 7, 16, 22` (trit 2 of `u · E 2 = u · 222399981598543`).  Kernel form as above. -/
 -- LABEL: NEW (kernel numerals: the 18 units below 27, three trits)
 theorem op114_n05b_table_A_three :
-    ∀ v < 27, v % 3 ≠ 0 → digit3 (v * 7) 0 ≠ 2 → digit3 (v * 9709) 1 ≠ 2 →
-      digit3 (v * 222399981598543) 2 ≠ 2 → v = 4 ∨ v = 7 ∨ v = 16 ∨ v = 22 := by
+    ∀ v < 27, ¬ (v % 3 ≠ 0 ∧ digit3 (v * 7) 0 ≠ 2 ∧ digit3 (v * 9709) 1 ≠ 2 ∧
+      digit3 (v * 222399981598543) 2 ≠ 2) ∨ v = 4 ∨ v = 7 ∨ v = 16 ∨ v = 22 := by
   decide
 
 /-- The second tree: the units `u < 27` whose B-socket trits 0 and 1 are not 2 (the charts `j = 0` that remain):
-exactly `1, 4, 10, 13, 19, 22`. -/
+exactly `1, 4, 10, 13, 19, 22`.  Kernel form as above. -/
 -- LABEL: NEW (kernel numerals: the 18 units below 27, two trits)
 theorem op114_n05b_table_B_two :
-    ∀ v < 27, v % 3 ≠ 0 → digit3 (4 * v * 7) 0 ≠ 2 → digit3 (4 * v * 9709) 1 ≠ 2 →
+    ∀ v < 27, ¬ (v % 3 ≠ 0 ∧ digit3 (4 * v * 7) 0 ≠ 2 ∧ digit3 (4 * v * 9709) 1 ≠ 2) ∨
       v = 1 ∨ v = 4 ∨ v = 10 ∨ v = 13 ∨ v = 19 ∨ v = 22 := by
   decide
 
 /-- The second tree: the units `u < 27` whose B-socket trits 0, 1, 2 are not 2 (the charts `j = 1` that remain):
-exactly `1, 4, 19, 22`. -/
+exactly `1, 4, 19, 22`.  Kernel form as above. -/
 -- LABEL: NEW (kernel numerals: the 18 units below 27, three trits)
 theorem op114_n05b_table_B_three :
-    ∀ v < 27, v % 3 ≠ 0 → digit3 (4 * v * 7) 0 ≠ 2 → digit3 (4 * v * 9709) 1 ≠ 2 →
-      digit3 (4 * v * 222399981598543) 2 ≠ 2 → v = 1 ∨ v = 4 ∨ v = 19 ∨ v = 22 := by
+    ∀ v < 27, ¬ (v % 3 ≠ 0 ∧ digit3 (4 * v * 7) 0 ≠ 2 ∧ digit3 (4 * v * 9709) 1 ≠ 2 ∧
+      digit3 (4 * v * 222399981598543) 2 ≠ 2) ∨ v = 1 ∨ v = 4 ∨ v = 19 ∨ v = 22 := by
   decide
 
 /-- The repunit in power form: `Z m = (64 ^ m − 1) / 9` (BX1 `9 · Z m + 1 = 64 ^ m`).  The kernel decides the
@@ -391,7 +392,8 @@ theorem op114_n05b_target_of_remaining (hsock : op114_n01c_socket) (hsockB : op1
           rcases Nat.lt_or_ge j 1 with hj0 | hj1
           · have hj0' : j = 0 := by omega
             subst hj0'
-            rcases op114_n05b_table_A_two u (by omega) hu3 t0 t1 with rfl | rfl | rfl | rfl | rfl | rfl
+            rcases op114_n05b_table_A_two u (by omega) with h | rfl | rfl | rfl | rfl | rfl | rfl
+            · exact (h ⟨hu3, t0, t1⟩).elim
             · exact op114_n05b_small_four
             · exact (hfive (Or.inl rfl)).elim
             · exact op114_n05b_small_thirteen
@@ -402,7 +404,8 @@ theorem op114_n05b_target_of_remaining (hsock : op114_n01c_socket) (hsockB : op1
             subst hj1'
             have t2 := hsp 2 (by omega)
             rw [op114_n01a_E_two] at t2
-            rcases op114_n05b_table_A_three u (by omega) hu3 t0 t1 t2 with rfl | rfl | rfl | rfl
+            rcases op114_n05b_table_A_three u (by omega) with h | rfl | rfl | rfl | rfl
+            · exact (h ⟨hu3, t0, t1, t2⟩).elim
             · exact op114_n05b_small_twelve
             · exact (hfive (Or.inl rfl)).elim
             · exact (hfive (Or.inr (Or.inr (Or.inl rfl)))).elim
@@ -423,7 +426,8 @@ theorem op114_n05b_target_of_remaining (hsock : op114_n01c_socket) (hsockB : op1
         rcases Nat.lt_or_ge j 1 with hj0 | hj1
         · have hj0' : j = 0 := by omega
           subst hj0'
-          rcases op114_n05b_table_B_two u (by omega) hu3 t0 t1 with rfl | rfl | rfl | rfl | rfl | rfl
+          rcases op114_n05b_table_B_two u (by omega) with h | rfl | rfl | rfl | rfl | rfl | rfl
+          · exact (h ⟨hu3, t0, t1⟩).elim
           · exact (hex ⟨rfl, rfl⟩).elim
           · exact op114_n05b_small_four_B
           · exact op114_n05b_small_ten_B
@@ -434,7 +438,8 @@ theorem op114_n05b_target_of_remaining (hsock : op114_n01c_socket) (hsockB : op1
           subst hj1'
           have t2 := hsp 2 (by omega)
           rw [op114_n01a_E_two] at t2
-          rcases op114_n05b_table_B_three u (by omega) hu3 t0 t1 t2 with rfl | rfl | rfl | rfl
+          rcases op114_n05b_table_B_three u (by omega) with h | rfl | rfl | rfl | rfl
+          · exact (h ⟨hu3, t0, t1, t2⟩).elim
           · exact op114_n05b_small_one_three_B
           · exact op114_n05b_small_twelve_B
           · exact op114_n05b_small_fiftyseven_B
@@ -479,7 +484,8 @@ theorem op114_n05b_gate_of_not_bad (s k m : Nat) (hs : 1 ≤ s) (hk : 1 ≤ k)
 
 /-- **THE MASTER LAW OF THE RESIDUAL SIDE.**  Residual termination follows from the gate socket, the non-uniform
 charts input and the beyond-first-block input.  Uniform chart: the gate socket gives the leaving scale of the
-twisted class (N03D `op114_n03d_socket_all`); the LEAST one (`Nat.find`) either reaches the first block of the child
+twisted class (N03D `op114_n03d_socket_all`); the LEAST one (`Nat.find` on the classical decidability predicate
+of the tree) either reaches the first block of the child
 (`t ≤ s + k`: N03D `op114_n03d_exit_closes` settles the orbit without any input) or lies beyond it, and then the
 class is gate-free at the scale `s + k` (`Nat.find_min`), which is the hypothesis of the beyond input. -/
 -- LABEL: NEW (N03D op114_n03d_socket_all / op114_n03d_exit_closes × N2 op114_n2_bad_trace_iff_parent_no_survive_from_k)
@@ -491,6 +497,7 @@ theorem op114_n05b_residual_of_inputs (hgate : op114_n03d_gate_socket)
   · have hex : ∃ t : Nat, ¬ op114_n03d_odometer_free (m * 4 ^ (3 ^ s)) t :=
       op114_n03d_socket_all hgate (m * 4 ^ (3 ^ s))
         (Nat.succ_le_of_lt (Nat.mul_pos (show 0 < m by omega) (Nat.pow_pos (show 0 < 4 by decide))))
+    letI := Classical.decPred (fun t : Nat => ¬ op114_n03d_odometer_free (m * 4 ^ (3 ^ s)) t)
     rcases Nat.lt_or_ge (s + k) (Nat.find hex) with hlt | hle
     · obtain ⟨i, hi, hS⟩ := hbeyond s k m hs hk hm hm3 hnot hu (by
           apply Classical.byContradiction
