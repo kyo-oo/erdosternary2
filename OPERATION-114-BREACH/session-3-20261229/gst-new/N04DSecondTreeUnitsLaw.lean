@@ -68,9 +68,9 @@
 --      26 :     2    3    4    5    6    7          `hasTernaryTwo (4 * Z (u * 3^j)) = true` (statement (B) on the chart)
 --                                                    and `hasTernaryTwo (4 ^ (3 * (u * 3^j) + 1)) = true` for all
 --                                                    `j ≥ 2`, `0 < u < 27`.  Both trees: the units outside
---                                                    3, 4, 7, 9, 12, 16, 19, 21, 22 die at every chart `j ≥ 2` in
---                                                    the first tree too (N01A), so `4 ^ (3m)` and `4 ^ (3m+1)` both
---                                                    have a digit 2 for `m = u · 3^j`.
+--                                                    7, 12, 16, 21, 22 die at every chart `j ≥ 2` in the first tree
+--                                                    too (N01A), so `4 ^ (3m)` and `4 ^ (3m+1)` both have a digit 2
+--                                                    for `m = u · 3^j` with `u` outside `7, 12, 16, 21, 22`.
 --
 -- DUPLICATE CHECK (branch head f175c150; `bash $S/dupcheck.sh "<regex>"`; digests grepped; N01A, N01D, N01C read):
 --   "four_.*table|second.*unit|four_Z.*units|target.*four"  ->  N01B `op114_n01b_target_of_row_three_j_four`, N01A
@@ -174,7 +174,6 @@ LABEL: NEW (op114_n04d_E_four_residue_seven + Nat.mod_mod_of_dvd). -/
 -- LABEL: NEW (op114_n04d_E_four_residue_seven + Nat.mod_mod_of_dvd)
 theorem op114_n04d_E_four_residue_six : op114_b2_E 4 % 729 = 664 % 729 := by
   rw [← Nat.mod_mod_of_dvd (op114_b2_E 4) (by decide : 729 ∣ 2187), op114_n04d_E_four_residue_seven]
-  decide
 
 /-- THE RESIDUE OF LEVEL SIX: `E_j ≡ 664 (mod 729)` for every chart `j ≥ 4` (the table of the second tree at the
 charts `j ≥ 4` is the table of trits of `4 · u · 664`).
@@ -212,7 +211,6 @@ theorem op114_n04d_E_five_residue_seven : op114_b2_E 5 % 2187 = 664 % 2187 := by
       Nat.mul_mod, Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow 3 (by omega : 7 ≤ 11)), Nat.mul_zero, Nat.zero_mod]
   rw [hrec, hp6, hp11, Nat.add_mod,
     Nat.add_mod (op114_b2_E 4) (op114_b2_E 4 * op114_b2_E 4 * 729) 2187, h4, p2, p3]
-  decide
 
 /-- THE RESIDUE OF LEVEL SEVEN: `E_j ≡ 664 (mod 2187)` for every chart `j ≥ 5` (the table of the second tree at the
 charts `j ≥ 5` is the table of trits of `4 · u · 664` below trit 7).
@@ -805,7 +803,7 @@ LABEL: NEW (op114_n01d_four_zone_rows at order 2 + op114_n01d_four_T_two + op114
 -- LABEL: NEW (op114_n01d_four_zone_rows at order 2 + op114_n01d_four_T_two + op114_b2_E_limit)
 theorem op114_n04d_zone_four_rows (u q : Nat) (hq : q < 16) :
     digit3 (4 * op114_bx1_Z (u * 3 ^ 4)) q =
-      digit3 (3 ^ 4 * (4 * u * ((4 ^ 27) ^ 9 - 1) / 729) +
+      digit3 (3 ^ 4 * (4 * u * (((4 ^ 27) ^ 9 - 1) / 729)) +
         4 * op114_a2_choose u 2 * (((4 ^ 27) ^ 9 - 1) / 729) ^ 2 * 3 ^ (2 * 4 + 2)) q := by
   rw [op114_n01d_four_zone_rows u 4 2 q (by omega), op114_n01d_four_T_two u 4 (op114_b2_E 4),
     op114_b2_E_limit 4, show (3 : Nat) ^ (4 + 1) = 243 from by decide,
@@ -820,11 +818,11 @@ LABEL: NEW (op114_n04d_table_quiet + op114_n04d_zone_four_rows + kernel numeral)
 theorem op114_n04d_twentytwo_four_twelve : op114_c4_first2 (4 * op114_bx1_Z (22 * 3 ^ 4)) 12 := by
   have hq10 : sz2QuietBelow (4 * op114_bx1_Z (22 * 3 ^ 4)) 10 :=
     op114_n04d_table_quiet 22 4 6 664 (op114_n04d_E_residue_six 4 (by omega)) (by omega) (by decide)
-  have hw : digit3 (3 ^ 4 * (4 * 22 * ((4 ^ 27) ^ 9 - 1) / 729) +
+  have hw : digit3 (3 ^ 4 * (4 * 22 * (((4 ^ 27) ^ 9 - 1) / 729)) +
         4 * op114_a2_choose 22 2 * (((4 ^ 27) ^ 9 - 1) / 729) ^ 2 * 3 ^ (2 * 4 + 2)) 10 ≠ 2 ∧
-      digit3 (3 ^ 4 * (4 * 22 * ((4 ^ 27) ^ 9 - 1) / 729) +
+      digit3 (3 ^ 4 * (4 * 22 * (((4 ^ 27) ^ 9 - 1) / 729)) +
         4 * op114_a2_choose 22 2 * (((4 ^ 27) ^ 9 - 1) / 729) ^ 2 * 3 ^ (2 * 4 + 2)) 11 ≠ 2 ∧
-      digit3 (3 ^ 4 * (4 * 22 * ((4 ^ 27) ^ 9 - 1) / 729) +
+      digit3 (3 ^ 4 * (4 * 22 * (((4 ^ 27) ^ 9 - 1) / 729)) +
         4 * op114_a2_choose 22 2 * (((4 ^ 27) ^ 9 - 1) / 729) ^ 2 * 3 ^ (2 * 4 + 2)) 12 = 2 := by decide
   refine ⟨?_, ?_⟩
   · intro q hq
@@ -1010,14 +1008,13 @@ theorem op114_n04d_class_target (j : Nat) (hj : 2 ≤ j) (u : Nat)
   (op114_bx1_has_two_one_iff (u * 3 ^ j)).2 (op114_n04d_class_has_two j hj u hnc)
 
 /-- BOTH TREES AT EVERY CHART `j ≥ 2`: for a unit `0 < u < 27` outside `7, 12, 16, 21, 22` (the survivors of the
-first tree, N01A) the index `m = u · 3^j` dies in the first tree, and it dies in the second tree whenever it is
-outside `3, 4, 9, 12, 19, 22`; so for `m = u · 3^j` with `u` outside `3, 4, 7, 9, 12, 16, 19, 21, 22` both powers
-`4 ^ (3m)` and `4 ^ (3m+1)` have a ternary digit 2.
+first tree at the charts `j ≥ 2`, N01A) the index `m = u · 3^j` dies in the first tree, and it dies in the second
+tree at every chart `j ≥ 2` (the unit theorem); so both powers `4 ^ (3m)` and `4 ^ (3m+1)` have a ternary digit 2
+for `m = u · 3^j` with `u` outside `7, 12, 16, 21, 22`.
 LABEL: NEW (N01A `op114_n01a_target_units` + op114_n04d_all_units_target). -/
 -- LABEL: NEW (N01A op114_n01a_target_units + op114_n04d_all_units_target)
 theorem op114_n04d_both_trees (j : Nat) (hj : 2 ≤ j) (u : Nat) (hu0 : 0 < u) (hu : u < 27)
-    (h3 : u ≠ 3) (h4 : u ≠ 4) (h7 : u ≠ 7) (h9 : u ≠ 9) (h12 : u ≠ 12) (h16 : u ≠ 16)
-    (h19 : u ≠ 19) (h21 : u ≠ 21) (h22 : u ≠ 22) :
+    (h7 : u ≠ 7) (h12 : u ≠ 12) (h16 : u ≠ 16) (h21 : u ≠ 21) (h22 : u ≠ 22) :
     hasTernaryTwo (4 ^ (3 * (u * 3 ^ j))) = true ∧ hasTernaryTwo (4 ^ (3 * (u * 3 ^ j) + 1)) = true :=
   ⟨op114_n01a_target_units j hj u hu0 hu h7 h12 h16 h21 h22,
     op114_n04d_all_units_target j hj u hu0 hu⟩
