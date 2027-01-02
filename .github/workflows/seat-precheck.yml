@@ -1,0 +1,110 @@
+name: Seat pre-check (GST law files with Mathlib)
+
+# Pre-check of the law files listed in PRECHECK_TARGETS (space separated module names, repo root) on a
+# GitHub runner with the repository's toolchain, Mathlib and modules. Compiles only the import closure
+# (root modules and gst-new law files) of the target files. Prints PRECHECK GREEN when every target passes.
+on:
+  push:
+    branches: ["astra/*-precheck"]
+    paths: ["OPERATION-114-BREACH/session-3-20261229/gst-new/**", "PRECHECK_TARGETS", ".github/workflows/seat-precheck.yml"]
+  workflow_dispatch:
+
+jobs:
+  precheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "GSTTactic GSTLocalClosure"
+        continue-on-error: true
+      - name: Compile the import closure of the target law files
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          D=OPERATION-114-BREACH/session-3-20261229/gst-new
+          TARGETS="$(cat PRECHECK_TARGETS | tr '\n' ' ')"
+          echo "targets: $TARGETS"
+          mkdir -p /tmp/gst-new build/gst-new build/all
+          python3 - "$D" "$TARGETS" > /tmp/gst-new/closure.txt <<'PY'
+          import glob, os, re, sys
+          d, targets = sys.argv[1], sys.argv[2].split()
+          laws = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(d, "*.lean"))}
+          imports = {}
+          for name in laws:
+              imports[name] = re.findall(r"^import\s+(\S+)", open(os.path.join(d, name + ".lean"), errors="replace").read(), re.M)
+          need, stack = set(), list(targets)
+          while stack:
+              m = stack.pop()
+              if m in need or m not in laws: continue
+              need.add(m)
+              stack.extend(imports[m])
+          roots = set()
+          for m in need:
+              roots.update(i for i in imports[m] if i not in laws)
+          depth = {}
+          def depth_of(m):
+              if m in depth: return depth[m]
+              depth[m] = 0
+              depth[m] = 1 + max([depth_of(x) for x in imports[m] if x in laws] or [0])
+              return depth[m]
+          print("\n".join(sorted(need, key=lambda m: (depth_of(m), m))))
+          print("#ROOTS")
+          print("\n".join(sorted(roots)))
+          PY
+          sed -n '1,/^#ROOTS/p' /tmp/gst-new/closure.txt | grep -v '^#' > /tmp/gst-new/order.txt
+          sed -n '/^#ROOTS/,$p' /tmp/gst-new/closure.txt | grep -v '^#' > /tmp/gst-new/needed.txt
+          for i in 1 2 3 4 5 6 7 8; do
+            before=$(wc -l < /tmp/gst-new/needed.txt)
+            for m in $(cat /tmp/gst-new/needed.txt); do [ -f "$m.lean" ] && grep -h '^import ' "$m.lean" | awk '{print $2}' >> /tmp/gst-new/needed.txt; done
+            sort -u /tmp/gst-new/needed.txt -o /tmp/gst-new/needed.txt
+            [ "$(wc -l < /tmp/gst-new/needed.txt)" = "$before" ] && break
+          done
+          echo "law files: $(tr '\n' ' ' < /tmp/gst-new/order.txt)"
+          echo "root modules needed: $(wc -l < /tmp/gst-new/needed.txt)"
+          : > /tmp/gst-new/root-summary.txt
+          for pass in 1 2 3 4 5 6; do
+            added=0
+            for f in $(sed 's/$/.lean/' /tmp/gst-new/needed.txt); do
+              [ -f "$f" ] || continue
+              case "$f" in Main.lean) continue;; esac
+              m="${f%.lean}"; grep -q " $f$" /tmp/gst-new/root-summary.txt && continue
+              if lake env bash -c "LEAN_PATH=\"$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/all/$m.olean $f" > "/tmp/gst-new/root-$m.log" 2>&1; then echo "PASS $f" >> /tmp/gst-new/root-summary.txt; added=$((added+1))
+              elif grep -q "unknown module" "/tmp/gst-new/root-$m.log"; then echo "WAIT $f" >> /tmp/gst-new/root-summary.txt
+              else echo "FAIL $f" >> /tmp/gst-new/root-summary.txt; fi
+            done
+            sed -i '/^WAIT /d' /tmp/gst-new/root-summary.txt
+            echo "root pass $pass: $(grep -c '^PASS' /tmp/gst-new/root-summary.txt) modules"
+            [ "$added" = 0 ] && break
+          done
+          : > /tmp/gst-new/summary.txt
+          for pass in 1 2 3; do
+            added=0
+            for m in $(cat /tmp/gst-new/order.txt); do
+              f="$D/$m.lean"
+              b=$(basename "$f")
+              grep -q " $b$" /tmp/gst-new/summary.txt && continue
+              echo "== law pass $pass: $b" > "/tmp/gst-new/$b.log"
+              if lake env bash -c "LEAN_PATH=\"$PWD/build/gst-new:$PWD/build/all:\$LEAN_PATH\" timeout 1500 lean -o build/gst-new/$m.olean $f" >> "/tmp/gst-new/$b.log" 2>&1; then
+                echo "PASS $b" >> /tmp/gst-new/summary.txt; added=$((added+1))
+              elif grep -q "unknown module" "/tmp/gst-new/$b.log"; then echo "WAIT $b" >> /tmp/gst-new/summary.txt
+              else echo "FAIL $b" >> /tmp/gst-new/summary.txt; fi
+            done
+            echo "law pass $pass: $added compiled, $(grep -c '^WAIT' /tmp/gst-new/summary.txt) waiting on imports"
+            sed -i '/^WAIT /d' /tmp/gst-new/summary.txt
+            [ "$added" = 0 ] && break
+          done
+          echo "== summary =="; sort /tmp/gst-new/summary.txt
+          echo "== hygiene =="; echo "files using sorry: $(grep -l "declaration uses 'sorry'" /tmp/gst-new/*.lean.log 2>/dev/null | wc -l)"
+          status=0
+          for t in $TARGETS; do
+            echo "== axioms of $t =="; grep -h "depends on axioms\|does not depend" "/tmp/gst-new/$t.lean.log" 2>/dev/null | sort | uniq -c
+            if ! grep -q "PASS $t.lean" /tmp/gst-new/summary.txt; then echo "TARGET $t FAILED"; grep -h "error" "/tmp/gst-new/$t.lean.log" | head -60; status=1; fi
+          done
+          [ "$status" = 0 ] && echo "PRECHECK GREEN" || exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seat-precheck-logs
+          path: /tmp/gst-new/
+          if-no-files-found: ignore
