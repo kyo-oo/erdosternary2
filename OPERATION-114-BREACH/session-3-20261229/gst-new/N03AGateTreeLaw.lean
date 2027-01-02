@@ -528,8 +528,9 @@ theorem op114_n03a_count (s : Nat) (hs : 1 ≤ s) :
     · intro t₁ ht₁ t₂ ht₂ heq
       have h3 : t₁ * 3 ^ (s + 1) = t₂ * 3 ^ (s + 1) := Nat.add_left_cancel heq
       have h2 : 3 ^ (s + 1) * t₁ = 3 ^ (s + 1) * t₂ := by
-        rw [Nat.mul_comm t₁ (3 ^ (s + 1)), Nat.mul_comm t₂ (3 ^ (s + 1))]
-        exact h3
+        calc 3 ^ (s + 1) * t₁ = t₁ * 3 ^ (s + 1) := Nat.mul_comm _ _
+          _ = t₂ * 3 ^ (s + 1) := h3
+          _ = 3 ^ (s + 1) * t₂ := Nat.mul_comm _ _
       exact Nat.eq_of_mul_eq_mul_left hP h2
     · intro x hx
       have hx' := Finset.mem_filter.1 hx
