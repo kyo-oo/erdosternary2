@@ -511,6 +511,7 @@ theorem op114_n4_cylinder_forces (s m : Nat) (hs : 2 ≤ s) (hm : m % 9 = 4) :
   rw [← hd, ← hC]
   constructor
   · show gstNavigationConstant s (1 + 3 ^ 1 * m) / 9 % 3 = 2
+    try rw [show (9 : Nat) = 3 ^ 2 by decide]
     rw [digit_identity _ 2, h27]
     try rfl
   · show (4 * (gstNavigationConstant s (1 + 3 ^ 1 * m) % 9)) / 9 = 0

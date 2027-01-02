@@ -1013,9 +1013,9 @@ theorem op114_n13_cardinal_count_le (n : Nat) : op114_n13_cardinal_count n ≤ n
   intro k
   by_cases h : (hasTernaryTwo k && hasTernaryTwo (n - k)) = true
   · rw [if_pos h]
-    omega
+    try omega
   · rw [if_neg h]
-    omega
+    try omega
 
 /-- **THE QUIET EXCEPTIONS OF THE REPOSITORY** (Boss's `4^1`, `4^4`): `4 = 11_3` and `256 = 100111_3` have no
 ternary digit two.  LABEL: NEW (closed numerals). -/

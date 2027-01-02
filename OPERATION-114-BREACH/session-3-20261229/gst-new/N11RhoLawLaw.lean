@@ -570,7 +570,7 @@ theorem op114_n11_count_lower (s k : Nat) (hs : 1 ≤ s) : ∀ r : Nat, 2^r ≤ 
   induction r with
   | zero =>
     rw [op114_n11_count_zero, Nat.pow_zero]
-    exact Nat.le_refl 1
+    try exact Nat.le_refl 1
   | succ r ih =>
     have h := op114_n11_count_succ_ge s k r hs
     rw [Nat.pow_succ]

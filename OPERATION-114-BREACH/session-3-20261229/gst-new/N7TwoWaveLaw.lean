@@ -491,9 +491,12 @@ theorem op114_n7_gate_row_two_iff (K : Nat) :
   have hres := op114_n7_four_pow_mod_27 K
   have hd2 : gstDigit (4 ^ K) 2 = 4 ^ (K % 9) % 27 / 9 % 3 := by
     unfold gstDigit
-    rw [op114_n7_div_nine_mod_three, hres]
+    try rw [show (3 : Nat) ^ 2 = 9 by decide]
+    rw [op114_n7_div_nine_mod_three (4 ^ K), op114_n7_div_nine_mod_three (4 ^ (K % 9) % 27), hres,
+      Nat.mod_mod_of_dvd _ (dvd_refl 27)]
   have hc2 : gstCarry (4 ^ K) 2 = 4 * (4 ^ (K % 9) % 27 % 9) / 9 := by
     unfold gstCarry
+    try rw [show (3 : Nat) ^ 2 = 9 by decide]
     rw [← Nat.mod_mod_of_dvd (4 ^ K) (by decide : 9 ∣ 27), hres]
   rw [hd2, hc2]
   have hr : K % 9 < 9 := Nat.mod_lt _ (by decide)
