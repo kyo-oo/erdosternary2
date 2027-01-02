@@ -187,8 +187,8 @@ theorem op114_n3b_orbit_cell (s k m j : Nat) (hs : 1 ≤ s) (hj : j ≤ s) :
     (gstOmega s k m j).parentDigit = gstDigit (c s / 3^k + m * c (s+k)) j ∧
       (gstOmega s k m j).parentCarry =
         gstAffineMulCarry 4 ((4 * (c s % 3^k)) / 3^k) (c s / 3^k + m * c (s+k)) j :=
-  ⟨(gst_omega_parent_projection s k m j hs).1.trans (op114_n3b_seeded_digit s k m j hs hj),
-    (gst_omega_parent_projection s k m j hs).2.trans (op114_n3b_seeded_carry s k m j hs hj)⟩
+  ⟨(gst_omega_parent_projection s k m j hs).1.symm.trans (op114_n3b_seeded_digit s k m j hs hj),
+    (gst_omega_parent_projection s k m j hs).2.symm.trans (op114_n3b_seeded_carry s k m j hs hj)⟩
 
 /-! ## §2 The exit law of the first block -/
 
@@ -351,7 +351,8 @@ theorem op114_n3b_exit_classes (s k : Nat) (hs : 1 ≤ s) (F : List Nat)
   intro m
   have hmodlt : m % 3^(s+1) < 3^(s+1) := Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3))
   have hall : (List.range (s+1)).any (fun j => op114_n3b_gateB s k (m % 3^(s+1)) j) =
-      F.contains (m % 3^(s+1)) := (List.all_eq_true).1 hF (m % 3^(s+1)) (List.mem_range.2 hmodlt)
+      F.contains (m % 3^(s+1)) :=
+    of_decide_eq_true ((List.all_eq_true).1 hF (m % 3^(s+1)) (List.mem_range.2 hmodlt))
   constructor
   · rintro ⟨j, hjle, h0⟩
     have hj : (List.range (s+1)).any (fun j => op114_n3b_gateB s k (m % 3^(s+1)) j) = true :=
