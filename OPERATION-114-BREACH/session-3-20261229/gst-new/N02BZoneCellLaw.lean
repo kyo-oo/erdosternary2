@@ -824,7 +824,7 @@ theorem op114_n02b_class_four_gate :
       (∀ r < 10, ¬ (gstDigit (u * 24057640120673299065081231814259802792690247621 + 243 * (u * (u - 1) / 2 * 24057640120673299065081231814259802792690247621 ^ 2)) r = 2 ∧ (gstCarry (u * 24057640120673299065081231814259802792690247621 + 243 * (u * (u - 1) / 2 * 24057640120673299065081231814259802792690247621 ^ 2)) r = 0 ∨ gstCarry (u * 24057640120673299065081231814259802792690247621 + 243 * (u * (u - 1) / 2 * 24057640120673299065081231814259802792690247621 ^ 2)) r = 3))) := by
     constructor
     · intro h r hr hcell
-      rw [op114_n01b_choose_two u] at hcell
+      rw [← op114_n01b_choose_two u] at hcell
       exact h r hr ((op114_n02b_class_four_bridge u r hr).2 hcell)
     · intro h r hr hgate
       have hcell := (op114_n02b_class_four_bridge u r hr).1 hgate
