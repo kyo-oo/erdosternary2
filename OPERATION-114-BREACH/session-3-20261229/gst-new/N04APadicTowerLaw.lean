@@ -43,6 +43,9 @@
 --   `gateFree|digitFree`: N03A `op114_n03a_gateFree r s` (rows `0..s` of `r * c s`), `op114_n03a_digitFree r s`.
 --     `op114_n04a_gfBelow x J` (rows `0..J-1` of a NUMBER) and `op114_n04a_Surv J` are the depth-indexed forms;
 --     `op114_n04a_gateFree_iff_gfBelow`, `op114_n04a_gf_class`, `op114_n04a_df_class` are the definitional bridges.
+--   `c_increasing` (ErdosTernary2 L2111, one step `c j ≤ c (j+1)`): `op114_n04a_c_mono` iterates it over a distance
+--     `k` (`c s ≤ c (s + k)`): new (the general form).  `op114_n04a_c_step` (the residue of the step `J-1 → J` modulo
+--     `3^J`) is the one-step law at the depth `J`: new.
 --   `op114_b2_E_digits` (B2): `digit3 (E t) q = digit3 (E j) q` for `q < j + 2`.  `op114_n04a_trit_stable` is the same
 --     law on the tower (`c (s + 1) = E s`): labelled RESTATEMENT (necessary bridge); it is proved from R6 directly.
 --   `op114_b2_digit_shift` (B2): `digit3 (3 ^ j * y) (j + q) = digit3 y q`.  `op114_n04a_digit_shift` is that law on
@@ -140,8 +143,8 @@ tower values agree modulo `3^J`. -/
 theorem op114_n04a_tower_cauchy_exists (J : Nat) (hJ : 1 ≤ J) :
     ∃ s0 : Nat, ∀ s t : Nat, s0 ≤ s → s0 ≤ t → c s % 3 ^ J = c t % 3 ^ J :=
   ⟨J, fun s t hs ht =>
-    (op114_n04a_tower_cauchy J hJ s J hs (Nat.le_refl J)).trans
-      (op114_n04a_tower_cauchy J hJ t J ht (Nat.le_refl J)).symm⟩
+    (op114_n04a_tower_cauchy J hJ J s (Nat.le_refl J) hs).symm.trans
+      (op114_n04a_tower_cauchy J hJ J t (Nat.le_refl J) ht)⟩
 
 /-- TRIT STABILITY OF THE TOWER: for `1 ≤ s ≤ t` and `q < s + 1`, trit `q` of `c s` is trit `q` of `c t`. -/
 -- LABEL: RESTATEMENT of B2 `op114_b2_E_digits` through `op114_n03a_tower_eq_spine` (necessary bridge of the trits
@@ -165,7 +168,30 @@ theorem op114_n04a_aux_odom_stable (m s t : Nat) (hs : 1 ≤ s) (hst : s ≤ t) 
     m * c t % 3 ^ (s + 1) = m * c s % 3 ^ (s + 1) := by
   have h := op114_r6_c_tower_residue s (t - s) hs
   rw [show s + (t - s) = t from by omega] at h
-  rw [Nat.mul_mod, Nat.mul_mod, h]
+  rw [Nat.mul_mod m (c t), Nat.mul_mod m (c s), h]
+
+/-- THE TOWER IS NONDECREASING ALONG A DISTANCE: `c s ≤ c (s + k)` for `s ≥ 1` (the iterated form of the monolith's
+one-step law `c_increasing`, L2111). -/
+-- LABEL: NEW (the iterated form of `c_increasing` L2111: a distance `k` instead of one step)
+theorem op114_n04a_c_mono (s k : Nat) (hs : 1 ≤ s) : c s ≤ c (s + k) := by
+  induction k with
+  | zero => exact Nat.le_refl _
+  | succ k ih =>
+    have h := c_increasing (s + k) (by omega)
+    have hidx : s + k + 1 = s + (k + 1) := by omega
+    rw [← hidx] at h
+    exact le_trans ih h
+
+/-- ONE STEP DOWN: `c J ≡ c (J-1)` modulo `3^J` for `J ≥ 1`. -/
+-- LABEL: NEW (R6 `op114_r6_c_tower_residue` at the step `J-1 → J`; the kernel numerals at `J = 1`)
+theorem op114_n04a_c_step (J : Nat) (hJ : 1 ≤ J) : c J % 3 ^ J = c (J - 1) % 3 ^ J := by
+  rcases Nat.lt_or_ge J 2 with hlt | hge
+  · have hJ1 : J = 1 := by omega
+    subst hJ1
+    rfl
+  · have h := op114_r6_c_tower_residue (J - 1) 1 (by omega)
+    rw [show J - 1 + 1 = J from by omega] at h
+    exact h
 
 /-! ## §2 The survivor tree of naturals -/
 
@@ -239,23 +265,31 @@ theorem op114_n04a_gfBelow_congr (x y J : Nat) (h : x % 3 ^ J = y % 3 ^ J) :
 theorem op114_n04a_dfBelow_congr (x y J : Nat) (h : x % 3 ^ J = y % 3 ^ J) :
     op114_n04a_dfBelow x J ↔ op114_n04a_dfBelow y J := by
   constructor <;> intro hf p hp hd
-  · exact hf p hp ((my49_digit3_congr y x J p h.symm hp).trans hd)
   · exact hf p hp ((my49_digit3_congr x y J p h hp).trans hd)
+  · exact hf p hp ((my49_digit3_congr y x J p h.symm hp).trans hd)
 
 /-- TOWER-VALUE INDEPENDENCE OF THE SURVIVOR TREE: for `t ≥ J - 1` the odometer `m * c t` is gate-free below row `J`
 exactly when `m * c (J-1)` is — the survivor tree at depth `J` is computed by every later tower value. -/
--- LABEL: NEW (op114_n04a_gfBelow_congr + the Cauchy law)
+-- LABEL: NEW (op114_n04a_gfBelow_congr + the Cauchy law + the one-step law)
 theorem op114_n04a_surv_tower_value (J t m : Nat) (hJ : 1 ≤ J) (ht : J - 1 ≤ t) :
     op114_n04a_gfBelow (m * c t) J ↔ op114_n04a_gfBelow (m * c (J - 1)) J := by
+  have hres : c t % 3 ^ J = c (J - 1) % 3 ^ J := by
+    rcases Nat.lt_or_ge t J with hlt | hge
+    · rw [show t = J - 1 from by omega]
+    · rw [op114_n04a_tower_cauchy J hJ t J hge (Nat.le_refl J), op114_n04a_c_step J hJ]
   apply op114_n04a_gfBelow_congr
-  rw [Nat.mul_mod, Nat.mul_mod, op114_n04a_tower_cauchy J hJ t (J - 1) (by omega) (by omega)]
+  rw [Nat.mul_mod m (c t), Nat.mul_mod m (c (J - 1)), hres]
 
 /-- TOWER-VALUE INDEPENDENCE FOR THE DIGIT TREE. -/
--- LABEL: NEW (op114_n04a_dfBelow_congr + the Cauchy law)
+-- LABEL: NEW (op114_n04a_dfBelow_congr + the Cauchy law + the one-step law)
 theorem op114_n04a_df_tower_value (J t m : Nat) (hJ : 1 ≤ J) (ht : J - 1 ≤ t) :
     op114_n04a_dfBelow (m * c t) J ↔ op114_n04a_dfBelow (m * c (J - 1)) J := by
+  have hres : c t % 3 ^ J = c (J - 1) % 3 ^ J := by
+    rcases Nat.lt_or_ge t J with hlt | hge
+    · rw [show t = J - 1 from by omega]
+    · rw [op114_n04a_tower_cauchy J hJ t J hge (Nat.le_refl J), op114_n04a_c_step J hJ]
   apply op114_n04a_dfBelow_congr
-  rw [Nat.mul_mod, Nat.mul_mod, op114_n04a_tower_cauchy J hJ t (J - 1) (by omega) (by omega)]
+  rw [Nat.mul_mod m (c t), Nat.mul_mod m (c (J - 1)), hres]
 
 /-- DIGIT SHIFT BY A POWER OF THREE: trit `a + p` of `3^a * x` is trit `p` of `x` (B2's digit shift on `gstDigit`). -/
 -- LABEL: RESTATEMENT of B2 `op114_b2_digit_shift` on `gstDigit` (necessary bridge of the row shift)
@@ -277,7 +311,7 @@ theorem op114_n04a_digit_shift_zero (a p x : Nat) (hp : p < a) : gstDigit (3 ^ a
     rw [← Nat.pow_add]
     congr 1
     omega
-  rw [hpow]
+  rw [hpow, Nat.mul_assoc]
   have h := op114_n04a_digit_shift p 0 (3 ^ (a - p) * x)
   rw [Nat.add_zero] at h
   rw [h]
@@ -308,7 +342,7 @@ theorem op114_n04a_gfBelow_shift (a J x : Nat) :
       rw [hd] at h2
       exact (by decide : (0 : Nat) ≠ 2) h2
     · obtain ⟨q, hq⟩ : ∃ q : Nat, p = a + q := ⟨p - a, by omega⟩
-      rw [hq]
+      subst hq
       exact h q (by omega) ((hc q (by omega)).1 hgate)
 
 /-- ROW SHIFT FOR THE DIGIT TREE. -/
@@ -323,7 +357,7 @@ theorem op114_n04a_dfBelow_shift (a J x : Nat) :
     · rw [op114_n04a_digit_shift_zero a p x hpa] at hd
       exact (by decide : (0 : Nat) ≠ 2) hd
     · obtain ⟨q, hq⟩ : ∃ q : Nat, p = a + q := ⟨p - a, by omega⟩
-      rw [hq]
+      subst hq
       exact h q (by omega) ((op114_n04a_digit_shift a q x).trans hd)
 
 /-- A CLASS READ ON ITS ODOMETER: for every `s`, the class `u mod 3^(s+1)` is gate-free at scale `s` exactly when the
@@ -365,7 +399,7 @@ theorem op114_n04a_aux_unit_decomp (n : Nat) (hn : n ≠ 0) :
         omega
       obtain ⟨b, u, hb, hu1, hu3⟩ := ih m hmn hm0
       refine ⟨b + 1, u, ?_, hu1, hu3⟩
-      calc n = 3 * m := hm.symm
+      calc n = 3 * m := hm
         _ = 3 * (3 ^ b * u) := by rw [hb]
         _ = 3 ^ (b + 1) * u := by rw [Nat.pow_succ]; ring
     · exact ⟨0, n, by simp, by omega, fun hmod => h3 (Nat.dvd_of_mod_eq_zero hmod)⟩
@@ -379,9 +413,9 @@ theorem op114_n04a_trit_at_own_scale (u s p : Nat) (hs : 1 ≤ s) (hp : p ≤ s)
   · have h := op114_n04a_aux_odom_stable u (p + 1) s (by omega) (by omega)
     exact (my49_digit3_congr (u * c s) (u * c (p + 1)) (p + 1 + 1) p h (by omega)).symm
   · have hpe : p = s := by omega
-    subst hpe
-    have h := op114_n04a_aux_odom_stable u s (s + 1) hs (by omega)
-    exact my49_digit3_congr (u * c (s + 1)) (u * c s) (s + 1) s h (by omega)
+    rw [hpe]
+    exact my49_digit3_congr (u * c (s + 1)) (u * c s) (s + 1) s
+      (op114_n04a_aux_odom_stable u s (s + 1) hs (by omega)) (by omega)
 
 /-- THE DIGIT SOCKET IN TREE FORM (unproved input, never proved here): every unit leaves the digit-free tree of
 N03A — some scale `s ≥ 1` has a digit two in the first block of its class. -/
@@ -429,8 +463,12 @@ theorem op114_n04a_tower_norm (s t : Nat) (hs : 1 ≤ s) (hst : s ≤ t) :
   rw [show s + (t - s) = t from by omega] at hres
   have hnat : 3 ^ (s + 1) ∣ c t - c s :=
     Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq hres)
+  have hct : c s ≤ c t := by
+    obtain ⟨k, hk⟩ : ∃ k : Nat, t = s + k := ⟨t - s, by omega⟩
+    rw [hk]
+    exact op114_n04a_c_mono s k hs
   have hdvd : ((3 ^ (s + 1) : ℕ) : ℤ) ∣ ((c t : ℕ) : ℤ) - ((c s : ℕ) : ℤ) := by
-    rw [← Int.natCast_sub hst, Int.natCast_dvd_natCast]
+    rw [← Nat.cast_sub hct, Int.natCast_dvd_natCast]
     exact hnat
   have heq : ((c t : ℕ) : ℤ_[3]) - ((c s : ℕ) : ℤ_[3]) = (((c t : ℕ) : ℤ) - ((c s : ℕ) : ℤ) : ℤ_[3]) := by
     norm_cast
@@ -440,7 +478,7 @@ theorem op114_n04a_tower_norm (s t : Nat) (hs : 1 ≤ s) (hst : s ≤ t) :
 /-- THE TOWER CONVERGES IN `ℤ_[3]`: the sequence of the tower values is Cauchy in the 3-adic norm, and `ℤ_[3]` is
 complete. -/
 -- LABEL: NEW (Mathlib `cauchySeq_tendsto_of_complete`, `PadicInt.completeSpace`; repository input `op114_n04a_tower_norm`)
-theorem op114_n04a_tower_tendsto : ∃ C : ℤ_[3], Tendsto (fun s : ℕ => (c s : ℕ) : ℤ_[3]) atTop (𝓝 C) := by
+theorem op114_n04a_tower_tendsto : ∃ C : ℤ_[3], Filter.Tendsto (fun s : ℕ => (c s : ℕ) : ℤ_[3]) Filter.atTop (nhds C) := by
   apply cauchySeq_tendsto_of_complete
   rw [Metric.uniformity_basis_dist.cauchySeq_iff]
   intro ε hε
@@ -467,7 +505,8 @@ noncomputable def op114_n04a_Cinf : ℤ_[3] := Classical.choose op114_n04a_tower
 
 /-- The limit is the limit: the tower tends to `C∞` in `ℤ_[3]`. -/
 -- LABEL: NEW (Classical.choose_spec)
-theorem op114_n04a_Cinf_spec : Tendsto (fun s : ℕ => (c s : ℕ) : ℤ_[3]) atTop (𝓝 op114_n04a_Cinf) :=
+theorem op114_n04a_Cinf_spec :
+    Filter.Tendsto (fun s : ℕ => (c s : ℕ) : ℤ_[3]) Filter.atTop (nhds op114_n04a_Cinf) :=
   Classical.choose_spec op114_n04a_tower_tendsto
 
 /-- THE APPROXIMATION LAW: for `s ≥ 1` the limit is `3^(s+1)`-close to the tower value `c s`. -/
@@ -522,10 +561,10 @@ theorem op114_n04a_Cinf_norm_one : ‖op114_n04a_Cinf‖ = 1 := by
   have hle : (3 : ℝ) ^ (-((1 : ℕ) : ℤ)) ≤ 1 :=
     zpow_le_one_of_nonpos₀ (by norm_num : (1 : ℝ) ≤ 3) (by norm_num : (-((1 : ℕ) : ℤ)) ≤ 0)
   have hlt : ‖op114_n04a_Cinf - ((c 1 : ℕ) : ℤ_[3])‖ < ‖((7 : ℕ) : ℤ_[3])‖ := by
-    rw [h7]; exact lt_of_le_of_lt h1' hle
+    rw [h7]; exact lt_of_lt_of_le h1' hle
   have hne : ‖op114_n04a_Cinf - ((c 1 : ℕ) : ℤ_[3])‖ ≠ ‖((c 1 : ℕ) : ℤ_[3])‖ := ne_of_lt hlt
   have hsplit : op114_n04a_Cinf = (op114_n04a_Cinf - ((c 1 : ℕ) : ℤ_[3])) + ((c 1 : ℕ) : ℤ_[3]) :=
-    sub_add_cancel _ _
+    (sub_add_cancel _ _).symm
   rw [hsplit, PadicInt.norm_add_eq_max_of_ne hne, hc1, h7, max_eq_right (PadicInt.norm_le_one _)]
 
 /-- The limit is invertible in `ℤ_[3]`. -/
@@ -535,7 +574,7 @@ theorem op114_n04a_Cinf_isUnit : IsUnit op114_n04a_Cinf := PadicInt.isUnit_iff.2
 /-- The residue of a 3-adic integer below depth `J` (Mathlib's `PadicInt.appr`): the natural number below `3^J`
 that represents the class of the integer modulo `3^J`. -/
 -- LABEL: NEW (definitional wrapper)
-def op114_n04a_res (μ : ℤ_[3]) (J : Nat) : ℕ := PadicInt.appr μ J
+noncomputable def op114_n04a_res (μ : ℤ_[3]) (J : Nat) : ℕ := PadicInt.appr μ J
 
 /-- The residue is below `3^J`. -/
 -- LABEL: NEW (Mathlib `PadicInt.appr_lt`)
@@ -586,41 +625,40 @@ theorem op114_n04a_aux_span_lower (x : ℤ_[3]) (J : Nat)
 /-- THE RESIDUE OF THE LIMIT IS THE TOWER'S RESIDUE: for `J ≥ 1`, `res C∞ J = c J % 3^J`. -/
 -- LABEL: NEW (op114_n04a_aux_span_lower + op114_n04a_res_congr + op114_n04a_res_nat)
 theorem op114_n04a_res_Cinf (J : Nat) (hJ : 1 ≤ J) : op114_n04a_res op114_n04a_Cinf J = c J % 3 ^ J := by
-  have h := op114_n04a_aux_span_lower op114_n04a_Cinf J (op114_n04a_Cinf_mem_span J hJ)
+  have h := op114_n04a_aux_span_lower _ J (op114_n04a_Cinf_mem_span J hJ)
   exact (op114_n04a_res_congr _ _ J h).trans (op114_n04a_res_nat _ _)
 
 /-- THE LIMIT ODOMETER READ ON THE TOWER: for `J ≥ 1` the residue below depth `J` of `n * C∞` is the class of
-`n * c (J-1)` modulo `3^J`. -/
+`n * c J` modulo `3^J` (and, by the one-step law `op114_n04a_c_step`, the class of `n * c (J-1)`). -/
 -- LABEL: NEW (the approximation law + the residue of a natural)
 theorem op114_n04a_res_odom (n : Nat) (J : Nat) (hJ : 1 ≤ J) :
-    op114_n04a_res (((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf) J = n * c (J - 1) % 3 ^ J := by
-  have hA : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n : ℕ) : ℤ_[3]) * ((c (J - 1) : ℕ) : ℤ_[3]) ∈
+    op114_n04a_res (((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf) J = n * c J % 3 ^ J := by
+  have hA : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n : ℕ) : ℤ_[3]) * ((c J : ℕ) : ℤ_[3]) ∈
       (Ideal.span {(3 : ℤ_[3]) ^ J} : Ideal ℤ_[3]) := by
-    have h := op114_n04a_Cinf_mem_span (J - 1) hJ
-    rw [Nat.sub_add_cancel hJ] at h
-    have heq : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n : ℕ) : ℤ_[3]) * ((c (J - 1) : ℕ) : ℤ_[3]) =
-        ((n : ℕ) : ℤ_[3]) * (op114_n04a_Cinf - ((c (J - 1) : ℕ) : ℤ_[3])) := by ring
+    have h := op114_n04a_aux_span_lower _ J (op114_n04a_Cinf_mem_span J hJ)
+    have heq : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n : ℕ) : ℤ_[3]) * ((c J : ℕ) : ℤ_[3]) =
+        ((n : ℕ) : ℤ_[3]) * (op114_n04a_Cinf - ((c J : ℕ) : ℤ_[3])) := by ring
     rw [heq]
     exact (Ideal.span {(3 : ℤ_[3]) ^ J} : Ideal ℤ_[3]).mul_mem_left _ h
-  have hB : ((n : ℕ) : ℤ_[3]) * ((c (J - 1) : ℕ) : ℤ_[3]) - ((n * c (J - 1) % 3 ^ J : ℕ) : ℤ_[3]) ∈
+  have hB : ((n : ℕ) : ℤ_[3]) * ((c J : ℕ) : ℤ_[3]) - ((n * c J % 3 ^ J : ℕ) : ℤ_[3]) ∈
       (Ideal.span {(3 : ℤ_[3]) ^ J} : Ideal ℤ_[3]) := by
-    have hd : (((3 ^ J * (n * c (J - 1) / 3 ^ J) + n * c (J - 1) % 3 ^ J : ℕ) : ℤ_[3])) =
-        ((n * c (J - 1) : ℕ) : ℤ_[3]) := by rw [Nat.div_add_mod]
+    have hd : (((3 ^ J * (n * c J / 3 ^ J) + n * c J % 3 ^ J : ℕ) : ℤ_[3])) =
+        ((n * c J : ℕ) : ℤ_[3]) := by rw [Nat.div_add_mod]
     rw [Nat.cast_add, Nat.cast_mul, Nat.cast_pow] at hd
-    have hn : ((n : ℕ) : ℤ_[3]) * ((c (J - 1) : ℕ) : ℤ_[3]) = ((n * c (J - 1) : ℕ) : ℤ_[3]) := by
+    have hn : ((n : ℕ) : ℤ_[3]) * ((c J : ℕ) : ℤ_[3]) = ((n * c J : ℕ) : ℤ_[3]) := by
       rw [Nat.cast_mul]
-    refine Ideal.mem_span_singleton'.2 ⟨((n * c (J - 1) / 3 ^ J : ℕ) : ℤ_[3]), ?_⟩
+    refine Ideal.mem_span_singleton'.2 ⟨((n * c J / 3 ^ J : ℕ) : ℤ_[3]), ?_⟩
     rw [hn]
     linear_combination hd
-  have hxy : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n * c (J - 1) % 3 ^ J : ℕ) : ℤ_[3]) ∈
+  have hxy : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n * c J % 3 ^ J : ℕ) : ℤ_[3]) ∈
       (Ideal.span {(3 : ℤ_[3]) ^ J} : Ideal ℤ_[3]) := by
-    have heq : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n * c (J - 1) % 3 ^ J : ℕ) : ℤ_[3]) =
-        (((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n : ℕ) : ℤ_[3]) * ((c (J - 1) : ℕ) : ℤ_[3])) +
-          (((n : ℕ) : ℤ_[3]) * ((c (J - 1) : ℕ) : ℤ_[3]) - ((n * c (J - 1) % 3 ^ J : ℕ) : ℤ_[3])) := by
+    have heq : ((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n * c J % 3 ^ J : ℕ) : ℤ_[3]) =
+        (((n : ℕ) : ℤ_[3]) * op114_n04a_Cinf - ((n : ℕ) : ℤ_[3]) * ((c J : ℕ) : ℤ_[3])) +
+          (((n : ℕ) : ℤ_[3]) * ((c J : ℕ) : ℤ_[3]) - ((n * c J % 3 ^ J : ℕ) : ℤ_[3])) := by
       ring
     rw [heq]
     exact (Ideal.span {(3 : ℤ_[3]) ^ J} : Ideal ℤ_[3]).add_mem hA hB
-  have hyres : op114_n04a_res ((n * c (J - 1) % 3 ^ J : ℕ) : ℤ_[3]) J = n * c (J - 1) % 3 ^ J := by
+  have hyres : op114_n04a_res ((n * c J % 3 ^ J : ℕ) : ℤ_[3]) J = n * c J % 3 ^ J := by
     rw [op114_n04a_res_nat, Nat.mod_eq_of_lt (Nat.mod_lt _ (Nat.pow_pos (by decide : 0 < 3)))]
   exact (op114_n04a_res_congr _ _ J hxy).trans hyres
 
@@ -644,7 +682,9 @@ the set of `μ` whose limit odometer satisfies `Q` at every depth from 2 on is c
 theorem op114_n04a_isClosed_of_residue (Q : ℕ → ℕ → Prop)
     (hQ : ∀ x y J : ℕ, x % 3 ^ J = y % 3 ^ J → Q x J → Q y J) :
     IsClosed {μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} := by
-  rw [isClosed_compl_iff, isOpen_iff_mem_nhds]
+  rw [show ({μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} : Set ℤ_[3]) =
+      ({μ : ℤ_[3] | ∀ J : ℕ, Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2)} : Set ℤ_[3])ᶜᶜ from
+        (Set.compl_compl _).symm, isClosed_compl_iff, isOpen_iff_mem_nhds]
   intro μ hμ
   obtain ⟨J, hJ⟩ : ∃ J : ℕ, ¬ Q (op114_n04a_res (μ * op114_n04a_Cinf) (J + 2)) (J + 2) := by
     by_contra hc
@@ -707,12 +747,21 @@ theorem op114_n04a_mem_S_iff (n : Nat) :
   · intro h s hs
     have hJ := h (s - 1)
     rw [op114_n04a_res_odom n (s - 1 + 2) (by omega)] at hJ
-    simp only [show s - 1 + 2 - 1 = s from by omega, show s - 1 + 2 = s + 1 from by omega] at hJ
-    exact (op114_n04a_gf_class n s).2
-      ((op114_n04a_gfBelow_congr (n * c s % 3 ^ (s + 1)) (n * c s) (s + 1) (Nat.mod_mod _ _)).1 hJ)
+    simp only [show s - 1 + 2 = s + 1 from by omega] at hJ
+    have h1 : op114_n04a_gfBelow (n * c (s + 1)) (s + 1) :=
+      (op114_n04a_gfBelow_congr _ _ _ (Nat.mod_mod _ _)).1 hJ
+    have h2 : op114_n04a_gfBelow (n * c (s + 1 - 1)) (s + 1) :=
+      (op114_n04a_surv_tower_value (s + 1) (s + 1) n (by omega) (by omega)).1 h1
+    rw [show s + 1 - 1 = s from by omega] at h2
+    exact (op114_n04a_gf_class n s).2 h2
   · intro h J
-    rw [op114_n04a_res_odom n (J + 2) (by omega), show J + 2 - 1 = J + 1 from by omega]
-    exact (op114_n04a_gfBelow_congr _ _ _ (Nat.mod_mod _ _)).2 ((op114_n04a_gf_class n (J + 1)).1 (h (J + 1) (by omega)))
+    rw [op114_n04a_res_odom n (J + 2) (by omega)]
+    have h2 : op114_n04a_gfBelow (n * c (J + 1)) (J + 2) := (op114_n04a_gf_class n (J + 1)).1 (h (J + 1) (by omega))
+    have h2' : op114_n04a_gfBelow (n * c (J + 2 - 1)) (J + 2) := by
+      rw [show J + 2 - 1 = J + 1 from by omega]
+      exact h2
+    exact (op114_n04a_gfBelow_congr _ _ _ (Nat.mod_mod _ _)).2
+      ((op114_n04a_surv_tower_value (J + 2) (J + 2) n (by omega) (by omega)).2 h2')
 
 /-- THE GATE SOCKET IN THE 3-ADIC SURVIVOR SET (unproved input, never proved here): the only natural number in the
 survivor set is zero. -/
@@ -730,26 +779,26 @@ theorem op114_n04a_gate_socket_z_iff : op114_n04a_gate_socket_z ↔ op114_n03a_g
       omega
     rw [op114_n04a_mem_S_iff, not_forall] at hnot
     obtain ⟨s, hs⟩ := hnot
-    obtain ⟨hs1, hng⟩ := not_imp.1 hs
-    exact ⟨s, hs1, hng⟩
+    push_neg at hs
+    exact ⟨s, hs.1, hs.2⟩
   · intro hsock n hmem
     by_contra hn0
     obtain ⟨a, u, hn, hu1, hu3⟩ := op114_n04a_aux_unit_decomp n hn0
     obtain ⟨s, hs1, hng⟩ := hsock u hu1 hu3
     have hJ := hmem (s + a - 1)
     rw [op114_n04a_res_odom n (s + a - 1 + 2) (by omega)] at hJ
-    simp only [show s + a - 1 + 2 - 1 = s + a from by omega, show s + a - 1 + 2 = s + a + 1 from by omega] at hJ
-    have h1 : op114_n04a_gfBelow (n * c (s + a)) (s + a + 1) :=
+    simp only [show s + a - 1 + 2 = s + a + 1 from by omega] at hJ
+    have h1 : op114_n04a_gfBelow (n * c (s + a + 1)) (s + a + 1) :=
       (op114_n04a_gfBelow_congr _ _ _ (Nat.mod_mod _ _)).1 hJ
-    have heq : n * c (s + a) = 3 ^ a * (u * c (s + a)) := by
+    have heq : n * c (s + a + 1) = 3 ^ a * (u * c (s + a + 1)) := by
       rw [hn]; ring
     rw [heq] at h1
-    have h1' : op114_n04a_gfBelow (3 ^ a * (u * c (s + a))) (a + (s + 1)) := by
+    have h1' : op114_n04a_gfBelow (3 ^ a * (u * c (s + a + 1))) (a + (s + 1)) := by
       rw [show a + (s + 1) = s + a + 1 from by omega]
       exact h1
-    have h2 : op114_n04a_gfBelow (u * c (s + a)) (s + 1) := (op114_n04a_gfBelow_shift a (s + 1) _).1 h1'
+    have h2 : op114_n04a_gfBelow (u * c (s + a + 1)) (s + 1) := (op114_n04a_gfBelow_shift a (s + 1) _).1 h1'
     have h3 : op114_n04a_gfBelow (u * c (s + 1 - 1)) (s + 1) :=
-      (op114_n04a_surv_tower_value (s + 1) (s + a) u (by omega) (by omega)).1 h2
+      (op114_n04a_surv_tower_value (s + 1) (s + a + 1) u (by omega) (by omega)).1 h2
     rw [show s + 1 - 1 = s from by omega] at h3
     exact hng ((op114_n04a_gf_class u s).2 h3)
 
@@ -765,7 +814,7 @@ def op114_n04a_Sd : Set ℤ_[3] :=
 -- LABEL: NEW (op114_n04a_isClosed_of_residue + MY49 `my49_digit3_congr`)
 theorem op114_n04a_isClosed_Sd : IsClosed op114_n04a_Sd :=
   op114_n04a_isClosed_of_residue op114_n04a_dfBelow
-    (fun x y J h hx p hp hd => hx p hp ((my49_digit3_congr y x J p h.symm hp).trans hd))
+    (fun x y J h hx p hp hd => hx p hp ((my49_digit3_congr x y J p h hp).trans hd))
 
 /-- THE DIGIT SURVIVOR SET IS COMPACT. -/
 -- LABEL: NEW (Mathlib `PadicInt.compactSpace`, `IsClosed.isCompact`)
@@ -796,12 +845,21 @@ theorem op114_n04a_mem_Sd_iff (n : Nat) :
   · intro h s hs
     have hJ := h (s - 1)
     rw [op114_n04a_res_odom n (s - 1 + 2) (by omega)] at hJ
-    simp only [show s - 1 + 2 - 1 = s from by omega, show s - 1 + 2 = s + 1 from by omega] at hJ
-    exact (op114_n04a_df_class n s).2
-      ((op114_n04a_dfBelow_congr (n * c s % 3 ^ (s + 1)) (n * c s) (s + 1) (Nat.mod_mod _ _)).1 hJ)
+    simp only [show s - 1 + 2 = s + 1 from by omega] at hJ
+    have h1 : op114_n04a_dfBelow (n * c (s + 1)) (s + 1) :=
+      (op114_n04a_dfBelow_congr _ _ _ (Nat.mod_mod _ _)).1 hJ
+    have h2 : op114_n04a_dfBelow (n * c (s + 1 - 1)) (s + 1) :=
+      (op114_n04a_df_tower_value (s + 1) (s + 1) n (by omega) (by omega)).1 h1
+    rw [show s + 1 - 1 = s from by omega] at h2
+    exact (op114_n04a_df_class n s).2 h2
   · intro h J
-    rw [op114_n04a_res_odom n (J + 2) (by omega), show J + 2 - 1 = J + 1 from by omega]
-    exact (op114_n04a_dfBelow_congr _ _ _ (Nat.mod_mod _ _)).2 ((op114_n04a_df_class n (J + 1)).1 (h (J + 1) (by omega)))
+    rw [op114_n04a_res_odom n (J + 2) (by omega)]
+    have h2 : op114_n04a_dfBelow (n * c (J + 1)) (J + 2) := (op114_n04a_df_class n (J + 1)).1 (h (J + 1) (by omega))
+    have h2' : op114_n04a_dfBelow (n * c (J + 2 - 1)) (J + 2) := by
+      rw [show J + 2 - 1 = J + 1 from by omega]
+      exact h2
+    exact (op114_n04a_dfBelow_congr _ _ _ (Nat.mod_mod _ _)).2
+      ((op114_n04a_df_tower_value (J + 2) (J + 2) n (by omega) (by omega)).2 h2')
 
 /-- THE DIGIT SOCKET IN THE 3-ADIC SURVIVOR SET (unproved input, never proved here): the only natural number in the
 digit survivor set is zero. -/
@@ -818,26 +876,26 @@ theorem op114_n04a_digit_socket_z_iff_tree : op114_n04a_digit_socket_z ↔ op114
       omega
     rw [op114_n04a_mem_Sd_iff, not_forall] at hnot
     obtain ⟨s, hs⟩ := hnot
-    obtain ⟨hs1, hng⟩ := not_imp.1 hs
-    exact ⟨s, hs1, hng⟩
+    push_neg at hs
+    exact ⟨s, hs.1, hs.2⟩
   · intro hsock n hmem
     by_contra hn0
     obtain ⟨a, u, hn, hu1, hu3⟩ := op114_n04a_aux_unit_decomp n hn0
     obtain ⟨s, hs1, hng⟩ := hsock u hu1 hu3
     have hJ := hmem (s + a - 1)
     rw [op114_n04a_res_odom n (s + a - 1 + 2) (by omega)] at hJ
-    simp only [show s + a - 1 + 2 - 1 = s + a from by omega, show s + a - 1 + 2 = s + a + 1 from by omega] at hJ
-    have h1 : op114_n04a_dfBelow (n * c (s + a)) (s + a + 1) :=
+    simp only [show s + a - 1 + 2 = s + a + 1 from by omega] at hJ
+    have h1 : op114_n04a_dfBelow (n * c (s + a + 1)) (s + a + 1) :=
       (op114_n04a_dfBelow_congr _ _ _ (Nat.mod_mod _ _)).1 hJ
-    have heq : n * c (s + a) = 3 ^ a * (u * c (s + a)) := by
+    have heq : n * c (s + a + 1) = 3 ^ a * (u * c (s + a + 1)) := by
       rw [hn]; ring
     rw [heq] at h1
-    have h1' : op114_n04a_dfBelow (3 ^ a * (u * c (s + a))) (a + (s + 1)) := by
+    have h1' : op114_n04a_dfBelow (3 ^ a * (u * c (s + a + 1))) (a + (s + 1)) := by
       rw [show a + (s + 1) = s + a + 1 from by omega]
       exact h1
-    have h2 : op114_n04a_dfBelow (u * c (s + a)) (s + 1) := (op114_n04a_dfBelow_shift a (s + 1) _).1 h1'
+    have h2 : op114_n04a_dfBelow (u * c (s + a + 1)) (s + 1) := (op114_n04a_dfBelow_shift a (s + 1) _).1 h1'
     have h3 : op114_n04a_dfBelow (u * c (s + 1 - 1)) (s + 1) :=
-      (op114_n04a_df_tower_value (s + 1) (s + a) u (by omega) (by omega)).1 h2
+      (op114_n04a_df_tower_value (s + 1) (s + a + 1) u (by omega) (by omega)).1 h2
     rw [show s + 1 - 1 = s from by omega] at h3
     exact hng ((op114_n04a_df_class u s).2 h3)
 
@@ -846,80 +904,14 @@ theorem op114_n04a_digit_socket_z_iff_tree : op114_n04a_digit_socket_z ↔ op114
 theorem op114_n04a_digit_socket_z_iff : op114_n04a_digit_socket_z ↔ op114_n01c_socket :=
   op114_n04a_digit_socket_z_iff_tree.trans op114_n04a_digit_socket_tree_iff
 
--- PROBES of the Mathlib names used above (run 1 only; removed afterwards)
-#check @Nat.cast_sub
-#check @Int.natCast_sub
-#check @IsClosed.mem_of_tendsto
-#check @Nat.mul_mod_mul_left
-#check @Nat.mul_div_mul_left
-#check @zpow_le_zpow_right₀
-#check @Filter.mem_of_superset
-#check @isOpen_iff_mem_nhds
-#check @Metric.closedBall_mem_nhds
-#check @PadicInt.norm_le_pow_iff_norm_lt_pow_add_one
-#check @Ideal.mul_mem_left
-#check @Ideal.mul_mem_right
-#check @PadicInt.isUnit_iff
-#check @PadicInt.norm_add_eq_max_of_ne
-#check @PadicInt.zmod_congr_of_sub_mem_span
-#check @RingHom.map_natCast
-#check @ZMod.natCast_eq_natCast_iff'
-#check @max_eq_right
-#check @sub_add_cancel
-#check @dist_eq_norm
-#check @norm_sub_rev
-#check @sub_lt_self
-#check @Metric.tendsto_atTop
-#check @cauchySeq_tendsto_of_complete
-#check @Metric.uniformity_basis_dist
-#check @PadicInt.exists_pow_neg_lt
-#check @IsClosed.isCompact
-#check @Nat.strongRecOn
-#check @not_forall
-#check @not_imp
-#check @Nat.pow_pos
-#check @PadicInt.appr_lt
-#check @PadicInt.appr_spec
-#check @Nat.cast_pow
-#check @Ideal.mem_span_singleton
-#check @PadicInt.pow_p_dvd_int_iff
-#check @Int.natCast_dvd_natCast
-#check @Nat.sub_mod_eq_zero_of_mod_eq
-#check @Nat.dvd_of_mod_eq_zero
-#check @PadicInt.norm_int_le_pow_iff_dvd
-#check @PadicInt.norm_le_pow_iff_mem_span_pow
-#check @zpow_pos
-#check @zpow_le_one_of_nonpos₀
-#check @Ideal.span_le
-#check @Set.singleton_subset_iff
-#check @sub_pos
-#check @not_not
-#check @Nat.div_add_mod
-#check @PadicInt.norm_natCast_eq_one_iff
-#check @PadicInt.nonarchimedean
-#check @sub_add_sub_cancel
-#check @Metric.mem_closedBall
-#check @isClosed_compl_iff
-#check @Nat.mod_mod_of_dvd
-#check @Nat.pow_dvd_pow
-#check @Nat.mod_mod
-#check @Nat.sub_add_cancel
-#check @max_le
-#check @max_lt
-#check @lt_of_not_ge
-#check @Nat.mul_mod_mul_left
-#check @Nat.mul_div_mul_left
-#check @Nat.pow_succ
-#check @Nat.mul_mod_right
-#check @Nat.pos_of_ne_zero
-#check @Nat.dvd_of_mod_eq_zero
-
 #print axioms op114_n04a_aux_mod_lower
 #print axioms op114_n04a_tower_cauchy
 #print axioms op114_n04a_tower_cauchy_exists
 #print axioms op114_n04a_trit_stable
 #print axioms op114_n04a_aux_residue_lower
 #print axioms op114_n04a_aux_odom_stable
+#print axioms op114_n04a_c_mono
+#print axioms op114_n04a_c_step
 #print axioms op114_n04a_gateFree_iff_gfBelow
 #print axioms op114_n04a_mem_Surv
 #print axioms op114_n04a_zero_mem_Surv
