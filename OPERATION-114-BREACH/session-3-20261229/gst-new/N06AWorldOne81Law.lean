@@ -699,41 +699,43 @@ LABEL: NEW. -/
 -- LABEL: NEW
 theorem op114_n06a_world_one_exit_81 (k m : Nat) (hk : 1 ≤ k) (hm1 : 1 ≤ m) (hm : m < 81) :
     ¬ GSTOmegaInfiniteBadTrace 1 k m ∧ GSTNavigationWitness (gstNavigationConstant 1 (1 + 3 ^ k * m)) := by
-  revert hk hm1 hm
-  revert k
-  induction m using Nat.strongRecOn with
-  | ind m ih =>
-    intro k hm hm1 hk
-    rcases Nat.eq_zero_or_pos (m % 3) with h0 | h3
-    · have hd : m = 3 * (m / 3) := by
-        have hdm := Nat.div_add_mod m 3
-        rw [h0, Nat.add_zero] at hdm
-        exact hdm.symm
-      have h := ih (m / 3) (by omega) (k + 1) (by omega) (by omega : 1 ≤ m / 3) (by omega : m / 3 < 81)
-      have hs := op114_n06a_shift_closes 1 k (m / 3) (by decide : 1 ≤ 1) h.1
-      rw [← hd] at hs
-      exact hs
-    · rcases Nat.lt_or_ge k 16 with hlt | hge
-      · have hu : m % 3 ≠ 0 := Nat.ne_of_gt h3
-        have hd : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨
-            k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by omega
-        rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        · exact op114_n06a_aux_exit_of_table 1 28 op114_n06a_table_one_one m hu hm
-        · exact op114_n06a_aux_exit_of_table 2 24 op114_n06a_table_one_two m hu hm
-        · exact op114_n06a_aux_exit_of_table 3 31 op114_n06a_table_one_three m hu hm
-        · exact op114_n03c_not_bad_one_four m hm1 hm
-        · exact op114_n06a_aux_exit_of_table 5 26 op114_n06a_table_one_five m hu hm
-        · exact op114_n06a_aux_exit_of_table 6 37 op114_n06a_table_one_six m hu hm
-        · exact op114_n06a_aux_exit_of_table 7 21 op114_n06a_table_one_seven m hu hm
-        · exact op114_n06a_aux_exit_of_table 8 19 op114_n06a_table_one_eight m hu hm
-        · exact op114_n06a_aux_exit_of_table 9 17 op114_n06a_table_one_nine m hu hm
-        · exact op114_n06a_aux_exit_of_table 10 23 op114_n06a_table_one_ten m hu hm
-        · exact op114_n06a_aux_exit_of_table 11 25 op114_n06a_table_one_eleven m hu hm
-        · exact op114_n06a_aux_exit_of_table 12 15 op114_n06a_table_one_twelve m hu hm
-        · exact op114_n06a_aux_exit_of_table 13 25 op114_n06a_table_one_thirteen m hu hm
-        · exact op114_n06a_aux_exit_of_table 14 23 op114_n06a_table_one_fourteen m hu hm
-        · exact op114_n06a_aux_exit_of_table 15 27 op114_n06a_table_one_fifteen m hu hm
-      · exact op114_n06a_exit_one_sixteen k m hge hm1 hm
+  have key : ∀ m k : Nat, 1 ≤ k → 1 ≤ m → m < 81 →
+      ¬ GSTOmegaInfiniteBadTrace 1 k m ∧ GSTNavigationWitness (gstNavigationConstant 1 (1 + 3 ^ k * m)) := by
+    intro m
+    induction m using Nat.strongRecOn with
+    | ind m ih =>
+      intro k hk hm1 hm
+      rcases Nat.eq_zero_or_pos (m % 3) with h0 | h3
+      · have hd : m = 3 * (m / 3) := by
+          have hdm := Nat.div_add_mod m 3
+          rw [h0, Nat.add_zero] at hdm
+          exact hdm.symm
+        have h := ih (m / 3) (by omega) (k + 1) (by omega) (by omega : 1 ≤ m / 3) (by omega : m / 3 < 81)
+        have hs := op114_n06a_shift_closes 1 k (m / 3) (by decide : 1 ≤ 1) h.1
+        rw [← hd] at hs
+        exact hs
+      · rcases Nat.lt_or_ge k 16 with hlt | hge
+        · have hu : m % 3 ≠ 0 := Nat.ne_of_gt h3
+          have hd : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨
+              k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by omega
+          rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+          · exact op114_n06a_aux_exit_of_table 1 28 op114_n06a_table_one_one m hu hm
+          · exact op114_n06a_aux_exit_of_table 2 24 op114_n06a_table_one_two m hu hm
+          · exact op114_n06a_aux_exit_of_table 3 31 op114_n06a_table_one_three m hu hm
+          · exact op114_n03c_not_bad_one_four m hm1 hm
+          · exact op114_n06a_aux_exit_of_table 5 26 op114_n06a_table_one_five m hu hm
+          · exact op114_n06a_aux_exit_of_table 6 37 op114_n06a_table_one_six m hu hm
+          · exact op114_n06a_aux_exit_of_table 7 21 op114_n06a_table_one_seven m hu hm
+          · exact op114_n06a_aux_exit_of_table 8 19 op114_n06a_table_one_eight m hu hm
+          · exact op114_n06a_aux_exit_of_table 9 17 op114_n06a_table_one_nine m hu hm
+          · exact op114_n06a_aux_exit_of_table 10 23 op114_n06a_table_one_ten m hu hm
+          · exact op114_n06a_aux_exit_of_table 11 25 op114_n06a_table_one_eleven m hu hm
+          · exact op114_n06a_aux_exit_of_table 12 15 op114_n06a_table_one_twelve m hu hm
+          · exact op114_n06a_aux_exit_of_table 13 25 op114_n06a_table_one_thirteen m hu hm
+          · exact op114_n06a_aux_exit_of_table 14 23 op114_n06a_table_one_fourteen m hu hm
+          · exact op114_n06a_aux_exit_of_table 15 27 op114_n06a_table_one_fifteen m hu hm
+        · exact op114_n06a_exit_one_sixteen k m hge hm1 hm
+  exact key m k hk hm1 hm
 
 /-! ## §7 Axiom audit -/
 
