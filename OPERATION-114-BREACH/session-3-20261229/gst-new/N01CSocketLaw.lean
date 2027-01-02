@@ -32,7 +32,8 @@
 --   §5 THE B-TREE: the row law of the sheet `4 · Z_(u·3^j)` on the spine, its zero rows, the death row, the
 --      valuation bound for a quiet `4 · Z_m`, and the valuation reduction of (B) under the B-socket
 --
--- DUPLICATE CHECK (dupcheck.sh over every declaration of the newest branch c37347bf, and the digests):
+-- DUPLICATE CHECK (dupcheck.sh over every declaration of the branch at c37347bf, repeated on the heads 08f8d5d8 and
+-- 72d67223 for the law files added since; and the digests):
 --   1. `dupcheck.sh "socket|Ustar|u\*|ustar"`: the only hit is B2 L126 `op114_b2_spine_ustar` (the spine
 --      congruence `Z_(u·3^j) ≡ 3^j · u · E_j (mod 3^(2j+2))`).  No Lean file of the branch states the socket
 --      (`UstarSocket` occurs only in the directive and the brief).  `op114_n01c_socket`, `op114_n01c_socket_B`,
@@ -60,6 +61,10 @@
 --      N4NumerologyForcingLaw, N5PiTransformLaw, N6ExoticSpaceLaw; prefixes `op114_n2_` … `op114_n6_`) were searched
 --      for `socket`, `ustar`, `op114_b2_E`, `4 * u`, `op114_a2_v3`, `valuation`, `first_two`: no hit; none of them uses
 --      `op114_bx1_Z`, `hasTernaryTwo`, `sz2QuietBelow` or `Nat.find`.  Nothing of this file is restated there.
+--      Nearest in N9DustLaw: `op114_n9_valuation (n) (1 ≤ n) : ∃ k u, 3^k * u = n ∧ 1 ≤ u ∧ u % 3 ≠ 0` (an
+--      existential decomposition).  `op114_n01c_unit` is the decomposition at the exponent `op114_a2_v3 m` itself
+--      (the valuation function of A2, with which the bounds are stated): a different, stronger statement.
+--      N8NaturalExitLaw uses none of the chart objects.
 --
 -- CALCULATION (scripts/swarm/calc/N01CSocketLaw.py, python3 -I, 19 checks, 0 failures):
 --   trits of u* = 1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 2, 1, 0, 1, 1, 2, 1, 0, 0, 0, 1, 2, 0, 0, 1, 2, 0, 1, 0, 0, 0, 2, 1, 2,
