@@ -434,7 +434,7 @@ theorem op114_n02a_uniform_bad_prefix (s k m : Nat) (hs : 1 ≤ s) (hk : 4 * c s
   rw [op114_r6_badPrefix_iff s k m (2 * s + 2)]
   constructor
   · intro h j hj hh
-    exact h j hj ((op114_n02a_uniform_gate_iff s k m j hs hk (by omega)).2 hh)
+    exact h j (by omega) ((op114_n02a_uniform_gate_iff s k m j hs hk hj).2 hh)
   · intro h j hj hzero
     exact h j (by omega) ((op114_n02a_uniform_gate_iff s k m j hs hk (by omega)).1 hzero)
 
