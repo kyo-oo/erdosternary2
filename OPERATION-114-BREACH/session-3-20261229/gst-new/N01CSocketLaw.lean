@@ -56,6 +56,10 @@
 --      of the socket.  The calculation refutes this reading: on the charts `j + 2 ≤ Q(u)` the spine rows `j .. 2j+1`
 --      are exactly the non-2 trits `0 .. j+1` of `u · u*`, so the socket proves the COMPLEMENTARY direction
 --      `Q(u) < v3 m + 2` (death at row `v3 m + Q(u)`), and `j + 2 ≤ Q(u)` is the remaining part (corrected here).
+--   8. The five law files added to the branch after the first pre-check (N2SurviveCellLaw, N3RegenerationLaw,
+--      N4NumerologyForcingLaw, N5PiTransformLaw, N6ExoticSpaceLaw; prefixes `op114_n2_` … `op114_n6_`) were searched
+--      for `socket`, `ustar`, `op114_b2_E`, `4 * u`, `op114_a2_v3`, `valuation`, `first_two`: no hit; none of them uses
+--      `op114_bx1_Z`, `hasTernaryTwo`, `sz2QuietBelow` or `Nat.find`.  Nothing of this file is restated there.
 --
 -- CALCULATION (scripts/swarm/calc/N01CSocketLaw.py, python3 -I, 19 checks, 0 failures):
 --   trits of u* = 1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 2, 1, 0, 1, 1, 2, 1, 0, 0, 0, 1, 2, 0, 0, 1, 2, 0, 1, 0, 0, 0, 2, 1, 2,
@@ -100,7 +104,7 @@ def op114_n01c_ustar_trit (q : Nat) : Nat := digit3 (op114_b2_E q) q
 theorem op114_n01c_E_trit (j q : Nat) (h : q < j + 2) : digit3 (op114_b2_E j) q = op114_n01c_ustar_trit q := by
   unfold op114_n01c_ustar_trit
   by_cases hqj : q ≤ j
-  · exact op114_b2_E_digits q j hqj h
+  · exact op114_b2_E_digits q j q hqj h
   · have hq : q = j + 1 := by omega
     subst hq
     exact (op114_b2_E_digits j (j + 1) (j + 1) (by omega) (by omega)).symm
@@ -127,11 +131,11 @@ theorem op114_n01c_mul_trit (u j q : Nat) (h : q < j + 2) :
   by_cases hqj : q ≤ j
   · have hs := op114_b2_E_stable q j hqj
     have hs' : (u * op114_b2_E j) % 3 ^ (q + 2) = (u * op114_b2_E q) % 3 ^ (q + 2) := by
-      rw [Nat.mul_mod, Nat.mul_mod, hs]
+      rw [Nat.mul_mod u (op114_b2_E j) (3 ^ (q + 2)), Nat.mul_mod u (op114_b2_E q) (3 ^ (q + 2)), hs]
     exact my49_digit3_congr _ _ (q + 2) q hs' (by omega)
   · have hs := op114_b2_E_stable j q (by omega)
     have hs' : (u * op114_b2_E j) % 3 ^ (j + 2) = (u * op114_b2_E q) % 3 ^ (j + 2) := by
-      rw [Nat.mul_mod, Nat.mul_mod, hs]
+      rw [Nat.mul_mod u (op114_b2_E j) (3 ^ (j + 2)), Nat.mul_mod u (op114_b2_E q) (3 ^ (j + 2)), hs]
     exact my49_digit3_congr _ _ (j + 2) q hs' (by omega)
 
 /-- Trit 0 of `u · E_q` is `u` modulo 3 (the limit value is a unit). -/
@@ -151,8 +155,7 @@ theorem op114_n01c_trit_one (u q : Nat) (h : u % 9 = 1) : digit3 (u * op114_b2_E
   obtain ⟨k, hk⟩ : ∃ k, u = 9 * k + 1 := ⟨u / 9, by have := Nat.div_add_mod u 9; omega⟩
   have hexp : u * op114_b2_E q = op114_b2_E q + k * op114_b2_E q * 3 ^ 2 := by
     rw [hk, show (9 : Nat) = 3 ^ 2 from rfl]
-    simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm,
-      Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    simp only [Nat.mul_add, Nat.mul_one, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm, Nat.add_comm]
   rw [hexp, sz2_digit_add_pow_lt (op114_b2_E q) (k * op114_b2_E q) 2 1 (by omega),
     op114_n01c_E_trit q 1 (by omega), op114_n01c_ustar_trit_one]
 
@@ -172,7 +175,7 @@ theorem op114_n01c_unit (m : Nat) (hm : 1 ≤ m) :
     apply h2
     obtain ⟨u', hu'⟩ := Nat.dvd_of_mod_eq_zero h0
     refine ⟨u', ?_⟩
-    calc m = 3 ^ op114_a2_v3 m * (m / 3 ^ op114_a2_v3 m) := hm'
+    calc m = 3 ^ op114_a2_v3 m * (m / 3 ^ op114_a2_v3 m) := hm'.symm
       _ = 3 ^ op114_a2_v3 m * (3 * u') := by rw [hu']
       _ = 3 ^ (op114_a2_v3 m + 1) * u' := by
           rw [Nat.pow_succ]
@@ -220,7 +223,7 @@ theorem op114_n01c_Q_le (u : Nat) (h : ∃ q : Nat, digit3 (u * op114_b2_E q) q 
 theorem op114_n01c_QB_spec (u : Nat) (h : ∃ q : Nat, digit3 (4 * u * op114_b2_E q) q = 2) :
     digit3 (4 * u * op114_b2_E (op114_n01c_QB u h)) (op114_n01c_QB u h) = 2 ∧
       ∀ q : Nat, digit3 (4 * u * op114_b2_E q) q = 2 → op114_n01c_QB u h ≤ q :=
-  ⟨Nat.find_spec h, fun q hq => Nat.find_min' h hq⟩
+  ⟨Nat.find_spec h, fun _ hq => Nat.find_min' h hq⟩
 
 /-- A socket trit of the unit is a socket trit of every multiple `3^v · u` at trit `q + v`. -/
 -- LABEL: NEW (op114_n01c_mul_trit + op114_b2_digit_shift)
@@ -319,9 +322,10 @@ theorem op114_n01c_death_row_first (u j Q : Nat) (h : Q < j + 2)
 residue-class form of the B2 units 2 and 5. -/
 -- LABEL: NEW (op114_n01c_death_row + op114_n01c_socket_trit_zero_of_mod)
 theorem op114_n01c_death_row_mod_two (u j : Nat) (h : u % 3 = 2) :
-    digit3 (op114_bx1_Z (u * 3 ^ j)) j = 2 :=
-  simpa only [Nat.add_zero] using
-    op114_n01c_death_row u j 0 (by omega) (op114_n01c_socket_trit_zero_of_mod u h)
+    digit3 (op114_bx1_Z (u * 3 ^ j)) j = 2 := by
+  have hd := op114_n01c_death_row u j 0 (by omega) (op114_n01c_socket_trit_zero_of_mod u h)
+  rw [Nat.add_zero] at hd
+  exact hd
 
 /-- **DEATH ROW, RESIDUE CLASS `u ≡ 1 (mod 9)`.**  Row `j + 1` of `Z_(u·3^j)` is 2 for every `j` (socket trit 1):
 the residue-class form of the B2 units 1 and 10. -/
@@ -440,7 +444,7 @@ theorem op114_n01c_A_reduction (hsock : op114_n01c_socket) :
     · have hz := h _ hu1 hu3 _ hj
       rw [hum] at hz
       exact hz
-    · have hz := op114_n01c_A_of_Q_chart _ (hsock _ hu1 hu3) _ (by omega)
+    · have hz := op114_n01c_A_of_Q_chart (m / 3 ^ op114_a2_v3 m) (hsock _ hu1 hu3) (op114_a2_v3 m) (by omega)
       rw [hum] at hz
       exact hz
 
@@ -454,11 +458,12 @@ theorem op114_n01c_B_spine_rows (u j q : Nat) (h : q < j + 2) :
   have hs := op114_b2_spine_ustar u j
   have hs4 : (4 * op114_bx1_Z (u * 3 ^ j)) % 3 ^ (2 * j + 2) =
       (4 * (3 ^ j * (u * op114_b2_E j))) % 3 ^ (2 * j + 2) := by
-    rw [Nat.mul_mod, Nat.mul_mod, hs]
+    rw [Nat.mul_mod 4 (op114_bx1_Z (u * 3 ^ j)) (3 ^ (2 * j + 2)),
+      Nat.mul_mod 4 (3 ^ j * (u * op114_b2_E j)) (3 ^ (2 * j + 2)), hs]
   have h1 := my49_digit3_congr (4 * op114_bx1_Z (u * 3 ^ j)) (4 * (3 ^ j * (u * op114_b2_E j)))
     (2 * j + 2) (j + q) hs4 (by omega)
   have heq : 4 * (3 ^ j * (u * op114_b2_E j)) = 3 ^ j * (4 * u * op114_b2_E j) := by
-    rw [Nat.mul_assoc 4 (3 ^ j) (u * op114_b2_E j), Nat.mul_comm 4 (3 ^ j),
+    rw [← Nat.mul_assoc 4 (3 ^ j) (u * op114_b2_E j), Nat.mul_comm 4 (3 ^ j),
       Nat.mul_assoc (3 ^ j) 4 (u * op114_b2_E j), ← Nat.mul_assoc 4 u (op114_b2_E j)]
   rw [h1, heq]
   exact op114_b2_digit_shift j q (4 * u * op114_b2_E j)
@@ -469,7 +474,9 @@ theorem op114_n01c_B_rows_zero (u j q : Nat) (h : q < j) :
     digit3 (4 * op114_bx1_Z (u * 3 ^ j)) q = 0 := by
   have hd : 3 ^ j ∣ op114_bx1_Z (u * 3 ^ j) :=
     (op114_bx1_Z_dvd_iff j (u * 3 ^ j)).2 ⟨u, Nat.mul_comm u (3 ^ j)⟩
-  have hd4 : 3 ^ j ∣ 4 * op114_bx1_Z (u * 3 ^ j) := Nat.mul_dvd_mul_left 4 hd
+  have hd4 : 3 ^ j ∣ 4 * op114_bx1_Z (u * 3 ^ j) := by
+    rw [Nat.mul_comm]
+    exact Nat.dvd_mul_right_of_dvd hd 4
   obtain ⟨k, hk⟩ := hd4
   have hz : (4 * op114_bx1_Z (u * 3 ^ j)) % 3 ^ (q + 1) = 0 := by
     rw [hk, Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_right_of_dvd (Nat.pow_dvd_pow 3 (by omega : q + 1 ≤ j)) k)]
@@ -580,7 +587,7 @@ theorem op114_n01c_B_reduction (hsock : op114_n01c_socket_B) :
             rw [hu1]
             exact (Nat.one_mul (3 ^ j)).symm
   · intro h m hm
-    obtain ⟨hm', hu1, hu3⟩ := op114_n01c_unit m hm
+    obtain ⟨hm', hu1, hu3⟩ := op114_n01c_unit m (by omega)
     have hum : (m / 3 ^ op114_a2_v3 m) * 3 ^ op114_a2_v3 m = m := by
       rw [Nat.mul_comm]
       exact hm'
