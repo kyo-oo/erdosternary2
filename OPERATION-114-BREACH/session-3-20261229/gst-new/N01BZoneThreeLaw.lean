@@ -134,8 +134,14 @@ theorem op114_n01b_choose_two_two_mul (u : Nat) : 2 * op114_a2_choose u 2 = u * 
   | zero => decide
   | succ u ih =>
       rw [op114_n01b_choose_two_succ, Nat.mul_add, ih, Nat.add_sub_cancel, Nat.add_mul, Nat.one_mul]
-      have hm : u * ((u - 1) + 1) = u * (u - 1) + u * 1 := Nat.mul_add u (u - 1) 1
-      rw [show u - 1 + 1 = u by omega, Nat.mul_one] at hm
+      have hm : u * (u - 1) + u = u * u := by
+        by_cases h0 : 1 ≤ u
+        · have h1 : u - 1 + 1 = u := Nat.sub_add_cancel h0
+          have h2 : u * ((u - 1) + 1) = u * (u - 1) + u * 1 := Nat.mul_add u (u - 1) 1
+          rw [h1, Nat.mul_one] at h2
+          exact h2.symm
+        · have h0' : u = 0 := by omega
+          rw [h0']
       omega
 
 /-- THE CLOSED FORM OF THE QUADRATIC COEFFICIENT: `C(u,2) = u·(u−1) / 2`. -/
@@ -276,7 +282,7 @@ theorem op114_n01b_row_three_j_four (u j : Nat) :
         + op114_a2_choose u 3 * 3 ^ (3 * j + 4) * op114_b2_E j ^ 3 =
       op114_b4_T u j 2 (op114_b2_E j) + op114_a2_choose u 3 * op114_b2_E j ^ 3 * 3 ^ (3 * j + 4) := by
     rw [op114_b4_T_two]
-    simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm, Nat.add_assoc, Nat.add_comm]
   rw [hB, sz2_digit_add_pow]
   have hE : op114_b2_E j % 3 = 1 := op114_b2_E_mod_three j
   have hE2 : op114_b2_E j ^ 2 % 3 = 1 := by rw [Nat.pow_two, Nat.mul_mod, hE]
@@ -327,7 +333,7 @@ theorem op114_n01b_digit_add_pow_carry (x c s p : Nat) (h : s ≤ p) :
     calc c * 3 ^ s = (3 ^ (p - s) * (c / 3 ^ (p - s)) + c % 3 ^ (p - s)) * 3 ^ s := by rw [hc]
       _ = 3 ^ (p - s) * (c / 3 ^ (p - s)) * 3 ^ s + c % 3 ^ (p - s) * 3 ^ s := Nat.add_mul _ _ _
       _ = (3 ^ (p - s) * 3 ^ s) * (c / 3 ^ (p - s)) + c % 3 ^ (p - s) * 3 ^ s := by
-          simp only [Nat.mul_left_comm, Nat.mul_comm, Nat.mul_assoc]
+          simp only [Nat.mul_left_comm, Nat.mul_comm]
       _ = 3 ^ p * (c / 3 ^ (p - s)) + c % 3 ^ (p - s) * 3 ^ s := by rw [← hsplit]
   have h1 : x + c * 3 ^ s = (x + c % 3 ^ (p - s) * 3 ^ s) + 3 ^ p * (c / 3 ^ (p - s)) := by
     rw [hcs]
@@ -337,7 +343,7 @@ theorem op114_n01b_digit_add_pow_carry (x c s p : Nat) (h : s ≤ p) :
   have h2 : x + c % 3 ^ (p - s) * 3 ^ s =
       (x % 3 ^ p + c % 3 ^ (p - s) * 3 ^ s) + 3 ^ p * (x / 3 ^ p) := by
     rw [h2']
-    simp only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    simp only [Nat.add_comm, Nat.add_left_comm]
   have h3 : (x + c % 3 ^ (p - s) * 3 ^ s) / 3 ^ p =
       (x % 3 ^ p + c % 3 ^ (p - s) * 3 ^ s) / 3 ^ p + x / 3 ^ p := by
     rw [h2, Nat.add_mul_div_left _ _ hp]
