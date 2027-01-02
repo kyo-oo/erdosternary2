@@ -343,7 +343,7 @@ theorem op114_n01b_digit_add_pow_carry (x c s p : Nat) (h : s ≤ p) :
   have h2 : x + c % 3 ^ (p - s) * 3 ^ s =
       (x % 3 ^ p + c % 3 ^ (p - s) * 3 ^ s) + 3 ^ p * (x / 3 ^ p) := by
     rw [h2']
-    simp only [Nat.add_comm, Nat.add_left_comm]
+    simp only [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
   have h3 : (x + c % 3 ^ (p - s) * 3 ^ s) / 3 ^ p =
       (x % 3 ^ p + c % 3 ^ (p - s) * 3 ^ s) / 3 ^ p + x / 3 ^ p := by
     rw [h2, Nat.add_mul_div_left _ _ hp]
